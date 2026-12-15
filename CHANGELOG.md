@@ -4,6 +4,18 @@ This changelog adopts the product-version history now as release-convention
 context. The earlier milestones below were not published GitHub releases; no
 historical release dates or tags are implied.
 
+## 2.2.0
+
+- Added persistent stock sale transactions with retained or withdrawn cash
+  proceeds, decimal-safe average-cost estimates, broker cost-basis overrides,
+  full and fractional position sales, linked withdrawal records, and safe
+  active-transaction reversal.
+- Added a NiceGUI Transactions tab and Sell actions for eligible holdings.
+  Home Depot remains excluded from generic sales because of the specialized
+  ESPP/DRIP reconciliation workflow.
+- Added automatic migration and an isolated migration backup for transaction
+  and available-cash tables.
+
 ## 2.1.2
 
 - Added structured shutdown-stage events for request detection and

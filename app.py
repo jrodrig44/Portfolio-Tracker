@@ -62,6 +62,7 @@ from logging_setup import configure_structured_logging, log_event
 from application_metadata import APPLICATION_NAME, APPLICATION_VERSION
 from project_environment import initialize_project_environment
 from shared_data_preparation import persist_live_snapshot_if_ready, prepare_shared_data
+from portfolio_transactions import TransactionService
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 initialize_project_environment(PROJECT_ROOT)
@@ -808,6 +809,7 @@ def _load_saved_holdings() -> pd.DataFrame:
             with sqlite3.connect(DEFAULT_DB_PATH) as conn:
                 _ensure_holdings_table_schema(conn)
                 df = pd.read_sql_query(f"SELECT * FROM {HOLDINGS_TABLE}", conn)
+            TransactionService(DEFAULT_DB_PATH)
             normalized = _normalize_columns(df)
             existing_columns = {str(col).strip().lower() for col in df.columns}
             required_columns = {col.lower() for col in HOLDINGS_SCHEMA_COLUMNS}

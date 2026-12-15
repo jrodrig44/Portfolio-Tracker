@@ -10,6 +10,7 @@ from typing import Any, Callable
 
 METRICS_DERIVED_VIEWS = (
     "Holdings",
+    "Transactions",
     "Portfolio Analysis",
     "Portfolio Insights",
     "Portfolio Health",
@@ -41,6 +42,7 @@ def canonical_navigation(value: object) -> str:
 
 NAVIGATION_AREAS = (
     "Holdings",
+    "Transactions",
     "Portfolio Analysis",
     "AI Analysis",
     "Portfolio Insights",

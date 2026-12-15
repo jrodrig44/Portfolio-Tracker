@@ -166,7 +166,7 @@ NiceGUI remains the production interface. Streamlit is a supported maintenance a
 
 ## Application Versioning
 
-The current product version is **v2.1.2**, sourced from `application_metadata.py`.
+The current product version is **v2.2.0**, sourced from `application_metadata.py`.
 The 1.x Streamlit generation, 2.0 NiceGUI production generation, and 2.1.0
 pre-patch NiceGUI baseline are historical context adopted in
 [CHANGELOG.md](CHANGELOG.md); they were not previously published GitHub releases.

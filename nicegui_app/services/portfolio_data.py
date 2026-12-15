@@ -100,14 +100,16 @@ def load_holdings(db_path: Path = PORTFOLIO_DB_PATH) -> list[dict[str, Any]]:
     return sorted((row for row in holdings if row["ticker"]), key=lambda row: row["ticker"])
 
 
-def portfolio_summary(holdings: list[dict[str, Any]]) -> dict[str, Any]:
+def portfolio_summary(holdings: list[dict[str, Any]], available_cash: float = 0.0) -> dict[str, Any]:
     total_value = sum(_number(row.get("market_value")) for row in holdings)
     cost_basis = sum(_number(row.get("cost_basis")) for row in holdings)
     annual_income = sum(_number(row.get("annual_income")) for row in holdings)
     largest = max(holdings, key=lambda row: _number(row.get("market_value")), default={})
     largest_value = _number(largest.get("market_value"))
     return {
-        "portfolio_value": total_value,
+        "portfolio_value": total_value + max(0.0, _number(available_cash)),
+        "securities_value": total_value,
+        "available_cash": max(0.0, _number(available_cash)),
         "cost_basis": cost_basis,
         "unrealized_gain": total_value - cost_basis,
         "annual_income": annual_income,

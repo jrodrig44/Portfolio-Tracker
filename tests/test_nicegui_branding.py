@@ -102,7 +102,7 @@ class NiceGuiBrandingTests(unittest.TestCase):
 
     def test_shared_product_metadata_is_used_in_nicegui_surfaces(self) -> None:
         self.assertEqual(APPLICATION_NAME, "Portfolio Tracker")
-        self.assertEqual(APPLICATION_VERSION, "2.1.2")
+        self.assertEqual(APPLICATION_VERSION, "2.2.0")
         self.assertIn("ui.label(APPLICATION_NAME)", MAIN_SOURCE)
         self.assertIn('ui.label(f"v{APPLICATION_VERSION}")', MAIN_SOURCE)
         self.assertIn('("Application", APPLICATION_NAME, False)', MAIN_SOURCE)

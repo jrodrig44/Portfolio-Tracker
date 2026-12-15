@@ -31,8 +31,9 @@ MAIN = (ROOT / "nicegui_app" / "main.py").read_text(encoding="utf-8")
 
 class NiceGUIPhase2HPolishTests(unittest.TestCase):
     def test_primary_tabs_and_secondary_drawer_share_one_navigation_state(self) -> None:
-        self.assertEqual(len(NAVIGATION_AREAS), 10)
-        self.assertEqual(len(set(NAVIGATION_AREAS)), 10)
+        self.assertEqual(len(NAVIGATION_AREAS), 11)
+        self.assertEqual(len(set(NAVIGATION_AREAS)), 11)
+        self.assertIn("Transactions", NAVIGATION_AREAS)
         self.assertIn("HD / ESPP History", NAVIGATION_AREAS)
         self.assertEqual(PRIMARY_NAVIGATION_AREAS, ("Holdings", "Portfolio Analysis", "Portfolio Insights", "Portfolio Health"))
         self.assertEqual(SECONDARY_NAVIGATION_AREAS, tuple(name for name in NAVIGATION_AREAS if name not in (*PRIMARY_NAVIGATION_AREAS, "System")))
