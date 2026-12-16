@@ -323,4 +323,8 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
     for f in findings:
         for k,value in f.items():
             if isinstance(value,Decimal): f[k]=float(value)
-    return {'findings':findings,'summary':{s:sum(f['status']==s for f in findings) for s in ('PASS','WARNING','FAIL','UNVERIFIABLE','NOT_APPLICABLE')},'coverage':coverage}
+    # Detached source rows expose independent beneficial arithmetic to the
+    # interpretation builder. They are not application outputs or AI inputs.
+    basis=[dict(ticker=r[0],market_value=float(r[1]) if r[1] is not None else None,
+                annual_income=float(r[3]) if r[3] is not None else None) for r in rows]
+    return {'findings':findings,'summary':{s:sum(f['status']==s for f in findings) for s in ('PASS','WARNING','FAIL','UNVERIFIABLE','NOT_APPLICABLE')},'coverage':coverage,'insights_basis':basis}

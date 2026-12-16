@@ -14,9 +14,10 @@ def build_insights_intelligence(snapshot, saved_metadata=None):
     covered=information['covered_fund_value']
     information['portfolio_value_with_information_pct']=covered/total*100 if covered is not None and total else None
     report['coverage']['fund_information']=information
-    saved = saved_metadata or {}
+    from portfolio_insights_evidence import revalidate_saved_insights
+    saved = revalidate_saved_insights(saved_metadata)
     structured = saved.get('structured_result') or {}
-    if structured.get('schema_version')!='1.2':
+    if structured.get('schema_version') not in ('1.2','1.3'):
         # Pre-Phase-3 strings were not checked against the Insights evidence
         # contract. Keep their full report readable without promoting them to
         # accepted inline findings or associating them with current evidence.
@@ -41,8 +42,13 @@ def build_insights_intelligence(snapshot, saved_metadata=None):
         if text: observations.append(dict(observation=text))
         for row in structured.get('insights_findings', []):
             if row['section'] == section:
-                observations.append(dict(observation=f"{row['observation']} ({row['metric']}: {row['value']})",
-                                         evidence_ids=[row['evidence_id']], limitations=row.get('limitations')))
+                from portfolio_insights_interpretations import LIMITATIONS
+                limits=row.get('limitations',[])
+                observations.append(dict(observation=row['observation'],
+                    evidence_ids=row.get('evidence_ids',[row.get('evidence_id')]),
+                    limitations=' '.join(LIMITATIONS[k] for k in limits if k in LIMITATIONS) if isinstance(limits,list) else limits,
+                    supported_interpretation=row.get('kind')=='supported_interpretation',
+                    verified_fact=row.get('kind')=='verified_fact'))
         limitations = ['No live external research was performed.']
         error = structured.get('insights_validation_errors', {}).get(section)
         if error: limitations.append(error)

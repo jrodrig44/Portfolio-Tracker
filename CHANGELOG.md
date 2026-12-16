@@ -6,6 +6,10 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- Phase 3A: closed the Insights uncertainty-language bypass; free prose no longer becomes accepted financial interpretation or limitation merely by containing missing/incomplete/unavailable keywords.
+- Added a controlled catalog of evidence-backed relationships with local financial comparisons, severity/coverage gates and readable deterministic explanations. The existing single manual request uses schema 1.3; valid Analysis and sibling findings survive optional Insights rejection.
+- Revalidate saved Insights on read and export, preserve original snapshot/history rows, retain verified legacy numeric facts separately from interpretations, and hide technical references behind expandable details. Added fabricated-claim regressions, synthetic browser/export checks and Phase 3 benchmark comparisons in docs/AI_PHASE3A_COMPLETION.md. Health scoring and its ranking tie defect remain unchanged.
+
 - Phase 3: integrated the three approved Insights sections into the existing single manual Analysis request, with shared read-only presentation and separate mathematical verification, data coverage and saved-AI freshness.
 - Added independent Insights totals, yield, allocation category, concentration and fund completeness checks using captured beneficial source quantities; preserved missing dividend evidence rather than manufacturing confirmed zero distributions.
 - Extended the response contract to schema 1.2 with grouped verified Insights evidence, exact numeric claims and isolated optional-section rejection; legacy 1.0/1.1 records remain readable. Fund information count/value coverage is distinct from resolved underlying exposure. No storage schema change, live research or automatic AI execution was added.

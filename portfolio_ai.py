@@ -370,7 +370,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             from portfolio_analysis_evidence import evidence_registry
             registry=evidence_registry(snapshot.payload)
             from portfolio_insights_evidence import add_insights_evidence, INSIGHTS_INSTRUCTIONS
-            add_insights_evidence(registry,validation)
+            add_insights_evidence(registry,validation,snapshot)
             request["model_prompt"] += "\nReturn ONLY JSON matching this template. No executable content or generated sources. No live research was performed. Preserve deterministic failures.\n" + json.dumps(response_template(snapshot.snapshot_id))
             from portfolio_validation import compact_validation_report
             review_findings=[f for f in validation["findings"] if f["status"] != "PASS"]

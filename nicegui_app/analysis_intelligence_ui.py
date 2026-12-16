@@ -66,7 +66,12 @@ def render_section_intelligence(model, section_name, table_renderer):
         if finding.get('limitations'): ui.label('Limitation: '+finding['limitations']).classes('text-xs break-words')
         if finding.get('recommendation'): ui.label('Consideration: '+finding['recommendation']).classes('text-xs break-words')
         refs=finding.get('evidence_ids',[])
-        if refs:
+        if finding.get('supported_interpretation') or finding.get('verified_fact'):
+            label='Verified captured evidence; locally validated interpretation.' if finding.get('supported_interpretation') else 'Verified captured evidence; snapshot financial fact.'
+            ui.label(label).classes('text-xs text-gray-500 dark:text-gray-400')
+            with ui.expansion('Interpretation evidence').classes('w-full text-xs'):
+                for ref in refs: ui.label(str(ref)).classes('break-words')
+        elif refs:
             sources=[model.evidence[ref].source+' ('+(model.evidence[ref].source_timestamp or 'source timestamp unavailable')+')' if ref in model.evidence else ref+' (saved reference)' for ref in refs]
             ui.label('Supporting context: '+'; '.join(sources)).classes('text-xs text-gray-500 dark:text-gray-400 break-words')
         else: ui.label('AI interpretation; no authenticated source reference supplied.').classes('text-xs text-gray-500 dark:text-gray-400')

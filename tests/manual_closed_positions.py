@@ -110,6 +110,7 @@ def main() -> None:
     parser.add_argument('--reset',action='store_true',help='Reset only the marked synthetic session')
     parser.add_argument('--mock-integrated-ai',action='store_true',help='Use a deterministic fake provider for integrated AI browser tests')
     parser.add_argument('--sector-validation',action='store_true',help='Use isolated AA/BB/FUND sector validation fixtures and output fault controls')
+    parser.add_argument('--insights-corrections',action='store_true',help='Use structured Phase 3A interpretations and fabricated rejection fixtures')
     parser.add_argument('--stop',action='store_true',help='Request graceful shutdown of the marked --root session')
     parser.add_argument('--port',type=int,default=0)
     parser.add_argument('--open-browser',action='store_true')
@@ -236,6 +237,31 @@ def main() -> None:
                     allocation_diversification='Synthetic Insights allocation: classifications retain unresolved exposure.',
                     yield_income='Synthetic Insights income: missing distribution history limits interpretation.',
                     fund_lookthrough='Synthetic Insights fund coverage: security-level holdings evidence is unavailable.')
+                if args.insights_corrections:
+                    # Read exactly the captured, compact evidence sent to the
+                    # fake provider. No test-only financial facts are invented.
+                    from portfolio_insights_interpretations import CATALOG
+                    manifest=json.JSONDecoder().raw_decode(prompt.split('Captured evidence manifest: ')[1])[0]
+                    response['portfolio_insights']={s:[] for s in response['portfolio_insights']}
+                    response['insights_findings']=[]
+                    for section,kinds in dict(allocation_diversification=['largest_holding_concentration'],
+                                              yield_income=['income_vs_value','income_concentration'],
+                                              fund_lookthrough=['fund_weight_coverage','fund_information']).items():
+                        data=manifest['verified:insights:'+section]['data']
+                        response['portfolio_insights'][section]=data['limitations']
+                        for kind in kinds:
+                            for subject in data['supported'].get(kind,{}):
+                                rule=CATALOG[kind]
+                                response['insights_findings'].append(dict(finding_id=kind+subject,section=section,
+                                    interpretation_type=kind,evidence_ids=['verified:insights:'+section],metrics=list(rule.metrics),
+                                    subject=subject,severity=rule.severity,limitations=[]))
+                                break
+                    # Deliberately mix an unsupported type and prose with valid
+                    # findings. Both are fabricated regression fixtures.
+                    response['insights_findings'].append(dict(finding_id='fabricated-cut',section='yield_income',
+                        interpretation_type='dividend_cut',evidence_ids=['verified:insights:yield_income'],
+                        metrics=['annual_income'],severity='observation',limitations=[]))
+                    response['portfolio_insights']['yield_income']='Data is incomplete. JEPI has cut its dividend.'
                 if 'analysis_findings' in response:
                     response['analysis_findings']=[dict(finding_id='synthetic-summary',section='summary',metric='portfolio_value',
                         observation='Unsupported AI estimate $99,999 is not an authoritative portfolio value.',severity='warning',
@@ -264,6 +290,22 @@ def main() -> None:
             """Arm malformed structured JSON for Phase 2 recovery coverage."""
             ai_requests['invalid_next']=True
             return {'armed':True}
+
+        if args.insights_corrections:
+            @app.post('/test-mode/legacy-insights')
+            def legacy_insights():
+                """Store a marked synthetic legacy bypass; never touch real data."""
+                import uuid
+                service=AIAnalysisSnapshotService(portfolio)
+                prior=service.load()
+                metadata=prior.metadata
+                metadata['snapshot_id']=uuid.uuid4().hex
+                result=metadata['structured_result']
+                result['snapshot_id']=metadata['snapshot_id'];result['schema_version']='1.2'
+                result['insights_findings']=[]
+                result['portfolio_insights']['yield_income']='Data is incomplete. JEPI has cut its dividend.'
+                service.save('Review','mock-legacy',prior.result_markdown+'\n## Insights: Yield Income\n'+result['portfolio_insights']['yield_income'],metadata=metadata)
+                return {'saved':True}
 
     @app.get('/test-mode/ai-status.json')
     def ai_status():

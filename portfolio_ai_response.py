@@ -9,7 +9,7 @@ import math
 import re
 from portfolio_analysis_evidence import ANALYSIS_METRICS
 
-SCHEMA_VERSION='1.2'
+SCHEMA_VERSION='1.3'
 ANALYSIS_INSTRUCTIONS = (
     'Populate the five portfolio_analysis sections using supplied evidence only. '
     'analysis_findings entries: finding_id, section, metric (optional), ticker (optional), '
@@ -34,10 +34,13 @@ MAX_RESPONSE_BYTES=200_000
 
 def response_template(snapshot_id):
     """Return the consolidated schema contract used in the existing chat prompt."""
-    return dict(schema_version=SCHEMA_VERSION,snapshot_id=snapshot_id,comprehensive_assessment='Markdown text',
+    template=dict(schema_version=SCHEMA_VERSION,snapshot_id=snapshot_id,comprehensive_assessment='Markdown text',
         calculation_review='Explain local findings without changing their statuses.',
         **{key:{section:'' for section in sorted(values)} for key,values in SECTIONS.items()},
         research_findings=[],discrepancies=[],supporting_sources=[],data_limitations=[],recommendations=[],analysis_findings=[],insights_findings=[])
+    # New Insights content is a list of controlled limitation IDs, never prose.
+    template['portfolio_insights']={section:[] for section in sorted(SECTIONS['portfolio_insights'])}
+    return template
 
 
 def safe_text(value):
@@ -70,7 +73,7 @@ def validate_response(content,snapshot_id,tickers,evidence=None):
         # Empty optional additions carry no claims and remain harmless.
         if data.get('insights_findings')==[]: data.pop('insights_findings')
     if not isinstance(data,dict) or set(data)!=set(template): raise ValueError('Unexpected or missing response fields')
-    if data['schema_version'] not in ('1.0','1.1',SCHEMA_VERSION) or data['snapshot_id']!=snapshot_id: raise ValueError('Response snapshot/schema mismatch')
+    if data['schema_version'] not in ('1.0','1.1','1.2',SCHEMA_VERSION) or data['snapshot_id']!=snapshot_id: raise ValueError('Response snapshot/schema mismatch')
     if data['schema_version']!='1.0':
         from portfolio_analysis_evidence import validate_analysis_finding
         if not isinstance(data['analysis_findings'],list) or len(data['analysis_findings'])>100: raise ValueError('Invalid Analysis findings')
@@ -115,6 +118,11 @@ def validate_response(content,snapshot_id,tickers,evidence=None):
 
 def render_report(result,validation):
     """Display immutable deterministic discrepancies alongside provider commentary."""
+    if result.get('insights_boundary_version')!='3A':
+        # Defense in depth for direct legacy report/export callers. Without a
+        # local evidence-bound pass, no stored Insights prose is report-ready.
+        result={**result,'portfolio_insights':{},'insights_findings':[],
+                'insights_validation_errors':{'portfolio_insights':'Legacy Insights commentary withheld pending evidence validation.'}}
     lines=[result['comprehensive_assessment'],'\n## Financial calculation verification',result['calculation_review'],
         'Local validator: '+', '.join(f'{key}: {value}' for key,value in validation['summary'].items()),
         '\nAI commentary cannot override the local findings.']
@@ -135,7 +143,10 @@ def render_report(result,validation):
     for section,text in result.get('portfolio_insights',{}).items():
         if text: lines.extend(['\n## Insights: '+section.replace('_',' ').title(),text])
     for finding in result.get('insights_findings',[]):
-        lines.append('- '+finding['observation']+f" ({finding['metric']}: {finding['value']}; evidence: {finding['evidence_id']})")
+        lines.append('- '+finding['observation'])
+        if finding.get('interpretation_type'):
+            from portfolio_insights_interpretations import LIMITATIONS
+            lines.extend('  '+LIMITATIONS[k] for k in finding.get('limitations',[]) if k in LIMITATIONS)
     for section,error in result.get('insights_validation_errors',{}).items():
         lines.append('- '+section+': '+error)
     lines.append('\nNo live external research was performed. Supplied Yahoo and cached research are context only.')

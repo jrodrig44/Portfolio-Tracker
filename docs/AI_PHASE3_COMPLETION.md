@@ -1,5 +1,7 @@
 # v2.3.0 Phase 3 — Insights integration
 
+Historical implementation report: subsequent independent review found an uncertainty-language narrative bypass and loss of useful interpretation. The [Phase 3A correction report](AI_PHASE3A_COMPLETION.md) supersedes this report's narrative-safety and saved-prose handling descriptions; the original measurements below remain the Phase 3 baseline.
+
 Status: implementation available for independent review; version remains **2.3.0 under development**. No commit or push was performed. All validation used synthetic data and mocked providers, with zero live AI requests and no production database changes.
 
 ## 1. Implementation summary

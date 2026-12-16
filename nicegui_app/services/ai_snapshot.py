@@ -36,7 +36,12 @@ class AIAnalysisSnapshot:
     metadata: dict | None = None
 
     def to_dict(self) -> dict[str, object]:
-        return asdict(self)
+        """Expose a safe JSON view even for an object returned directly by save."""
+        from portfolio_insights_evidence import safe_saved_report
+        view=asdict(self)
+        view['result_markdown'],metadata=safe_saved_report(self.result_markdown,self.metadata)
+        view['metadata']=metadata or None
+        return view
 
 
 def utc_timestamp(now: datetime | None = None) -> str:
@@ -86,13 +91,17 @@ class AIAnalysisSnapshotService:
             ).fetchone()
         if row is None:
             return None
+        # Read-time sanitization protects all UI, Markdown and to_dict/JSON
+        # consumers. Persisted snapshot/history bytes remain untouched.
+        from portfolio_insights_evidence import safe_saved_report
+        markdown,metadata=safe_saved_report(str(row['result_markdown']),json.loads(row['metadata_json']) if row['metadata_json'] else None)
         return AIAnalysisSnapshot(
             analysis_type=str(row["analysis_type"]),
             completed_at_utc=str(row["completed_at_utc"]),
             model=str(row["model"]),
-            result_markdown=str(row["result_markdown"]),
+            result_markdown=markdown,
             schema_version=int(row["schema_version"]),
-            metadata=json.loads(row["metadata_json"]) if row["metadata_json"] else None,
+            metadata=metadata or None,
         )
 
     def save(
@@ -229,7 +238,8 @@ def is_successful_analysis_state(state: Any) -> bool:
 def resolve_analysis_download(service: AIAnalysisSnapshotService, state: Any) -> str | None:
     """Resolve display-ready Markdown without creating or modifying persistence."""
     if is_successful_analysis_state(state):
-        return str(getattr(state, "result_markdown", ""))
+        from portfolio_insights_evidence import safe_saved_report
+        return safe_saved_report(str(getattr(state, "result_markdown", "")),getattr(state,'integrated_result',None))[0]
     snapshot = service.load()
     if snapshot is not None and snapshot.result_markdown.strip():
         return snapshot.result_markdown

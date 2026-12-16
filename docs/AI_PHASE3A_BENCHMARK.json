@@ -1,0 +1,89 @@
+[
+  {
+    "scenario": "clean",
+    "holdings": 11,
+    "phase3": {
+      "chars": 16379,
+      "estimated_tokens": 4095,
+      "failures": 0,
+      "retained_failures": 0,
+      "retained_warnings": 0,
+      "grouped_limitations": 9,
+      "requests": 1,
+      "response_chars": 1548,
+      "estimated_response_tokens": 387
+    },
+    "phase3a": {
+      "chars": 19108,
+      "estimated_tokens": 4777,
+      "failures": 0,
+      "retained_failures": 0,
+      "retained_warnings": 0,
+      "grouped_limitations": 9,
+      "requests": 1,
+      "response_chars": 1801,
+      "estimated_response_tokens": 451
+    },
+    "change_chars": 2729,
+    "change_pct": 16.66,
+    "live_provider_requests": 0
+  },
+  {
+    "scenario": "failure_heavy",
+    "holdings": 11,
+    "phase3": {
+      "chars": 18626,
+      "estimated_tokens": 4657,
+      "failures": 13,
+      "retained_failures": 13,
+      "retained_warnings": 0,
+      "grouped_limitations": 9,
+      "requests": 1,
+      "response_chars": 1551,
+      "estimated_response_tokens": 388
+    },
+    "phase3a": {
+      "chars": 20284,
+      "estimated_tokens": 5071,
+      "failures": 13,
+      "retained_failures": 13,
+      "retained_warnings": 0,
+      "grouped_limitations": 9,
+      "requests": 1,
+      "response_chars": 1173,
+      "estimated_response_tokens": 294
+    },
+    "change_chars": 1658,
+    "change_pct": 8.9,
+    "live_provider_requests": 0
+  },
+  {
+    "scenario": "large",
+    "holdings": 110,
+    "phase3": {
+      "chars": 40261,
+      "estimated_tokens": 10066,
+      "failures": 112,
+      "retained_failures": 112,
+      "retained_warnings": 0,
+      "grouped_limitations": 9,
+      "requests": 1,
+      "response_chars": 1553,
+      "estimated_response_tokens": 389
+    },
+    "phase3a": {
+      "chars": 41920,
+      "estimated_tokens": 10480,
+      "failures": 112,
+      "retained_failures": 112,
+      "retained_warnings": 0,
+      "grouped_limitations": 9,
+      "requests": 1,
+      "response_chars": 1173,
+      "estimated_response_tokens": 294
+    },
+    "change_chars": 1659,
+    "change_pct": 4.12,
+    "live_provider_requests": 0
+  }
+]
