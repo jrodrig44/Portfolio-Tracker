@@ -366,7 +366,9 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
     try:
         request, diagnostics = build_ai_request(payload, analysis_type, custom_question); state.context_diagnostics = diagnostics
         if snapshot is not None:
-            from portfolio_ai_response import response_template
+            from portfolio_ai_response import response_template, ANALYSIS_INSTRUCTIONS
+            from portfolio_analysis_evidence import evidence_registry
+            registry=evidence_registry(snapshot.payload)
             request["model_prompt"] += "\nReturn ONLY JSON matching this template. No executable content or generated sources. No live research was performed. Preserve deterministic failures.\n" + json.dumps(response_template(snapshot.snapshot_id))
             from portfolio_validation import compact_validation_report
             review_findings=[f for f in validation["findings"] if f["status"] != "PASS"]
@@ -377,6 +379,14 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             diagnostics['validation_after_chars']=len(compact_review)
             diagnostics['response_template_chars']=len(json.dumps(response_template(snapshot.snapshot_id)))
             request["model_prompt"] += "\nLocal validation findings:\n" + compact_review
+            # IDs are minted from captured sources; models may reference them,
+            # never create authoritative sources or access records through IDs.
+            manifest={key:dict(ticker=value.ticker,source=value.source,source_timestamp=value.source_timestamp,
+                               data=value.data,quantitative=value.quantitative) for key,value in registry.items()}
+            evidence_json=json.dumps(manifest,allow_nan=False,separators=(',',':'))
+            request['model_prompt']+='\nAnalysis contract: '+ANALYSIS_INSTRUCTIONS+'\nCaptured evidence manifest: '+evidence_json
+            diagnostics['analysis_contract_chars']=len(ANALYSIS_INSTRUCTIONS)
+            diagnostics['analysis_evidence_chars']=len(evidence_json)
             diagnostics["request_chars"]=len(request["model_prompt"])
             diagnostics["estimated_request_tokens"]=math.ceil(diagnostics["request_chars"]/4)
             if diagnostics["request_chars"] > 120_000:
@@ -396,14 +406,20 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         if not isinstance(content, str) or not content.strip(): raise OneMinAIResponseError("1min.AI returned an empty analysis result.")
         if snapshot is not None:
             from portfolio_ai_response import validate_response, render_report
-            structured = validate_response(content, snapshot.snapshot_id, {r.get("ticker") for r in snapshot.inputs})
-            state.integrated_result = dict(schema_version="1.0", snapshot_id=snapshot.snapshot_id,
+            try:
+                structured = validate_response(content, snapshot.snapshot_id, {r.get("ticker") for r in snapshot.inputs},registry)
+            except (ValueError,TypeError,KeyError) as exc:
+                # Treat schema/evidence rejection as an invalid response, not a
+                # generic crash. The saved success remains untouched.
+                raise OneMinAIResponseError('Structured analysis failed local validation; prior successful report preserved.') from exc
+            state.integrated_result = dict(schema_version=structured['schema_version'], snapshot_id=snapshot.snapshot_id,
                 fingerprint=snapshot.fingerprint, material_fingerprint=snapshot.material_fingerprint,
                 generated_at=snapshot.generated_at, provider="1min.AI", model=str(getattr(response,"model",model) or model),
                 application_version=__import__('application_metadata').APPLICATION_VERSION,
                 research_capabilities={"live_research_performed":False,"web_search_enabled":False},
                 validation=validation, structured_result=structured, completion_status="success",
-                credit_usage=None, context_diagnostics=diagnostics, analysis_configuration=json.loads(snapshot.configuration_json))
+                credit_usage=None, context_diagnostics=diagnostics, analysis_configuration=json.loads(snapshot.configuration_json),
+                analysis_evidence=manifest)
             state.integrated_result['estimated_output_tokens']=math.ceil(len(content)/4)
             state.integrated_result['market_data_timestamp']=payload.get('market_data_timestamp')
             content = render_report(structured, validation)

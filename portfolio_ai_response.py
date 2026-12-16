@@ -7,8 +7,22 @@ import html
 import json
 import math
 import re
+from portfolio_analysis_evidence import ANALYSIS_METRICS
 
-SCHEMA_VERSION='1.0'
+SCHEMA_VERSION='1.1'
+ANALYSIS_INSTRUCTIONS = (
+    'Populate the five portfolio_analysis sections using supplied evidence only. '
+    'analysis_findings entries: finding_id, section, metric (optional), ticker (optional), '
+    'observation, severity (info/warning/critical), evidence_ids (from the supplied manifest), '
+    'limitations; optional confidence (0..1) and recommendation. Optional proposed_classification requires matching source-owned asset_type '
+    'or economic_exposure evidence; optional proposed_return_pct requires matching source-owned '
+    'percentage_points total_return evidence in projections_milestones. Never invent inputs, '
+    'source URLs or future portfolio values. No evidence means qualitative limitations only. '
+    'For income distinguish REIT FFO/AFFO, variable option distributions, bond income and stock '
+    'cash-flow coverage. Commentary is not mathematical verification. Do not enhance excluded '
+    'Concentration/ESPP, Contribution Allocation, Yahoo context, Insights or Health sections.'
+)
+ANALYSIS_INSTRUCTIONS+=' Allowed metric identifiers: '+', '.join(sorted(ANALYSIS_METRICS))+'. Omit metric if none applies.'
 SECTIONS={
     'portfolio_analysis':{'summary','allocation_economic_exposure','direct_sector','income_quality','projections_milestones'},
     'portfolio_insights':{'allocation_diversification','yield_income','fund_lookthrough'},
@@ -23,7 +37,7 @@ def response_template(snapshot_id):
     return dict(schema_version=SCHEMA_VERSION,snapshot_id=snapshot_id,comprehensive_assessment='Markdown text',
         calculation_review='Explain local findings without changing their statuses.',
         **{key:{section:'' for section in sorted(values)} for key,values in SECTIONS.items()},
-        research_findings=[],discrepancies=[],supporting_sources=[],data_limitations=[],recommendations=[])
+        research_findings=[],discrepancies=[],supporting_sources=[],data_limitations=[],recommendations=[],analysis_findings=[])
 
 
 def safe_text(value):
@@ -36,15 +50,25 @@ def safe_text(value):
     return html.escape(value,quote=False)
 
 
-def validate_response(content,snapshot_id,tickers):
+def validate_response(content,snapshot_id,tickers,evidence=None):
     """Reject malformed, incomplete, misassociated or out-of-scope provider JSON."""
     if not isinstance(content,str) or len(content.encode())>MAX_RESPONSE_BYTES: raise ValueError('Response size exceeded')
     text=content.strip()
     if text.startswith('```json') and text.endswith('```'): text=text[7:-3].strip()
     data=json.loads(text,parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite value')))
     template=response_template(snapshot_id)
+    # Read older schema 1.0 responses without manufacturing Phase 2 fields.
+    # Existing saved records remain readable and no SQLite migration is needed.
+    if isinstance(data,dict) and data.get('schema_version')=='1.0':
+        template.pop('analysis_findings')
     if not isinstance(data,dict) or set(data)!=set(template): raise ValueError('Unexpected or missing response fields')
-    if data['schema_version']!=SCHEMA_VERSION or data['snapshot_id']!=snapshot_id: raise ValueError('Response snapshot/schema mismatch')
+    if data['schema_version'] not in ('1.0',SCHEMA_VERSION) or data['snapshot_id']!=snapshot_id: raise ValueError('Response snapshot/schema mismatch')
+    if data['schema_version']==SCHEMA_VERSION:
+        from portfolio_analysis_evidence import validate_analysis_finding
+        if not isinstance(data['analysis_findings'],list) or len(data['analysis_findings'])>100: raise ValueError('Invalid Analysis findings')
+        data['analysis_findings']=[validate_analysis_finding(row,tickers,evidence or {}) for row in data['analysis_findings']]
+        identities=[r['finding_id'] for r in data['analysis_findings']]
+        if len(identities)!=len(set(identities)): raise ValueError('Duplicate Analysis finding identifiers')
     for key in ('comprehensive_assessment','calculation_review'): data[key]=safe_text(data[key])
     if not data['comprehensive_assessment'].strip(): raise ValueError('Missing assessment')
     for key,sections in SECTIONS.items():
@@ -89,5 +113,9 @@ def render_report(result,validation):
     for key in ('research_findings','discrepancies','data_limitations','recommendations'):
         lines.append('\n## '+key.replace('_',' ').title())
         for row in result[key]: lines.append('- '+(row['observation'] if isinstance(row,dict) else row))
+    for section,text in result.get('portfolio_analysis',{}).items():
+        if text: lines.extend(['\n## Analysis: '+section.replace('_',' ').title(),text])
+    for finding in result.get('analysis_findings',[]):
+        lines.append('- '+finding['observation']+' (evidence: '+', '.join(finding.get('evidence_ids',[]))+')')
     lines.append('\nNo live external research was performed. Supplied Yahoo and cached research are context only.')
     return '\n\n'.join(lines)

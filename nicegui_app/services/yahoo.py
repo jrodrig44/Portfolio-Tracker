@@ -1,8 +1,10 @@
+"""Demand-driven Yahoo adapters; cache receipt metadata adds no network work."""
 from __future__ import annotations
 
 import logging
 import time
 from typing import Any
+from datetime import datetime, timezone, timedelta
 import pandas as pd
 import yfinance as yf
 from yfinance.exceptions import YFDataException
@@ -120,7 +122,7 @@ def yahoo_intelligence_package(metrics:pd.DataFrame)->dict[str,Any]:
     This is distinct from current market prices and from Supplemental AI
     Research. Callers must not invoke it merely because a page rendered.
     """
-    intelligence=[]; dividend_metadata=[]; historical=[]; fund_weights={}; monthly={month:0.0 for month in ("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec")}
+    intelligence=[]; dividend_metadata=[]; historical=[]; fund_weights={}; fund_weight_metadata={}; analysis_provenance={}; monthly={month:0.0 for month in ("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec")}
     from portfolio_derived import active_holdings_frame
     for row in active_holdings_frame(metrics).to_dict(orient="records"):
         ticker=str(row.get("ticker","")).upper(); proxy=yf.Ticker(ticker)
@@ -133,9 +135,17 @@ def yahoo_intelligence_package(metrics:pd.DataFrame)->dict[str,Any]:
                 if dividend_yield<=1:dividend_yield*=100.0
                 if dividend_yield>50:dividend_yield=0.0
             except (TypeError,ValueError):dividend_yield=0.0
-            return {"ticker":ticker,"asset_type":source.get("asset_type"),"sector":info.get("sector") or source.get("sector"),"market_cap":info.get("marketCap"),"trailing_pe":info.get("trailingPE"),"analyst_target":info.get("targetMeanPrice"),"dividend_yield_pct":dividend_yield,"dividend_rate":info.get("dividendRate"),"trailing_annual_dividend_rate":info.get("trailingAnnualDividendRate"),"payout_ratio":info.get("payoutRatio"),"ex_dividend_date":info.get("exDividendDate"),"five_year_avg_dividend_yield_pct":info.get("fiveYearAvgDividendYield")}
+            return {"ticker":ticker,"asset_type":source.get("asset_type"),"sector":info.get("sector") or source.get("sector"),"quote_type":info.get('quoteType'),"fund_category":info.get('category'),"market_cap":info.get("marketCap"),"trailing_pe":info.get("trailingPE"),"analyst_target":info.get("targetMeanPrice"),"dividend_yield_pct":dividend_yield,"dividend_rate":info.get("dividendRate"),"trailing_annual_dividend_rate":info.get("trailingAnnualDividendRate"),"payout_ratio":info.get("payoutRatio"),"ex_dividend_date":info.get("exDividendDate"),"five_year_avg_dividend_yield_pct":info.get("fiveYearAvgDividendYield")}
         intelligence_record=_cached((ticker,"investment_intelligence"),load_intelligence,INVESTMENT_INTELLIGENCE_CACHE_TTL_SECONDS)
-        intelligence.append(intelligence_record)
+        # Copy cached facts before adding receipt provenance. Fund category and
+        # quote type support economic (not legal) exposure review of bond ETFs.
+        intelligence_record=dict(intelligence_record)
+        cached_info=_cache.get((ticker,'investment_intelligence'),(time.monotonic(),None))[0]
+        analysis_provenance[ticker]=dict(source='Yahoo Finance',quote_type=intelligence_record.get('quote_type'),
+            fund_category=intelligence_record.get('fund_category'),
+            retrieved_at=(datetime.now(timezone.utc)-timedelta(seconds=max(0,time.monotonic()-cached_info))).isoformat())
+        # Preserve the excluded Yahoo table's exact existing visible columns.
+        intelligence.append({k:v for k,v in intelligence_record.items() if k not in ('quote_type','fund_category','retrieved_at')})
         dividend_metadata.append({"ticker":ticker,"source":"Yahoo Finance","data_type":"current_dividend_data","method":"Cached Ticker.info values used by the explicitly loaded Yahoo intelligence package","dividend_yield_pct":intelligence_record.get("dividend_yield_pct"),"dividend_rate":intelligence_record.get("dividend_rate"),"trailing_annual_dividend_rate":intelligence_record.get("trailing_annual_dividend_rate"),"payout_ratio":intelligence_record.get("payout_ratio"),"ex_dividend_date":intelligence_record.get("ex_dividend_date"),"five_year_avg_dividend_yield_pct":intelligence_record.get("five_year_avg_dividend_yield_pct")})
         context_history=_cached((ticker,"historical_context_history"),lambda p=proxy: p.history(period="2y"),HISTORICAL_CONTEXT_CACHE_TTL_SECONDS)
         if isinstance(context_history,pd.DataFrame) and not context_history.empty:
@@ -150,6 +160,12 @@ def yahoo_intelligence_package(metrics:pd.DataFrame)->dict[str,Any]:
         def load_fund_weights(p=proxy, source=row):
             return _load_fund_sector_weights(ticker, p, source.get("asset_type"))
         weights=_cached((ticker,"fund_sector_weights"),load_fund_weights,FUND_SECTOR_WEIGHTS_CACHE_TTL_SECONDS)
-        if weights:fund_weights[ticker]=weights
+        if weights:
+            fund_weights[ticker]=weights
+            # Expose cache receipt time, not a fabricated issuer publication
+            # date. Cache lifetime and request scheduling are unchanged.
+            cached_at=_cache.get((ticker,'fund_sector_weights'),(time.monotonic(),None))[0]
+            receipt=datetime.now(timezone.utc)-timedelta(seconds=max(0,time.monotonic()-cached_at))
+            fund_weight_metadata[ticker]=dict(source='Yahoo Finance',retrieved_at=receipt.isoformat(),weight_unit='fraction')
     resolved=resolve_fund_lookthrough(metrics,fund_weights)
-    return {"investment_intelligence":intelligence,"dividend_metadata":dividend_metadata,"lookthrough":resolved["records"],"unresolved_lookthrough":resolved["unresolved_records"],"fund_lookthrough":resolved,"fund_weights":fund_weights,"seasonality":{"monthly_income":monthly,"chart_available":any(monthly.values()),"message":"Estimated distribution of current annual portfolio income based on available historical dividend timing."},"historical_context":historical}
+    return {"investment_intelligence":intelligence,"dividend_metadata":dividend_metadata,"lookthrough":resolved["records"],"unresolved_lookthrough":resolved["unresolved_records"],"fund_lookthrough":resolved,"fund_weights":fund_weights,"fund_weight_metadata":fund_weight_metadata,"analysis_provenance":analysis_provenance,"seasonality":{"monthly_income":monthly,"chart_available":any(monthly.values()),"message":"Estimated distribution of current annual portfolio income based on available historical dividend timing."},"historical_context":historical}

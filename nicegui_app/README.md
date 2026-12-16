@@ -159,7 +159,7 @@ Use the global **Run AI Analysis** beside **Refresh Data** from any tab. The too
 
 Each manual run captures resolved data, validates it locally, reuses compact 1min.AI context, validates structured JSON and saves only a successful report. Prior reports remain available after failures and become outdated after material portfolio changes. Normal price movement is tracked separately. No live research or financial overrides occur in Phase 1.
 
-See the [Phase 1 architecture and operating notes](../docs/AI_PHASE1_ARCHITECTURE.md) for provider limitations, status meanings, formulas/tolerances, privacy, SQLite migration/recovery, credit protection and synthetic testing commands. Analysis, Insights and Health research presenters remain later-phase work.
+See the [Phase 1 architecture and operating notes](../docs/AI_PHASE1_ARCHITECTURE.md) for provider limitations, status meanings, formulas/tolerances, privacy, SQLite migration/recovery, credit protection and synthetic testing commands. Insights and Health research presenters remain later-phase work.
 ## Phase 1A corrective validation (v2.3.0 under development)
 
 HD history no longer disables portfolio validation. Current reconciled Merrill plus Equate shares establish beneficial exposure; custody holding details retain custody weights and basis. Unknown external basis limits complete gains independently of market value, income and concentration. Explicit annual zero dividends remain zero, including suspensions; missing inputs fall back to effective/distribution information.
@@ -167,3 +167,11 @@ HD history no longer disables portfolio validation. Current reconciled Merrill p
 The global Run AI Analysis button remains the only integrated trigger. The existing warning component updates immediately after success using snapshot fingerprints, including changes during a request. Failed requests retain the visible saved report. Freshness labels distinguish CURRENT, MARKET_MOVEMENT, OUTDATED and UNKNOWN. Saved complete-request diagnostics survive restart; tokens are estimates and unreported credits remain unavailable. Live research stays disabled.
 
 See [Phase 1A completion, limitations, commands and benchmark](../docs/AI_PHASE1A_COMPLETION.md).
+
+## Phase 2: inline Portfolio Analysis intelligence
+
+One successful toolbar run updates the five approved Analysis sections inline. Compact summary verification labels reflect current independent math, never AI agreement. Contextual findings, source receipt timestamps, missing evidence, and separate research comparisons appear beside existing tables and projections. Current values stay visible during market movement; outdated assessments remain reference material, with numerical research scenarios withheld. Failures retain the last successful assessment and baseline values. Saved results restore on restart; another session's saved revision is picked up by read-only refresh.
+
+Concentration/ESPP, Contribution Allocation and Yahoo context are excluded; their controls, visible columns and refresh behavior remain intact. No Insights or Health AI presenter is added. Cached Yahoo fund weights need valid units, receipt timestamps and totals; missing exposure remains unresolved. REIT, bond, option-income ETF and stock income limitations are assessed separately. A scenario uses Python's existing projection engine only with matching source-owned total-return evidence; current feeds supply no supported alternative long-term returns, so normal operation uses qualitative assumption review without inventing scenarios. Live web search remains disabled.
+
+See [Phase 2 architecture, capabilities, benchmarks and verification](../docs/AI_PHASE2_COMPLETION.md).

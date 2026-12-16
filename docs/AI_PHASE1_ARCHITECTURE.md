@@ -1,6 +1,6 @@
 # v2.3.0 Phase 1 architecture and review notes
 
-Status: **under development**. Phase 1 establishes a shared foundation. Research-driven changes to Analysis, Insights and Health are planned for later phases; their deterministic calculations and the three excluded Analysis sections remain unchanged.
+Status: **under development**. Phase 1 establishes the shared foundation. [Phase 2](AI_PHASE2_COMPLETION.md) now implements read-only AI presentation in the five approved Analysis sections. Insights and Health AI presentation remain later phases. Deterministic baseline calculations and the three excluded Analysis sections remain unchanged.
 
 ## Phase 1A corrections
 
@@ -90,6 +90,8 @@ For browser testing, `tests/manual_closed_positions.py --mock-integrated-ai` ena
 
 Missing credentials: configure the existing local environment. Invalid JSON: keep the prior report and retry only by deliberate click. Timeout/credits/authentication: inspect the concise error and provider account before another paid attempt. Stale report: review retained findings and use the global button when ready. Unknown freshness: legacy reports have no fingerprint. No automatic financial correction is performed.
 
-## Phase 2 recommendation
+## Phase 2 recommendation (historical)
+
+The approved Analysis presentation described here is now implemented; see the [Phase 2 report](AI_PHASE2_COMPLETION.md) for schema 1.1, source/evidence gates, exact scope, current tests and remaining research limitations. The original Phase 1/1A reports retain their historical verification results.
 
 Build read-only presenters for the approved Analysis subsections over the saved structured result and shared freshness state. Keep deterministic values authoritative and render evidence/limitations explicitly. Do not add tab triggers. Review retrieval pricing, selected-model support and source verification before enabling search. Insights and full Health integration remain separate later phases.

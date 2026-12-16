@@ -151,7 +151,7 @@ def main() -> None:
         raise RuntimeError('AI generation is disabled in TEST MODE; no credits can be consumed')
     application.run_ai_analysis=no_ai
     application.execute_manual_analysis=no_ai
-    ai_requests={'count':0,'fail_next':False}
+    ai_requests={'count':0,'fail_next':False,'invalid_next':False}
     if args.mock_integrated_ai:
         from nicegui_app.services.integrated_ai import execute_manual_analysis
         from portfolio_ai_response import response_template
@@ -165,9 +165,24 @@ def main() -> None:
                 if ai_requests['fail_next']:
                     ai_requests['fail_next']=False
                     raise RuntimeError('Synthetic failed provider response; no live request')
+                if ai_requests['invalid_next']:
+                    ai_requests['invalid_next']=False
+                    return SimpleNamespace(content='{}',model=model,response_diagnostic={})
                 suffix=prompt.split('Return ONLY JSON matching this template.')[1]
                 response=json.JSONDecoder().raw_decode(suffix[suffix.index('{'):])[0]
                 response['comprehensive_assessment']='Synthetic integrated assessment; no live provider request.'
+                # Populate each approved section in the same consolidated mock
+                # response. An unsupported dollar claim stays commentary only.
+                for section,text in dict(summary='Synthetic summary review: current Python values remain authoritative.',
+                    allocation_economic_exposure='Synthetic allocation review: fund overlap needs underlying evidence.',
+                    direct_sector='Synthetic sector review: JEPI and SCHD underlying weights are unavailable.',
+                    income_quality='Synthetic income review: option distributions vary; payout coverage is incomplete.',
+                    projections_milestones='Synthetic projection review: baseline contributions and total return remain unchanged.').items():
+                    response['portfolio_analysis'][section]=text
+                if 'analysis_findings' in response:
+                    response['analysis_findings']=[dict(finding_id='synthetic-summary',section='summary',metric='portfolio_value',
+                        observation='Unsupported AI estimate $99,999 is not an authoritative portfolio value.',severity='warning',
+                        evidence_ids=['portfolio:inputs'],limitations='Synthetic unsupported dollar claim; do not use for calculation.')]
                 return SimpleNamespace(content=json.dumps(response),model=model,response_diagnostic={})
             return SimpleNamespace(chat_with_ai=chat_with_ai)
         def fake_analysis(*args,**kwargs):
@@ -180,6 +195,12 @@ def main() -> None:
         def fail_next_ai():
             """Arm one mock failure for browser report-preservation coverage."""
             ai_requests['fail_next']=True
+            return {'armed':True}
+
+        @app.post('/test-mode/ai-invalid-next')
+        def invalid_next_ai():
+            """Arm malformed structured JSON for Phase 2 recovery coverage."""
+            ai_requests['invalid_next']=True
             return {'armed':True}
 
     @app.get('/test-mode/ai-status.json')

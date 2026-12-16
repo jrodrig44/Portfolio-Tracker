@@ -43,7 +43,7 @@ def fingerprint_data(value):
     """Normalize equivalent numbers and omit regeneration-only cache timestamps."""
     if isinstance(value,dict):
         return {key:fingerprint_data(item) for key,item in value.items()
-                if key not in {'generated_at','fetched_at','updated_at','snapshot_timestamp','last_attempt_at'}}
+                if key not in {'generated_at','fetched_at','updated_at','retrieved_at','snapshot_timestamp','last_attempt_at'}}
     if isinstance(value,list): return [fingerprint_data(item) for item in value]
     if type(value) in (int,float): return format(Decimal(str(value)).normalize(),'f')
     return value

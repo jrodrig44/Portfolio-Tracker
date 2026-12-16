@@ -1,3 +1,4 @@
+"""Shared exports and read-only cached enrichment, including Analysis provenance."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -34,6 +35,10 @@ def yahoo_export_enrichment(
         "historical_security_context": [dict(row) for row in yahoo_package.get("historical_context", []) if isinstance(row, dict)],
         "dividend_seasonality": dict(yahoo_package.get("seasonality") or {}),
         "yahoo_metadata": [dict(row) for row in yahoo_package.get("dividend_metadata", []) if isinstance(row, dict)],
+        # Receipt provenance accompanies already-cached fund weights; this does
+        # not fetch enrichment or change excluded Yahoo-section controls.
+        "fund_weight_metadata": dict(yahoo_package.get('fund_weight_metadata') or {}),
+        "analysis_provenance": dict(yahoo_package.get('analysis_provenance') or {}),
         "investor_profile": {},
         "recommendation_constraints": {},
         "notes": [],

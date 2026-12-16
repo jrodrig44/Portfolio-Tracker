@@ -6,6 +6,11 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- Phase 2: integrated independent verification and saved AI interpretation into the five approved Portfolio Analysis sections; preserved baseline calculations and excluded Concentration/ESPP, Contribution Allocation and Yahoo context interfaces.
+- Added a typed read-only Analysis presentation service, captured evidence references, validated fund weight provenance and separate classification/look-through comparisons. Income evidence uses security-appropriate limitations; unsupported return assumptions cannot produce numerical scenarios.
+- Extended the locally validated response to schema 1.1 while retaining legacy 1.0 records. Successful global manual runs refresh approved inline views; failures preserve prior findings, and saved revisions propagate without paid requests. Insights and Health AI presentation remain excluded.
+- Added Phase 2 production-payload, projection/evidence, browser and offline request-size regressions. Search remains disabled, provider/model/account research capabilities remain explicitly limited, and version stays 2.3.0 under development.
+
 - Phase 1A: replaced blanket HD historical validation exclusions with independent current reconciliation and metric-specific known/complete-basis checks; retained custody detail, beneficial exposure and Snowball exclusions.
 - Preserved explicit zero dividends over stale positive estimates in validation and NiceGUI preparation; added source category-sum checks and Health identifier compatibility.
 - Updated rendered freshness warnings immediately after manual success using shared fingerprints, restored visible saved reports after rerender, and included research, look-through and transaction evidence in material change detection.

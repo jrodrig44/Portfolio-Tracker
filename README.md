@@ -2,13 +2,15 @@
 
 Dividend Portfolio Tracker is a self-contained local NiceGUI application for managing, analyzing, and exporting a dividend-focused investment portfolio. NiceGUI is the production interface; the retained Streamlit application is a temporary rollback option.
 
-## v2.3.0 Phase 1 — under development
+## v2.3.0 — under development
 
 The global **Run AI Analysis** button sits beside **Refresh Data** and runs one consolidated assessment only on a deliberate click. Refreshing data, changing holdings, navigating tabs and restarting do not request integrated AI. Existing Supplemental Research retains its separate configuration.
 
 Phase 1 adds an immutable financial snapshot, independent local Decimal validation, strict structured response validation, saved result history and portfolio freshness checks. Yahoo and deterministic Python calculations retain ownership of financial data. Live research is disabled; cached Yahoo/research context is distinguished from verified retrieval. Failed attempts preserve the last successful report and never retry automatically.
 
-See [architecture, provider verification, formulas, tolerances, statuses, storage, troubleshooting and testing](docs/AI_PHASE1_ARCHITECTURE.md). Integration of structured observations into Analysis, Insights and Health is planned for later phases.
+See [architecture, provider verification, formulas, tolerances, statuses, storage, troubleshooting and testing](docs/AI_PHASE1_ARCHITECTURE.md). Insights and Health AI presentation remain future phases.
+
+Phase 2 integrates saved AI findings inside the existing Analysis summary, allocation/economic exposure, direct sector, income quality and projections/milestones sections. Independent Python verification labels accompany the original summary figures; supported cached evidence can supply separate classification and look-through comparisons. Baseline figures, assumptions and Snowball remain authoritative. No new AI button or automatic request is added. The Concentration/ESPP, Contribution Allocation and Yahoo context sections retain their existing interfaces and calculations. See the [Phase 2 completion report](docs/AI_PHASE2_COMPLETION.md) for evidence gates, provider limitations, offline benchmarks and testing.
 
 Phase 1A validates current HD beneficial exposure using current Merrill/Equate reconciliation, independently for each metric. Unknown Equate basis limits complete gains, while value, income, concentration and known-basis gains remain testable. Explicit zero dividends take precedence over positive estimates. Successful manual analysis updates the visible freshness warning immediately; failures preserve the saved report. Compact validation evidence reduces transmitted context while the full report stays local. Diagnostics measure the complete request and label token estimates separately from unavailable provider credits. See the [Phase 1A completion report and offline benchmark](docs/AI_PHASE1A_COMPLETION.md).
 

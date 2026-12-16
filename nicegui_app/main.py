@@ -1,3 +1,4 @@
+"""NiceGUI interface; authoritative calculations and AI presentation stay separate."""
 from __future__ import annotations
 
 import asyncio
@@ -44,6 +45,8 @@ from portfolio_snapshot import freshness
 from nicegui_app.services.ai_snapshot import AIAnalysisSnapshotService, friendly_utc_timestamp, resolve_analysis_download, save_successful_analysis_snapshot
 from nicegui_app.services.appearance import APPEARANCE_OPTIONS, APPEARANCE_STORAGE_KEY, restore_appearance
 from nicegui_app.services.analysis import analysis_package
+from nicegui_app.services.analysis_intelligence import build_analysis_intelligence
+from nicegui_app.analysis_intelligence_ui import render_metric_verification, render_section_intelligence
 from nicegui_app.services.configuration import DB_REFRESH_INTERVAL_SECONDS
 from nicegui_app.services.exports import YahooExportEnrichmentState,export_package
 from nicegui_app.services.formatting import CONFIRM_DIALOG_CARD, DIALOG_CARD, EMPTY_STATE, FULL_WIDTH_CONTROL, HEADER_FOREGROUND, HEADER_ICON_CONTROL, HEADER_PRIMARY_TAB, RESPONSIVE_ACTIONS, RESPONSIVE_CARD_GRID, RICH_OUTPUT_CSS, SAFE_RICH_OUTPUT, SCROLL_TABLE, SNAPSHOT_RICH_OUTPUT, SNAPSHOT_VIEWER_BODY, SNAPSHOT_VIEWER_CARD, SYSTEM_CARD, SYSTEM_CARD_GRID, SYSTEM_LABEL, SYSTEM_PATH_VALUE, SYSTEM_VALUE, TICKER_CHART_BODY, TICKER_CHART_CARD, dividend_seasonality_chart_options, format_count, format_currency, format_field_value, format_percentage, format_score, format_status, format_table_records, human_label
@@ -342,12 +345,15 @@ def build_hd_transaction_display_records(transactions: list[dict[str, Any]]) -> 
     return records
 
 
-def metric_cards(items: list[tuple[str, str]]) -> None:
+def metric_cards(items: list[tuple[str, str]], verification=None) -> None:
+    """Render existing card values, with optional independent Analysis badges."""
     with ui.element("div").classes(RESPONSIVE_CARD_GRID):
         for label, value in items:
             with ui.card().classes("w-full min-w-0"):
                 ui.label(label).classes("text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400")
                 ui.label(value).classes("text-xl sm:text-2xl font-semibold break-words")
+                if verification and label in verification:
+                    render_metric_verification(verification[label])
 
 
 def detail_cards(items: list[tuple[str, Any]]) -> None:
@@ -517,6 +523,9 @@ async def index() -> None:
     yahoo_export_state = YahooExportEnrichmentState()
     loaded = {name: False for name in NAVIGATION_AREAS}
     ai_context_stale = {"value": False}
+    # Only approved child containers refresh after AI completion. Excluded
+    # section controls, expansion state and Yahoo content are never rebuilt.
+    analysis_ai = dict(dirty=True,containers={},summary=None,package=None,hd_context=None,revision=None)
 
     def open_shared_sale_dialog(initial_identity: str | None = None) -> None:
         """Open the one sale dialog used by Holdings and Transactions.
@@ -1703,9 +1712,50 @@ async def index() -> None:
                 records_table(package["jobs"])
         loaded["Supplemental Research"] = True
 
+    def saved_analysis_revision():
+        """Read the saved success identity without generating or migrating data."""
+        saved=snapshot_service.load()
+        return (saved.metadata or {}).get('snapshot_id',saved.completed_at_utc) if saved else None
+
+    async def refresh_analysis_intelligence() -> None:
+        """Refresh approved child views only; never rebuild excluded controls."""
+        if analysis_ai['summary'] is None or metrics is None: return
+        try:
+            saved=snapshot_service.load()
+            metadata=saved.metadata if saved else None
+            research=research_service.successful_export_rows([str(r.get('ticker','')) for r in holdings])
+            weights,external=yahoo_export_state.export_inputs(metrics,research)
+            captured=await run.io_bound(prepare_snapshot,holdings,metrics,
+                saved.analysis_type if saved else 'Comprehensive Portfolio Review',saved.model if saved else 'not-requested','',
+                history=history,portfolio_db_path=coordinator.portfolio_path,fund_weights=weights,external_context=external,
+                hd_historical_context=analysis_ai['hd_context'],analysis_configuration=(metadata or {}).get('analysis_configuration'))
+            model=await run.io_bound(build_analysis_intelligence,captured,metadata,metrics,analysis_ai['hd_context'])
+            summary_area=analysis_ai['summary'];summary_area.clear()
+            totals=analysis_ai['package']['totals']
+            with summary_area:
+                metric_cards([('Valuation',currency(totals['total_portfolio_value'])),('Cost basis',currency(totals['total_cost_basis'])),
+                    ('Unrealized gain/loss (known basis)',currency(totals['total_unrealized_gain'])),('Annual income',currency(totals['total_estimated_annual_income'])),
+                    ('Weighted yield',percent(totals['weighted_portfolio_yield'])),('Largest holding',str(totals['largest_holding']))],
+                    {metric.label:metric for metric in model.metrics})
+            for section,container in analysis_ai['containers'].items():
+                container.clear()
+                with container: render_section_intelligence(model,section,records_table)
+            analysis_ai['dirty']=False
+            analysis_ai['revision']=(metadata or {}).get('snapshot_id',saved.completed_at_utc) if saved else None
+        except Exception as exc:
+            # Analysis remains usable if optional saved evidence is unavailable.
+            log_event(logging.getLogger('portfolio_tracker'),'analysis_presentation_unavailable','Analysis presentation unavailable',error_type=type(exc).__name__)
+            for container in analysis_ai['containers'].values():
+                container.clear()
+                with container: ui.label('AI presentation unavailable; existing financial calculations remain available.').classes('text-sm text-gray-500')
+
     async def render_analysis() -> None:
+        """Render baseline sections; only approved children receive AI context."""
         if loaded["Portfolio Analysis"]:
+            analysis_ai['dirty']=analysis_ai['dirty'] or analysis_ai['revision']!=saved_analysis_revision()
+            if analysis_ai['dirty']: await refresh_analysis_intelligence()
             return
+        analysis_ai['containers']={}
         area = areas["Portfolio Analysis"]
         with area:
             ui.spinner(size="lg")
@@ -1719,14 +1769,20 @@ async def index() -> None:
             )
             area.clear()
             totals, summary = package["totals"], package["summary"]
+            analysis_ai.update(package=package,hd_context=hd_context)
             with area:
                 ui.label("Portfolio Analysis").classes("text-2xl font-semibold")
-                metric_cards([("Valuation", currency(totals["total_portfolio_value"])), ("Cost basis", currency(totals["total_cost_basis"])), ("Unrealized gain/loss (known basis)", currency(totals["total_unrealized_gain"])), ("Annual income", currency(totals["total_estimated_annual_income"])), ("Weighted yield", percent(totals["weighted_portfolio_yield"])), ("Largest holding", str(totals["largest_holding"]))])
+                analysis_ai['summary']=ui.column().classes('w-full')
+                with analysis_ai['summary']:
+                    metric_cards([("Valuation", currency(totals["total_portfolio_value"])), ("Cost basis", currency(totals["total_cost_basis"])), ("Unrealized gain/loss (known basis)", currency(totals["total_unrealized_gain"])), ("Annual income", currency(totals["total_estimated_annual_income"])), ("Weighted yield", percent(totals["weighted_portfolio_yield"])), ("Largest holding", str(totals["largest_holding"]))])
+                analysis_ai['containers']['summary']=ui.column().classes('w-full')
                 with ui.expansion("Allocation and economic exposure", value=True).classes("w-full"):
                     records_table(package["asset_allocation"], "Asset allocation")
                     records_table(totals["economic_exposure_allocation"], "Economic exposure")
+                    analysis_ai['containers']['allocation_economic_exposure']=ui.column().classes('w-full')
                 with ui.expansion("Direct sector exposure").classes("w-full"):
                     records_table(package["direct_sector"])
+                    analysis_ai['containers']['direct_sector']=ui.column().classes('w-full')
                 with ui.expansion("Concentration and ESPP context").classes("w-full"):
                     concentration = package.get("concentration", {})
                     employers = concentration.get("employer_stock", []) if isinstance(concentration, dict) else []
@@ -1767,6 +1823,7 @@ async def index() -> None:
                 with ui.expansion("Income allocation and quality").classes("w-full"):
                     records_table(totals["income_allocation_by_asset_type"], "Income by asset type")
                     records_table(package["income_quality"], "Income quality")
+                    analysis_ai['containers']['income_quality']=ui.column().classes('w-full')
                 with ui.expansion("Projections and milestones").classes("w-full"):
                     snapshot = package["snapshot"]
                     metric_cards([("Projected 10-year value", currency(snapshot["projected_10y_value"])), ("Projected 20-year value", currency(snapshot["projected_20y_value"])), ("Active contributors", format_count(summary.get("active_contributors", 0)))])
@@ -1796,6 +1853,7 @@ async def index() -> None:
                         ("Amount Still Needed", currency(next_milestone["amount_still_needed"])),
                         ("Estimated Months Away", "N/A" if next_milestone["estimated_months_away"] is None else format_count(next_milestone["estimated_months_away"])),
                     ])
+                    analysis_ai['containers']['projections_milestones']=ui.column().classes('w-full')
                 with ui.expansion("Yahoo intelligence and supplemental historical context").classes("w-full"):
                     ui.label("Network-heavy Yahoo intelligence is demand-driven. No research refresh controls are exposed.")
                     yahoo_area = ui.column().classes("w-full")
@@ -1826,6 +1884,7 @@ async def index() -> None:
                         finally:
                             yahoo_button.enable()
                     yahoo_button = ui.button("Load Yahoo intelligence", on_click=load_yahoo_intelligence).classes("w-full sm:w-auto min-h-11")
+            await refresh_analysis_intelligence()
         except Exception as exc:
             area.clear()
             with area:
@@ -1898,6 +1957,7 @@ async def index() -> None:
                         f"Portfolio context: {int(stats.get('before_chars', 0)):,} → {int(stats.get('after_chars', 0)):,} chars; "
                         f"validation: {int(stats.get('validation_before_chars', 0)):,} → {int(stats.get('validation_after_chars', 0)):,} chars; "
                         f"response template: {int(stats.get('response_template_chars', 0)):,} chars. "
+                        f"Analysis contract: {int(stats.get('analysis_contract_chars', 0)):,} chars; source manifest: {int(stats.get('analysis_evidence_chars', 0)):,} chars. "
                         f"Estimated output tokens: {stats.get('estimated_output_tokens', 'unavailable')}; "
                         f"duration: {stats.get('request_duration_seconds', 'unavailable')} seconds; "
                         f"model: {stats.get('selected_model', 'unavailable')}; provider credits: unavailable.")
@@ -2038,6 +2098,9 @@ async def index() -> None:
                         stale_warning.set_visibility(ai_context_stale["value"])
                         output.set_content(state.result_markdown)
                         render_snapshot()
+                        analysis_ai['dirty']=True
+                        if ui_state.selected_navigation=='Portfolio Analysis':
+                            await refresh_analysis_intelligence()
                         status.set_text(f"Completed with {state.result_model} at {state.generated_at}.")
                         ui.notify(f"Analysis completed with {state.result_model}", type="positive")
                 except ShutdownInProgress:
@@ -2352,6 +2415,12 @@ async def index() -> None:
         )
         if result is None or not client_is_alive(page_client, lifecycle):
             return
+        # Another browser session may complete a manual analysis without any
+        # holdings change. The existing read-only timer propagates its saved
+        # revision, refreshing only approved visible child containers.
+        if loaded['Portfolio Analysis'] and analysis_ai['revision']!=saved_analysis_revision():
+            analysis_ai['dirty']=True
+            if ui_state.selected_navigation=='Portfolio Analysis': await refresh_analysis_intelligence()
         if not result.portfolio_changed and not result.history_changed and not result.metrics_changed:
             return
         if result.portfolio_changed:
