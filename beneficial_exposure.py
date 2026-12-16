@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 import pandas as pd
-from portfolio_derived import active_holdings_frame
+from portfolio_derived import active_holdings_frame, reliable_per_share_dividend
 
 
 def _decimal(value: Any) -> Decimal | None:
@@ -62,13 +62,15 @@ def beneficial_metrics_frame(metrics: pd.DataFrame, hd_context: dict[str, Any] |
     if not mask.any():
         return active_holdings_frame(frame)
     index = frame.index[mask][0]
-    old_shares = float(frame.at[index, "shares"] or 0)
     new_shares = float(exposure["combined_beneficial_shares"])
     frame.at[index, "shares"] = new_shares
     frame.at[index, "market_value"] = float(exposure["combined_hd_market_value"])
     frame.at[index, "current_value"] = float(exposure["combined_hd_market_value"])
-    if "annual_income" in frame and old_shares > 0:
-        frame.at[index, "annual_income"] = float(frame.at[index, "annual_income"] or 0) * new_shares / old_shares
+    if "annual_income" in frame:
+        # Zero Merrill custody can coexist with Equate ownership. Resolve the
+        # per-share dividend rather than scaling a zero custody income amount.
+        dividend = reliable_per_share_dividend(frame.loc[index].to_dict())
+        frame.at[index, "annual_income"] = new_shares * dividend if dividend is not None else None
     # Never imply a full combined unrealized result from Merrill-only basis.
     # Without complete Equate basis, retain the custody/known-basis unrealized value.
     external_basis = _decimal(((hd_context or {}).get("open_position") or {}).get("equate_cost_basis"))

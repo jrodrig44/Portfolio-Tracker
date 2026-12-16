@@ -10,6 +10,8 @@ Phase 1 adds an immutable financial snapshot, independent local Decimal validati
 
 See [architecture, provider verification, formulas, tolerances, statuses, storage, troubleshooting and testing](docs/AI_PHASE1_ARCHITECTURE.md). Integration of structured observations into Analysis, Insights and Health is planned for later phases.
 
+Phase 1A validates current HD beneficial exposure using current Merrill/Equate reconciliation, independently for each metric. Unknown Equate basis limits complete gains, while value, income, concentration and known-basis gains remain testable. Explicit zero dividends take precedence over positive estimates. Successful manual analysis updates the visible freshness warning immediately; failures preserve the saved report. Compact validation evidence reduces transmitted context while the full report stays local. Diagnostics measure the complete request and label token estimates separately from unavailable provider credits. See the [Phase 1A completion report and offline benchmark](docs/AI_PHASE1A_COMPLETION.md).
+
 ## Core Features
 
 - Spreadsheet-style holdings management backed by local SQLite storage.

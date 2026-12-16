@@ -6,6 +6,11 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- Phase 1A: replaced blanket HD historical validation exclusions with independent current reconciliation and metric-specific known/complete-basis checks; retained custody detail, beneficial exposure and Snowball exclusions.
+- Preserved explicit zero dividends over stale positive estimates in validation and NiceGUI preparation; added source category-sum checks and Health identifier compatibility.
+- Updated rendered freshness warnings immediately after manual success using shared fingerprints, restored visible saved reports after rerender, and included research, look-through and transaction evidence in material change detection.
+- Compacted AI validation evidence with complete failure preservation, grouped limitations and full local reports; measured complete final prompts, estimated tokens, output size, model and duration. Added synthetic production-payload/browser tests and offline before/after benchmarks in docs/AI_PHASE1A_COMPLETION.md.
+
 - Expanded recursive `/data/` privacy exclusions for private SQLite databases, migration backups and auxiliary files; preserved local databases and sanitized export fixtures, and documented the previously committed database history without rewriting it.
 - Phase 1: moved Run AI Analysis into the global responsive toolbar beside Refresh Data; retained AI settings and saved-report controls.
 - Added manual-only shared execution admission, captured financial snapshots, stable/material fingerprints, independent Decimal validation and structured response safeguards over the existing compact 1min.AI path.

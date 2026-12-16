@@ -99,6 +99,9 @@ dist/
 # Local synthetic browser artifacts; evidence summaries remain reviewable.
 /validation/phase230-browser/
 /validation/phase230-sales/
+/validation/phase1a-browser/
+/validation/phase1a-workflow/
+/tmp/phase1a-tools/
 
 # Private financial databases and migration backups
 /data/**/*.db

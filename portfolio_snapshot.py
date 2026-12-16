@@ -49,6 +49,21 @@ def fingerprint_data(value):
     return value
 
 
+def material_research_context(value):
+    """Exclude price-derived cached fields while preserving rates and research.
+
+    Yahoo yield, market cap, PE and historical price returns can move with the
+    quote alone. Ratings, analyst targets, dividend rates and fund weights stay
+    material. This filter applies only to research context, never transactions.
+    """
+    market_fields={'current_price','market_price','market_cap','trailing_pe',
+                   'dividend_yield_pct','start_price','end_price','return_pct'}
+    if isinstance(value,dict):
+        return {k:material_research_context(v) for k,v in value.items() if k not in market_fields}
+    if isinstance(value,list): return [material_research_context(v) for v in value]
+    return value
+
+
 def capture_snapshot(holdings, payload, configuration):
     """Capture already-resolved data; do not call Yahoo or mutate portfolio data."""
     inputs = [{k:r.get(k) for k in INPUT_FIELDS if k in r} for r in holdings]
@@ -58,10 +73,14 @@ def capture_snapshot(holdings, payload, configuration):
               'assumptions':payload.get('export_assumptions',{}),
               'research':payload.get('supplemental_investment_intelligence',[]),
               'validation_context':payload.get('validation_context',{}),
+              'external_context':payload.get('external_context',{}),
+              'transaction_evidence':payload.get('transaction_evidence',[]),
               'transactions':payload.get('transaction_summary',{})}
     fingerprint = hashlib.sha256(canonical(fingerprint_data(stable)).encode()).hexdigest()
     material = json.loads(canonical(stable))
     for row in material['inputs']: row.pop('current_price',None)
+    for key in ('research','external_context'):
+        material[key]=material_research_context(material[key])
     material_fingerprint = hashlib.sha256(canonical(fingerprint_data(material)).encode()).hexdigest()
     return FinancialSnapshot(uuid.uuid4().hex, datetime.now(timezone.utc).isoformat(),
         fingerprint, material_fingerprint, canonical(payload), canonical(configuration), canonical(inputs))
@@ -69,7 +88,7 @@ def capture_snapshot(holdings, payload, configuration):
 
 def freshness(saved, current):
     """Separate structural changes from ordinary price movement, without requests."""
-    if not saved: return 'unknown'
+    if not saved or not saved.get('material_fingerprint') or not saved.get('fingerprint'): return 'unknown'
     if saved.get('material_fingerprint') != current.material_fingerprint: return 'outdated'
     if saved.get('fingerprint') != current.fingerprint: return 'market_movement'
     return 'current'

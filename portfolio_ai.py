@@ -368,14 +368,23 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         if snapshot is not None:
             from portfolio_ai_response import response_template
             request["model_prompt"] += "\nReturn ONLY JSON matching this template. No executable content or generated sources. No live research was performed. Preserve deterministic failures.\n" + json.dumps(response_template(snapshot.snapshot_id))
+            from portfolio_validation import compact_validation_report
             review_findings=[f for f in validation["findings"] if f["status"] != "PASS"]
-            review={"summary":validation["summary"],"findings":review_findings[:150],
+            previous_review={"summary":validation["summary"],"findings":review_findings[:150],
                 "omitted_findings":max(0,len(review_findings)-150)}
-            request["model_prompt"] += "\nLocal validation findings:\n" + json.dumps(review, allow_nan=False)
+            compact_review=json.dumps(compact_validation_report(validation),allow_nan=False,separators=(',',':'))
+            diagnostics['validation_before_chars']=len(json.dumps(previous_review,allow_nan=False))
+            diagnostics['validation_after_chars']=len(compact_review)
+            diagnostics['response_template_chars']=len(json.dumps(response_template(snapshot.snapshot_id)))
+            request["model_prompt"] += "\nLocal validation findings:\n" + compact_review
             diagnostics["request_chars"]=len(request["model_prompt"])
             diagnostics["estimated_request_tokens"]=math.ceil(diagnostics["request_chars"]/4)
             if diagnostics["request_chars"] > 120_000:
                 raise OneMinAIResponseError("Prepared context exceeds the local request budget; no request sent.")
+        # Measure the complete assembled provider prompt, including instructions,
+        # template and local evidence. Tokens are estimates, never credit claims.
+        diagnostics['request_chars']=len(request['model_prompt'])
+        diagnostics['estimated_request_tokens']=math.ceil(diagnostics['request_chars']/4)
         log_event(_LOGGER, "ai_context_prepared", "Compact AI context prepared", **diagnostics)
         timeout = _finite(os.environ.get("ONEMIN_AI_TIMEOUT_SECONDS"), ONEMIN_AI_TIMEOUT_SECONDS)
         if timeout <= 0: timeout = ONEMIN_AI_TIMEOUT_SECONDS

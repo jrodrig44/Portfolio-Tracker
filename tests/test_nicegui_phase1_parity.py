@@ -11,7 +11,9 @@ from nicegui_app.services import yahoo
 
 class NiceGuiPhase1ParityTests(unittest.TestCase):
     def test_runtime_market_maps_drive_streamlit_equivalent_metrics(self):
-        holdings=[{"ticker":"abc","shares":2,"amount_invested":80,"current_price":45,"annual_div_per_share":0,"effective_annual_div_per_share":0,"dividend_yield_pct":4,"asset_type":"Stock","sector":"Technology"}]
+        # Yield estimates fill missing dividends; explicit zero now represents
+        # an authoritative suspension and has separate Phase 1A coverage.
+        holdings=[{"ticker":"abc","shares":2,"amount_invested":80,"current_price":45,"annual_div_per_share":None,"effective_annual_div_per_share":None,"dividend_yield_pct":4,"asset_type":"Stock","sector":"Technology"}]
         metrics=metrics_frame(holdings,{"ABC":50.0},{"ABC":5.0})
         row=metrics.iloc[0]
         self.assertEqual(row["current_price"],50.0)

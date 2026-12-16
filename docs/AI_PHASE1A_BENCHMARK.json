@@ -1,0 +1,38 @@
+[
+  {
+    "scenario": "eleven",
+    "holdings": 11,
+    "failures": 0,
+    "validation_before": 29213,
+    "validation_after": 1769,
+    "request_before": 39205,
+    "request_after": 11761,
+    "estimated_tokens_before": 9802,
+    "estimated_tokens_after": 2941,
+    "reduction_pct": 70.0
+  },
+  {
+    "scenario": "failures",
+    "holdings": 11,
+    "failures": 12,
+    "validation_before": 34196,
+    "validation_after": 4072,
+    "request_before": 44188,
+    "request_after": 14064,
+    "estimated_tokens_before": 11047,
+    "estimated_tokens_after": 3516,
+    "reduction_pct": 68.17
+  },
+  {
+    "scenario": "large",
+    "holdings": 110,
+    "failures": 111,
+    "validation_before": 69064,
+    "validation_after": 24415,
+    "request_before": 82105,
+    "request_after": 37456,
+    "estimated_tokens_before": 20527,
+    "estimated_tokens_after": 9364,
+    "reduction_pct": 54.38
+  }
+]

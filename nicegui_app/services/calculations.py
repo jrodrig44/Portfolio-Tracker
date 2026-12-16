@@ -36,8 +36,12 @@ def metrics_frame(
         return frame
     numeric = ["shares", "current_price", "amount_invested", "annual_div_per_share", "effective_annual_div_per_share", "dividend_yield_pct", "regular_biweekly_contribution", "espp_biweekly_contribution", "special_contribution", "espp_acquired_shares", "espp_discount_pct"]
     for column in numeric:
-        source = frame[column] if column in frame else pd.Series(0.0, index=frame.index)
-        frame[column] = pd.to_numeric(source, errors="coerce").fillna(0.0)
+        # Dividend absence must survive coercion so effective/distribution data
+        # can fill a gap without replacing an explicit suspended-dividend zero.
+        dividend_input = column in ('annual_div_per_share','effective_annual_div_per_share')
+        source = frame[column] if column in frame else pd.Series(float('nan') if dividend_input else 0.0, index=frame.index)
+        converted = pd.to_numeric(source, errors="coerce")
+        frame[column] = converted if dividend_input else converted.fillna(0.0)
     frame["ticker"] = frame["ticker"].fillna("").astype(str).str.strip().str.upper()
     if price_map is not None:
         live_prices = frame["ticker"].map(price_map).map(_valid_positive)
@@ -82,7 +86,7 @@ def metrics_frame(
     yield_on_cost_values = []
     for row, derived in zip(frame.to_dict(orient="records"), derived_rows):
         dividend_per_share = reliable_per_share_dividend(row)
-        if dividend_per_share is None or dividend_per_share <= 0:
+        if dividend_per_share is None:
             estimated = float(row.get("current_price") or 0) * float(row.get("dividend_yield_pct") or 0) / 100.0
             dividend_per_share = estimated if estimated > 0 else None
         effective_values.append(dividend_per_share if dividend_per_share is not None else 0.0)
@@ -97,6 +101,8 @@ def metrics_frame(
         )
     frame["effective_annual_div_per_share"] = effective_values
     frame["annual_income"] = annual_income_values
+    # Monthly income is a current derived value, never a historical authority.
+    frame["monthly_income"] = frame["annual_income"] / 12.0
     frame["annualized_income"] = frame["annual_income"]
     frame["estimated_annual_distribution_per_share"] = frame["effective_annual_div_per_share"]
     total_value = float(frame["market_value"].sum())

@@ -1,5 +1,7 @@
 # v2.3.0 Phase 1 completion report
 
+**Follow-up:** [Phase 1A completion report](AI_PHASE1A_COMPLETION.md) records the corrective HD validation, zero-dividend precedence, reactive freshness and request compaction work. Its verified results and limitations supersede the corresponding original statements below; this document retains the historical Phase 1 baseline.
+
 Review baseline: `ab66e43`. Status: **under development**, with Phase 1 changes available for review. No commit or push was made. Production portfolio databases were not modified. The pre-existing untracked transaction-backup database was left untouched.
 
 1. **Existing architecture findings.** NiceGUI already used the shared compact context, 1min.AI transport, deterministic calculation/export packages, structured logger and singleton saved-report service. The old trigger and duplicate guard were local to the AI tab. See [architecture review](AI_PHASE1_ARCHITECTURE.md) for the inspected components and reuse decisions.

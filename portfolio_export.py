@@ -102,6 +102,8 @@ def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, 
     if payload["projections"]:
         payload["projections"]["projection_contribution_note"] = f"Projection calculations use the regular ${float(projection_biweekly):,.2f} biweekly contribution assumption at {float(projection_return_pct):g}% expected annual return and exclude ESPP contributions unless otherwise stated."
     payload["totals"]["unrealized_gain_basis_scope"] = totals.get("unrealized_gain_basis_scope", "custody_only_known_basis")
+    # Expose the monthly display input explicitly for independent validation.
+    payload["totals"]["monthly_income"] = payload["totals"]["annual_income"] / 12
     return _sanitize(payload)
 
 

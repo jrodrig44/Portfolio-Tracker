@@ -1852,6 +1852,7 @@ async def index() -> None:
             ui.label("AI Analysis").classes("text-2xl font-semibold")
             ui.label("No request is sent until Run AI Analysis in the toolbar is clicked. Uses existing compact context and the 1min.AI provider.").classes("text-gray-500 dark:text-gray-400")
             saved = snapshot_service.load()
+            current_freshness = 'unknown'
             if saved and saved.metadata and metrics is not None:
                 research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in holdings])
                 fw, external = yahoo_export_state.export_inputs(metrics, research_rows)
@@ -1859,9 +1860,11 @@ async def index() -> None:
                     ai_controls.get("instructions", ""), history=history, portfolio_db_path=coordinator.portfolio_path,
                     fund_weights=fw, external_context=external, hd_historical_context=load_hd_historical_integration_context(metrics),
                     analysis_configuration=saved.metadata.get("analysis_configuration"))
-                ai_context_stale["value"] = freshness(saved.metadata, current_snapshot) == "outdated"
-            if ai_context_stale["value"]:
-                ui.label(
+                current_freshness = freshness(saved.metadata, current_snapshot)
+                ai_context_stale["value"] = current_freshness == "outdated"
+            # Retain the rendered component so a successful manual run can
+            # immediately remove its warning without navigation or reload.
+            stale_warning = ui.label(
                     "Portfolio information has changed since the last AI analysis. "
                     "Run AI Analysis to update the assessment."
                 ).classes(
@@ -1869,6 +1872,8 @@ async def index() -> None:
                     "text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 "
                     "dark:text-amber-100"
                 )
+            stale_warning.set_visibility(ai_context_stale["value"])
+            freshness_label = ui.label(f"Analysis freshness: {current_freshness.upper()}").classes("text-sm text-gray-500")
             if not options["configured"]:
                 ui.label("1min.AI is not configured. ONEMIN_AI_API_KEY is missing from the local environment.").classes("text-amber-700 dark:text-amber-300")
             with ui.element("div").classes("w-full grid grid-cols-1 md:grid-cols-2 gap-3"):
@@ -1878,8 +1883,26 @@ async def index() -> None:
             with ui.card().classes("w-full min-w-0 min-h-32 overflow-hidden"):
                 ui.label("Latest analysis").classes("text-lg font-semibold")
                 output = ui.markdown("No analysis has been run yet. Choose settings and use Run AI Analysis in the toolbar when ready.").classes(SAFE_RICH_OUTPUT)
+                # Section invalidation must not replace the last successful
+                # visible report with a placeholder before a failed new request.
+                if saved:
+                    output.set_content(saved.result_markdown)
             status = ui.label("").classes("w-full text-sm text-gray-600 dark:text-gray-300 break-words")
             context_size = ui.label("").classes("w-full text-xs text-gray-500 dark:text-gray-400 break-words")
+            def show_request_diagnostics(stats):
+                """Display persisted complete-request estimates without private prompts."""
+                if stats:
+                    context_size.set_text(
+                        f"Complete AI request: {int(stats.get('request_chars', 0)):,} chars "
+                        f"(~{int(stats.get('estimated_request_tokens', 0)):,} estimated input tokens). "
+                        f"Portfolio context: {int(stats.get('before_chars', 0)):,} → {int(stats.get('after_chars', 0)):,} chars; "
+                        f"validation: {int(stats.get('validation_before_chars', 0)):,} → {int(stats.get('validation_after_chars', 0)):,} chars; "
+                        f"response template: {int(stats.get('response_template_chars', 0)):,} chars. "
+                        f"Estimated output tokens: {stats.get('estimated_output_tokens', 'unavailable')}; "
+                        f"duration: {stats.get('request_duration_seconds', 'unavailable')} seconds; "
+                        f"model: {stats.get('selected_model', 'unavailable')}; provider credits: unavailable.")
+            if saved and saved.metadata:
+                show_request_diagnostics(saved.metadata.get('context_diagnostics',{}))
             state = AIAnalysisState()
             request_active = {"value": False}
             snapshot_area = ui.column().classes("w-full min-w-0 gap-2")
@@ -1997,14 +2020,22 @@ async def index() -> None:
                         fund_weights=fund_weights, external_context=external_context)
 
                     stats = state.context_diagnostics
-                    if stats:
-                        context_size.set_text(f"AI context: {int(stats.get('after_chars', 0)):,} chars (~{int(stats.get('after_tokens', 0)):,} tokens), {float(stats.get('reduction_pct', 0)):.1f}% smaller after compaction.")
+                    show_request_diagnostics(stats)
                     if state.error_message:
                         status.set_text(state.error_message)
                         ui.notify(state.error_message, type="negative")
                     else:
                         ai_controls["instructions"] = instructions.value or ""
-                        ai_context_stale["value"] = holdings != captured_holdings
+                        current_research = research_service.successful_export_rows([str(r.get("ticker", "")) for r in holdings])
+                        current_fw, current_external = yahoo_export_state.export_inputs(metrics, current_research)
+                        current_snapshot = prepare_snapshot(holdings, metrics, analysis_type.value, model.value,
+                            instructions.value or "", history=history, portfolio_db_path=coordinator.portfolio_path,
+                            fund_weights=current_fw, external_context=current_external,
+                            analysis_configuration=state.integrated_result.get("analysis_configuration"))
+                        current_freshness = freshness(state.integrated_result, current_snapshot)
+                        ai_context_stale["value"] = current_freshness == "outdated"
+                        freshness_label.set_text(f"Analysis freshness: {current_freshness.upper()}")
+                        stale_warning.set_visibility(ai_context_stale["value"])
                         output.set_content(state.result_markdown)
                         render_snapshot()
                         status.set_text(f"Completed with {state.result_model} at {state.generated_at}.")

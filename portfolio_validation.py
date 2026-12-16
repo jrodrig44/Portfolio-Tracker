@@ -7,6 +7,31 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
 
+def compact_validation_report(report):
+    """Build AI evidence without changing the complete locally persisted report.
+
+    Every failure is retained with its values and units. Limitations group only
+    by section, metric and identical explanation; ticker coverage stays explicit.
+    The final request budget rejects oversize requests rather than hiding failures.
+    """
+    failures=[]; warnings=[]; groups={}
+    for finding in report.get('findings',[]):
+        status=finding['status']
+        if status in ('PASS','NOT_APPLICABLE'): continue
+        if status in ('FAIL','WARNING'):
+            compact={k:finding.get(k) for k in ('ticker','metric','application_value','independently_calculated_value','absolute_difference','explanation')}
+            (failures if status=='FAIL' else warnings).append(compact)
+        else:
+            key=(finding.get('section'),finding.get('metric'),finding.get('explanation'))
+            group=groups.setdefault(key,dict(section=key[0],metric=key[1],explanation=key[2],tickers=[],count=0))
+            group['count']+=1
+            if finding.get('ticker') and finding['ticker'] not in group['tickers']:
+                group['tickers'].append(finding['ticker'])
+    return dict(validation_summary=report.get('summary',{}),critical_discrepancies=failures,
+                actionable_warnings=warnings,grouped_evidence_limitations=list(groups.values()),
+                omitted_detail_count=0,full_report_available_locally=True)
+
+
 def number(value):
     """Parse finite numeric evidence, preserving missing values."""
     try:
@@ -58,8 +83,9 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
         ticker=row.get('ticker'); app=outputs.get(ticker,{})
         q,b,p=(number(row.get(k)) for k in ('shares','amount_invested','current_price'))
         dividend_values=[number(row.get(k)) for k in ('annual_div_per_share','effective_annual_div_per_share','estimated_annual_distribution_per_share')]
-        d=next((value for value in dividend_values if value is not None and value>0),
-               next((value for value in dividend_values if value is not None),None))
+        # Explicit annual zero is authoritative (including suspended dividends).
+        # Effective and estimated distributions only fill missing earlier inputs.
+        d=next((max(Decimal(0), value) for value in dividend_values if value is not None),None)
         v=q*p if p is not None else None; income=q*d if d is not None else None
         gain=v-b if v is not None and b is not None else None
         expected=dict(shares=q,market_value=v,cost_basis=b,average_cost=divide(b,q),unrealized_gain=gain,
@@ -78,34 +104,123 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
     def total(index):
         return sum((r[index] for r in rows),Decimal(0)) if all(r[index] is not None for r in rows) else None
     v,b,income,gain=(total(i) for i in (1,2,3,4))
-    external=bool(payload.get('hd_historical_context',{}).get('available')) and any(r[0]=='HD' for r in rows)
+    custody_rows=list(rows)
+    custody_value=v; custody_income=income
+    # Holdings detail is custody-only. Only current, consistent reconciliation
+    # can supplement beneficial exposure; historical purchases/DRIPs never do.
+    context=payload.get('validation_context',{})
+    hd=payload.get('hd_historical_context',{})
+    custody=context.get('hd_custody') or hd.get('reconciliation',{}).get('current_custody') or {}
+    equate=number(custody.get('equate_shares'))
+    merrill=number(custody.get('merrill_shares'))
+    combined=number(custody.get('combined_beneficial_shares'))
+    hd_source=next((r for r in inputs if r.get('ticker')=='HD'),None)
+    if hd_source is not None and hd.get('available'):
+        quantity=number(hd_source.get('shares'))
+        check('reconciliation','merrill_custody_shares',merrill,quantity,'HD',tolerances.shares,
+              explanation='Current reconciliation Merrill shares must match captured custody Holdings.')
+        valid=(equate is not None and equate>=0 and merrill is not None and quantity is not None and
+               abs(merrill-quantity)<=tolerances.shares and combined is not None and
+               abs(combined-merrill-equate)<=tolerances.shares and
+               custody.get('reconciliation_complete') is not False)
+        check('reconciliation','combined_beneficial_shares',combined,
+              merrill+equate if merrill is not None and equate is not None else None,'HD',tolerances.shares,
+              explanation='Current Merrill plus current Equate; historical sold and transferred shares excluded.')
+        if valid:
+            # Expected exposure comes from independent custody plus external
+            # quantities, allowing the documented share rounding tolerance.
+            combined=quantity+equate
+            price=number(hd_source.get('current_price'))
+            dividends=[number(hd_source.get(k)) for k in ('annual_div_per_share','effective_annual_div_per_share','estimated_annual_distribution_per_share')]
+            dividend=next((max(Decimal(0),d) for d in dividends if d is not None),None)
+            basis=number(hd_source.get('amount_invested'))
+            external_basis=number(context.get('equate_cost_basis',hd.get('open_position',{}).get('equate_cost_basis')))
+            full_basis=equate==0 or external_basis is not None
+            hd_value=combined*price if price is not None else None
+            hd_income=combined*dividend if dividend is not None else None
+            # Historical external basis cannot apply after Equate is empty.
+            applicable_external_basis=external_basis if equate>0 else Decimal(0)
+            known_basis=basis+(applicable_external_basis or Decimal(0)) if basis is not None else None
+            known_value=(combined if full_basis else merrill)*price if price is not None else None
+            hd_gain=known_value-known_basis if known_value is not None and known_basis is not None else None
+            rows=[r for r in rows if r[0]!='HD']+([('HD',hd_value,known_basis,hd_income,hd_gain)] if combined>0 else [])
+            non_hd_basis=[r[2] for r in rows if r[0]!='HD']
+            non_hd_gain=[r[4] for r in rows if r[0]!='HD']
+            complete_basis=known_basis+sum(non_hd_basis,Decimal(0)) if full_basis and known_basis is not None and all(x is not None for x in non_hd_basis) else None
+            complete_gain=hd_gain+sum(non_hd_gain,Decimal(0)) if full_basis and hd_gain is not None and all(x is not None for x in non_hd_gain) else None
+            check('reconciliation','complete_cost_basis',payload.get('totals',{}).get('cost_basis'),complete_basis,
+                  explanation='Verified combined basis.' if full_basis else 'Current Equate cost basis unavailable; known Merrill basis remains verifiable.')
+            check('reconciliation','complete_unrealized_gain',payload.get('totals',{}).get('unrealized_gain'),complete_gain,
+                  explanation='Combined gain requires basis for all current Equate shares.')
+            v,b,income,gain=(total(i) for i in (1,2,3,4))
+        else:
+            # Inconsistent exposure prevents combined value/income validation,
+            # but never disables independent custody holding arithmetic or basis.
+            v=income=gain=None
     totals=payload.get('totals',{})
     expected=dict(portfolio_value=v,securities_market_value=v,cost_basis=b,unrealized_gain=gain,
         annual_income=income,monthly_income=divide(income,Decimal(12)),
         weighted_yield_pct=income/v*100 if v and income is not None else None,holdings_count=len(active))
     for metric,value in expected.items():
-        check('totals',metric,totals.get(metric),None if external and metric!='holdings_count' else value,
+        check('totals',metric,totals.get(metric),value,
             tolerance=tolerances.percentage if metric.endswith('pct') else None,
-            explanation='HD combined exposure requires independent reconciliation evidence.' if external else 'Securities only; legacy cash excluded.')
+            explanation='Independent current beneficial shares and prices; custody/verified external basis only. Missing reconciliation affects value/income, not known basis. Legacy cash excluded.')
     top=max((r for r in rows if r[1] is not None and r[1]>0),key=lambda r:r[1],default=None)
     if not all(r[1] is not None and r[1]>0 for r in rows): top=None
     top_name=top[0] if top else 'N/A'
-    check('totals','largest_holding_match',1 if totals.get('largest_holding')==top_name else 0,None if external else 1,
+    check('totals','largest_holding_match',1 if totals.get('largest_holding')==top_name else 0,1 if v is not None else None,
           explanation=f'Independent largest holding: {top_name}.')
-    check('totals','largest_holding_weight_pct',totals.get('largest_holding_weight_pct'),top[1]/v*100 if top and v and not external else None,tolerance=tolerances.percentage)
-    for ticker,market,_,annual,_ in rows:
-        check('allocation','portfolio_weight_pct',(number(outputs.get(ticker,{}).get('portfolio_weight_pct'))*100 if payload.get('holding_weight_unit')=='fraction' and number(outputs.get(ticker,{}).get('portfolio_weight_pct')) is not None else outputs.get(ticker,{}).get('portfolio_weight_pct')),market/v*100 if market is not None and v and not external else None,ticker,tolerances.percentage)
+    check('totals','largest_holding_weight_pct',totals.get('largest_holding_weight_pct'),top[1]/v*100 if top and v else None,tolerance=tolerances.percentage)
+    for record in payload.get('concentration',{}).get('employer_stock',[]):
+        position=next((r for r in rows if r[0]==record.get('ticker')),None)
+        if position:
+            check('concentration','capital_concentration_pct',record.get('capital_concentration_pct'),position[1]/v*100 if position[1] is not None and v else None,position[0],tolerances.percentage)
+            check('concentration','income_concentration_pct',record.get('income_concentration_pct'),position[3]/income*100 if position[3] is not None and income else None,position[0],tolerances.percentage)
+    # Export holding weights describe custody, while aggregate analysis weights
+    # describe beneficial ownership. Each uses its own independent denominator.
+    for ticker,market,_,annual,_ in custody_rows:
+        check('allocation','portfolio_weight_pct',(number(outputs.get(ticker,{}).get('portfolio_weight_pct'))*100 if payload.get('holding_weight_unit')=='fraction' and number(outputs.get(ticker,{}).get('portfolio_weight_pct')) is not None else outputs.get(ticker,{}).get('portfolio_weight_pct')),market/custody_value*100 if market is not None and custody_value else None,ticker,tolerances.percentage)
         if 'income_allocation_pct' in outputs.get(ticker,{}):
-            check('income','income_allocation_pct',(number(outputs[ticker]['income_allocation_pct'])*100 if payload.get('holding_weight_unit')=='fraction' and number(outputs[ticker]['income_allocation_pct']) is not None else outputs[ticker]['income_allocation_pct']),annual/income*100 if annual is not None and income else None,ticker,tolerances.percentage)
+            check('income','income_allocation_pct',(number(outputs[ticker]['income_allocation_pct'])*100 if payload.get('holding_weight_unit')=='fraction' and number(outputs[ticker]['income_allocation_pct']) is not None else outputs[ticker]['income_allocation_pct']),annual/custody_income*100 if annual is not None and custody_income else None,ticker,tolerances.percentage)
     for namespace,allocation in payload.get('allocation',{}).items():
         amounts=[number(r.get('market_value')) for r in allocation]
-        check('allocation',namespace,sum(amounts) if all(a is not None for a in amounts) else None,None if external else v,
+        check('allocation',namespace,sum(amounts) if all(a is not None for a in amounts) else None,v,
               tolerance=tolerances.currency*max(1,len(amounts)),explanation='Separate disjoint namespace; aggregate display rounding allowed.')
         for index,row in enumerate(allocation):
             amount=number(row.get('market_value')); key='portfolio_weight_pct' if 'portfolio_weight_pct' in row else 'allocation_pct'
-            check('allocation',f'{namespace}.{index}.{key}',row.get(key),amount/v*100 if amount is not None and v and not external else None,tolerance=tolerances.percentage)
+            check('allocation',f'{namespace}.{index}.{key}',row.get(key),amount/v*100 if amount is not None and v else None,tolerance=tolerances.percentage)
+    # Aggregate source arithmetic by supplied classifications independently of
+    # exported category amounts. Classification policy is shared, not its sums.
+    from portfolio_analysis import canonical_asset_type, normalize_sector, ECONOMIC_EXPOSURE, FUND_ASSET_TYPES
+    sources={r.get('ticker'):r for r in inputs}
+    groups={'asset_type':{},'economic_exposure':{},'sector':{}}
+    complete=all(sources.get(t,{}).get('asset_type') and value is not None for t,value,_,_,_ in rows)
+    for ticker,value,_,annual,_ in rows:
+        source=sources.get(ticker,{})
+        asset=canonical_asset_type(source.get('asset_type'))
+        categories=[('asset_type',asset),('economic_exposure',ECONOMIC_EXPOSURE[asset])]
+        if asset not in FUND_ASSET_TYPES: categories.append(('sector',normalize_sector(source.get('sector'))))
+        for namespace,label in categories:
+            group=groups[namespace].setdefault(label,[Decimal(0),Decimal(0)])
+            group[0]=group[0]+value if value is not None and group[0] is not None else None
+            group[1]=group[1]+annual if annual is not None and group[1] is not None else None
+    records=[('asset_type',payload.get('allocation',{}).get('asset_type',[]),'asset_type'),
+             ('economic_exposure',payload.get('allocation',{}).get('economic_exposure',[]),'economic_exposure_category'),
+             ('sector',payload.get('exposure',{}).get('direct_sector_exposure',[]),'sector')]
+    for namespace,records,label_key in records:
+        for index,record in enumerate(records):
+            values=groups[namespace].get(record.get(label_key),[Decimal(0),Decimal(0)])
+            check('allocation',f'{namespace}.{index}.source_market_value',record.get('market_value'),values[0] if complete and v is not None else None,
+                  explanation='Sum of independently valued current shares in the supplied classification.')
+            if 'annualized_income' in record:
+                check('income',f'{namespace}.{index}.source_annual_income',record.get('annualized_income'),values[1] if complete and income is not None else None)
     health=payload.get('health_score',{}); scores=health.get('subscores',{})
     weights={'diversification':15,'concentration':20,'income_stability':15,'dividend_growth_potential':10,'total_return_potential':10,'risk':20,'data_quality':10}
+    # The engine exports total_return_potential; older presentation metadata
+    # calls the same component total_return. Preserve engine ranking labels.
+    if 'total_return_potential' not in scores and 'total_return' in scores:
+        scores=dict(scores,total_return_potential=scores['total_return'])
+        scores.pop('total_return')
     for name in weights:
         s=number(scores.get(name))
         check('health',name,s,min(Decimal(100),max(Decimal(0),s)) if s is not None else None,tolerance=tolerances.score)
@@ -115,7 +230,7 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
     if rate is not None: rate=(rate/100 if rate>1 else rate)/26
     for years in (10,20):
         expected=None
-        if v is not None and contribution is not None and rate is not None and not external:
+        if v is not None and contribution is not None and rate is not None:
             expected=v
             for _ in range(years*26): expected=expected*(1+rate)+contribution
         check('projections',f'projected_{years}y_value',payload.get('projections',{}).get(f'projected_{years}y_value'),expected)
@@ -141,8 +256,9 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
     if all(number(scores.get(k)) is not None for k in weights):
         for name,reverse in [('strongest',True),('weakest',False)]:
             expected_names=[key.replace('_',' ').title() for key in sorted(scores,key=lambda key:number(scores[key]),reverse=reverse)[:3]]
-            check('health',name+'_ranking',int(health.get(name)==expected_names),1)
-    if not external and top and v:
+            actual_names=['Total Return Potential' if label=='Total Return' else label for label in health.get(name,[])]
+            check('health',name+'_ranking',int(actual_names==expected_names),1)
+    if top and v:
         concentration=top[1]/v*100>40
         check('health','concentration_alert',int(any('Concentration alert:' in str(a) for a in health.get('alerts',[]))),int(concentration))
     # Validate exposure namespaces separately. Direct sectors are a subset;
@@ -151,14 +267,14 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
     direct=exposure.get('direct_sector_exposure',[])
     for index,row in enumerate(direct):
         amount=number(row.get('market_value'))
-        check('sector',f'{index}.weight',row.get('portfolio_weight_pct'),amount/v*100 if amount is not None and v and not external else None,tolerance=tolerances.percentage)
+        check('sector',f'{index}.weight',row.get('portfolio_weight_pct'),amount/v*100 if amount is not None and v else None,tolerance=tolerances.percentage)
     resolved=exposure.get('look_through_exposure',[])
     unresolved=exposure.get('unresolved_fund_exposure',[])
     fund_values=[r[1] for r in rows if outputs.get(r[0],{}).get('asset_type') in ('ETF','Bond Fund','CEF')]
     fund_total=sum(fund_values,Decimal(0)) if all(x is not None for x in fund_values) else None
     amounts=[number(r.get('market_value')) for r in resolved+unresolved]
     check('exposure','resolved_plus_unresolved',sum(amounts) if all(x is not None for x in amounts) else None,
-          None if external else fund_total,tolerance=tolerances.currency*max(1,len(amounts)),
+          fund_total,tolerance=tolerances.currency*max(1,len(amounts)),
           explanation='Resolved and explicitly unresolved fund exposure must reconcile once.')
     for namespace,records,key in [('direct',direct,'sector'),('lookthrough',resolved,'sector')]:
         labels=[r.get(key) for r in records]

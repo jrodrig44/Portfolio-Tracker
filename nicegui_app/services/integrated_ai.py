@@ -35,7 +35,8 @@ def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options
     payload=build_export_payload(holdings,metrics,**options)
     custody=options.get('hd_historical_context',{}).get('reconciliation',{}).get('current_custody') or {}
     payload['validation_context']={'fund_weights':options.get('fund_weights',{}),
-        'hd_custody':{k:custody.get(k) for k in ('combined_beneficial_shares','equate_shares','merrill_shares')}}
+        'hd_custody':{k:custody.get(k) for k in ('combined_beneficial_shares','equate_shares','merrill_shares','reconciliation_complete')},
+        'equate_cost_basis':options.get('hd_historical_context',{}).get('open_position',{}).get('equate_cost_basis')}
     payload['transaction_evidence']=load_transaction_evidence(options.get('portfolio_db_path'))
     clean=[]
     for row in payload['holdings']:
@@ -46,13 +47,16 @@ def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options
     payload.pop('historical',None)
     payload.pop('hd_historical_context',None)
     payload['hd_historical_context']={'available':bool(options.get('hd_historical_context',{}).get('available'))}
-    by_ticker={r['ticker']:r for r in clean}
+    # Retain resolved prices/dividends even for zero-custody HD: Equate-only
+    # exposure still needs the current quote, although export detail is closed.
+    from portfolio_derived import finite_float
+    by_ticker={r['ticker']:r for r in metrics.to_dict(orient='records')}
     sources=[]
     for row in holdings:
         source={k:row[k] for k in INPUT_FIELDS if k in row}
         resolved=by_ticker.get(row.get('ticker'),{})
         for k in ('current_price','effective_annual_div_per_share','estimated_annual_distribution_per_share'):
-            if k in resolved: source[k]=resolved[k]
+            if k in resolved: source[k]=finite_float(resolved[k])
         sources.append(source)
     return capture_snapshot(sources,payload,configuration or {'analysis_type':analysis_type,'model':model,'instructions':instructions})
 
@@ -88,6 +92,10 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         if state.error_message: return state
         stage('Saving validated analysis')
         state.integrated_result['request_duration_seconds']=round(time.monotonic()-started,3)
+        state.context_diagnostics['request_duration_seconds']=state.integrated_result['request_duration_seconds']
+        state.context_diagnostics['estimated_output_tokens']=state.integrated_result.get('estimated_output_tokens')
+        state.context_diagnostics['selected_model']=model
+        state.context_diagnostics['actual_provider_credits']=None
         save_successful_analysis_snapshot(service,state)
         stage('Completed')
     except Exception as exc:
