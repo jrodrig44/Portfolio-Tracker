@@ -242,7 +242,9 @@ class NiceGUIPhase2GWriteSafetyTests(unittest.TestCase):
         source = (Path(__file__).parents[1] / "nicegui_app" / "main.py").read_text(encoding="utf-8")
         holding_refresh = source.split("async def refresh_after_holding_write", 1)[1].split("async def refresh_history_after_statement_write", 1)[0]
         self.assertIn("await refresh_data(True)", holding_refresh)
-        self.assertIn('("AI Analysis", "Supplemental Research")', holding_refresh)
+        self.assertIn('"Transactions"', holding_refresh)
+        self.assertIn('"AI Analysis"', holding_refresh)
+        self.assertIn('"Supplemental Research"', holding_refresh)
         refresh_plan = source.split("async def refresh_data", 1)[1].split("async def refresh_after_holding_write", 1)[0]
         self.assertIn('plan["stale"]', refresh_plan)
         self.assertIn("await invalidate_sections", refresh_plan)

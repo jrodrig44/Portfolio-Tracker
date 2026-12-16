@@ -210,7 +210,8 @@ class NiceGUIPhase2HPolishTests(unittest.TestCase):
         self.assertNotIn('if result.history_changed and ui_state.selected_navigation == "History"', MAIN)
 
     def test_write_refreshes_use_central_invalidation_without_duplicate_metric_renders(self) -> None:
-        self.assertIn('(\n            ("AI Analysis", "Supplemental Research"),', MAIN)
+        self.assertIn('"Transactions"', MAIN)
+        self.assertIn("sale_refresh_failed", MAIN)
         self.assertIn('(\n            ("History", "AI Analysis"),', MAIN)
         self.assertNotIn('for name in ("Portfolio Analysis", "AI Analysis", "Portfolio Insights", "Portfolio Health", "Supplemental Research")', MAIN)
         self.assertEqual(MAIN.count('"Data changed; this section will refresh when opened."'), 1)

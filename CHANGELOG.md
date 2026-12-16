@@ -45,6 +45,9 @@ historical release dates or tags are implied.
   preserved but excluded from current calculations.
 - Allowed valid zero-value live snapshots after a final position is sold and
   updated snapshot documentation for the securities-only portfolio model.
+- Consolidated Holdings Sell and Transactions Record Sale into one shared
+  dialog implementation with stable holding selectors, selection-change reset,
+  frozen sale dates, and shared submission/recalculation behavior.
 - Fixed the Phase 1C callback regression in Holdings saving: Save Holdings now
   creates an independent submission token and never references the Sell dialog
   scope.

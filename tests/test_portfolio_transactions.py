@@ -11,7 +11,12 @@ from portfolio_transactions import (
     TransactionService,
     TransactionValidationError,
 )
-from nicegui_app.main import HoldingsSubmissionState, SaleSubmissionState
+from nicegui_app.main import (
+    HoldingsSubmissionState,
+    SaleSubmissionState,
+    eligible_sale_options,
+    stable_holding_identity,
+)
 
 
 class PortfolioTransactionTests(unittest.TestCase):
@@ -477,16 +482,32 @@ class PortfolioTransactionTests(unittest.TestCase):
 
     def test_simplified_nicegui_sale_contract(self) -> None:
         source = (Path(__file__).parents[1] / "nicegui_app" / "main.py").read_text(encoding="utf-8")
-        self.assertIn('ui.number("Shares sold"', source)
-        self.assertIn('ui.number("Sale price per share"', source)
-        self.assertIn('ui.number("Cash proceeds received"', source)
-        holdings_to_sale = source.split("def open_sell_dialog", 1)[1].split("ui.label(\"Sell holdings\"", 1)[0]
-        self.assertNotIn('ui.input("Sale date', holdings_to_sale)
-        self.assertNotIn('Explicit brokerage fees', holdings_to_sale)
-        self.assertNotIn('Broker-reported cost basis', holdings_to_sale)
-        self.assertNotIn('Sell entire position', holdings_to_sale)
-        self.assertNotIn('Proceeds destination', holdings_to_sale)
+        shared_dialog = source.split("def open_shared_sale_dialog", 1)[1].split("async def render_hd_espp_history", 1)[0]
+        self.assertIn('"Shares sold"', shared_dialog)
+        self.assertIn('"Sale price per share"', shared_dialog)
+        self.assertIn('"Cash proceeds received"', shared_dialog)
+        self.assertNotIn('ui.input("Sale date', shared_dialog)
+        self.assertNotIn("Explicit brokerage fees", shared_dialog)
+        self.assertNotIn("Broker-reported cost basis", shared_dialog)
+        self.assertNotIn("Sell entire position", shared_dialog)
+        self.assertNotIn("Proceeds destination", shared_dialog)
         self.assertIn('ui.button("Record Sale"', source)
+        self.assertIn("open_shared_sale_dialog(stable_holding_identity(row))", source)
+        self.assertIn("open_shared_sale_dialog()", source)
+
+    def test_shared_sale_options_use_readable_sorted_labels_and_stable_identity(self) -> None:
+        rows = [
+            {"_holding_id": 2, "holding_identity": "schd-id", "ticker": "SCHD", "shares": 10, "company_name": "Schwab US Dividend Equity ETF"},
+            {"_holding_id": 1, "holding_identity": "jepi-id", "ticker": "JEPI", "shares": 100, "company_name": "JPMorgan Equity Premium Income ETF"},
+            {"_holding_id": 3, "holding_identity": "hd-id", "ticker": "HD", "shares": 20},
+            {"_holding_id": 4, "holding_identity": "closed-id", "ticker": "O", "shares": 0},
+        ]
+        options = eligible_sale_options(rows)
+        self.assertEqual(list(options), ["jepi-id", "schd-id"])
+        self.assertEqual(options["jepi-id"], "JEPI - JPMorgan Equity Premium Income ETF")
+        self.assertEqual(options["schd-id"], "SCHD - Schwab US Dividend Equity ETF")
+        self.assertNotIn("2", options)
+        self.assertEqual(stable_holding_identity(rows[0]), "schd-id")
 
     def test_save_and_sale_callbacks_have_no_cross_scope_name_dependency(self) -> None:
         source_path = Path(__file__).parents[1] / "nicegui_app" / "main.py"
@@ -508,11 +529,12 @@ class PortfolioTransactionTests(unittest.TestCase):
                     self.assertIn("holdings_submission", loaded_names)
                 if node.name == "commit_sale":
                     sale_commit_found = True
-                    self.assertIn("sale_submission", loaded_names)
+                    self.assertIn("sale_state", loaded_names)
         self.assertTrue(save_grid_found)
         self.assertTrue(sale_commit_found)
-        self.assertIn("submission_token=logical_submission_token", source)
-        self.assertNotIn('submission_token=uuid.uuid4().hex', source.split("async def commit_sale()", 1)[1].split("except Exception", 1)[0])
+        shared_source = source.split("def open_shared_sale_dialog", 1)[1].split("def open_sell_dialog", 1)[0]
+        self.assertIn("submission_token=token", shared_source)
+        self.assertNotIn("submission_token=uuid.uuid4().hex", shared_source)
         self.assertIn("sale_refresh_failed", source)
         self.assertIn("portfolio refresh failed", source.lower())
 

@@ -45,3 +45,8 @@ fourth field may be overridden for an actual brokerage amount. Sales record
 the local date automatically and do not create or update a portfolio cash
 balance. Remaining shares and amount invested update automatically and every
 visible derived section is refreshed.
+
+Both entry points open the same shared dialog. Changing the selected stock
+resets shares, price, proceeds, override, confirmation, preview, and
+submission state. The selector is searchable, alphabetical, and limited to
+active non-HD holdings.

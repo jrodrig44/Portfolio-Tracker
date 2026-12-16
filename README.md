@@ -183,6 +183,12 @@ To record a sale:
 7. Review the live before-and-after preview and confirm the sale.
 8. Verify the updated holdings and transaction in **Transactions**.
 
+Both entry points use the same four-field sale dialog. Changing the selected
+stock resets shares, sale price, proceeds, manual override state,
+confirmation, preview, and submission state. The selector is searchable,
+alphabetical, and limited to active non-HD holdings. Company names are shown
+when available.
+
 Estimated cost basis sold is average cost multiplied by shares sold. Average
 cost is the stored cost basis divided by stored shares. A full sale is detected
 automatically when the quantity sold equals all owned shares. A zero cost basis
@@ -227,8 +233,8 @@ submission table binds the token to the exact sale details, so a retry cannot
 silently create a second sale or replay a changed transaction.
 
 If a sale is committed but interface refresh fails, the application reports
-that the sale succeeded and recommends **Refresh Data**. It does not reverse
-the sale or write it again.
+that the sale succeeded and asks the user to use **Refresh Data**. It does not
+reverse the sale or write it again.
 
 ### Database and Backups
 
