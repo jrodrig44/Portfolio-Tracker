@@ -213,6 +213,24 @@ dependent transaction exists, available cash is insufficient, or the holding
 cannot be identified safely. Original transaction records remain in the audit
 ledger.
 
+### Holdings and sale submission retries
+
+The NiceGUI Holdings editor and Sell dialog use independent submission tokens.
+Each new **Save Holdings** action creates a fresh Holdings token and does not
+depend on whether a sale dialog was opened. This prevents stale or undefined
+dialog state from affecting holdings saves.
+
+Each new Sell dialog creates one logical sale token. The token remains stable
+while the user retries the same confirmation or the database commit succeeds
+but a presentation refresh fails. Material changes to the sale create a new
+token; a genuinely separate identical sale also uses a new token. The database
+submission table binds the token to the exact sale details, so a retry cannot
+silently create a second sale or replay a changed transaction.
+
+If a sale is committed but interface refresh fails, the application reports
+that the sale succeeded and recommends **Refresh Data**. It does not reverse
+the sale or write it again.
+
 ### Database and Backups
 
 The transaction migration uses `data/portfolio.db`, creates

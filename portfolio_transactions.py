@@ -18,6 +18,7 @@ import logging
 import sqlite3
 import threading
 import uuid
+import json
 from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
@@ -324,8 +325,19 @@ class TransactionService:
                 connection.execute(
                     "CREATE TABLE IF NOT EXISTS transaction_submission_tokens "
                     "(submission_token TEXT PRIMARY KEY, transaction_id TEXT NOT NULL, "
-                    "created_at TEXT NOT NULL)"
+                    "submission_signature TEXT, created_at TEXT NOT NULL)"
                 )
+                token_columns = {
+                    row["name"]
+                    for row in connection.execute(
+                        "PRAGMA table_info(transaction_submission_tokens)"
+                    ).fetchall()
+                }
+                if "submission_signature" not in token_columns:
+                    connection.execute(
+                        "ALTER TABLE transaction_submission_tokens "
+                        "ADD COLUMN submission_signature TEXT"
+                    )
                 connection.execute(
                     "CREATE UNIQUE INDEX IF NOT EXISTS idx_transactions_submission "
                     "ON transactions(transaction_submission_token) "
@@ -512,9 +524,12 @@ class TransactionService:
             shares_before = decimal_value(row["shares"] if row["shares"] is not None else ZERO)
             cost_before = decimal_value(row["amount_invested"] if row["amount_invested"] is not None else ZERO)
             annual_per_share = decimal_value(row["annual_div_per_share"] if "annual_div_per_share" in row.keys() and row["annual_div_per_share"] is not None else ZERO)
+
             sold = decimal_value(shares_sold)
             price = decimal_value(sale_price)
-            gross = money(sold * price)
+            net = money(decimal_value(net_proceeds))
+            fees = decimal_value(explicit_fees)
+            broker_basis = None if broker_cost_basis in (None, "") else decimal_value(broker_cost_basis)
             net = money(gross if net_proceeds in (None, "") else decimal_value(net_proceeds))
             fees = decimal_value(explicit_fees)
             broker_basis = None if broker_cost_basis in (None, "") else decimal_value(broker_cost_basis)
@@ -533,6 +548,43 @@ class TransactionService:
             broker_cost_basis=broker_basis,
             full_position=full_position,
         )
+
+    @staticmethod
+    def submission_signature(
+        *,
+        holding_identity: str | None,
+        ticker: str,
+        sale_date: str,
+        shares_sold: Decimal,
+        sale_price: Decimal,
+        net_proceeds: Decimal,
+        explicit_fees: Decimal,
+        destination: str,
+        broker_cost_basis: Decimal | None,
+        full_position: bool,
+        notes: str,
+    ) -> str:
+        """Bind a submission token to the exact logical sale details.
+
+        The signature excludes derived values and timestamps, but includes all
+        user-controlled financial inputs and the stable holding identity.  It
+        prevents a materially changed transaction from replaying an earlier
+        sale that reused a browser token.
+        """
+        payload = {
+            "holding_identity": holding_identity,
+            "ticker": ticker,
+            "sale_date": sale_date,
+            "shares_sold": pretty_decimal(shares_sold),
+            "sale_price": pretty_decimal(sale_price),
+            "net_proceeds": pretty_decimal(net_proceeds),
+            "explicit_fees": pretty_decimal(explicit_fees),
+            "destination": destination,
+            "broker_cost_basis": None if broker_cost_basis is None else pretty_decimal(broker_cost_basis),
+            "full_position": bool(full_position),
+            "notes": notes,
+        }
+        return json.dumps(payload, sort_keys=True, separators=(",", ":"))
 
     def sell(
         self,
@@ -574,14 +626,6 @@ class TransactionService:
             connection = self._connect()
             try:
                 connection.execute("BEGIN IMMEDIATE")
-                if submission_token:
-                    existing = connection.execute(
-                        "SELECT transaction_id FROM transaction_submission_tokens WHERE submission_token=?",
-                        (submission_token,),
-                    ).fetchone()
-                    if existing:
-                        return self.get_transaction(existing["transaction_id"])
-
                 row = self._holding_snapshot(connection, holding_id)
                 ticker = str(row["ticker"]).strip().upper()
                 if ticker == "HD":
@@ -594,6 +638,67 @@ class TransactionService:
                 cost_before = decimal_value(row["amount_invested"] if row["amount_invested"] is not None else ZERO)
                 annual_per_share = decimal_value(row["annual_div_per_share"] if "annual_div_per_share" in row.keys() and row["annual_div_per_share"] is not None else ZERO)
 
+                sold = decimal_value(shares_sold)
+                price = decimal_value(sale_price)
+                net = money(decimal_value(net_proceeds))
+                fees = decimal_value(explicit_fees)
+                broker_basis = None if broker_cost_basis in (None, "") else decimal_value(broker_cost_basis)
+                fingerprint = self.submission_signature(
+                    holding_identity=identity,
+                    ticker=ticker,
+                    sale_date=sale_date,
+                    shares_sold=sold,
+                    sale_price=price,
+                    net_proceeds=net,
+                    explicit_fees=fees,
+                    destination=destination,
+                    broker_cost_basis=broker_basis,
+                    full_position=full_position,
+                    notes=notes,
+                )
+                if submission_token:
+                    existing = connection.execute(
+                        "SELECT transaction_id,submission_signature "
+                        "FROM transaction_submission_tokens WHERE submission_token=?",
+                        (submission_token,),
+                    ).fetchone()
+                    if existing:
+                        stored_fingerprint = existing["submission_signature"] if "submission_signature" in existing.keys() else None
+                        if stored_fingerprint is not None and stored_fingerprint != fingerprint:
+                            raise TransactionValidationError(
+                                "This submission token is already bound to different sale details."
+                            )
+                        existing_transaction = connection.execute(
+                            "SELECT * FROM transactions WHERE transaction_id=?",
+                            (existing["transaction_id"],),
+                        ).fetchone()
+                        if existing_transaction is not None:
+                            if stored_fingerprint is None:
+                                legacy_signature = self.submission_signature(
+                                    holding_identity=existing_transaction["holding_identity"],
+                                    ticker=existing_transaction["ticker"] or "",
+                                    sale_date=existing_transaction["transaction_date"],
+                                    shares_sold=decimal_value(existing_transaction["shares"]),
+                                    sale_price=decimal_value(existing_transaction["price_per_share"]),
+                                    net_proceeds=decimal_value(existing_transaction["net_proceeds"]),
+                                    explicit_fees=decimal_value(existing_transaction["explicit_fees"]) if "explicit_fees" in existing_transaction.keys() else decimal_value(existing_transaction["fees"]),
+                                    destination=existing_transaction["proceeds_destination"] or "retain",
+                                    broker_cost_basis=decimal_value(existing_transaction["cost_basis_sold"]) if existing_transaction["cost_basis_method"] == "BROKER_REPORTED" else None,
+                                    full_position=decimal_value(existing_transaction["shares"]) == decimal_value(existing_transaction["shares_before"]),
+                                    notes=existing_transaction["notes"] or "",
+                                )
+                                if legacy_signature != fingerprint:
+                                    raise TransactionValidationError(
+                                        "This submission token is already bound to different sale details."
+                                    )
+                                connection.execute(
+                                    "UPDATE transaction_submission_tokens "
+                                    "SET submission_signature=? WHERE submission_token=?",
+                                    (fingerprint, submission_token),
+                                )
+                                connection.commit()
+                            return dict(existing_transaction)
+
                 if expected_identity is not None and identity is not None and expected_identity != identity:
                     raise TransactionValidationError("The holding identity changed after the preview was generated.")
                 if expected_shares is not None and decimal_value(expected_shares) != shares_before:
@@ -601,11 +706,6 @@ class TransactionService:
                 if expected_cost_basis is not None and money(decimal_value(expected_cost_basis)) != money(cost_before):
                     raise TransactionValidationError("The holding cost basis changed after the preview was generated.")
 
-                sold = decimal_value(shares_sold)
-                price = decimal_value(sale_price)
-                net = money(decimal_value(net_proceeds))
-                fees = decimal_value(explicit_fees)
-                broker_basis = None if broker_cost_basis in (None, "") else decimal_value(broker_cost_basis)
                 preview = self.calculate_sale(
                     shares_before=shares_before,
                     cost_before=cost_before,
@@ -663,8 +763,9 @@ class TransactionService:
                 if submission_token:
                     connection.execute(
                         "INSERT OR IGNORE INTO transaction_submission_tokens "
-                        "(submission_token,transaction_id,created_at) VALUES (?,?,datetime('now'))",
-                        (submission_token, transaction_id),
+                        "(submission_token,transaction_id,submission_signature,created_at) "
+                        "VALUES (?,?,?,datetime('now'))",
+                        (submission_token, transaction_id, fingerprint),
                     )
                 if preview["shares_after"] == ZERO:
                     connection.execute(

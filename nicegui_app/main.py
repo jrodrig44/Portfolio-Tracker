@@ -8,6 +8,8 @@ import uuid
 import calendar
 import json
 import math
+from dataclasses import dataclass
+import json
 from datetime import date
 from pathlib import Path
 from typing import Any, Callable, Literal
@@ -119,6 +121,52 @@ HOLDING_NUMERIC_VALUE_PARSER = (
     "params => { const input = String(params.newValue).trim(); "
     "const parsed = Number(input); return input !== '' && Number.isFinite(parsed) ? parsed : params.oldValue; }"
 )
+
+
+@dataclass
+class HoldingsSubmissionState:
+    """One independent browser-click token for a legitimate Holdings save."""
+
+    token: str | None = None
+
+    def begin_save(self) -> str:
+        """Create a new token for each new Save Holdings confirmation.
+
+        The grid save has no relationship to an open or completed sale dialog.
+        Retrying a failed Save Holdings call is represented by a new UI action,
+        and the existing HoldingsWriteService remains responsible for stale-row
+        validation and database-side duplicate protection.
+        """
+        self.token = uuid.uuid4().hex
+        return self.token
+
+
+@dataclass
+class SaleSubmissionState:
+    """Stable token and details fingerprint for one logical sale confirmation.
+
+    A token is stable across repeated confirmation/retry attempts only while
+    the sale details fingerprint is unchanged.  Material input changes or a
+    newly opened dialog create a different token.  A completed token is retired
+    by opening a new dialog or changing details.
+    """
+
+    token: str
+    fingerprint: str | None = None
+    committed: bool = False
+
+    @classmethod
+    def new(cls) -> "SaleSubmissionState":
+        return cls(token=uuid.uuid4().hex)
+
+    def ensure(self, details: dict[str, Any]) -> str:
+        normalized = json.dumps(details, sort_keys=True, default=str)
+        if self.fingerprint is not None and self.fingerprint != normalized:
+            self.token = uuid.uuid4().hex
+            self.committed = False
+        self.fingerprint = normalized
+        return self.token
+
 
 install_client_diagnostics(app)
 app.on_startup(start_research_worker)
@@ -666,6 +714,7 @@ async def index() -> None:
                 "stopEditingWhenCellsLoseFocus": True,
             }).classes("w-full h-96")
             saving = {"value": False}
+            holdings_submission = HoldingsSubmissionState()
 
             async def add_grid_row() -> None:
                 await add_aggrid_holding_row(grid)
@@ -687,7 +736,9 @@ async def index() -> None:
                         holdings_writer.save_grid,
                         client_rows,
                         expected_rows=list(holdings),
-                        submission_token=logical_submission_token,
+                        # Holdings save tokens are independent of every Sale dialog
+                        # token. Each legitimate Save action gets a fresh token.
+                        submission_token=holdings_submission.begin_save(),
                     )
                 except ShutdownInProgress:
                     release_save_guard(saving, save_button, ui_will_be_rebuilt=False)
@@ -788,7 +839,9 @@ async def index() -> None:
 
                 with ui.dialog() as dialog, ui.card().classes(DIALOG_CARD):
                     ui.label(f"Sell {ticker}").classes("text-xl font-semibold")
-                    logical_submission_token = uuid.uuid4().hex
+                    # This token represents one logical confirmation. It stays stable
+                    # for retries, but input changes replace it with a genuinely new sale.
+                    sale_submission = SaleSubmissionState.new()
                     ui.label("Estimated calculations are not verified tax-lot reporting.").classes("text-sm text-amber-700 dark:text-amber-300")
                     with ui.element("div").classes("w-full grid grid-cols-1 sm:grid-cols-2 gap-2"):
                         ui.label(f"Current shares: {format_count(shares_before)}")
@@ -812,6 +865,9 @@ async def index() -> None:
 
                     def reset_confirmation() -> None:
                         confirmed.set_value(False)
+                        sale_submission.committed = False
+                        sale_submission.fingerprint = None
+                        sale_submission.token = uuid.uuid4().hex
 
                     def sync_calculated_net() -> None:
                         if manual_net["value"]:
@@ -903,6 +959,22 @@ async def index() -> None:
                             fees = float(explicit_fees.value or 0)
                             if not manual_net["value"]:
                                 net = max(0.0, gross - fees)
+                            sale_details = {
+                                "holding_identity": str(row.get("holding_identity") or "") or None,
+                                "ticker": ticker,
+                                "sale_date": sale_date.value,
+                                "shares_sold": sold,
+                                "sale_price": float(sale_price.value or 0),
+                                "net_proceeds": net,
+                                "destination": str(destination.value),
+                                "explicit_fees": fees,
+                                "broker_cost_basis": broker_basis.value,
+                                "full_position": bool(full_position.value),
+                                "notes": notes.value or "",
+                            }
+                            # Binding the same logical sale to the database submission
+                            # key prevents retries from creating a second transaction.
+                            logical_submission_token = sale_submission.ensure(sale_details)
                             result = await critical_io(
                                 "sale_commit",
                                 transaction_service.sell,
@@ -917,14 +989,32 @@ async def index() -> None:
                                 notes=notes.value or "",
                                 confirmed=bool(confirmed.value),
                                 full_position=bool(full_position.value),
-                                submission_token=uuid.uuid4().hex,
+                                submission_token=logical_submission_token,
                                 expected_identity=str(row.get("holding_identity") or "") or None,
                                 expected_shares=shares_before,
                                 expected_cost_basis=cost_before,
                             )
+                            sale_submission.committed = True
                             ui.notify(f"Sale recorded: {result['transaction_id']}", type="positive")
                             dialog.close()
-                            await refresh_after_holding_write()
+                            try:
+                                await refresh_after_holding_write()
+                            except Exception as refresh_exc:
+                                # Database commit and interface refresh are separate
+                                # outcomes. Never reverse or retry the financial write
+                                # when only the presentation refresh failed.
+                                log_event(
+                                    logging.getLogger("portfolio_tracker"),
+                                    "sale_refresh_failed",
+                                    "Sale committed but portfolio refresh failed",
+                                    transaction_id=str(result["transaction_id"]),
+                                    error_type=type(refresh_exc).__name__,
+                                )
+                                ui.notify(
+                                    "Sale committed successfully. Portfolio refresh failed; use Refresh Data.",
+                                    type="warning",
+                                    timeout=0,
+                                )
                         except Exception as exc:
                             ui.notify(str(exc), type="negative", timeout=0)
                         finally:

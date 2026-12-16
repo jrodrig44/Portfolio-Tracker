@@ -41,6 +41,12 @@ historical release dates or tags are implied.
 - Updated live snapshots, exports, AI context, NiceGUI and Streamlit fallback
   totals to include retained cash exactly once. Withdrawals remain external
   cash flows and are excluded from investment loss calculations.
+- Fixed the Phase 1C callback regression in Holdings saving: Save Holdings now
+  creates an independent submission token and never references the Sell dialog
+  scope.
+- Stabilized sale submission tokens across repeated confirmation retries and
+  database-commit/UI-refresh failures. Submission tokens are bound to exact sale
+  details and changed or separate sales receive new tokens.
 
 ## 2.1.2
 

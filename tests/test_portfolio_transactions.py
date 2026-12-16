@@ -3,6 +3,7 @@ from __future__ import annotations
 import sqlite3
 import tempfile
 import unittest
+import ast
 from pathlib import Path
 
 from portfolio_transactions import (
@@ -10,6 +11,7 @@ from portfolio_transactions import (
     TransactionService,
     TransactionValidationError,
 )
+from nicegui_app.main import HoldingsSubmissionState, SaleSubmissionState
 
 
 class PortfolioTransactionTests(unittest.TestCase):
@@ -346,6 +348,107 @@ class PortfolioTransactionTests(unittest.TestCase):
         cash_only = portfolio_valuation(0, 0, 0, 5850)
         self.assertEqual(cash_only["total_portfolio_market_value"], 5850)
         self.assertEqual(cash_only["unrealized_securities_gain"], 0)
+
+    def test_holdings_and_sale_submission_state_are_independent(self) -> None:
+        holdings = HoldingsSubmissionState()
+        first = holdings.begin_save()
+        second = holdings.begin_save()
+        self.assertNotEqual(first, second)
+
+        sale = SaleSubmissionState.new()
+        details = {
+            "ticker": "JEPI", "shares_sold": "25", "sale_price": "58.50",
+            "net_proceeds": "1462.50",
+        }
+        first_sale_token = sale.ensure(details)
+        retry_token = sale.ensure(details)
+        self.assertEqual(first_sale_token, retry_token)
+
+        changed = dict(details, shares_sold="25", sale_price="59.00")
+        changed_token = sale.ensure(changed)
+        self.assertNotEqual(retry_token, changed_token)
+
+    def test_separate_identical_sale_and_jepe_duplicate_financial_validation(self) -> None:
+        sale_token = "jepe-logical-token"
+        first = self.service.sell(
+            1, sale_date="2026-12-15", shares_sold="25", sale_price="58.50",
+            net_proceeds="1462.50", destination="retain", confirmed=True,
+            submission_token=sale_token,
+        )
+        # Simulate a successful commit followed by refresh failure: retrying the
+        # same logical confirmation must replay the original sale record.
+        retried = self.service.sell(
+            1, sale_date="2026-12-15", shares_sold="25", sale_price="58.50",
+            net_proceeds="1462.50", destination="retain", confirmed=True,
+            submission_token=sale_token,
+        )
+        self.assertEqual(retried["transaction_id"], first["transaction_id"])
+        with sqlite3.connect(self.db) as connection:
+            active = connection.execute(
+                "SELECT COUNT(*) FROM transactions "
+                "WHERE transaction_type='SELL' AND transaction_status='ACTIVE'"
+            ).fetchone()[0]
+        self.assertEqual(active, 1)
+
+        second = self.service.sell(
+            1, sale_date="2026-12-15", shares_sold="25", sale_price="58.50",
+            net_proceeds="1462.50", destination="retain", confirmed=True,
+            submission_token="jepe-second-token",
+        )
+        self.assertNotEqual(second["transaction_id"], first["transaction_id"])
+        with sqlite3.connect(self.db) as connection:
+            holding = connection.execute(
+                "SELECT shares, amount_invested FROM holdings"
+            ).fetchone()
+            active = connection.execute(
+                "SELECT COUNT(*) FROM transactions "
+                "WHERE transaction_type='SELL' AND transaction_status='ACTIVE'"
+            ).fetchone()[0]
+        self.assertEqual(holding[0], 50)
+        self.assertEqual(float(holding[1]), 2600)
+        self.assertEqual(active, 2)
+        self.assertEqual(self.service.available_cash(), 2925)
+
+    def test_completed_submission_rejects_material_change(self) -> None:
+        sale = self.service.sell(
+            1, sale_date="2026-12-15", shares_sold="25", sale_price="58.50",
+            net_proceeds="1462.50", destination="retain", confirmed=True,
+            submission_token="bound-token",
+        )
+        with self.assertRaises(TransactionValidationError):
+            self.service.sell(
+                1, sale_date="2026-12-15", shares_sold="10", sale_price="58.50",
+                net_proceeds="585.00", destination="retain", confirmed=True,
+                submission_token="bound-token",
+            )
+
+    def test_save_and_sale_callbacks_have_no_cross_scope_name_dependency(self) -> None:
+        source_path = Path(__file__).parents[1] / "nicegui_app" / "main.py"
+        source = source_path.read_text(encoding="utf-8")
+        tree = ast.parse(source)
+
+        save_grid_found = False
+        sale_commit_found = False
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.AsyncFunctionDef, ast.FunctionDef)) and node.name in {"save_grid", "commit_sale"}:
+                loaded_names = {
+                    child.id
+                    for child in ast.walk(node)
+                    if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Load)
+                }
+                if node.name == "save_grid":
+                    save_grid_found = True
+                    self.assertNotIn("logical_submission_token", loaded_names)
+                    self.assertIn("holdings_submission", loaded_names)
+                if node.name == "commit_sale":
+                    sale_commit_found = True
+                    self.assertIn("sale_submission", loaded_names)
+        self.assertTrue(save_grid_found)
+        self.assertTrue(sale_commit_found)
+        self.assertIn("submission_token=logical_submission_token", source)
+        self.assertNotIn('submission_token=uuid.uuid4().hex', source.split("async def commit_sale()", 1)[1].split("except Exception", 1)[0])
+        self.assertIn("sale_refresh_failed", source)
+        self.assertIn("portfolio refresh failed", source.lower())
 
 
 if __name__ == "__main__":
