@@ -164,6 +164,68 @@ Before switching interfaces, use **System → Prepare Shared Data**, wait for **
 
 NiceGUI remains the production interface. Streamlit is a supported maintenance and rollback fallback: keep its launcher, imports, shared-data reads, core analysis, holdings CRUD, history, supplemental research, and exports operational. New product features should be implemented in NiceGUI first and need not be duplicated in Streamlit unless they change shared persisted data or are required for safe rollback compatibility. Streamlit saves must preserve database columns it does not own so newer NiceGUI metadata survives a fallback edit.
 
+## Stock Sales and Transactions
+
+NiceGUI provides an eligible-holding **Sell** action in **Holdings** and a
+**Transactions** tab in the secondary navigation.  Home Depot (`HD`) generic
+sales are intentionally disabled because its ESPP and DRIP records use the
+specialized reconciliation workflow.
+
+To record a sale:
+
+1. Open **Holdings** and select **Sell Ticker**.
+2. Enter the sale date, sale price, and quantity sold.
+3. Verify **Cash proceeds received**. It initially updates from gross proceeds
+   (or gross proceeds minus explicit fees).
+4. Use the optional manual proceeds override only for broker-reported net cash.
+5. Optionally enter explicit brokerage fees or a broker-reported basis sold.
+6. Choose to retain proceeds as available cash or record an external withdrawal.
+7. Review the live preview and confirm the sale.
+8. Verify the result in **Transactions**.
+
+Estimated cost basis sold is average cost multiplied by shares sold. Average
+cost is the stored cost basis divided by stored shares. Broker-reported basis
+is only used when explicitly entered and is labeled separately. Full sales
+require broker basis to reconcile with the stored total basis. A zero cost
+basis produces an unavailable realized-return percentage rather than infinity.
+
+Retained proceeds increase available cash and total portfolio value. Withdrawn
+proceeds leave cash unchanged and are recorded as external cash flows. Realized
+gains are not added again to portfolio market value.
+
+```text
+JEPI example:
+100 shares, $5,200 basis, 25 shares sold at $58.50
+Remaining shares: 75
+Remaining basis: $3,900
+Realized gain: $162.50
+Realized return: 12.50%
+Retained cash: $1,462.50
+Securities value: $4,387.50
+Total portfolio value: $5,850
+```
+
+### Transaction Corrections
+
+Transactions can be reversed only when confirmed, active, and safe. Reversal
+is blocked if shares or cost basis changed after the sale, a subsequent
+dependent transaction exists, available cash is insufficient, or the holding
+cannot be identified safely. Original transaction records remain in the audit
+ledger.
+
+### Database and Backups
+
+The transaction migration uses `data/portfolio.db`, creates
+`portfolio_cash` and `transactions`, adds a stable `holding_identity` to
+holdings where needed, and preserves existing data. It uses the SQLite online
+backup API to create `portfolio.db.transactions-backup.sqlite`, then verifies
+backup integrity before additive schema changes. Backups are created only when
+the migration is needed. Repeated migration launches remain idempotent.
+
+Transaction writes use `BEGIN IMMEDIATE`, Decimal financial calculations,
+persisted submission tokens, and one atomic rollback boundary for the holding,
+cash, and ledger.
+
 ## Application Versioning
 
 The current product version is **v2.2.0**, sourced from `application_metadata.py`.

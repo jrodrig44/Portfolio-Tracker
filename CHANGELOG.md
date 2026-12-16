@@ -10,6 +10,21 @@ historical release dates or tags are implied.
   proceeds, decimal-safe average-cost estimates, broker cost-basis overrides,
   full and fractional position sales, linked withdrawal records, and safe
   active-transaction reversal.
+- Fixed transaction reversal safety: reversals now verify stable holding
+  identity, post-sale shares, post-sale basis, subsequent dependent activity,
+  and available cash before an atomic reversal.
+- Fixed full-sale detection to include an actual shares-sold quantity equal to
+  all owned shares, even when the checkbox is unchecked.
+- Centralized sale preview and commit calculations in
+  `portfolio_transactions.calculate_sale()`, with shared validation for
+  full-sale basis reconciliation, positive prices, negative values, nonfinite
+  inputs, and zero-basis returns.
+- Added explicit brokerage fees and signed proceeds adjustments. Unclassified
+  differences are no longer stored as brokerage fees.
+- Added persisted submission idempotency and an SQLite online backup and
+  integrity-check migration workflow.
+- Completed Transactions filtering for ticker, type, year/date range, status,
+  sorting/pagination, notes and proceeds accounting fields.
 - Added a NiceGUI Transactions tab and Sell actions for eligible holdings.
   Home Depot remains excluded from generic sales because of the specialized
   ESPP/DRIP reconciliation workflow.

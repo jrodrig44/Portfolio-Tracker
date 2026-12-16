@@ -69,6 +69,7 @@ def load_holdings(db_path: Path = PORTFOLIO_DB_PATH) -> list[dict[str, Any]]:
         holdings.append(
             {
                 "_holding_id": int(row["_holding_id"]),
+                "holding_identity": str(row.get("holding_identity") or ""),
                 "ticker": str(row.get("ticker") or "").strip().upper(),
                 "shares": shares,
                 "current_price": current_price,

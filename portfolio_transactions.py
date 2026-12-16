@@ -1,7 +1,20 @@
+"""Persistent stock-sale transactions and portfolio cash accounting.
+
+This module is the shared financial and database authority for recorded sales.
+NiceGUI and the Streamlit fallback must use it rather than duplicating proceeds,
+cost-basis, or reversal calculations.  Monetary values and share quantities use
+``Decimal`` until persistence: the application stores exact decimal strings and
+only formats values for display.
+
+The service deliberately does not execute brokerage trades or create tax lots.
+Estimated basis uses stored average cost; broker-reported basis remains a
+separate, explicitly labeled method.  Reversals are constrained so they cannot
+overwrite subsequent manual holdings changes.
+"""
+
 from __future__ import annotations
 
 import logging
-import shutil
 import sqlite3
 import threading
 import uuid
@@ -13,17 +26,22 @@ from typing import Any, Mapping
 from logging_setup import log_event
 
 
+ZERO = Decimal("0")
+MONEY_QUANTUM = Decimal("0.01")
+
+
 class TransactionValidationError(ValueError):
-    pass
+    """Raised when sale input or the authoritative holding state is invalid."""
 
 
 class TransactionReversalError(ValueError):
-    pass
+    """Raised when a reversal would overwrite or reverse dependent activity."""
 
 
 def decimal_value(value: Any) -> Decimal:
+    """Convert a numeric input to a finite Decimal."""
     try:
-        result = Decimal(str(value))
+        result = Decimal(str(value).strip())
     except (InvalidOperation, TypeError, ValueError) as exc:
         raise TransactionValidationError("Invalid numeric transaction value.") from exc
     if not result.is_finite():
@@ -32,10 +50,19 @@ def decimal_value(value: Any) -> Decimal:
 
 
 def money(value: Decimal) -> Decimal:
-    return value.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    """Round a monetary value only at display/persistence boundaries."""
+    return value.quantize(MONEY_QUANTUM, rounding=ROUND_HALF_UP)
 
 
 class TransactionService:
+    """Atomically calculate, persist, and reverse portfolio sales.
+
+    Sales update the holding, available-cash row, and transaction ledger in one
+    SQLite transaction.  ``BEGIN IMMEDIATE`` serializes concurrent writers.
+    Submission keys are persisted, so duplicate clicks and cross-process retries
+    remain idempotent after application restart.
+    """
+
     _guard = threading.Lock()
     _completed_tokens: set[tuple[str, str]] = set()
 
@@ -51,79 +78,279 @@ class TransactionService:
         return connection
 
     def migrate(self) -> None:
+        """Create or add transaction tables using an online SQLite backup.
+
+        The backup is created with ``sqlite3.Connection.backup`` so WAL data is
+        included.  It is verified with ``PRAGMA integrity_check`` before additive
+        schema changes begin.  Migration does not rewrite or delete holdings or
+        historical statement databases.
+        """
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         if self.db_path.exists():
-            backup = self.db_path.with_suffix(self.db_path.suffix + ".transactions-backup")
-            if not backup.exists():
-                shutil.copy2(self.db_path, backup)
-                log_event(self.logger, "transaction_migration_backup_created", "Transaction migration backup created", backup=str(backup))
+            migration_needed = False
+            inspection = sqlite3.connect(self.db_path, timeout=30)
+            try:
+                tables = {row[0] for row in inspection.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()}
+                if "portfolio_cash" not in tables or "transactions" not in tables:
+                    migration_needed = True
+                if "transactions" in tables:
+                    columns = {row[1] for row in inspection.execute(
+                        "PRAGMA table_info(transactions)"
+                    ).fetchall()}
+                    migration_needed |= not {
+                        "transaction_submission_token", "holding_identity",
+                        "explicit_fees", "proceeds_adjustment",
+                        "realized_return_pct", "created_sequence",
+                    }.issubset(columns)
+            finally:
+                inspection.close()
+            backup = self.db_path.with_suffix(self.db_path.suffix + ".transactions-backup.sqlite")
+            should_backup = migration_needed and not backup.exists()
+            if should_backup:
+                source = sqlite3.connect(self.db_path, timeout=30)
+                destination = sqlite3.connect(backup, timeout=30)
+                try:
+                    source.backup(destination)
+                    destination.execute("PRAGMA integrity_check").fetchone()
+                finally:
+                    destination.close()
+                    source.close()
+                log_event(self.logger, "transaction_migration_backup_created",
+                          "Transaction migration backup created", backup=str(backup))
 
         with self._connect() as connection:
-            connection.execute(
-                """
-                CREATE TABLE IF NOT EXISTS portfolio_cash (
-                    account_name TEXT PRIMARY KEY,
-                    balance TEXT NOT NULL DEFAULT '0.00',
-                    updated_at TEXT NOT NULL
+            connection.execute("BEGIN IMMEDIATE")
+            try:
+                connection.execute(
+                    "CREATE TABLE IF NOT EXISTS portfolio_cash "
+                    "(account_name TEXT PRIMARY KEY, balance TEXT NOT NULL DEFAULT '0.00', "
+                    "updated_at TEXT NOT NULL)"
                 )
-                """
-            )
-            connection.execute(
-                """
-                INSERT OR IGNORE INTO portfolio_cash(account_name, balance, updated_at)
-                VALUES ('available', '0.00', datetime('now'))
-                """
-            )
-            connection.execute(
-                """
-                CREATE TABLE IF NOT EXISTS transactions (
-                    transaction_id TEXT PRIMARY KEY,
-                    ticker TEXT,
-                    transaction_type TEXT NOT NULL,
-                    transaction_date TEXT NOT NULL,
-                    shares TEXT NOT NULL DEFAULT '0',
-                    price_per_share TEXT NOT NULL DEFAULT '0',
-                    gross_proceeds TEXT NOT NULL DEFAULT '0',
-                    net_proceeds TEXT NOT NULL DEFAULT '0',
-                    fees TEXT NOT NULL DEFAULT '0',
-                    cost_basis_sold TEXT NOT NULL DEFAULT '0',
-                    cost_basis_method TEXT NOT NULL DEFAULT 'AVERAGE_COST_ESTIMATE',
-                    realized_gain_loss TEXT NOT NULL DEFAULT '0',
-                    realized_return_pct TEXT NOT NULL DEFAULT '0',
-                    proceeds_destination TEXT,
-                    shares_before TEXT NOT NULL DEFAULT '0',
-                    shares_after TEXT NOT NULL DEFAULT '0',
-                    cost_basis_before TEXT NOT NULL DEFAULT '0',
-                    cost_basis_after TEXT NOT NULL DEFAULT '0',
-                    notes TEXT NOT NULL DEFAULT '',
-                    created_at TEXT NOT NULL,
-                    transaction_status TEXT NOT NULL DEFAULT 'ACTIVE',
-                    reversed_at TEXT,
-                    reversal_transaction_id TEXT
+                connection.execute(
+                    "INSERT OR IGNORE INTO portfolio_cash(account_name, balance, updated_at) "
+                    "VALUES ('available', '0.00', datetime('now'))"
                 )
-                """
-            )
-            connection.execute("CREATE INDEX IF NOT EXISTS idx_transactions_date ON transactions(transaction_date)")
-            connection.execute("CREATE INDEX IF NOT EXISTS idx_transactions_ticker ON transactions(ticker)")
-            connection.execute("CREATE INDEX IF NOT EXISTS idx_transactions_status ON transactions(transaction_status)")
+                connection.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS transactions (
+                        transaction_id TEXT PRIMARY KEY,
+                        transaction_submission_token TEXT,
+                        holding_identity TEXT,
+                        ticker TEXT,
+                        transaction_type TEXT NOT NULL,
+                        transaction_date TEXT NOT NULL,
+                        shares TEXT NOT NULL DEFAULT '0',
+                        price_per_share TEXT NOT NULL DEFAULT '0',
+                        gross_proceeds TEXT NOT NULL DEFAULT '0',
+                        net_proceeds TEXT NOT NULL DEFAULT '0',
+                        explicit_fees TEXT NOT NULL DEFAULT '0',
+                        proceeds_adjustment TEXT NOT NULL DEFAULT '0',
+                        fees TEXT NOT NULL DEFAULT '0',
+                        cost_basis_sold TEXT NOT NULL DEFAULT '0',
+                        cost_basis_method TEXT NOT NULL DEFAULT 'AVERAGE_COST_ESTIMATE',
+                        realized_gain_loss TEXT NOT NULL DEFAULT '0',
+                        realized_return_pct TEXT,
+                        proceeds_destination TEXT,
+                        shares_before TEXT NOT NULL DEFAULT '0',
+                        shares_after TEXT NOT NULL DEFAULT '0',
+                        cost_basis_before TEXT NOT NULL DEFAULT '0',
+                        cost_basis_after TEXT NOT NULL DEFAULT '0',
+                        notes TEXT NOT NULL DEFAULT '',
+                        created_at TEXT NOT NULL,
+                        created_sequence INTEGER NOT NULL DEFAULT 0,
+                        transaction_status TEXT NOT NULL DEFAULT 'ACTIVE',
+                        reversed_at TEXT,
+                        reversal_transaction_id TEXT
+                    )
+                    """
+                )
+                connection.execute(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS idx_transactions_submission "
+                    "ON transactions(transaction_submission_token) "
+                    "WHERE transaction_submission_token IS NOT NULL"
+                )
+                connection.execute(
+                    "CREATE TABLE IF NOT EXISTS transaction_submission_tokens "
+                    "(submission_token TEXT PRIMARY KEY, transaction_id TEXT NOT NULL, "
+                    "created_at TEXT NOT NULL)"
+                )
+                connection.execute("CREATE INDEX IF NOT EXISTS idx_transactions_date ON transactions(transaction_date)")
+                connection.execute("CREATE INDEX IF NOT EXISTS idx_transactions_ticker ON transactions(ticker)")
+                connection.execute("CREATE INDEX IF NOT EXISTS idx_transactions_status ON transactions(transaction_status)")
 
-            existing = {str(row[1]) for row in connection.execute("PRAGMA table_info(transactions)").fetchall()}
-            additions = {
-                "realized_return_pct": "TEXT NOT NULL DEFAULT '0'",
-                "reversed_at": "TEXT",
-                "reversal_transaction_id": "TEXT",
-            }
-            for name, definition in additions.items():
-                if name not in existing:
-                    connection.execute(f"ALTER TABLE transactions ADD COLUMN {name} {definition}")
-        log_event(self.logger, "transaction_schema_migrated", "Transaction schema migration completed", db=str(self.db_path))
+                existing = {str(row[1]) for row in connection.execute("PRAGMA table_info(transactions)").fetchall()}
+                additions = {
+                    "transaction_submission_token": "TEXT",
+                    "holding_identity": "TEXT",
+                    "explicit_fees": "TEXT NOT NULL DEFAULT '0'",
+                    "proceeds_adjustment": "TEXT NOT NULL DEFAULT '0'",
+                    "realized_return_pct": "TEXT",
+                    "created_sequence": "INTEGER NOT NOT NULL DEFAULT 0",
+                    "reversed_at": "TEXT",
+                    "reversal_transaction_id": "TEXT",
+                }
+                for name, definition in additions.items():
+                    if name not in existing:
+                        sqlite_definition = "INTEGER NOT NULL DEFAULT 0" if name == "created_sequence" else definition
+                        sqlite_definition = sqlite_definition.replace("NOT NOT", "NOT")
+                        connection.execute(f"ALTER TABLE transactions ADD COLUMN {name} {sqlite_definition}")
+
+                if "holdings" in {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}:
+                    holding_columns = {str(row[1]) for row in connection.execute("PRAGMA table_info(holdings)").fetchall()}
+                    if "holding_identity" not in holding_columns:
+                        connection.execute("ALTER TABLE holdings ADD COLUMN holding_identity TEXT")
+                    for row in connection.execute("SELECT rowid, holding_identity FROM holdings").fetchall():
+                        if not row["holding_identity"]:
+                            connection.execute(
+                                "UPDATE holdings SET holding_identity=? WHERE rowid=?",
+                                (uuid.uuid4().hex, row["rowid"]),
+                            )
+                connection.commit()
+            except Exception:
+                connection.rollback()
+                raise
+
+        log_event(self.logger, "transaction_schema_migrated",
+                  "Transaction schema migration completed", db=str(self.db_path))
 
     def available_cash(self) -> Decimal:
+        """Return the persisted available-cash balance."""
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT balance FROM portfolio_cash WHERE account_name='available'"
             ).fetchone()
             return decimal_value(row["balance"] if row else "0")
+
+    @staticmethod
+    def _normalize_full_sale(
+        shares_before: Decimal,
+        shares_sold: Decimal,
+        full_position: bool,
+    ) -> tuple[Decimal, bool]:
+        """Return effective shares and full-sale status.
+
+        Full-sale status is determined by quantity as well as the checkbox:
+        entering exactly ``shares_before`` is a full sale even if the UI checkbox
+        was left unchecked.
+        """
+        if shares_sold <= ZERO:
+            raise TransactionValidationError("Shares sold must be greater than zero.")
+        if shares_sold > shares_before:
+            raise TransactionValidationError("Shares sold cannot exceed shares owned.")
+        effective_full = bool(full_position or shares_sold == shares_before)
+        effective_shares = shares_before if effective_full else shares_sold
+        return effective_shares, effective_full
+
+    def calculate_sale(
+        self,
+        *,
+        shares_before: Decimal,
+        cost_before: Decimal,
+        annual_per_share: Decimal,
+        shares_sold: Decimal,
+        sale_price: Decimal,
+        net_proceeds: Decimal,
+        explicit_fees: Decimal = ZERO,
+        broker_cost_basis: Decimal | None = None,
+        full_position: bool = False,
+    ) -> dict[str, Any]:
+        """Centralize and validate every sale financial calculation.
+
+        Formulas:
+
+        - gross = shares * sale price
+        - adjustment = net - (gross - explicit fees)
+        - average cost = cost_before / shares_before
+        - estimated or broker basis sold
+        - remaining cost = cost_before - basis sold
+        - realized gain = net - basis sold
+
+        ``realized_return_pct`` is ``None`` when basis sold is zero.  Fees are
+        never deducted twice; explicit fees reduce proceeds conceptually but
+        only the actual net proceeds affect realized gain and cash.
+        """
+        if shares_before < ZERO or cost_before < ZERO:
+            raise TransactionValidationError("Holding shares and cost basis cannot be negative.")
+        if sale_price <= ZERO:
+            raise TransactionValidationError("Sale price must be greater than zero.")
+        if net_proceeds < ZERO:
+            raise TransactionValidationError("Net proceeds cannot be negative.")
+        if explicit_fees < ZERO:
+            raise TransactionValidationError("Explicit brokerage fees cannot be negative.")
+
+        effective_shares, effective_full = self._normalize_full_sale(
+            shares_before, shares_sold, full_position
+        )
+        gross = money(effective_shares * sale_price)
+        adjustment = money(net_proceeds - (gross - explicit_fees))
+
+        if broker_cost_basis is not None:
+            if broker_cost_basis < ZERO:
+                raise TransactionValidationError("Broker-reported cost basis cannot be negative.")
+            basis_sold = money(broker_cost_basis)
+            method = "BROKER_REPORTED"
+        else:
+            average = cost_before / shares_before if shares_before else ZERO
+            basis_sold = money(average * effective_shares)
+            method = "AVERAGE_COST_ESTIMATE"
+
+        if effective_full and broker_cost_basis is not None:
+            if basis_sold != money(cost_before):
+                raise TransactionValidationError(
+                    "Full-sale broker-reported cost basis conflicts with the stored total basis; "
+                    "reconciliation is required."
+                )
+
+        cost_after = cost_before - basis_sold
+        if cost_after < -Decimal("0.005"):
+            raise TransactionValidationError("The remaining cost basis cannot be negative.")
+        cost_after = ZERO if abs(cost_after) < Decimal("0.005") else money(cost_after)
+        shares_after = shares_before - effective_shares
+        if effective_full:
+            shares_after = ZERO
+            cost_after = ZERO
+
+        realized = money(net_proceeds - basis_sold)
+        realized_pct = (
+            (realized / basis_sold * Decimal("100")).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP
+            )
+            if basis_sold != ZERO
+            else None
+        )
+        dividend_reduction = money(effective_shares * annual_per_share)
+        remaining_income = money(shares_after * annual_per_share)
+        return {
+            "is_full_sale": effective_full,
+            "shares_before": shares_before,
+            "shares_after": shares_after,
+            "effective_shares": effective_shares,
+            "cost_basis_before": money(cost_before),
+            "cost_basis_after": cost_after,
+            "average_cost_before": money(cost_before / shares_before) if shares_before else ZERO,
+            "average_cost_after": money(cost_after / shares_after) if shares_after else ZERO,
+            "gross_proceeds": gross,
+            "net_proceeds": money(net_proceeds),
+            "explicit_fees": money(explicit_fees),
+            "proceeds_adjustment": adjustment,
+            "cost_basis_sold": basis_sold,
+            "cost_basis_method": method,
+            "realized_gain_loss": realized,
+            "realized_return_pct": realized_pct,
+            "estimated_dividend_reduction": dividend_reduction,
+            "remaining_projected_income": remaining_income,
+        }
+
+    def _holding_snapshot(self, connection: sqlite3.Connection, holding_id: int) -> Mapping[str, Any]:
+        row = connection.execute(
+            "SELECT rowid AS _holding_id, * FROM holdings WHERE rowid=?",
+            (int(holding_id),),
+        ).fetchone()
+        if row is None:
+            raise TransactionValidationError("The holding changed or no longer exists.")
+        return row
 
     def preview_sale(
         self,
@@ -132,67 +359,37 @@ class TransactionService:
         shares_sold: Any,
         sale_price: Any,
         net_proceeds: Any | None = None,
+        explicit_fees: Any = ZERO,
         broker_cost_basis: Any | None = None,
+        full_position: bool = False,
     ) -> dict[str, Any]:
-        shares = decimal_value(shares_sold)
-        price = decimal_value(sale_price)
-        if shares <= 0:
-            raise TransactionValidationError("Shares sold must be greater than zero.")
-        if price < 0:
-            raise TransactionValidationError("Sale price cannot be negative.")
-
+        """Read an authoritative holding and return a side-effect-free preview."""
         with self._connect() as connection:
-            row = connection.execute("SELECT rowid AS _holding_id, * FROM holdings WHERE rowid=?", (int(holding_id),)).fetchone()
-            if row is None:
-                raise TransactionValidationError("The holding changed or no longer exists.")
-            shares_before = decimal_value(row["shares"] if row["shares"] is not None else "0")
-            cost_before = decimal_value(row["amount_invested"] if row["amount_invested"] is not None else "0")
-            annual_per_share = decimal_value(row["annual_div_per_share"] if row["annual_div_per_share"] is not None else "0")
-            if shares_before <= 0 or shares > shares_before:
-                raise TransactionValidationError("Shares sold cannot exceed shares owned.")
-
-        gross = money(shares * price)
-        net = money(gross if net_proceeds in (None, "") else decimal_value(net_proceeds))
-        if net < 0:
-            raise TransactionValidationError("Net proceeds cannot be negative.")
-        basis_method = "AVERAGE_COST_ESTIMATE"
-        if broker_cost_basis not in (None, ""):
-            basis_sold = money(decimal_value(broker_cost_basis))
-            if basis_sold < 0:
-                raise TransactionValidationError("Broker-reported cost basis cannot be negative.")
-            basis_method = "BROKER_REPORTED"
-        else:
-            average = cost_before / shares_before if shares_before else Decimal("0")
-            basis_sold = money(average * shares)
-
-        cost_after = cost_before - basis_sold
-        if cost_after < -Decimal("0.005"):
-            raise TransactionValidationError("The remaining cost basis cannot be negative.")
-        cost_after = Decimal("0") if abs(cost_after) < Decimal("0.005") else money(cost_after)
-        shares_after = shares_before - shares
-        if shares_after == 0:
-            cost_after = Decimal("0")
-        realized = money(net - basis_sold)
-        realized_pct = (realized / basis_sold * Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if basis_sold else Decimal("0")
-        dividend_reduction = money(shares * annual_per_share)
-        remaining_dividend = money((shares_after * annual_per_share))
-        return {
-            "shares_before": shares_before,
-            "shares_after": shares_after,
-            "cost_basis_before": money(cost_before),
-            "cost_basis_after": cost_after,
-            "average_cost_before": money(cost_before / shares_before) if shares_before else Decimal("0"),
-            "average_cost_after": money(cost_after / shares_after) if shares_after else Decimal("0"),
-            "gross_proceeds": gross,
-            "net_proceeds": net,
-            "fees_difference": money(gross - net),
-            "cost_basis_sold": basis_sold,
-            "cost_basis_method": basis_method,
-            "realized_gain_loss": realized,
-            "realized_return_pct": realized_pct,
-            "estimated_dividend_reduction": dividend_reduction,
-            "remaining_projected_income": remaining_dividend,
-        }
+            row = self._holding_snapshot(connection, holding_id)
+            shares_before = decimal_value(row["shares"] if row["shares"] is not None else ZERO)
+            cost_before = decimal_value(row["amount_invested"] if row["amount_invested"] is not None else ZERO)
+            annual_per_share = decimal_value(row["annual_div_per_share"] if "annual_div_per_share" in row.keys() and row["annual_div_per_share"] is not None else ZERO)
+            sold = decimal_value(shares_sold)
+            price = decimal_value(sale_price)
+            gross = money(sold * price)
+            net = money(gross if net_proceeds in (None, "") else decimal_value(net_proceeds))
+            fees = decimal_value(explicit_fees)
+            broker_basis = None if broker_cost_basis in (None, "") else decimal_value(broker_cost_basis)
+            if str(row["ticker"]).strip().upper() == "HD":
+                raise TransactionValidationError(
+                    "HD generic sales are disabled; use the specialized ESPP/DRIP reconciliation workflow."
+                )
+        return self.calculate_sale(
+            shares_before=shares_before,
+            cost_before=cost_before,
+            annual_per_share=annual_per_share,
+            shares_sold=sold,
+            sale_price=price,
+            net_proceeds=net,
+            explicit_fees=fees,
+            broker_cost_basis=broker_basis,
+            full_position=full_position,
+        )
 
     def sell(
         self,
@@ -203,12 +400,22 @@ class TransactionService:
         sale_price: Any,
         net_proceeds: Any,
         destination: str,
+        explicit_fees: Any = ZERO,
         broker_cost_basis: Any | None = None,
         notes: str = "",
         confirmed: bool = False,
         submission_token: str | None = None,
         full_position: bool = False,
+        expected_identity: str | None = None,
+        expected_shares: Any | None = None,
+        expected_cost_basis: Any | None = None,
     ) -> dict[str, Any] | None:
+        """Persist a confirmed sale atomically after stale-state revalidation.
+
+        The optional preview snapshot fields identify stale dialogs.  The
+        authoritative holding is reloaded under ``BEGIN IMMEDIATE`` and must
+        match ticker identity, shares, and stored cost basis before write.
+        """
         if not confirmed:
             raise TransactionValidationError("Sale requires final confirmation.")
         if destination not in {"retain", "withdraw"}:
@@ -221,237 +428,372 @@ class TransactionService:
             raise TransactionValidationError("Future-dated sales are not allowed.")
 
         def operation() -> dict[str, Any]:
-            with self._connect() as connection:
+            connection = self._connect()
+            try:
                 connection.execute("BEGIN IMMEDIATE")
-                try:
-                    row = connection.execute("SELECT rowid AS _holding_id, * FROM holdings WHERE rowid=?", (int(holding_id),)).fetchone()
-                    if row is None:
-                        raise TransactionValidationError("The holding changed or no longer exists.")
-                    shares_before = decimal_value(row["shares"] if row["shares"] is not None else "0")
-                    cost_before = decimal_value(row["amount_invested"] if row["amount_invested"] is not None else "0")
-                    shares = decimal_value(shares_sold)
-                    price = decimal_value(sale_price)
-                    if shares <= 0 or shares > shares_before:
-                        raise TransactionValidationError("Shares sold must be positive and cannot exceed shares owned.")
-                    if price < 0:
-                        raise TransactionValidationError("Sale price cannot be negative.")
-                    gross = money(shares * price)
-                    net = money(decimal_value(net_proceeds))
-                    if net < 0:
-                        raise TransactionValidationError("Net proceeds cannot be negative.")
+                if submission_token:
+                    existing = connection.execute(
+                        "SELECT transaction_id FROM transaction_submission_tokens WHERE submission_token=?",
+                        (submission_token,),
+                    ).fetchone()
+                    if existing:
+                        return self.get_transaction(existing["transaction_id"])
 
-                    if full_position:
-                        shares = shares_before
-                        if broker_cost_basis not in (None, ""):
-                            broker_basis = decimal_value(broker_cost_basis)
-                            if broker_basis != money(cost_before):
-                                raise TransactionValidationError(
-                                    "Full-sale broker-reported cost basis conflicts with the stored total basis; reconciliation is required."
-                                )
-                    annual_per_share = decimal_value(row["annual_div_per_share"] if row["annual_div_per_share"] is not None else "0")
-                    if broker_cost_basis not in (None, ""):
-                        basis_sold = money(decimal_value(broker_cost_basis))
-                        basis_method = "BROKER_REPORTED"
-                    else:
-                        average = cost_before / shares_before if shares_before else Decimal("0")
-                        basis_sold = money(average * shares)
-                        basis_method = "AVERAGE_COST_ESTIMATE"
-                    if basis_sold < 0:
-                        raise TransactionValidationError("Broker-reported cost basis cannot be negative.")
-                    cost_after = cost_before - basis_sold
-                    if cost_after < -Decimal("0.005"):
-                        raise TransactionValidationError("The remaining cost basis cannot be negative.")
-                    cost_after = Decimal("0") if abs(cost_after) < Decimal("0.005") else money(cost_after)
-                    shares_after = shares_before - shares
-                    if full_position:
-                        shares_after = Decimal("0")
-                        cost_after = Decimal("0")
-                    realized = money(net - basis_sold)
-                    realized_pct = (
-                        (realized / basis_sold * Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-                        if basis_sold else Decimal("0")
+                row = self._holding_snapshot(connection, holding_id)
+                ticker = str(row["ticker"]).strip().upper()
+                if ticker == "HD":
+                    raise TransactionValidationError(
+                        "HD generic sales are disabled; use the specialized ESPP/DRIP reconciliation workflow."
                     )
-                    preview = {
-                        "shares_after": shares_after,
-                        "cost_basis_before": money(cost_before),
-                        "cost_basis_after": cost_after,
-                        "gross_proceeds": gross,
-                        "net_proceeds": net,
-                        "cost_basis_sold": basis_sold,
-                        "cost_basis_method": basis_method,
-                        "realized_gain_loss": realized,
-                        "realized_return_pct": realized_pct,
-                    }
-                    if full_position:
-                        preview["shares_after"] = Decimal("0")
-                        preview["cost_basis_after"] = Decimal("0")
+                holdings_columns = {str(r[1]) for r in connection.execute("PRAGMA table_info(holdings)").fetchall()}
+                identity = str(row["holding_identity"]) if "holding_identity" in holdings_columns and row["holding_identity"] else None
+                shares_before = decimal_value(row["shares"] if row["shares"] is not None else ZERO)
+                cost_before = decimal_value(row["amount_invested"] if row["amount_invested"] is not None else ZERO)
+                annual_per_share = decimal_value(row["annual_div_per_share"] if "annual_div_per_share" in row.keys() and row["annual_div_per_share"] is not None else ZERO)
 
-                    cost_after = preview["cost_basis_after"]
-                    cash_row = connection.execute("SELECT balance FROM portfolio_cash WHERE account_name='available'").fetchone()
-                    cash_before = decimal_value(cash_row["balance"])
-                    cash_after = cash_before + net if destination == "retain" else cash_before
-                    transaction_id = uuid.uuid4().hex
-                    transaction_status = "ACTIVE"
+                if expected_identity is not None and identity is not None and expected_identity != identity:
+                    raise TransactionValidationError("The holding identity changed after the preview was generated.")
+                if expected_shares is not None and decimal_value(expected_shares) != shares_before:
+                    raise TransactionValidationError("The holding shares changed after the preview was generated.")
+                if expected_cost_basis is not None and money(decimal_value(expected_cost_basis)) != money(cost_before):
+                    raise TransactionValidationError("The holding cost basis changed after the preview was generated.")
+
+                sold = decimal_value(shares_sold)
+                price = decimal_value(sale_price)
+                net = money(decimal_value(net_proceeds))
+                fees = decimal_value(explicit_fees)
+                broker_basis = None if broker_cost_basis in (None, "") else decimal_value(broker_cost_basis)
+                preview = self.calculate_sale(
+                    shares_before=shares_before,
+                    cost_before=cost_before,
+                    annual_per_share=annual_per_share,
+                    shares_sold=sold,
+                    sale_price=price,
+                    net_proceeds=net,
+                    explicit_fees=fees,
+                    broker_cost_basis=broker_basis,
+                    full_position=full_position,
+                )
+
+                cash_row = connection.execute(
+                    "SELECT balance FROM portfolio_cash WHERE account_name='available'"
+                ).fetchone()
+                cash_before = decimal_value(cash_row["balance"] if cash_row else ZERO)
+                cash_after = cash_before + preview["net_proceeds"] if destination == "retain" else cash_before
+                transaction_id = uuid.uuid4().hex
+                sequence = int(connection.execute(
+                    "SELECT COALESCE(MAX(created_sequence), 0) + 1 FROM transactions"
+                ).fetchone()[0])
+                connection.execute(
+                    """
+                    INSERT INTO transactions (
+                        transaction_id,transaction_submission_token,holding_identity,ticker,
+                        transaction_type,transaction_date,shares,price_per_share,gross_proceeds,
+                        net_proceeds,explicit_fees,proceeds_adjustment,fees,cost_basis_sold,
+                        cost_basis_method,realized_gain_loss,realized_return_pct,
+                        proceeds_destination,shares_before,shares_after,cost_basis_before,
+                        cost_basis_after,notes,created_at,created_sequence,transaction_status
+                    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    """,
+                    (
+                        transaction_id, submission_token, identity, ticker, "SELL", sale_date,
+                        str(preview["effective_shares"]), str(pretty_decimal(price)),
+                        str(pretty_decimal(preview["gross_proceeds"])),
+                        str(pretty_decimal(preview["net_proceeds"])),
+                        str(pretty_decimal(preview["explicit_fees"])),
+                        str(pretty_decimal(preview["proceeds_adjustment"])),
+                        "0", str(pretty_decimal(preview["cost_basis_sold"])),
+                        preview["cost_basis_method"],
+                        str(pretty_decimal(preview["realized_gain_loss"])),
+                        None if preview["realized_return_pct"] is None else str(pretty_decimal(preview["realized_return_pct"])),
+                        destination, str(pretty_decimal(shares_before)),
+                        str(pretty_decimal(preview["shares_after"])),
+                        str(pretty_decimal(preview["cost_basis_before"])),
+                        str(pretty_decimal(preview["cost_basis_after"])), notes.strip(),
+                        " ", sequence, "ACTIVE",
+                    ),
+                )
+                connection.execute(
+                    "UPDATE transactions SET created_at=datetime('now') WHERE transaction_id=?",
+                    (transaction_id,),
+                )
+                if submission_token:
+                    connection.execute(
+                        "INSERT OR IGNORE INTO transaction_submission_tokens "
+                        "(submission_token,transaction_id,created_at) VALUES (?,?,datetime('now'))",
+                        (submission_token, transaction_id),
+                    )
+                if preview["shares_after"] == ZERO:
+                    connection.execute(
+                        "UPDATE holdings SET shares=0, amount_invested=0 WHERE rowid=?",
+                        (holding_id,),
+                    )
+                else:
+                    connection.execute(
+                        "UPDATE holdings SET shares=?, amount_invested=? WHERE rowid=?",
+                        (str(pretty_decimal(preview["shares_after"])),
+                         str(pretty_decimal(preview["cost_basis_after"])), holding_id),
+                    )
+                connection.execute(
+                    "UPDATE portfolio_cash SET balance=?, updated_at=datetime('now') "
+                    "WHERE account_name='available'",
+                    (str(pretty_decimal(cash_after)),),
+                )
+                if destination == "withdraw":
+                    withdrawal_id = uuid.uuid4().hex
                     connection.execute(
                         """
                         INSERT INTO transactions (
-                            transaction_id,ticker,transaction_type,transaction_date,shares,price_per_share,
-                            gross_proceeds,net_proceeds,fees,cost_basis_sold,cost_basis_method,
+                            transaction_id,holding_identity,ticker,transaction_type,transaction_date,
+                            shares,price_per_share,gross_proceeds,net_proceeds,explicit_fees,
+                            proceeds_adjustment,fees,cost_basis_sold,cost_basis_method,
                             realized_gain_loss,realized_return_pct,proceeds_destination,
                             shares_before,shares_after,cost_basis_before,cost_basis_after,
-                            notes,created_at,transaction_status
-                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                            notes,created_at,created_sequence,transaction_status,
+                            reversal_transaction_id
+                        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                         """,
                         (
-                            transaction_id, str(row["ticker"]).strip().upper(), "SELL", sale_date,
-                            str(shares), str(pretty_decimal(price)), str(pretty_decimal(gross)),
-                            str(pretty_decimal(net)), str(pretty_decimal(gross - net)),
-                            str(pretty_decimal(preview["cost_basis_sold"])), preview["cost_basis_method"],
-                            str(pretty_decimal(preview["realized_gain_loss"])), str(pretty_decimal(preview["realized_return_pct"])),
-                            destination, str(pretty_decimal(shares_before)), str(pretty_decimal(preview["shares_after"])),
-                            str(pretty_decimal(preview["cost_basis_before"])), str(pretty_decimal(cost_after)),
-                            notes.strip(), "datetime_placeholder", transaction_status,
+                            withdrawal_id, identity, None, "WITHDRAWAL", sale_date,
+                            "0", "0", "0", str(pretty_decimal(preview["net_proceeds"])),
+                            "0", "0", "0", "0", "LINKED_TO_SALE", "0", None,
+                            "withdrawal", "0", "0", "0", "0",
+                            f"Linked external withdrawal for sale {transaction_id}",
+                            " ", sequence + 1, "ACTIVE", transaction_id,
                         ),
                     )
-                    # Replace placeholder with a SQLite timestamp through the SQL function.
-                    connection.execute("UPDATE transactions SET created_at=datetime('now') WHERE transaction_id=?", (transaction_id,))
-
-                    if preview["shares_after"] == 0:
-                        connection.execute("UPDATE holdings SET shares=0, amount_invested=0 WHERE rowid=?", (holding_id,))
-                    else:
-                        connection.execute(
-                            "UPDATE holdings SET shares=?, amount_invested=? WHERE rowid=?",
-                            (str(pretty_decimal(preview["shares_after"])), str(pretty_decimal(cost_after)), holding_id),
-                        )
                     connection.execute(
-                        "UPDATE portfolio_cash SET balance=?, updated_at=datetime('now') WHERE account_name='available'",
-                        (str(pretty_decimal(cash_after)),),
+                        "UPDATE transactions SET created_at=datetime('now') WHERE transaction_id=?",
+                        (withdrawal_id,),
                     )
-                    if destination == "withdraw":
-                        connection.execute(
-                            """
-                            INSERT INTO transactions (
-                                transaction_id,ticker,transaction_type,transaction_date,shares,price_per_share,
-                                gross_proceeds,net_proceeds,fees,cost_basis_sold,cost_basis_method,
-                                realized_gain_loss,realized_return_pct,proceeds_destination,
-                                shares_before,shares_after,cost_basis_before,cost_basis_after,
-                                notes,created_at,transaction_status,reversal_transaction_id
-                            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                            """,
-                            (
-                                uuid.uuid4().hex, None, "WITHDRAWAL", sale_date, "0", "0",
-                                "0", str(pretty_decimal(net)), "0", "0", "LINKED_TO_SALE",
-                                "0", "0", "withdrawal", "0", "0", "0", "0",
-                                f"Linked external withdrawal for sale {transaction_id}", "datetime_placeholder",
-                                "ACTIVE", transaction_id,
-                            ),
-                        )
-                        connection.execute("UPDATE transactions SET created_at=datetime('now') WHERE reversal_transaction_id=?", (transaction_id,))
-                    connection.commit()
-                    log_event(
-                        self.logger,
-                        "sale_created",
-                        "Sale transaction committed",
-                        transaction_id=transaction_id,
-                        ticker=str(row["ticker"]).strip().upper(),
-                        destination=destination,
-                    )
-                    return self.get_transaction(transaction_id)
-                except Exception:
-                    connection.rollback()
-                    raise
+                connection.commit()
+                log_event(
+                    self.logger, "sale_created", "Sale transaction committed",
+                    transaction_id=transaction_id, ticker=ticker, destination=destination,
+                )
+                return self.get_transaction_after_commit(transaction_id)
+            except Exception:
+                connection.rollback()
+                raise
+            finally:
+                connection.close()
 
         key = (str(self.db_path.resolve()), str(submission_token))
         with self._guard:
-            if submission_token and key in self._completed_tokens:
-                return None
             result = operation()
             if submission_token:
                 self._completed_tokens.add(key)
             return result
 
-    def get_transaction(self, transaction_id: str) -> dict[str, Any]:
+    def get_transaction_after_commit(self, transaction_id: str) -> dict[str, Any]:
+        """Read a transaction after the write connection has committed."""
         with self._connect() as connection:
-            row = connection.execute("SELECT * FROM transactions WHERE transaction_id=?", (transaction_id,)).fetchone()
+            row = connection.execute(
+                "SELECT * FROM transactions WHERE transaction_id=?",
+                (transaction_id,),
+            ).fetchone()
             if row is None:
                 raise TransactionValidationError("Transaction not found.")
             return dict(row)
 
-    def list_transactions(self) -> list[dict[str, Any]]:
+    def get_transaction(self, transaction_id: str) -> dict[str, Any]:
+        """Return one transaction record for audit or UI refresh."""
+        return self.get_transaction_after_commit(transaction_id)
+
+    def list_transactions(
+        self,
+        *,
+        ticker: str | None = None,
+        transaction_type: str | None = None,
+        status: str | None = None,
+        date_from: str | None = None,
+        date_to: str | None = None,
+        year: int | None = None,
+        sort_by: str = "created_sequence",
+        descending: bool = True,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> list[dict[str, Any]]:
+        """Filter and paginate the persisted transaction ledger.
+
+        Filters are exact for ticker/type/status and inclusive for dates.  Sorting
+        uses the deterministic ``created_sequence`` fallback for multiple sales
+        recorded in the same second.
+        """
+        conditions: list[str] = []
+        parameters: list[Any] = []
+        if ticker:
+            conditions.append("ticker=?")
+            parameters.append(ticker.strip().upper())
+        if transaction_type:
+            conditions.append("transaction_type=?")
+            parameters.append(transaction_type)
+        if status:
+            conditions.append("transaction_status=?")
+            parameters.append(status)
+        if date_from:
+            conditions.append("transaction_date>=?")
+            parameters.append(date_from)
+        if date_to:
+            conditions.append("transaction_date<=?")
+            parameters.append(date_to)
+        if year is not None:
+            conditions.append("substr(transaction_date,1,4)=?")
+            parameters.append(str(year))
+
+        where = " WHERE " + " AND ".join(conditions) if conditions else ""
+        allowed_sort = {
+            "created_sequence": "created_sequence",
+            "transaction_date": "transaction_date",
+            "ticker": "ticker",
+            "transaction_type": "transaction_type",
+            "transaction_status": "transaction_status",
+        }
+        order = allowed_sort.get(sort_by, "created_sequence")
+        direction = "DESC" if descending else "ASC"
+        sql = f"SELECT * FROM transactions{where} ORDER BY {order} {direction}"
+        if limit is not None:
+            sql += " LIMIT ? OFFSET ?"
+            parameters.extend([max(0, int(limit)), max(0, int(offset))])
         with self._connect() as connection:
-            return [dict(row) for row in connection.execute("SELECT * FROM transactions ORDER BY transaction_date DESC, created_at DESC")]
+            return [
+                dict(row)
+                for row in connection.execute(sql, parameters).fetchall()
+            ]
 
     def reverse(self, transaction_id: str, *, confirmed: bool = False) -> dict[str, Any]:
+        """Reverse only when the post-sale holding state is still unchanged.
+
+        The current holding must match the recorded stable identity, shares_after,
+        and cost_basis_after.  A later sale or withdrawal (deterministic
+        ``created_sequence`` ordering) blocks reversal.  Cash and holdings are
+        changed in the same ``BEGIN IMMEDIATE`` transaction.
+        """
         if not confirmed:
             raise TransactionReversalError("Transaction reversal requires explicit confirmation.")
         connection = self._connect()
         try:
             connection.execute("BEGIN IMMEDIATE")
-            try:
-                sale = connection.execute(
-                    "SELECT * FROM transactions WHERE transaction_id=? AND transaction_type='SELL'",
-                    (transaction_id,),
-                ).fetchone()
-                if sale is None:
-                    raise TransactionReversalError("Eligible sale transaction not found.")
-                if sale["transaction_status"] != "ACTIVE":
-                    raise TransactionReversalError("Only active transactions can be reversed.")
-                later = connection.execute(
-                    "SELECT 1 FROM transactions WHERE ticker=? AND transaction_status='ACTIVE' "
-                    "AND (transaction_date > ? OR (transaction_date = ? AND created_at > ?)) "
-                    "AND transaction_type='SELL' LIMIT 1",
-                    (sale["ticker"], sale["transaction_date"], sale["transaction_date"], sale["created_at"]),
-                ).fetchone()
-                if later:
-                    raise TransactionReversalError("This sale is followed by another sale and cannot be reversed safely.")
+            sale = connection.execute(
+                "SELECT * FROM transactions WHERE transaction_id=? "
+                "AND transaction_type='SELL'",
+                (transaction_id,),
+            ).fetchone()
+            if sale is None:
+                raise TransactionReversalError("Eligible sale transaction not found.")
+            if sale["transaction_status"] != "ACTIVE":
+                raise TransactionReversalError("Only active transactions can be reversed.")
 
-                holding = connection.execute("SELECT rowid AS _holding_id, * FROM holdings WHERE ticker=?", (sale["ticker"],)).fetchone()
-                if sale["shares_after"] == "0" and holding is None:
-                    connection.execute(
-                        "INSERT INTO holdings(ticker, shares, amount_invested) VALUES(?,?,?)",
-                        (sale["ticker"], sale["shares_before"], sale["cost_basis_before"]),
-                    )
-                elif holding is not None:
-                    connection.execute(
-                        "UPDATE holdings SET shares=?, amount_invested=? WHERE rowid=?",
-                        (sale["shares_before"], sale["cost_basis_before"], holding["_holding_id"]),
-                    )
-                else:
-                    raise TransactionReversalError("Cannot restore the holding safely.")
-
-                net = decimal_value(sale["net_proceeds"])
-                cash_row = connection.execute("SELECT balance FROM portfolio_cash WHERE account_name='available'").fetchone()
-                cash = decimal_value(cash_row["balance"])
-                if sale["proceeds_destination"] == "retain":
-                    cash = cash - net
-                    if cash < 0:
-                        raise TransactionReversalError("Reversal would make the available cash balance negative.")
-                    connection.execute(
-                        "UPDATE portfolio_cash SET balance=?, updated_at=datetime('now') WHERE account_name='available'",
-                        (str(pretty_decimal(cash)),),
-                    )
-                else:
-                    connection.execute(
-                        "UPDATE transactions SET transaction_status='REVERSED', reversed_at=datetime('now') "
-                        "WHERE reversal_transaction_id=?",
-                        (transaction_id,),
-                    )
-
-                reversal_id = uuid.uuid4().hex
-                connection.execute(
-                    "UPDATE transactions SET transaction_status='REVERSED', reversed_at=datetime('now'), "
-                    "reversal_transaction_id=? WHERE transaction_id=?",
-                    (reversal_id, transaction_id),
+            later = connection.execute(
+                "SELECT 1 FROM transactions "
+                "WHERE created_sequence>? AND transaction_status='ACTIVE' "
+                "AND (ticker=? OR holding_identity=? OR transaction_type='WITHDRAWAL') "
+                "LIMIT 1",
+                (
+                    sale["created_sequence"],
+                    sale["ticker"],
+                    sale["holding_identity"],
+                ),
+            ).fetchone()
+            if later:
+                raise TransactionReversalError(
+                    "This sale is followed by another transaction and cannot be reversed safely."
                 )
-                connection.commit()
-                log_event(self.logger, "transaction_reversed", "Sale transaction reversed", transaction_id=transaction_id)
-                return self.get_transaction(transaction_id)
-            except Exception:
-                connection.rollback()
-                raise
+
+            holding = None
+            if sale["holding_identity"]:
+                holding = connection.execute(
+                    "SELECT rowid AS _holding_id, * FROM holdings "
+                    "WHERE holding_identity=?",
+                    (sale["holding_identity"],),
+                ).fetchone()
+            if holding is None:
+                holding = connection.execute(
+                    "SELECT rowid AS _holding_id, * FROM holdings "
+                    "WHERE ticker=?",
+                    (sale["ticker"],),
+                ).fetchone()
+                if holding is not None and sale["holding_identity"]:
+                    raise TransactionReversalError(
+                        "The holding identity changed after the sale; reversal is blocked."
+                    )
+
+            if holding is None:
+                if money(decimal_value(sale["shares_after"])) != ZERO:
+                    raise TransactionReversalError(
+                        "The post-sale holding is missing and cannot be restored safely."
+                    )
+                connection.execute(
+                    "INSERT INTO holdings(ticker,shares,amount_invested,holding_identity) "
+                    "VALUES(?,?,?,?)",
+                    (
+                        sale["ticker"], sale["shares_before"], sale["cost_basis_before"],
+                        sale["holding_identity"] or uuid.uuid4().hex,
+                    ),
+                )
+            else:
+                current_shares = decimal_value(
+                    holding["shares"] if holding["shares"] is not None else ZERO
+                )
+                current_cost = decimal_value(
+                    holding["amount_invested"] if holding["amount_invested"] is not None else ZERO
+                )
+                if money(current_shares) != money(decimal_value(sale["shares_after"])):
+                    raise TransactionReversalError(
+                        "The holding shares were modified after this sale; reversal is blocked."
+                    )
+                if money(current_cost) != money(decimal_value(sale["cost_basis_after"])):
+                    raise TransactionReversalError(
+                        "The holding cost basis was modified after this sale; reversal is blocked."
+                    )
+                connection.execute(
+                    "UPDATE holdings SET shares=?,amount_invested=? WHERE rowid=?",
+                    (sale["shares_before"], sale["cost_basis_before"], holding["_holding_id"]),
+                )
+
+            net = decimal_value(sale["net_proceeds"])
+            cash_row = connection.execute(
+                "SELECT balance FROM portfolio_cash WHERE account_name='available'"
+            ).fetchone()
+            cash = decimal_value(cash_row["balance"] if cash_row else ZERO)
+            if sale["proceeds_destination"] == "retain":
+                reversed_cash = cash - net
+                if reversed_cash < ZERO:
+                    raise TransactionReversalError(
+                        "Available cash is insufficient to reverse this retained sale."
+                    )
+                connection.execute(
+                    "UPDATE portfolio_cash SET balance=?,updated_at=datetime('now') "
+                    "WHERE account_name='available'",
+                    (str(pretty_decimal(reversed_cash)),),
+                )
+            else:
+                connection.execute(
+                    "UPDATE transactions SET transaction_status='REVERSED',"
+                    "reversed_at=datetime('now') WHERE reversal_transaction_id=?",
+                    (transaction_id,),
+                )
+
+            reversal_id = uuid.uuid4().hex
+            connection.execute(
+                "UPDATE transactions SET transaction_status='REVERSED',"
+                "reversed_at=datetime('now'),reversal_transaction_id=? "
+                "WHERE transaction_id=?",
+                (reversal_id, transaction_id),
+            )
+            connection.commit()
+            log_event(
+                self.logger, "transaction_reversed",
+                "Sale transaction reversed", transaction_id=transaction_id,
+            )
+            return self.get_transaction_after_commit(transaction_id)
+        except Exception:
+            connection.rollback()
+            raise
         finally:
             connection.close()
 
 
 def pretty_decimal(value: Decimal) -> str:
+    """Format a Decimal as a stable decimal string for SQLite TEXT storage."""
     return format(value, "f")

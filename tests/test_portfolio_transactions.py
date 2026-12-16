@@ -70,7 +70,7 @@ class PortfolioTransactionTests(unittest.TestCase):
             row = connection.execute("SELECT shares, amount_invested FROM holdings").fetchone()
             self.assertEqual(row[0], 75)
             self.assertEqual(float(row[1]), 3900)
-        self.assertIsNone(self.service.sell(
+        duplicate = self.service.sell(
             1,
             sale_date="2026-12-15",
             shares_sold="25",
@@ -79,7 +79,8 @@ class PortfolioTransactionTests(unittest.TestCase):
             destination="retain",
             confirmed=True,
             submission_token="jepi-sale",
-        ))
+        )
+        self.assertEqual(duplicate["transaction_id"], sale["transaction_id"])
         reversed_sale = self.service.reverse(sale["transaction_id"], confirmed=True)
         self.assertEqual(reversed_sale["transaction_status"], "REVERSED")
         self.assertEqual(self.service.available_cash(), 0)
@@ -159,6 +160,76 @@ class PortfolioTransactionTests(unittest.TestCase):
         with sqlite3.connect(self.db) as connection:
             count = connection.execute("SELECT COUNT(*) FROM transactions").fetchone()[0]
         self.assertEqual(count, 1)
+
+    def test_reversal_is_blocked_after_manual_shares_or_cost_basis_change(self) -> None:
+        sale = self.service.sell(
+            1, sale_date="2026-12-15", shares_sold="25", sale_price="58.50",
+            net_proceeds="1462.50", destination="retain", confirmed=True,
+        )
+        with sqlite3.connect(self.db) as connection:
+            connection.execute(
+                "UPDATE holdings SET shares=80, amount_invested=?",
+                (sale["cost_basis_after"],),
+            )
+        with self.assertRaises(TransactionReversalError):
+            self.service.reverse(sale["transaction_id"], confirmed=True)
+
+        with sqlite3.connect(self.db) as connection:
+            connection.execute("UPDATE holdings SET shares=?, amount_invested=?", (75, 3900))
+        sale = self.service.sell(
+            1, sale_date="2026-12-15", shares_sold="5", sale_price="60",
+            net_proceeds="300", destination="retain", confirmed=True,
+        )
+        with sqlite3.connect(self.db) as connection:
+            connection.execute("UPDATE holdings SET amount_invested=3800")
+        with self.assertRaises(TransactionReversalError):
+            self.service.reverse(sale["transaction_id"], confirmed=True)
+
+    def test_full_sale_by_quantity_rejects_conflicting_broker_basis(self) -> None:
+        with self.assertRaises(TransactionValidationError):
+            self.service.sell(
+                1, sale_date="2026-12-15", shares_sold="100", sale_price="50",
+                net_proceeds="5000", destination="retain", broker_cost_basis="4000",
+                confirmed=True, full_position=False,
+            )
+
+    def test_explicit_fee_and_unclassified_adjustment_calculations(self) -> None:
+        fee_preview = self.service.preview_sale(
+            1, shares_sold="25", sale_price="58.50",
+            net_proceeds="1460", explicit_fees="2.50",
+        )
+        self.assertEqual(fee_preview["realized_gain_loss"], 160)
+        self.assertEqual(fee_preview["explicit_fees"], 2.5)
+        self.assertEqual(fee_preview["proceeds_adjustment"], 0)
+
+        unknown_preview = self.service.preview_sale(
+            1, shares_sold="25", sale_price="58.50",
+            net_proceeds="1460", explicit_fees="0",
+        )
+        self.assertEqual(unknown_preview["realized_gain_loss"], 160)
+        self.assertEqual(unknown_preview["explicit_fees"], 0)
+        self.assertEqual(unknown_preview["proceeds_adjustment"], -2.5)
+
+    def test_zero_cost_basis_return_is_unavailable(self) -> None:
+        preview = self.service.preview_sale(
+            1, shares_sold="25", sale_price="50",
+            net_proceeds="1250", broker_cost_basis="0",
+        )
+        self.assertIsNone(preview["realized_return_pct"])
+
+    def test_duplicate_submission_across_service_instances(self) -> None:
+        first = self.service.sell(
+            1, sale_date="2026-12-15", shares_sold="25", sale_price="58.50",
+            net_proceeds="1462.50", destination="retain", confirmed=True,
+            submission_token="persistent-token",
+        )
+        second_service = TransactionService(self.db)
+        duplicate = second_service.sell(
+            1, sale_date="2026-12-15", shares_sold="25", sale_price="58.50",
+            net_proceeds="1462.50", destination="retain", confirmed=True,
+            submission_token="persistent-token",
+        )
+        self.assertEqual(duplicate["transaction_id"], first["transaction_id"])
 
 
 if __name__ == "__main__":
