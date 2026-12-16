@@ -6,6 +6,7 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- Expanded recursive `/data/` privacy exclusions for private SQLite databases, migration backups and auxiliary files; preserved local databases and sanitized export fixtures, and documented the previously committed database history without rewriting it.
 - Phase 1: moved Run AI Analysis into the global responsive toolbar beside Refresh Data; retained AI settings and saved-report controls.
 - Added manual-only shared execution admission, captured financial snapshots, stable/material fingerprints, independent Decimal validation and structured response safeguards over the existing compact 1min.AI path.
 - Added backward-compatible metadata and result history with verified SQLite migration backup; preserved legacy reports and the last success after failures.

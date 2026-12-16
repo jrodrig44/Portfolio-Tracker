@@ -168,6 +168,10 @@ NiceGUI and Streamlit use the same authoritative local databases:
 
 There is no database copying or import/export synchronization. The databases, `.env`, NiceGUI user storage, logs, statements, and other runtime files remain local and Git-ignored.
 
+Database privacy: recursive `/data/` exclusions cover `.db`, `.sqlite` and `.sqlite3` files, migration backups with those extensions, and SQLite auxiliary files such as `-wal`, `-shm` and `-journal`, including nested folders. These rules leave local financial files untouched. Intentional sanitized fixtures outside these patterns, including the tracked `data/sample_export.json` and `data/sample_export.md`, remain versioned. Verify a database path with `git check-ignore -v -- <path>`; check already tracked files separately with `git ls-files` because ignore rules do not untrack files.
+
+Historical exposure: `data/portfolio.db` and `data/stash_statement_history.sqlite` were previously committed and were removed from tracking in `e2aeb34`. Their earlier versions remain in Git history. Ignore rules protect future additions; they do not remove past commits. No history cleanup is performed by this privacy update.
+
 Before switching interfaces, use **System → Prepare Shared Data**, wait for **Shared data is ready**, stop the active server gracefully, and then start the other launcher. Streamlit rollback uses `http://localhost:8502`; production NiceGUI uses `http://localhost:8501`. Never run the handoff as a database copy.
 
 NiceGUI remains the production interface. Streamlit is a supported maintenance and rollback fallback: keep its launcher, imports, shared-data reads, core analysis, holdings CRUD, history, supplemental research, and exports operational. New product features should be implemented in NiceGUI first and need not be duplicated in Streamlit unless they change shared persisted data or are required for safe rollback compatibility. Streamlit saves must preserve database columns it does not own so newer NiceGUI metadata survives a fallback edit.

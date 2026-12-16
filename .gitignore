@@ -99,3 +99,11 @@ dist/
 # Local synthetic browser artifacts; evidence summaries remain reviewable.
 /validation/phase230-browser/
 /validation/phase230-sales/
+
+# Private financial databases and migration backups
+/data/**/*.db
+/data/**/*.db-*
+/data/**/*.sqlite
+/data/**/*.sqlite-*
+/data/**/*.sqlite3
+/data/**/*.sqlite3-*
