@@ -6,6 +6,10 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- Phase 2A: corrected direct-sector finding routing and reconciled complete expected/actual category unions across sector, asset, economic and income allocation, detecting missing and duplicate records independently of aggregate totals.
+- Separated current mathematical verification from AI freshness and direct/fund/overlap coverage; added independent coverage denominators, unresolved exposure and signed classification impact indicators while preserving baseline accounting and excluded sections.
+- Preserved legacy sector amount IDs with explicit corrected destinations, complete local reports and lossless compact AI failure reporting. Added synthetic sector fault/browser fixtures and before/after request benchmarks; local verification never requires a paid request.
+
 - Phase 2: integrated independent verification and saved AI interpretation into the five approved Portfolio Analysis sections; preserved baseline calculations and excluded Concentration/ESPP, Contribution Allocation and Yahoo context interfaces.
 - Added a typed read-only Analysis presentation service, captured evidence references, validated fund weight provenance and separate classification/look-through comparisons. Income evidence uses security-appropriate limitations; unsupported return assumptions cannot produce numerical scenarios.
 - Extended the locally validated response to schema 1.1 while retaining legacy 1.0 records. Successful global manual runs refresh approved inline views; failures preserve prior findings, and saved revisions propagate without paid requests. Insights and Health AI presentation remain excluded.
@@ -22,7 +26,7 @@ historical release dates or tags are implied.
 - Added backward-compatible metadata and result history with verified SQLite migration backup; preserved legacy reports and the last success after failures.
 - Added synthetic mocked-provider regressions and isolated default-database regression execution. No live AI request or production database migration is part of validation.
 - Documented provider search/schema limitations, data ownership, formulas, tolerances, privacy, freshness, credit safeguards and future integration boundaries in docs/AI_PHASE1_ARCHITECTURE.md.
-- Analysis, Insights and full Health research integration remain planned for subsequent phases. Existing Yahoo, transactions, contributions and Snowball methodology are retained.
+- Insights and full Health research integration remain planned for subsequent phases. Existing Yahoo, transactions, contributions and Snowball methodology are retained.
 
 ## 2.2.0
 

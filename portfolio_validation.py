@@ -2,6 +2,10 @@
 
 Currency tolerance is one cent, percentage tolerance .01 percentage point,
 quantity tolerance 1e-8. Missing evidence never becomes a legitimate zero.
+
+Category unions validate omitted output as well as supplied records. Calculation
+routing, source coverage and AI freshness are independent; legacy indexed IDs
+may retain their original prefix while the explicit section owns presentation.
 """
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
@@ -15,21 +19,39 @@ def compact_validation_report(report):
     The final request budget rejects oversize requests rather than hiding failures.
     """
     failures=[]; warnings=[]; groups={}
+    routing={'allocation':'allocation_economic_exposure','sector':'direct_sector','exposure':'direct_sector',
+             'income':'income_quality','totals':'summary','projections':'projections_milestones','snowball':'projections_milestones'}
     for finding in report.get('findings',[]):
         status=finding['status']
         if status in ('PASS','NOT_APPLICABLE'): continue
         if status in ('FAIL','WARNING'):
-            compact={k:finding.get(k) for k in ('ticker','metric','application_value','independently_calculated_value','absolute_difference','explanation')}
+            compact={k:finding.get(k) for k in ('section','ticker','metric','application_value','independently_calculated_value','absolute_difference','explanation')}
+            compact['section']=routing.get(finding.get('section'),finding.get('section'))
+            for key in ('scope','related_sections'):
+                if finding.get(key): compact[key]=finding[key]
+            if finding.get('kind')=='coverage': compact['kind']='coverage'
             (failures if status=='FAIL' else warnings).append(compact)
         else:
-            key=(finding.get('section'),finding.get('metric'),finding.get('explanation'))
+            key=(finding.get('section'),finding.get('metric'),finding.get('explanation'),finding.get('kind','calculation'))
             group=groups.setdefault(key,dict(section=key[0],metric=key[1],explanation=key[2],tickers=[],count=0))
+            if key[3]=='coverage': group['kind']='coverage'
             group['count']+=1
             if finding.get('ticker') and finding['ticker'] not in group['tickers']:
                 group['tickers'].append(finding['ticker'])
-    return dict(validation_summary=report.get('summary',{}),critical_discrepancies=failures,
+    result=dict(validation_summary=report.get('summary',{}),critical_discrepancies=failures,
                 actionable_warnings=warnings,grouped_evidence_limitations=list(groups.values()),
                 omitted_detail_count=0,full_report_available_locally=True)
+    default_reason='Independent source arithmetic.'
+    repeated=[f for f in failures if f.get('explanation')==default_reason]
+    if len(repeated)>1:
+        # Lossless defaulting avoids repeating an identical generic sentence
+        # hundreds of times; every metric, value, difference and route remains.
+        result['default_failure_explanation']=default_reason
+        for finding in repeated: finding.pop('explanation')
+    if report.get('coverage'):
+        result['exposure_coverage']={key:{k:data.get(k) for k in ('status','percentage','unresolved_market_value') if k in data}
+                                     for key,data in report['coverage'].items()}
+    return result
 
 
 def number(value):
@@ -69,14 +91,23 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
             percentage_difference=float(delta/abs(e)*100) if delta is not None and e else None,
             tolerance=float(tol),status=status,explanation=explanation,data_source='Captured holdings / resolved Yahoo inputs',
             recommendation='Review evidence; no automatic correction.' if status=='FAIL' else None))
+        return findings[-1]
     active=[r for r in inputs if number(r.get('shares')) is not None and number(r['shares'])>0]
     outputs={r.get('ticker'):r for r in payload.get('holdings',[])}
     tickers=[r.get('ticker') for r in active]
     check('holdings','duplicate_tickers',len(tickers)-len(set(tickers)),0)
+    output_tickers=[r.get('ticker') for r in payload.get('holdings',[])]
+    if len(output_tickers)!=len(set(output_tickers)):
+        check('holdings','duplicate_output_tickers',len(output_tickers)-len(set(output_tickers)),0,
+              explanation='Duplicate security exposure in calculated holding records.')
+    for ticker in set(tickers)-set(outputs):
+        f=check('holdings','missing_security',None,1,ticker,explanation='Active source security is missing from calculated custody holding records.')
+        f.update(status='FAIL',absolute_difference=1)
     for source in active:
         for field in ('asset_type','sector'):
             if not source.get(field):
                 check('classification',field,None,None,source.get('ticker'),explanation='Classification unavailable; coverage limitation, not arithmetic failure.')
+                findings[-1].update(kind='coverage',scope='classification')
     rows=[]
     divide=lambda a,b: a/b if a is not None and b else None
     for row in active:
@@ -115,6 +146,7 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
     merrill=number(custody.get('merrill_shares'))
     combined=number(custody.get('combined_beneficial_shares'))
     hd_source=next((r for r in inputs if r.get('ticker')=='HD'),None)
+    hd_complete=True
     if hd_source is not None and hd.get('available'):
         quantity=number(hd_source.get('shares'))
         check('reconciliation','merrill_custody_shares',merrill,quantity,'HD',tolerances.shares,
@@ -157,6 +189,7 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
             # Inconsistent exposure prevents combined value/income validation,
             # but never disables independent custody holding arithmetic or basis.
             v=income=gain=None
+            hd_complete=False
     totals=payload.get('totals',{})
     expected=dict(portfolio_value=v,securities_market_value=v,cost_basis=b,unrealized_gain=gain,
         annual_income=income,monthly_income=divide(income,Decimal(12)),
@@ -186,34 +219,12 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
         amounts=[number(r.get('market_value')) for r in allocation]
         check('allocation',namespace,sum(amounts) if all(a is not None for a in amounts) else None,v,
               tolerance=tolerances.currency*max(1,len(amounts)),explanation='Separate disjoint namespace; aggregate display rounding allowed.')
-        for index,row in enumerate(allocation):
-            amount=number(row.get('market_value')); key='portfolio_weight_pct' if 'portfolio_weight_pct' in row else 'allocation_pct'
-            check('allocation',f'{namespace}.{index}.{key}',row.get(key),amount/v*100 if amount is not None and v else None,tolerance=tolerances.percentage)
     # Aggregate source arithmetic by supplied classifications independently of
     # exported category amounts. Classification policy is shared, not its sums.
-    from portfolio_analysis import canonical_asset_type, normalize_sector, ECONOMIC_EXPOSURE, FUND_ASSET_TYPES
+    from portfolio_analysis import canonical_asset_type, FUND_ASSET_TYPES
+    from portfolio_category_validation import validate_classification_namespaces
     sources={r.get('ticker'):r for r in inputs}
-    groups={'asset_type':{},'economic_exposure':{},'sector':{}}
-    complete=all(sources.get(t,{}).get('asset_type') and value is not None for t,value,_,_,_ in rows)
-    for ticker,value,_,annual,_ in rows:
-        source=sources.get(ticker,{})
-        asset=canonical_asset_type(source.get('asset_type'))
-        categories=[('asset_type',asset),('economic_exposure',ECONOMIC_EXPOSURE[asset])]
-        if asset not in FUND_ASSET_TYPES: categories.append(('sector',normalize_sector(source.get('sector'))))
-        for namespace,label in categories:
-            group=groups[namespace].setdefault(label,[Decimal(0),Decimal(0)])
-            group[0]=group[0]+value if value is not None and group[0] is not None else None
-            group[1]=group[1]+annual if annual is not None and group[1] is not None else None
-    records=[('asset_type',payload.get('allocation',{}).get('asset_type',[]),'asset_type'),
-             ('economic_exposure',payload.get('allocation',{}).get('economic_exposure',[]),'economic_exposure_category'),
-             ('sector',payload.get('exposure',{}).get('direct_sector_exposure',[]),'sector')]
-    for namespace,records,label_key in records:
-        for index,record in enumerate(records):
-            values=groups[namespace].get(record.get(label_key),[Decimal(0),Decimal(0)])
-            check('allocation',f'{namespace}.{index}.source_market_value',record.get('market_value'),values[0] if complete and v is not None else None,
-                  explanation='Sum of independently valued current shares in the supplied classification.')
-            if 'annualized_income' in record:
-                check('income',f'{namespace}.{index}.source_annual_income',record.get('annualized_income'),values[1] if complete and income is not None else None)
+    coverage=validate_classification_namespaces(check,rows,sources,payload,v,income,tolerances,hd_complete)
     health=payload.get('health_score',{}); scores=health.get('subscores',{})
     weights={'diversification':15,'concentration':20,'income_stability':15,'dividend_growth_potential':10,'total_return_potential':10,'risk':20,'data_quality':10}
     # The engine exports total_return_potential; older presentation metadata
@@ -264,21 +275,17 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
     # Validate exposure namespaces separately. Direct sectors are a subset;
     # unresolved fund amounts account for missing coverage rather than an error.
     exposure=payload.get('exposure',{})
-    direct=exposure.get('direct_sector_exposure',[])
-    for index,row in enumerate(direct):
-        amount=number(row.get('market_value'))
-        check('sector',f'{index}.weight',row.get('portfolio_weight_pct'),amount/v*100 if amount is not None and v else None,tolerance=tolerances.percentage)
     resolved=exposure.get('look_through_exposure',[])
     unresolved=exposure.get('unresolved_fund_exposure',[])
-    fund_values=[r[1] for r in rows if outputs.get(r[0],{}).get('asset_type') in ('ETF','Bond Fund','CEF')]
+    fund_values=[r[1] for r in rows if canonical_asset_type(sources.get(r[0],{}).get('asset_type')) in FUND_ASSET_TYPES]
     fund_total=sum(fund_values,Decimal(0)) if all(x is not None for x in fund_values) else None
-    amounts=[number(r.get('market_value')) for r in resolved+unresolved]
+    if coverage['fund']['unknown_eligibility_tickers']: fund_total=None
+    amounts=[number(r.get('market_value',r.get('Market_Value'))) for r in resolved+unresolved]
     check('exposure','resolved_plus_unresolved',sum(amounts) if all(x is not None for x in amounts) else None,
           fund_total,tolerance=tolerances.currency*max(1,len(amounts)),
           explanation='Resolved and explicitly unresolved fund exposure must reconcile once.')
-    for namespace,records,key in [('direct',direct,'sector'),('lookthrough',resolved,'sector')]:
-        labels=[r.get(key) for r in records]
-        check('exposure',namespace+'_duplicate_labels',len(labels)-len(set(labels)),0)
+    findings[-1].update(scope='underlying',kind='calculation')
+    if coverage['fund']['status']=='Not applicable': findings[-1]['status']='NOT_APPLICABLE'
     # Transaction evidence contains no notes, account numbers or database IDs.
     evidence=payload.get('transaction_evidence',[])
     realized=Decimal(0);complete=True;signatures=set()
@@ -307,9 +314,11 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
         signatures.add(signature)
     if evidence:
         check('transactions','lifetime_realized',payload.get('transaction_summary',{}).get('lifetime_realized'),realized if complete else None)
-    for section,reason in [('transactions','Complete purchase history not captured; remaining quantities and historical reversals cannot be reconciled.'),('exposure','Unresolved and overlapping look-through need source evidence; missing coverage is not a calculation failure.')]:
+    for section,reason in [('transactions','Complete purchase history not captured; remaining quantities and historical reversals cannot be reconciled.'),('exposure','Underlying individual-security holdings are unavailable; sector weights do not establish holding-level overlap.')]:
         check(section,'source_evidence',None,None,explanation=reason)
+        findings[-1].update(kind='coverage',scope='overlap' if section=='exposure' else 'transactions')
+        if section=='exposure' and coverage['overlap']['status']=='Not applicable': findings[-1]['status']='NOT_APPLICABLE'
     for f in findings:
         for k,value in f.items():
             if isinstance(value,Decimal): f[k]=float(value)
-    return {'findings':findings,'summary':{s:sum(f['status']==s for f in findings) for s in ('PASS','WARNING','FAIL','UNVERIFIABLE','NOT_APPLICABLE')}}
+    return {'findings':findings,'summary':{s:sum(f['status']==s for f in findings) for s in ('PASS','WARNING','FAIL','UNVERIFIABLE','NOT_APPLICABLE')},'coverage':coverage}

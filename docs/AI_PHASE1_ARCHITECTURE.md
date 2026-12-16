@@ -2,6 +2,8 @@
 
 Status: **under development**. Phase 1 establishes the shared foundation. [Phase 2](AI_PHASE2_COMPLETION.md) now implements read-only AI presentation in the five approved Analysis sections. Insights and Health AI presentation remain later phases. Deterministic baseline calculations and the three excluded Analysis sections remain unchanged.
 
+[Phase 2A](AI_PHASE2A_COMPLETION.md) corrects sector routing/completeness and separates independent current math from source coverage and saved-AI freshness. Category validation now compares expected and actual category unions. Legacy indexed sector IDs remain readable; the explicit finding section governs routing. Optional research/overlap limitations cannot invalidate otherwise supported arithmetic, and a missing AI report no longer prevents local verification.
+
 ## Phase 1A corrections
 
 The [Phase 1A report](AI_PHASE1A_COMPLETION.md) supersedes the original HD and compaction limitations below. Historical availability alone is not a reason to disable arithmetic. Validation captures current reconciliation quantities and external basis separately; verifies Merrill against Holdings and combined shares against Merrill plus Equate; then independently values current beneficial shares. Historical sold shares, transfers and DRIPs are never added to current balances. Inconsistent/missing reconciliation limits combined value/income and projections; independent custody checks and known basis still run. Complete combined basis/gain remain UNVERIFIABLE when external basis is missing, while known-basis gain uses market value attributable only to known-basis shares. No accounting records or historical ESPP methodology change.

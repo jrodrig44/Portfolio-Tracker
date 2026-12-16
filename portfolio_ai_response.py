@@ -109,7 +109,11 @@ def render_report(result,validation):
         '\nAI commentary cannot override the local findings.']
     for f in validation['findings']:
         if f['status']!='PASS':
-            lines.append(f"- {f['status']} {f['validation_id']}: application={f.get('application_value')}; expected={f.get('independently_calculated_value')}. {f['explanation']}")
+            # Legacy IDs can retain an old allocation prefix after corrected
+            # routing. The explicit section, never that prefix, owns the view.
+            destination={'sector':'Direct Sector Exposure','allocation':'Allocation and Economic Exposure',
+                'income':'Income Allocation and Quality','exposure':'Underlying Exposure / Coverage'}.get(f.get('section'),f.get('section','calculations'))
+            lines.append(f"- {f['status']} [{destination}; {f.get('kind','calculation')}] {f['validation_id']}: application={f.get('application_value')}; expected={f.get('independently_calculated_value')}. {f['explanation']}")
     for key in ('research_findings','discrepancies','data_limitations','recommendations'):
         lines.append('\n## '+key.replace('_',' ').title())
         for row in result[key]: lines.append('- '+(row['observation'] if isinstance(row,dict) else row))

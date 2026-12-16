@@ -38,6 +38,8 @@ class AnalysisSection:
     validation: tuple[dict,...] = ()
     limitations: tuple[str,...] = ()
     comparisons: tuple[dict,...] = ()
+    coverage: dict = field(default_factory=dict)
+    underlying_status: str | None = None
 
 
 @dataclass(frozen=True)
@@ -48,17 +50,21 @@ class AnalysisPresentation:
     metrics: tuple[MetricVerification,...]
     sections: dict[str,AnalysisSection]
     evidence: dict[str,AnalysisEvidence] = field(default_factory=dict)
+    ai_status: str = 'Unknown'
 
 
-def verification_status(findings, state, analyzed):
-    """Never hide a current mathematical failure behind AI agreement/freshness."""
-    statuses={f['status'] for f in findings}
+def verification_status(findings, state=None, analyzed=None):
+    """Current arithmetic is independent of AI availability, age and coverage.
+
+    ``state``/``analyzed`` remain accepted for callers of the Phase 2 API, but
+    never influence mathematical verification. Coverage is a separate axis.
+    """
+    statuses={f['status'] for f in findings if f.get('kind','calculation')=='calculation'}
     if 'FAIL' in statuses: return 'Calculation discrepancy'
-    if not analyzed: return 'Not yet analyzed'
-    if state=='outdated': return 'Analysis outdated'
-    if state=='unknown' or 'UNVERIFIABLE' in statuses or not findings: return 'Insufficient evidence'
+    if 'UNVERIFIABLE' in statuses or not statuses: return 'Insufficient calculation evidence'
     if 'WARNING' in statuses: return 'Review required'
-    return 'Verified' if statuses=={'PASS'} else 'Insufficient evidence'
+    if statuses=={'NOT_APPLICABLE'}: return 'Not applicable'
+    return 'Verified' if statuses<={'PASS','NOT_APPLICABLE'} else 'Insufficient calculation evidence'
 
 
 def calculate_projection_scenario(start, biweekly, annual_return_pct, years, evidence: AnalysisEvidence) -> dict:
@@ -148,7 +154,8 @@ def income_evidence_rows(positions, evidence):
 def build_analysis_intelligence(snapshot, saved_metadata, metrics, hd_context=None, now=None) -> AnalysisPresentation:
     """Combine current math and immutable saved commentary without side effects."""
     payload=snapshot.payload
-    local=validate_financials(snapshot.inputs,payload)['findings']
+    report=validate_financials(snapshot.inputs,payload)
+    local=report['findings'];coverage=report.get('coverage',{})
     saved=saved_metadata or {};structured=saved.get('structured_result') or {}
     state=freshness(saved,snapshot);analyzed=bool(structured)
     registry=evidence_registry(payload)
@@ -162,7 +169,10 @@ def build_analysis_intelligence(snapshot, saved_metadata, metrics, hd_context=No
     namespace={'summary':{'totals'},'allocation_economic_exposure':{'allocation'},
         'direct_sector':{'sector','exposure'},'income_quality':{'income'},'projections_milestones':{'projections','snowball'}}
     for section in APPROVED_SECTIONS:
-        checks=tuple(f for f in local if f['section'] in namespace[section])
+        checks=tuple(f for f in local if f['section'] in namespace[section] or section in f.get('related_sections',[]))
+        primary=checks
+        if section=='direct_sector':
+            primary=tuple(f for f in checks if f['section']=='sector' and f.get('scope')!='underlying')
         observations=[];limits=[];comparisons=[]
         text=structured.get('portfolio_analysis',{}).get(section)
         if isinstance(text,str) and text.strip(): observations.append(dict(observation=text,severity='info',evidence_ids=[]))
@@ -177,8 +187,11 @@ def build_analysis_intelligence(snapshot, saved_metadata, metrics, hd_context=No
         if section=='direct_sector':
             lookthrough,unresolved,missing=research_sector_exposure(positions,registry,now)
             limits.extend(missing)
-            if state in ('current','market_movement'):
+            # These are current source arithmetic, not AI-proposed assumptions.
+            # They are available before AI and during outdated assessments.
+            if coverage.get('combined',{}).get('eligible_market_value') is not None:
                 comparisons=lookthrough+[dict(sector=f"Unresolved fund: {r['ticker']}",research_informed_market_value=round(r['unresolved_market_value'],2)) for r in unresolved]
+            else: limits.append('Valuation coverage is incomplete; an exact combined sector comparison is unavailable.')
         if section=='income_quality': comparisons=income_evidence_rows(positions,registry)
         if section=='projections_milestones':
             for finding in observations:
@@ -203,6 +216,10 @@ def build_analysis_intelligence(snapshot, saved_metadata, metrics, hd_context=No
                 record=next((registry.get(ref) for ref in finding.get('evidence_ids',[]) if registry.get(ref) and registry[ref].quantitative and registry[ref].data.get(finding.get('metric'))==finding['proposed_classification']),None)
                 selected=positions[positions['ticker']==finding.get('ticker')]
                 if record and not selected.empty:
+                    valuation=next((f for f in local if f['section']=='totals' and f['metric']=='portfolio_value'),{})
+                    if valuation.get('status')!='PASS' or coverage.get('combined',{}).get('eligible_market_value') is None:
+                        limits.append('Current valuation evidence is insufficient for a numerical classification comparison; baseline and proposal remain qualitative.')
+                        continue
                     row=selected.iloc[0];asset=canonical_asset_type(row.get('asset_type'))
                     original=asset if finding['metric']=='asset_type' else ECONOMIC_EXPOSURE[asset]
                     proposed=finding['proposed_classification'];market=float(row['market_value'])
@@ -222,13 +239,19 @@ def build_analysis_intelligence(snapshot, saved_metadata, metrics, hd_context=No
                             category=category,baseline_category_value=baseline.get(category,0),research_informed_category_value=revised[category],
                             baseline_weight_pct=baseline.get(category,0)/value*100 if value else 0,
                             research_weight_pct=revised[category]/value*100 if value else 0,
-                            allocation_impact_pct=market/value*100 if value else 0,source=record.source))
+                            allocation_impact_pct=market/value*100 if value else 0,
+                            moved_investment_weight_pct=market/value*100 if value else 0,
+                            signed_change_pp=(revised[category]-baseline.get(category,0))/value*100 if value else 0,
+                            source=record.source,source_timestamp=record.source_timestamp or 'Unavailable'))
         for observation in observations:
             for ref in observation.get('evidence_ids',[]):
                 if ref not in registry and ref not in saved_evidence: limits.append(f'{ref}: source no longer available in current evidence')
-        sections[section]=AnalysisSection(section,verification_status(checks,state,analyzed),tuple(observations),checks,tuple(dict.fromkeys(limits)),tuple(comparisons))
+        sections[section]=AnalysisSection(section,verification_status(primary),tuple(observations),checks,tuple(dict.fromkeys(limits)),tuple(comparisons),
+            coverage if section=='direct_sector' else {},
+            verification_status([f for f in checks if f['section']=='exposure' and f.get('scope')=='underlying']) if section=='direct_sector' else None)
     attribution=dict(registry)
     for identity,record in saved_evidence.items():
         if isinstance(record,dict) and isinstance(record.get('source'),str):
             attribution[identity]=AnalysisEvidence(identity,record.get('ticker'),record['source'],record.get('source_timestamp'))
-    return AnalysisPresentation(state,saved.get('generated_at'),metrics_view,sections,attribution)
+    ai_status='Not yet analyzed' if not saved else state.replace('_',' ').capitalize()
+    return AnalysisPresentation(state,saved.get('generated_at'),metrics_view,sections,attribution,ai_status)

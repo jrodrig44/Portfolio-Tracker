@@ -4,6 +4,7 @@ Untrusted observations use text labels, never raw HTML. Python financial and
 evidence logic lives in the service; these views have no execution controls.
 """
 from nicegui import ui
+from nicegui_app.services.formatting import format_currency
 
 
 def render_metric_verification(metric):
@@ -21,9 +22,36 @@ def render_section_intelligence(model, section_name, table_renderer):
     """Render contextual interpretation and current local discrepancies inline."""
     section=model.sections[section_name]
     ui.label(f"Assessment: {model.freshness.upper()} · Math: {section.status} · Last successful analysis: {model.analyzed_at or 'Not available'}").classes('w-full text-xs text-gray-600 dark:text-gray-300 break-words')
+    ui.label('AI assessment: '+model.ai_status).classes('text-xs text-gray-600 dark:text-gray-300')
+    if section.coverage:
+        # Each denominator has its own scope. An unresolved ETF never changes
+        # direct-sector arithmetic into an AI/evidence-freshness judgement.
+        ui.label('Calculation verification: '+section.status).classes('text-sm font-medium')
+        with ui.element('div').classes('w-full grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs'):
+            for key,label in [('direct','Direct sector coverage'),('fund','Fund look-through coverage'),('combined','Combined classified exposure')]:
+                data=section.coverage[key]
+                amount=f"{data['percentage']:.2f}%" if data['percentage'] is not None else data['status']
+                ui.label(f"{label}: {amount} ({data['status']})")
+            for key,label in [('direct','Unresolved direct exposure'),('fund','Unresolved fund exposure')]:
+                amount=section.coverage[key]['unresolved_market_value']
+                ui.label(label+': '+(format_currency(amount) if amount is not None else 'Unavailable'))
+            overlap=section.coverage['overlap']
+            ui.label('Underlying security overlap: '+('Not applicable' if overlap['status']=='Not applicable' else 'Insufficient evidence'))
+        ui.label('Underlying exposure calculation: '+str(section.underlying_status)).classes('text-xs font-medium')
+        with ui.expansion('Coverage denominators and source limitations').classes('w-full text-sm'):
+            for key in ('direct','fund'):
+                data=section.coverage[key]
+                ui.label(f"{key.title()} denominator: {data['eligible_market_value']}; resolved: {data['resolved_market_value']}; missing valuations: {', '.join(data['missing_valuation_tickers']) or 'none'}; unknown eligibility: {', '.join(data['unknown_eligibility_tickers']) or 'none'}.").classes('break-words')
+            ui.label(overlap['explanation']).classes('break-words')
+            for f in section.validation:
+                if f.get('kind')=='coverage': ui.label(f"{f.get('ticker') or 'Portfolio'}: {f['explanation']}").classes('break-words')
     for f in section.validation:
         if f['status']=='FAIL':
-            ui.label(f"Calculation discrepancy — {f['metric']}: {f.get('application_value')} versus independent {f.get('independently_calculated_value')}.").classes('w-full text-sm text-red-700 dark:text-red-300 break-words')
+            scope='Underlying exposure' if f.get('scope')=='underlying' else 'Calculation discrepancy'
+            actual='Missing' if f.get('application_value') is None else f['application_value']
+            ui.label(f"{scope} — {f.get('category',f['metric'])}: {actual} versus independent {f.get('independently_calculated_value')}.").classes('w-full text-sm text-red-700 dark:text-red-300 break-words')
+            if f.get('unaccounted_market_value') is not None:
+                ui.label('Unaccounted exposure: '+format_currency(f['unaccounted_market_value'])).classes('text-xs text-red-700 dark:text-red-300')
     for finding in section.observations:
         ui.label(finding['observation']).classes('w-full text-sm whitespace-pre-wrap break-words')
         if finding.get('limitations'): ui.label('Limitation: '+finding['limitations']).classes('text-xs break-words')
@@ -39,6 +67,15 @@ def render_section_intelligence(model, section_name, table_renderer):
         title={'income_quality':'Income evidence and limitations','direct_sector':'Research-informed direct plus underlying exposure (not added to baseline)',
                'allocation_economic_exposure':'Proposed classification impact — baseline preserved',
                'projections_milestones':'Research-informed estimates — baseline preserved'}.get(section_name,'Supporting comparison')
-        table_renderer(list(section.comparisons),title)
+        records=[]
+        for comparison in section.comparisons:
+            row=dict(comparison)
+            if 'signed_change_pp' in row:
+                # Keep the historical magnitude alias in the service/API, but
+                # show one clearly named magnitude and signed percentage points.
+                row.pop('allocation_impact_pct',None)
+                row['signed_change_pp']=f"{row['signed_change_pp']:+.2f} pp"
+            records.append(row)
+        table_renderer(records,title)
     with ui.expansion('Evidence and independent verification').classes('w-full text-sm'):
         table_renderer([dict(metric=f['metric'],status=f['status'],application=f.get('application_value'),independent=f.get('independently_calculated_value'),difference=f.get('absolute_difference'),tolerance=f.get('tolerance'),explanation=f['explanation']) for f in section.validation])

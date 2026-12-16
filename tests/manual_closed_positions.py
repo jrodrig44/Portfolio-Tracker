@@ -109,6 +109,7 @@ def main() -> None:
     parser.add_argument('--root',type=Path,help='Resume the printed synthetic root')
     parser.add_argument('--reset',action='store_true',help='Reset only the marked synthetic session')
     parser.add_argument('--mock-integrated-ai',action='store_true',help='Use a deterministic fake provider for integrated AI browser tests')
+    parser.add_argument('--sector-validation',action='store_true',help='Use isolated AA/BB/FUND sector validation fixtures and output fault controls')
     parser.add_argument('--stop',action='store_true',help='Request graceful shutdown of the marked --root session')
     parser.add_argument('--port',type=int,default=0)
     parser.add_argument('--open-browser',action='store_true')
@@ -126,6 +127,15 @@ def main() -> None:
     install_isolation(root)
     portfolio=root/'portfolio.db'; history=root/'history.db'
     seed(portfolio,history)
+    if args.sector_validation and not (root/'sector-fixture.json').exists():
+        # This root was marker/ownership-checked above. Replace only this
+        # disposable fixture, never production holdings or brokerage records.
+        with closing(sqlite3.connect(portfolio)) as connection:
+            connection.execute('DELETE FROM holdings')
+            connection.executemany('INSERT INTO holdings(ticker,shares,amount_invested,current_price,annual_div_per_share,asset_type,sector) VALUES (?,?,?,?,?,?,?)',
+                [('AA',5,450,100,1,'Stock','Technology'),('BB',5,450,100,1,'Stock','Energy'),('FUND',10,900,100,4,'ETF','Unclassified')])
+            connection.commit()
+        (root/'sector-fixture.json').write_text('{}',encoding='utf-8')
     from nicegui_app.services.refresh import ReadOnlyRefreshCoordinator
     from nicegui_app.services.exports import export_package
     from portfolio_statement_history import StatementHistoryService
@@ -138,7 +148,8 @@ def main() -> None:
     start_shutdown_request_watcher(app.shutdown)
     application.APPLICATION_NAME='Portfolio Tracker v2.3.0 - TEST MODE'
     application.PORT=port
-    application.ReadOnlyRefreshCoordinator=lambda **kw:ReadOnlyRefreshCoordinator(portfolio,history,market_loader=lambda tickers:({'JEPI':58.5,'SCHD':30},{}))
+    fixture_prices={'AA':100,'BB':100,'FUND':100} if args.sector_validation else {'JEPI':58.5,'SCHD':30}
+    application.ReadOnlyRefreshCoordinator=lambda **kw:ReadOnlyRefreshCoordinator(portfolio,history,market_loader=lambda tickers:(fixture_prices,{}))
     application.StatementHistoryService=lambda **kw:StatementHistoryService(source_dir=root/'statements',db_path=history)
     application.HDESPPHistoryService=lambda **kw:HDESPPHistoryService(source_dir=root/'hd-statements',db_path=history)
     application.load_hd_historical_integration_context=lambda *a,**kw:{'available':False}
@@ -151,6 +162,48 @@ def main() -> None:
         raise RuntimeError('AI generation is disabled in TEST MODE; no credits can be consumed')
     application.run_ai_analysis=no_ai
     application.execute_manual_analysis=no_ai
+    sector_scenario={'case':'correct'}
+    if args.sector_validation:
+        from datetime import datetime,timezone
+        from portfolio_snapshot import capture_snapshot
+        from nicegui_app.services import integrated_ai
+        import copy
+        receipt=datetime.now(timezone.utc).isoformat()
+        class SyntheticSectorEnrichment(application.YahooExportEnrichmentState):
+            """Supply synthetic cached fund evidence, with no Yahoo transport."""
+            def export_inputs(self,metrics,supplemental_research=None):
+                return {'FUND':{'Technology':.6,'Energy':.2}},dict(fund_weight_metadata={'FUND':dict(source='Yahoo Finance',weight_unit='fraction',retrieved_at=receipt)})
+        application.YahooExportEnrichmentState=SyntheticSectorEnrichment
+        def corrupt_direct(records,total):
+            """Inject faults into calculated outputs, leaving source holdings intact."""
+            records=copy.deepcopy(records)
+            if sector_scenario['case']=='missing':return [r for r in records if r['sector']!='Energy']
+            if sector_scenario['case']=='wrong':
+                for row in records:
+                    row['market_value']+=50 if row['sector']=='Technology' else -50
+                    row['portfolio_weight_pct']=row['market_value']/total*100
+            return records
+        original_prepare=integrated_ai.prepare_snapshot
+        def sector_prepare(*args,**kwargs):
+            """Use the real immutable snapshot with deliberately corrupted output."""
+            snapshot=original_prepare(*args,**kwargs);payload=snapshot.payload
+            payload['exposure']['direct_sector_exposure']=corrupt_direct(payload['exposure']['direct_sector_exposure'],payload['totals']['portfolio_value'])
+            return capture_snapshot(snapshot.inputs,payload,json.loads(snapshot.configuration_json))
+        integrated_ai.prepare_snapshot=sector_prepare
+        application.prepare_snapshot=sector_prepare
+        original_analysis=application.analysis_package
+        def sector_analysis(*args,**kwargs):
+            """Mirror the same output fault in the actual existing sector table."""
+            package=original_analysis(*args,**kwargs)
+            package['direct_sector']=corrupt_direct(package['direct_sector'],package['totals']['total_portfolio_value'])
+            return package
+        application.analysis_package=sector_analysis
+        @app.post('/test-mode/sector-scenario/{scenario}')
+        def set_sector_scenario(scenario:str):
+            """Test-only bounded output faults; no financial record is modified."""
+            if scenario not in ('correct','wrong','missing'):raise ValueError('Unknown synthetic sector case')
+            sector_scenario['case']=scenario
+            return sector_scenario
     ai_requests={'count':0,'fail_next':False,'invalid_next':False}
     if args.mock_integrated_ai:
         from nicegui_app.services.integrated_ai import execute_manual_analysis
@@ -183,6 +236,11 @@ def main() -> None:
                     response['analysis_findings']=[dict(finding_id='synthetic-summary',section='summary',metric='portfolio_value',
                         observation='Unsupported AI estimate $99,999 is not an authoritative portfolio value.',severity='warning',
                         evidence_ids=['portfolio:inputs'],limitations='Synthetic unsupported dollar claim; do not use for calculation.')]
+                if args.sector_validation:
+                    suffix=prompt.split('Local validation findings:\n')[1]
+                    validation=json.JSONDecoder().raw_decode(suffix)[0]
+                    failures=[f for f in validation['critical_discrepancies'] if f.get('section')=='direct_sector']
+                    response['portfolio_analysis']['direct_sector']=f'Synthetic sector validation: {len(failures)} confirmed sector discrepancies, independently reported under Direct Sector Exposure.'
                 return SimpleNamespace(content=json.dumps(response),model=model,response_diagnostic={})
             return SimpleNamespace(chat_with_ai=chat_with_ai)
         def fake_analysis(*args,**kwargs):
@@ -208,7 +266,7 @@ def main() -> None:
         """Expose only a synthetic request counter for manual-trigger assertions."""
         return ai_requests
     snapshots=AIAnalysisSnapshotService(portfolio)
-    if snapshots.load() is None:
+    if snapshots.load() is None and not args.sector_validation:
         snapshots.save(analysis_type='Comprehensive Portfolio Review',model='synthetic-fixture',result_markdown='Synthetic saved analysis before the test sale. No provider request was made.')
 
     @app.get('/test-mode/context.json')

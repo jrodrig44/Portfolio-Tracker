@@ -56,7 +56,12 @@ def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options
         source={k:row[k] for k in INPUT_FIELDS if k in row}
         resolved=by_ticker.get(row.get('ticker'),{})
         for k in ('current_price','effective_annual_div_per_share','estimated_annual_distribution_per_share'):
-            if k in resolved: source[k]=finite_float(resolved[k])
+            if k in resolved:
+                value=finite_float(resolved[k])
+                # A prepared display zero cannot manufacture a missing quote.
+                # Explicit raw zero remains legitimate, while a new positive
+                # resolved quote can fill a genuinely absent stored price.
+                source[k]=None if k=='current_price' and value==0 and finite_float(row.get(k)) is None else value
         sources.append(source)
     return capture_snapshot(sources,payload,configuration or {'analysis_type':analysis_type,'model':model,'instructions':instructions})
 

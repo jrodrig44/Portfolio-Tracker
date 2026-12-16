@@ -102,6 +102,7 @@ dist/
 /validation/phase1a-browser/
 /validation/phase1a-workflow/
 /validation/phase2-browser/
+/validation/phase2a-browser/
 /tmp/phase1a-tools/
 
 # Private financial databases and migration backups

@@ -67,7 +67,8 @@ class AnalysisIntelligenceTests(unittest.TestCase):
     def test_no_analysis_keeps_math_and_all_sections(self):
         model=self.view(saved={})
         self.assertEqual(set(model.sections),set(APPROVED_SECTIONS))
-        self.assertTrue(all(v.status=='Not yet analyzed' for v in model.metrics))
+        self.assertTrue(all(v.status=='Verified' for v in model.metrics))
+        self.assertEqual(model.ai_status,'Not yet analyzed')
         self.assertEqual(self.snapshot.payload['totals']['portfolio_value'],8850)
 
     def test_missing_evidence_is_not_verified(self):
@@ -75,7 +76,7 @@ class AnalysisIntelligenceTests(unittest.TestCase):
         s=capture_snapshot(inputs,self.snapshot.payload,json.loads(self.snapshot.configuration_json))
         saved={**self.saved,'fingerprint':s.fingerprint,'material_fingerprint':s.material_fingerprint}
         metric=next(v for v in self.view(s,saved).metrics if v.label=='Valuation')
-        self.assertEqual(metric.status,'Insufficient evidence')
+        self.assertEqual(metric.status,'Insufficient calculation evidence')
 
     def test_hd_known_basis_and_beneficial_scope(self):
         from tests.test_phase1a_validation import Phase1AValidationTests
@@ -106,7 +107,8 @@ class AnalysisIntelligenceTests(unittest.TestCase):
     def test_old_markdown_only_result_is_unknown(self):
         model=self.view(saved={'schema_version':'legacy'})
         self.assertEqual(model.freshness,'unknown')
-        self.assertTrue(all(v.status=='Not yet analyzed' for v in model.metrics))
+        self.assertTrue(all(v.status=='Verified' for v in model.metrics))
+        self.assertEqual(model.ai_status,'Unknown')
 
     def test_unknown_sections_tickers_metrics_and_sources_rejected(self):
         registry=evidence_registry(self.snapshot.payload)

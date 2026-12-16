@@ -1,5 +1,7 @@
 # v2.3.0 Phase 2 — Portfolio Analysis AI integration
 
+**Corrective follow-up:** [Phase 2A](AI_PHASE2A_COMPLETION.md) supersedes the original combined verification/status behavior with independent local math, direct/fund/overlap coverage and AI freshness indicators. It also fixes sector routing, missing category reconciliation and signed classification changes. Original Phase 2 test and benchmark measurements below remain historical.
+
 Baseline: `0b9f08d`, 730 passing tests. Application version remains **2.3.0 under development**. Changes are uncommitted for review. No production databases or live AI credits were used. Phase 3/4 are not implemented.
 
 ## Architecture findings and implementation

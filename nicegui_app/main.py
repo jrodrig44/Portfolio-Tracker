@@ -1723,6 +1723,10 @@ async def index() -> None:
         try:
             saved=snapshot_service.load()
             metadata=saved.metadata if saved else None
+            if saved and not metadata:
+                # A readable legacy Markdown report is an unknown assessment,
+                # distinct from never having run AI. This marker is not saved.
+                metadata={'legacy_report_available':True}
             research=research_service.successful_export_rows([str(r.get('ticker','')) for r in holdings])
             weights,external=yahoo_export_state.export_inputs(metrics,research)
             captured=await run.io_bound(prepare_snapshot,holdings,metrics,
