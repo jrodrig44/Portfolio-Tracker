@@ -92,3 +92,10 @@ dist/
 *.bak
 *.orig
 ~$*
+
+# Verified migration backups contain private financial records.
+/data/*.ai-backup-*.db
+
+# Local synthetic browser artifacts; evidence summaries remain reviewable.
+/validation/phase230-browser/
+/validation/phase230-sales/

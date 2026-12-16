@@ -1,3 +1,4 @@
+"""Existing 1min.AI transport with bounded responses and no automatic retries."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -143,6 +144,8 @@ class OneMinAIClient:
         if response.is_error:
             raise _map_http_error(response.status_code, _response_error_payload(response), self.api_key)
 
+        if len(response.content) > 1_000_000:
+            raise OneMinAIResponseError("1min.AI response exceeded the local transport size limit.")
         try:
             response_data = response.json()
         except (json.JSONDecodeError, ValueError) as exc:

@@ -66,7 +66,7 @@ def run(url, output):
             target=output/name;received.value.save_as(target);return target
         try:
             page.goto(url)
-            expect(page.get_by_text('Portfolio Tracker v2.2.0 - TEST MODE',exact=True)).to_be_visible()
+            expect(page.get_by_text('Portfolio Tracker v2.3.0 - TEST MODE',exact=True)).to_be_visible()
             page.get_by_text('Loaded 2 holding records',exact=False).wait_for(timeout=30000)
             current=visible_text('Portfolio value').locator('xpath=parent::*[contains(@class,"q-card")]').inner_text()
             if '$7,387.50' in current or '$3,000.00' in current:
@@ -115,7 +115,7 @@ def run(url, output):
             assert ai['portfolio_snapshot']['portfolio_value']==7387.5
             assert ai['portfolio_snapshot']['annual_income']==400
             drawer('AI Analysis')
-            expect(page.get_by_text('Portfolio holdings have changed since this analysis was generated.',exact=False)).to_be_visible()
+            expect(page.get_by_text('Portfolio information has changed since the last AI analysis.',exact=False)).to_be_visible()
             record('CSV/JSON/Markdown downloads and read-only real AI context passed; prior analysis marked stale; no AI generated')
             drawer('Transactions');card('Completed sales','1');card('Lifetime net realized gains','$162.50')
             reverse('JEPI')

@@ -108,6 +108,7 @@ def main() -> None:
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,help='Resume the printed synthetic root')
     parser.add_argument('--reset',action='store_true',help='Reset only the marked synthetic session')
+    parser.add_argument('--mock-integrated-ai',action='store_true',help='Use a deterministic fake provider for integrated AI browser tests')
     parser.add_argument('--stop',action='store_true',help='Request graceful shutdown of the marked --root session')
     parser.add_argument('--port',type=int,default=0)
     parser.add_argument('--open-browser',action='store_true')
@@ -135,7 +136,7 @@ def main() -> None:
     from nicegui_app.process_lifecycle import start_shutdown_request_watcher
     (root/'stop.request').unlink(missing_ok=True)
     start_shutdown_request_watcher(app.shutdown)
-    application.APPLICATION_NAME='Portfolio Tracker v2.2.0 - TEST MODE'
+    application.APPLICATION_NAME='Portfolio Tracker v2.3.0 - TEST MODE'
     application.PORT=port
     application.ReadOnlyRefreshCoordinator=lambda **kw:ReadOnlyRefreshCoordinator(portfolio,history,market_loader=lambda tickers:({'JEPI':58.5,'SCHD':30},{}))
     application.StatementHistoryService=lambda **kw:StatementHistoryService(source_dir=root/'statements',db_path=history)
@@ -149,6 +150,33 @@ def main() -> None:
     def no_ai(*args,**kwargs):
         raise RuntimeError('AI generation is disabled in TEST MODE; no credits can be consumed')
     application.run_ai_analysis=no_ai
+    application.execute_manual_analysis=no_ai
+    ai_requests={'count':0}
+    if args.mock_integrated_ai:
+        from nicegui_app.services.integrated_ai import execute_manual_analysis
+        from portfolio_ai_response import response_template
+        from types import SimpleNamespace
+        import time
+        def fake_factory(**kwargs):
+            """Return deterministic JSON without HTTP, credentials or billable calls."""
+            def chat_with_ai(model,prompt):
+                ai_requests['count']+=1
+                time.sleep(.75)
+                suffix=prompt.split('Return ONLY JSON matching this template.')[1]
+                response=json.JSONDecoder().raw_decode(suffix[suffix.index('{'):])[0]
+                response['comprehensive_assessment']='Synthetic integrated assessment; no live provider request.'
+                return SimpleNamespace(content=json.dumps(response),model=model,response_diagnostic={})
+            return SimpleNamespace(chat_with_ai=chat_with_ai)
+        def fake_analysis(*args,**kwargs):
+            kwargs['client_factory']=fake_factory
+            kwargs['hd_historical_context']={}
+            return execute_manual_analysis(*args,**kwargs)
+        application.execute_manual_analysis=fake_analysis
+
+    @app.get('/test-mode/ai-status.json')
+    def ai_status():
+        """Expose only a synthetic request counter for manual-trigger assertions."""
+        return ai_requests
     snapshots=AIAnalysisSnapshotService(portfolio)
     if snapshots.load() is None:
         snapshots.save(analysis_type='Comprehensive Portfolio Review',model='synthetic-fixture',result_markdown='Synthetic saved analysis before the test sale. No provider request was made.')

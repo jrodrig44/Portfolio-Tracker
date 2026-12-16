@@ -184,7 +184,7 @@ class NiceGuiAIAnalysisSnapshotTests(unittest.TestCase):
         self.assertIn("Clear the saved AI Analysis snapshot?", source)
         self.assertIn("It does not affect your portfolio data.", source)
         self.assertIn('critical_io("ai_analysis_snapshot_clear"', source)
-        self.assertIn('"ai_analysis_snapshot_save",', source)
+        self.assertIn('critical_io("integrated_ai_analysis", execute_manual_analysis', source)
         self.assertIn('ui.button("View", icon="visibility", on_click=open_snapshot_viewer)', source)
         self.assertIn("def open_snapshot_viewer()", source)
         self.assertIn("SNAPSHOT_VIEWER_CARD", source)

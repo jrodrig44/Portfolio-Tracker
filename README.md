@@ -2,6 +2,14 @@
 
 Dividend Portfolio Tracker is a self-contained local NiceGUI application for managing, analyzing, and exporting a dividend-focused investment portfolio. NiceGUI is the production interface; the retained Streamlit application is a temporary rollback option.
 
+## v2.3.0 Phase 1 — under development
+
+The global **Run AI Analysis** button sits beside **Refresh Data** and runs one consolidated assessment only on a deliberate click. Refreshing data, changing holdings, navigating tabs and restarting do not request integrated AI. Existing Supplemental Research retains its separate configuration.
+
+Phase 1 adds an immutable financial snapshot, independent local Decimal validation, strict structured response validation, saved result history and portfolio freshness checks. Yahoo and deterministic Python calculations retain ownership of financial data. Live research is disabled; cached Yahoo/research context is distinguished from verified retrieval. Failed attempts preserve the last successful report and never retry automatically.
+
+See [architecture, provider verification, formulas, tolerances, statuses, storage, troubleshooting and testing](docs/AI_PHASE1_ARCHITECTURE.md). Integration of structured observations into Analysis, Insights and Health is planned for later phases.
+
 ## Core Features
 
 - Spreadsheet-style holdings management backed by local SQLite storage.

@@ -39,6 +39,8 @@ from nicegui_app.research_worker_lifecycle import (
 )
 from nicegui_app.market_refresh_worker import start_market_refresh_worker, stop_market_refresh_worker
 from nicegui_app.services.ai_context import AIAnalysisState,ai_options,run_ai_analysis
+from nicegui_app.services.integrated_ai import execute_manual_analysis, prepare_snapshot
+from portfolio_snapshot import freshness
 from nicegui_app.services.ai_snapshot import AIAnalysisSnapshotService, friendly_utc_timestamp, resolve_analysis_download, save_successful_analysis_snapshot
 from nicegui_app.services.appearance import APPEARANCE_OPTIONS, APPEARANCE_STORAGE_KEY, restore_appearance
 from nicegui_app.services.analysis import analysis_package
@@ -1051,6 +1053,9 @@ async def index() -> None:
             spinner = ui.spinner(size="lg")
             status = ui.label("Loading portfolio and history from read-only databases…").classes("grow text-sm break-words")
             refresh_button = ui.button("Refresh Data", icon="refresh").classes("min-h-11")
+            # Adjacent, wrapping toolbar actions stay accessible on every tab.
+            global_ai_button = ui.button("Run AI Analysis", icon="auto_awesome").classes("min-h-11 w-full sm:w-auto")
+            ai_progress_label = ui.label("").classes("w-full text-sm break-words")
         with ui.tab_panels(value=ui_state.selected_navigation).classes("w-full") as section_panels:
             areas: dict[str, Any] = {}
             for name in NAVIGATION_AREAS:
@@ -1827,18 +1832,38 @@ async def index() -> None:
                 ui.label(f"Analysis could not be loaded: {exc}").classes("text-red-600 dark:text-red-400")
         loaded["Portfolio Analysis"] = True
 
+    ai_controls = {}
+
+    async def run_global_ai() -> None:
+        """Only this global click admits integrated provider execution."""
+        if metrics is None:
+            ui.notify("Portfolio data is still loading.", type="warning")
+            return
+        render_ai()
+        await ai_controls["analyze"]()
+
     def render_ai() -> None:
+        """Restore report/settings without requesting AI or changing financial data."""
         if loaded["AI Analysis"]:
             return
         options = ai_options()
         area = areas["AI Analysis"]
         with area:
             ui.label("AI Analysis").classes("text-2xl font-semibold")
-            ui.label("No request is sent until Analyze is clicked. Uses existing compact context and the 1min.AI provider.").classes("text-gray-500 dark:text-gray-400")
+            ui.label("No request is sent until Run AI Analysis in the toolbar is clicked. Uses existing compact context and the 1min.AI provider.").classes("text-gray-500 dark:text-gray-400")
+            saved = snapshot_service.load()
+            if saved and saved.metadata and metrics is not None:
+                research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in holdings])
+                fw, external = yahoo_export_state.export_inputs(metrics, research_rows)
+                current_snapshot = prepare_snapshot(holdings, metrics, saved.analysis_type, saved.model,
+                    ai_controls.get("instructions", ""), history=history, portfolio_db_path=coordinator.portfolio_path,
+                    fund_weights=fw, external_context=external, hd_historical_context=load_hd_historical_integration_context(metrics),
+                    analysis_configuration=saved.metadata.get("analysis_configuration"))
+                ai_context_stale["value"] = freshness(saved.metadata, current_snapshot) == "outdated"
             if ai_context_stale["value"]:
                 ui.label(
-                    "Portfolio holdings have changed since this analysis was generated. "
-                    "Run AI Analysis again for updated results."
+                    "Portfolio information has changed since the last AI analysis. "
+                    "Run AI Analysis to update the assessment."
                 ).classes(
                     "w-full rounded-lg border border-amber-300 bg-amber-50 p-3 "
                     "text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 "
@@ -1852,7 +1877,7 @@ async def index() -> None:
             instructions = ui.textarea(label="Optional instructions").classes("w-full").props("autogrow")
             with ui.card().classes("w-full min-w-0 min-h-32 overflow-hidden"):
                 ui.label("Latest analysis").classes("text-lg font-semibold")
-                output = ui.markdown("No analysis has been run yet. Choose an analysis type and select Analyze when you are ready.").classes(SAFE_RICH_OUTPUT)
+                output = ui.markdown("No analysis has been run yet. Choose settings and use Run AI Analysis in the toolbar when ready.").classes(SAFE_RICH_OUTPUT)
             status = ui.label("").classes("w-full text-sm text-gray-600 dark:text-gray-300 break-words")
             context_size = ui.label("").classes("w-full text-xs text-gray-500 dark:text-gray-400 break-words")
             state = AIAnalysisState()
@@ -1950,10 +1975,27 @@ async def index() -> None:
                 if request_active["value"]:
                     return
                 request_active["value"] = True
-                button.disable()
+                progress_state = {"stage": "Preparing portfolio data"}
+                progress_timer = ui.timer(.25, lambda: ai_progress_label.set_text(progress_state["stage"]))
+                global_ai_button.disable()
+                global_ai_button.props("loading")
                 try:
                     status.set_text("Analyzing through 1min.AI…")
-                    await run.io_bound(run_ai_analysis, holdings, metrics, analysis_type.value, model.value, instructions.value or "", state=state)
+                    # Copy page data before yielding so a background refresh cannot
+                    # mix a new holding frame with the captured market frame.
+                    import copy
+                    captured_holdings = copy.deepcopy(holdings)
+                    captured_metrics = metrics.copy(deep=True)
+                    captured_history = copy.deepcopy(history)
+                    research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in captured_holdings])
+                    fund_weights, external_context = yahoo_export_state.export_inputs(captured_metrics, research_rows)
+                    await critical_io("integrated_ai_analysis", execute_manual_analysis,
+                        captured_holdings, captured_metrics, analysis_type.value, model.value, instructions.value or "",
+                        service=snapshot_service, state=state, history=captured_history,
+                        progress=lambda name: progress_state.update(stage=name),
+                        portfolio_db_path=coordinator.portfolio_path,
+                        fund_weights=fund_weights, external_context=external_context)
+
                     stats = state.context_diagnostics
                     if stats:
                         context_size.set_text(f"AI context: {int(stats.get('after_chars', 0)):,} chars (~{int(stats.get('after_tokens', 0)):,} tokens), {float(stats.get('reduction_pct', 0)):.1f}% smaller after compaction.")
@@ -1961,28 +2003,26 @@ async def index() -> None:
                         status.set_text(state.error_message)
                         ui.notify(state.error_message, type="negative")
                     else:
-                        await critical_io(
-                            "ai_analysis_snapshot_save",
-                            save_successful_analysis_snapshot,
-                            snapshot_service,
-                            state,
-                        )
-                        ai_context_stale["value"] = False
+                        ai_controls["instructions"] = instructions.value or ""
+                        ai_context_stale["value"] = holdings != captured_holdings
                         output.set_content(state.result_markdown)
                         render_snapshot()
                         status.set_text(f"Completed with {state.result_model} at {state.generated_at}.")
                         ui.notify(f"Analysis completed with {state.result_model}", type="positive")
                 except ShutdownInProgress:
-                    pass
+                    state.error_message = "AI Analysis was not started because shutdown is in progress."
                 except Exception as exc:
                     status.set_text("AI Analysis could not be completed and saved.")
                     ui.notify(str(exc), type="negative", timeout=0)
                 finally:
                     request_active["value"] = False
-                    button.enable()
+                    progress_timer.deactivate()
+                    ai_progress_label.set_text(state.error_message or "AI Analysis completed. View the report in AI Analysis.")
+                    global_ai_button.enable()
+                    global_ai_button.props(remove="loading")
             def clear_analysis() -> None:
                 state.clear()
-                output.set_content("No analysis has been run yet. Choose an analysis type and select Analyze when you are ready.")
+                output.set_content("No analysis has been run yet. Choose settings and use Run AI Analysis in the toolbar when ready.")
                 status.set_text("")
                 context_size.set_text("")
             def download_analysis() -> None:
@@ -1992,7 +2032,8 @@ async def index() -> None:
                     return
                 ui.download(markdown.encode("utf-8"), "ai_analysis.md")
             with ui.element("div").classes(RESPONSIVE_ACTIONS):
-                button = ui.button("Analyze", on_click=analyze, icon="auto_awesome", color="primary").classes("w-full sm:w-auto min-h-11")
+                # Execution lives exclusively in the global toolbar.
+                ai_controls["analyze"] = analyze
                 ui.button("Clear analysis", icon="clear", on_click=clear_analysis).classes("w-full sm:w-auto min-h-11")
                 ui.button("Download Markdown", icon="download", on_click=download_analysis).classes("w-full sm:w-auto min-h-11")
             render_snapshot()
@@ -2331,6 +2372,7 @@ async def index() -> None:
         )
         status.set_text(f"History refreshed with {len(history)} points; holdings were not reloaded")
     refresh_button.on_click(lambda: refresh_data(True))
+    global_ai_button.on_click(run_global_ai)
     refresh_timer = ui.timer(DB_REFRESH_INTERVAL_SECONDS, lambda: refresh_data(False, timer_tick=True))
     page_client.on_disconnect(refresh_timer.deactivate)
     try:

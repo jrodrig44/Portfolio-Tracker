@@ -4,6 +4,15 @@ This changelog adopts the product-version history now as release-convention
 context. The earlier milestones below were not published GitHub releases; no
 historical release dates or tags are implied.
 
+## 2.3.0 — under development
+
+- Phase 1: moved Run AI Analysis into the global responsive toolbar beside Refresh Data; retained AI settings and saved-report controls.
+- Added manual-only shared execution admission, captured financial snapshots, stable/material fingerprints, independent Decimal validation and structured response safeguards over the existing compact 1min.AI path.
+- Added backward-compatible metadata and result history with verified SQLite migration backup; preserved legacy reports and the last success after failures.
+- Added synthetic mocked-provider regressions and isolated default-database regression execution. No live AI request or production database migration is part of validation.
+- Documented provider search/schema limitations, data ownership, formulas, tolerances, privacy, freshness, credit safeguards and future integration boundaries in docs/AI_PHASE1_ARCHITECTURE.md.
+- Analysis, Insights and full Health research integration remain planned for subsequent phases. Existing Yahoo, transactions, contributions and Snowball methodology are retained.
+
 ## 2.2.0
 
 - Fixed the Windows startup regression harness: test-owned kernel job cleanup,

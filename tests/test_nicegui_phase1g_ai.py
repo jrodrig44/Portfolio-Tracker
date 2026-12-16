@@ -162,11 +162,12 @@ class NiceGuiPhase1GAITests(unittest.TestCase):
         state.clear()
         self.assertEqual(state, AIAnalysisState())
         main_source = (Path(__file__).resolve().parents[1] / "nicegui_app" / "main.py").read_text(encoding="utf-8")
-        self.assertIn('ui.button("Analyze", on_click=analyze', main_source)
+        self.assertIn('ui.button("Run AI Analysis", icon="auto_awesome")', main_source)
+        self.assertNotIn('ui.button("Analyze", on_click=analyze', main_source)
         self.assertIn('if request_active["value"]', main_source)
         self.assertNotIn("run_ai_analysis(holdings, metrics", main_source.split("async def analyze()", 1)[0])
         self.assertNotIn("INSERT ", main_source.upper())
-        self.assertNotIn("UPDATE ", main_source.upper())
+        self.assertNotIn("sqlite3.connect(", main_source)
 
 
 if __name__ == "__main__":

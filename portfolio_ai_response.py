@@ -1,0 +1,93 @@
+"""Strict untrusted response boundary for one consolidated manual assessment.
+
+The existing chat endpoint offers text output, so JSON is prompt-requested and
+locally validated. No provider-enforced schema or retrieved sources is assumed.
+"""
+import html
+import json
+import math
+import re
+
+SCHEMA_VERSION='1.0'
+SECTIONS={
+    'portfolio_analysis':{'summary','allocation_economic_exposure','direct_sector','income_quality','projections_milestones'},
+    'portfolio_insights':{'allocation_diversification','yield_income','fund_lookthrough'},
+    'portfolio_health':{'overall','diversification','concentration','income_stability','dividend_growth_potential','total_return_potential','risk','data_quality','strongest_areas','weakest_areas','alerts'},
+}
+LISTS=('research_findings','discrepancies','supporting_sources','data_limitations','recommendations')
+MAX_RESPONSE_BYTES=200_000
+
+
+def response_template(snapshot_id):
+    """Return the consolidated schema contract used in the existing chat prompt."""
+    return dict(schema_version=SCHEMA_VERSION,snapshot_id=snapshot_id,comprehensive_assessment='Markdown text',
+        calculation_review='Explain local findings without changing their statuses.',
+        **{key:{section:'' for section in sorted(values)} for key,values in SECTIONS.items()},
+        research_findings=[],discrepancies=[],supporting_sources=[],data_limitations=[],recommendations=[])
+
+
+def safe_text(value):
+    """Escape HTML and disable active or unverified links; never execute content."""
+    if not isinstance(value,str) or len(value)>80_000: raise ValueError('Invalid response text')
+    if re.search(r'<\s*(script|iframe|object)|javascript:|```\s*(python|sql|javascript|powershell)|\b(?:exec|eval)\s*\(',value,re.I):
+        raise ValueError('Executable content is unsupported')
+    # Generated links are plain text, never fetched or labelled verified.
+    value=re.sub(r'!?(\[[^\]]*\])\([^)]*\)',r'\1 (unverified link omitted)',value)
+    return html.escape(value,quote=False)
+
+
+def validate_response(content,snapshot_id,tickers):
+    """Reject malformed, incomplete, misassociated or out-of-scope provider JSON."""
+    if not isinstance(content,str) or len(content.encode())>MAX_RESPONSE_BYTES: raise ValueError('Response size exceeded')
+    text=content.strip()
+    if text.startswith('```json') and text.endswith('```'): text=text[7:-3].strip()
+    data=json.loads(text,parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite value')))
+    template=response_template(snapshot_id)
+    if not isinstance(data,dict) or set(data)!=set(template): raise ValueError('Unexpected or missing response fields')
+    if data['schema_version']!=SCHEMA_VERSION or data['snapshot_id']!=snapshot_id: raise ValueError('Response snapshot/schema mismatch')
+    for key in ('comprehensive_assessment','calculation_review'): data[key]=safe_text(data[key])
+    if not data['comprehensive_assessment'].strip(): raise ValueError('Missing assessment')
+    for key,sections in SECTIONS.items():
+        if not isinstance(data[key],dict) or set(data[key])-sections: raise ValueError('Unsupported section')
+        data[key]={name:safe_text(value) for name,value in data[key].items()}
+    for key in LISTS:
+        if not isinstance(data[key],list) or len(data[key])>100: raise ValueError('Invalid response list')
+    # Phase 1 has no verified retrieval path. Generated citations must not be
+    # persisted as authenticated source evidence, even when they look plausible.
+    if data['supporting_sources']: raise ValueError('No retrieved sources available to validate citations')
+    for key in ('data_limitations','recommendations'):
+        data[key]=[safe_text(value) for value in data[key]]
+    allowed={'finding_id','ticker','section','observation','supporting_evidence','source','source_timestamp','confidence','limitations','proposed_interpretation','score','percentage'}
+    sections=set().union(*SECTIONS.values())|set(SECTIONS)|{'portfolio','calculations'}
+    for key in ('research_findings','discrepancies'):
+        cleaned=[]
+        for row in data[key]:
+            if not isinstance(row,dict) or set(row)-allowed or not isinstance(row.get('observation'),str): raise ValueError('Invalid finding')
+            if row.get('ticker') is not None and row['ticker'] not in tickers: raise ValueError('Unknown ticker')
+            if row.get('section') is not None and row['section'] not in sections: raise ValueError('Unknown section')
+            if row.get('source'): raise ValueError('Generated source is not verified retrieval')
+            for name,value in row.items():
+                if name not in ('score','percentage','confidence') and value is not None and not isinstance(value,str):
+                    raise ValueError('Finding text fields must be strings')
+            for name in ('score','percentage','confidence'):
+                if name in row:
+                    value=row[name]
+                    if type(value) not in (int,float) or not math.isfinite(value) or not 0<=value<=(1 if name=='confidence' else 100): raise ValueError('Invalid numeric range')
+            cleaned.append({name:safe_text(value) if isinstance(value,str) else value for name,value in row.items()})
+        data[key]=cleaned
+    return data
+
+
+def render_report(result,validation):
+    """Display immutable deterministic discrepancies alongside provider commentary."""
+    lines=[result['comprehensive_assessment'],'\n## Financial calculation verification',result['calculation_review'],
+        'Local validator: '+', '.join(f'{key}: {value}' for key,value in validation['summary'].items()),
+        '\nAI commentary cannot override the local findings.']
+    for f in validation['findings']:
+        if f['status']!='PASS':
+            lines.append(f"- {f['status']} {f['validation_id']}: application={f.get('application_value')}; expected={f.get('independently_calculated_value')}. {f['explanation']}")
+    for key in ('research_findings','discrepancies','data_limitations','recommendations'):
+        lines.append('\n## '+key.replace('_',' ').title())
+        for row in result[key]: lines.append('- '+(row['observation'] if isinstance(row,dict) else row))
+    lines.append('\nNo live external research was performed. Supplied Yahoo and cached research are context only.')
+    return '\n\n'.join(lines)

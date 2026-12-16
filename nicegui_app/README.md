@@ -151,3 +151,12 @@ The [Phase 1H release report](../PHASE_1H_RELEASE_READINESS.md) distinguishes br
 automated regression and inspection evidence. Optional Playwright automation is
 in `tests/browser_closed_positions.py`; Playwright/Chromium are test-only tools,
 not additions to production requirements.
+
+
+## v2.3.0 Phase 1 (under development)
+
+Use the global **Run AI Analysis** beside **Refresh Data** from any tab. The toolbar wraps on mobile and shows loading/progress; the AI tab retains model/type/instructions and saved-report controls. Refresh Data and background recalculation never trigger integrated AI. Duplicate submissions across browser sessions are refused, with no queued retries.
+
+Each manual run captures resolved data, validates it locally, reuses compact 1min.AI context, validates structured JSON and saves only a successful report. Prior reports remain available after failures and become outdated after material portfolio changes. Normal price movement is tracked separately. No live research or financial overrides occur in Phase 1.
+
+See the [Phase 1 architecture and operating notes](../docs/AI_PHASE1_ARCHITECTURE.md) for provider limitations, status meanings, formulas/tolerances, privacy, SQLite migration/recovery, credit protection and synthetic testing commands. Analysis, Insights and Health research presenters remain later-phase work.

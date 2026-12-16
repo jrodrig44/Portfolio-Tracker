@@ -1,6 +1,9 @@
+"""Backward-compatible saved reports and additive integrated assessment history."""
 from __future__ import annotations
 
 import sqlite3
+import json
+import uuid
 from contextlib import closing
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -30,6 +33,7 @@ class AIAnalysisSnapshot:
     model: str
     result_markdown: str
     schema_version: int = SNAPSHOT_SCHEMA_VERSION
+    metadata: dict | None = None
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -74,8 +78,10 @@ class AIAnalysisSnapshotService:
         with closing(self._connect()) as connection:
             if not self._table_exists(connection):
                 return None
+            columns = {r[1] for r in connection.execute(f"PRAGMA table_info({_TABLE_NAME})")}
+            metadata_column = ", metadata_json" if "metadata_json" in columns else ", NULL AS metadata_json"
             row = connection.execute(
-                f"SELECT schema_version, analysis_type, completed_at_utc, model, result_markdown FROM {_TABLE_NAME} WHERE snapshot_id = ?",
+                f"SELECT schema_version, analysis_type, completed_at_utc, model, result_markdown{metadata_column} FROM {_TABLE_NAME} WHERE snapshot_id = ?",
                 (SNAPSHOT_ID,),
             ).fetchone()
         if row is None:
@@ -86,6 +92,7 @@ class AIAnalysisSnapshotService:
             model=str(row["model"]),
             result_markdown=str(row["result_markdown"]),
             schema_version=int(row["schema_version"]),
+            metadata=json.loads(row["metadata_json"]) if row["metadata_json"] else None,
         )
 
     def save(
@@ -95,6 +102,7 @@ class AIAnalysisSnapshotService:
         result_markdown: str,
         *,
         completed_at: datetime | None = None,
+        metadata: dict | None = None,
     ) -> AIAnalysisSnapshot:
         result = str(result_markdown or "").strip()
         if not result:
@@ -104,8 +112,11 @@ class AIAnalysisSnapshotService:
             completed_at_utc=utc_timestamp(completed_at),
             model=str(model or "").strip(),
             result_markdown=result,
+            metadata=metadata,
         )
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        if metadata is not None:
+            self.migrate_integrated()
         with closing(self._connect()) as connection:
             with connection:
                 connection.execute(_CREATE_TABLE_SQL)
@@ -129,7 +140,46 @@ class AIAnalysisSnapshotService:
                         snapshot.result_markdown,
                     ),
                 )
+                columns = {r[1] for r in connection.execute(f"PRAGMA table_info({_TABLE_NAME})")}
+                if "metadata_json" in columns:
+                    connection.execute(f"UPDATE {_TABLE_NAME} SET metadata_json=? WHERE snapshot_id=?",
+                        (json.dumps(metadata, allow_nan=False) if metadata else None, SNAPSHOT_ID))
+                if metadata:
+                    connection.execute("INSERT INTO ai_analysis_history (analysis_id, metadata_json, result_markdown) VALUES (?, ?, ?)",
+                        (metadata["snapshot_id"], json.dumps(metadata, allow_nan=False), result))
         return snapshot
+
+    def migrate_integrated(self) -> None:
+        """Add metadata/history only after a verified SQLite online backup.
+
+        No migration occurs during read-only startup. Legacy report rows survive;
+        schema changes are transactional and idempotent. No credentials are stored.
+        """
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        with closing(self._connect()) as connection:
+            columns = {r[1] for r in connection.execute(f"PRAGMA table_info({_TABLE_NAME})")}
+            history = connection.execute("SELECT 1 FROM sqlite_master WHERE name='ai_analysis_history'").fetchone()
+            if "metadata_json" in columns and history:
+                return
+            backup = self.db_path.with_name(f"{self.db_path.stem}.ai-backup-{uuid.uuid4().hex}{self.db_path.suffix}")
+            with closing(sqlite3.connect(backup)) as destination:
+                connection.backup(destination)
+                if destination.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                    raise sqlite3.DatabaseError("AI migration backup integrity check failed")
+            with connection:
+                connection.execute("BEGIN IMMEDIATE")
+                connection.execute(_CREATE_TABLE_SQL)
+                columns = {r[1] for r in connection.execute(f"PRAGMA table_info({_TABLE_NAME})")}
+                if "metadata_json" not in columns:
+                    connection.execute(f"ALTER TABLE {_TABLE_NAME} ADD COLUMN metadata_json TEXT")
+                connection.execute("CREATE TABLE IF NOT EXISTS ai_analysis_history (analysis_id TEXT PRIMARY KEY, metadata_json TEXT NOT NULL, result_markdown TEXT NOT NULL)")
+                # Archive the pre-migration singleton before a new success replaces it.
+                legacy = connection.execute(f"SELECT * FROM {_TABLE_NAME} WHERE snapshot_id=?", (SNAPSHOT_ID,)).fetchone()
+                if legacy and not history:
+                    legacy_metadata = dict(schema_version="legacy", provider="1min.AI", model=legacy["model"],
+                        generated_at=legacy["completed_at_utc"], completion_status="success", freshness="unknown")
+                    connection.execute("INSERT INTO ai_analysis_history VALUES (?, ?, ?)",
+                        ("legacy-"+uuid.uuid4().hex, json.dumps(legacy_metadata), legacy["result_markdown"]))
 
     def clear(self) -> bool:
         if not self.db_path.is_file():
@@ -162,6 +212,7 @@ def save_successful_analysis_snapshot(
         str(getattr(state, "result_type", "")),
         str(getattr(state, "result_model", "")),
         str(getattr(state, "result_markdown", "")),
+        metadata=getattr(state, "integrated_result", None) or None,
     )
 
 

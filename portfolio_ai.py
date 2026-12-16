@@ -1,8 +1,12 @@
+"""Shared compact 1min.AI requests; callers explicitly initiate all analyses."""
 from __future__ import annotations
 
 import json
 import math
 import os
+import threading
+import logging
+from logging_setup import log_event
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Callable
@@ -29,6 +33,9 @@ from onemin_ai_client import (
 )
 from hd_espp_integration import compact_hd_historical_context
 
+
+_REQUEST_LOCK = threading.Lock()
+_LOGGER = logging.getLogger("portfolio_tracker")
 
 ONEMIN_AI_RECOMMENDED_MODELS = [
     "gpt-4.1-mini",
@@ -332,6 +339,7 @@ class AIAnalysisState:
     context_diagnostics: dict[str, Any] = field(default_factory=dict)
     error_message: str = ""
     error_detail: str = ""
+    integrated_result: dict[str, Any] = field(default_factory=dict)
 
     def clear(self) -> None:
         self.__dict__.update(AIAnalysisState().__dict__)
@@ -344,23 +352,60 @@ def _safe_error(exc: Exception) -> tuple[str, str]:
     return "Unexpected error while running AI Analysis.", "No additional provider diagnostics were available."
 
 
-def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient) -> AIAnalysisState:
+def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None) -> AIAnalysisState:
     """Run one explicitly requested analysis with duplicate-click protection."""
     state = state or AIAnalysisState()
-    if state.busy and state.last_stage in {"preparing", "requesting"}: return state
+    if state.busy: return state
+    # Process-wide admission protects all browser sessions and the fallback UI.
+    # Never retry an ambiguous outcome; another explicit click is required.
+    if not _REQUEST_LOCK.acquire(blocking=False):
+        state.error_message = "AI Analysis is already running in another session."
+        log_event(_LOGGER, "ai_duplicate_prevented", "Duplicate AI request prevented")
+        return state
     state.busy = True; state.last_attempt_at = datetime.now().isoformat(timespec="seconds"); state.last_stage = "preparing"; state.error_message = ""; state.error_detail = ""
     try:
         request, diagnostics = build_ai_request(payload, analysis_type, custom_question); state.context_diagnostics = diagnostics
+        if snapshot is not None:
+            from portfolio_ai_response import response_template
+            request["model_prompt"] += "\nReturn ONLY JSON matching this template. No executable content or generated sources. No live research was performed. Preserve deterministic failures.\n" + json.dumps(response_template(snapshot.snapshot_id))
+            review_findings=[f for f in validation["findings"] if f["status"] != "PASS"]
+            review={"summary":validation["summary"],"findings":review_findings[:150],
+                "omitted_findings":max(0,len(review_findings)-150)}
+            request["model_prompt"] += "\nLocal validation findings:\n" + json.dumps(review, allow_nan=False)
+            diagnostics["request_chars"]=len(request["model_prompt"])
+            diagnostics["estimated_request_tokens"]=math.ceil(diagnostics["request_chars"]/4)
+            if diagnostics["request_chars"] > 120_000:
+                raise OneMinAIResponseError("Prepared context exceeds the local request budget; no request sent.")
+        log_event(_LOGGER, "ai_context_prepared", "Compact AI context prepared", **diagnostics)
         timeout = _finite(os.environ.get("ONEMIN_AI_TIMEOUT_SECONDS"), ONEMIN_AI_TIMEOUT_SECONDS)
         if timeout <= 0: timeout = ONEMIN_AI_TIMEOUT_SECONDS
         client = client_factory(api_key=os.environ.get("ONEMIN_AI_API_KEY"), base_url=str(os.environ.get("ONEMIN_AI_BASE_URL", "")).strip().rstrip("/") or ONEMIN_AI_DEFAULT_BASE_URL, timeout_seconds=timeout, connect_timeout_seconds=ONEMIN_AI_DEFAULT_CONNECT_TIMEOUT_SECONDS)
         state.last_stage = "requesting"
+        log_event(_LOGGER, "ai_provider_request", "One manual provider request started")
         response = client.chat_with_ai(model=str(model or "").strip(), prompt=request["model_prompt"])
         content = getattr(response, "content", "")
         if not isinstance(content, str) or not content.strip(): raise OneMinAIResponseError("1min.AI returned an empty analysis result.")
+        if snapshot is not None:
+            from portfolio_ai_response import validate_response, render_report
+            structured = validate_response(content, snapshot.snapshot_id, {r.get("ticker") for r in snapshot.inputs})
+            state.integrated_result = dict(schema_version="1.0", snapshot_id=snapshot.snapshot_id,
+                fingerprint=snapshot.fingerprint, material_fingerprint=snapshot.material_fingerprint,
+                generated_at=snapshot.generated_at, provider="1min.AI", model=str(getattr(response,"model",model) or model),
+                application_version=__import__('application_metadata').APPLICATION_VERSION,
+                research_capabilities={"live_research_performed":False,"web_search_enabled":False},
+                validation=validation, structured_result=structured, completion_status="success",
+                credit_usage=None, context_diagnostics=diagnostics, analysis_configuration=json.loads(snapshot.configuration_json))
+            state.integrated_result['estimated_output_tokens']=math.ceil(len(content)/4)
+            state.integrated_result['market_data_timestamp']=payload.get('market_data_timestamp')
+            content = render_report(structured, validation)
+        else:
+            from portfolio_ai_response import safe_text
+            content = safe_text(content)
         state.result_markdown = format_ai_analysis_markdown(content.strip()); state.response_diagnostic = getattr(response, "response_diagnostic", {}) or {}; state.result_model = str(getattr(response, "model", model) or model); state.result_type = analysis_type; state.generated_at = datetime.now().isoformat(timespec="seconds"); state.last_stage = "success"
     except Exception as exc:
         state.error_message, state.error_detail = _safe_error(exc); state.last_stage = "error"
+        log_event(_LOGGER, "ai_request_failed", "Manual AI request failed", error_type=type(exc).__name__)
     finally:
         state.busy = False
+        _REQUEST_LOCK.release()
     return state
