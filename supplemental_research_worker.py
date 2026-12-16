@@ -10,6 +10,7 @@ import threading
 import time
 
 from dotenv import load_dotenv
+from portfolio_derived import is_active_holding
 
 from supplemental_research import (
     WORKER_CHECK_INTERVAL,
@@ -42,7 +43,8 @@ def _load_holdings_contexts(db_path: Path) -> dict[str, dict[str, object]]:
     contexts: dict[str, dict[str, object]] = {}
     for row in rows:
         ticker = str(row["ticker"] or "").strip().upper()
-        if not ticker:
+        # Historical research remains stored, but closed positions are not due.
+        if not ticker or not is_active_holding(dict(row)):
             continue
         contexts[ticker] = {
             "ticker": ticker,

@@ -72,7 +72,9 @@ class ReadOnlyRefreshCoordinator:
         market_data_complete=not self.market_loader or not priced_tickers or priced_tickers.issubset(valid_live_prices)
         # A partial Yahoo response must not replace a previously coherent metric
         # set with zero-priced holdings or persist a corrupt live snapshot.
-        if not market_data_complete and self._metrics is not None:
+        # A committed share/basis change must still recalculate immediately;
+        # reusing pre-sale metrics would resurrect sold exposure during outages.
+        if not market_data_complete and self._metrics is not None and not portfolio_changed:
             recalculated=self._metrics
         else:
             recalculated=metrics_frame(self._holdings,prices,yields) if self._holdings else pd.DataFrame()

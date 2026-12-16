@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from portfolio_history import DEFAULT_HISTORY_RANGE, HISTORY_RANGE_OPTIONS, filter_history_range
-from portfolio_derived import derive_holding_financials, reliable_per_share_dividend
+from portfolio_derived import derive_holding_financials, reliable_per_share_dividend, is_active_holding, finite_float
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -38,7 +38,11 @@ def _boolean(value: Any) -> bool:
 
 
 def load_holdings(db_path: Path = PORTFOLIO_DB_PATH) -> list[dict[str, Any]]:
-    """Read holdings without creating, migrating, or updating the portfolio DB."""
+    """Read all persisted holdings without creating, migrating, or updating DB.
+
+    Includes closed historical rows for stable editor identities and reversals;
+    current investment consumers apply shared positive-share eligibility.
+    """
     with closing(_read_only_connection(db_path)) as connection:
         table = connection.execute(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'holdings'"
@@ -111,10 +115,17 @@ def load_holdings(db_path: Path = PORTFOLIO_DB_PATH) -> list[dict[str, Any]]:
 
 
 def portfolio_summary(holdings: list[dict[str, Any]], available_cash: float = 0.0) -> dict[str, Any]:
+    """Summarize active securities, retaining historical records in storage.
+
+    Missing prices retain membership but cannot support a largest holding.
+    Empty portfolios use zero totals/ratios and N/A identification.
+    """
+    holdings = [row for row in holdings if is_active_holding(row)]
     total_value = sum(_number(row.get("market_value")) for row in holdings)
     cost_basis = sum(_number(row.get("cost_basis")) for row in holdings)
     annual_income = sum(_number(row.get("annual_income")) for row in holdings)
-    largest = max(holdings, key=lambda row: _number(row.get("market_value")), default={})
+    reliable_values = all(finite_float(row.get("market_value")) is not None and _number(row.get("market_value")) > 0 for row in holdings)
+    largest = max(holdings, key=lambda row: _number(row.get("market_value")), default={}) if reliable_values else {}
     largest_value = _number(largest.get("market_value"))
     return {
         "portfolio_value": total_value,
@@ -127,7 +138,7 @@ def portfolio_summary(holdings: list[dict[str, Any]], available_cash: float = 0.
         "weighted_yield_pct": annual_income / total_value * 100 if total_value else 0.0,
         "securities_income_yield_pct": annual_income / total_value * 100 if total_value else 0.0,
         "holding_count": len(holdings),
-        "largest_holding": largest.get("ticker", "—"),
+        "largest_holding": largest.get("ticker", "N/A"),
         "largest_weight_pct": largest_value / total_value * 100 if total_value else 0.0,
     }
 

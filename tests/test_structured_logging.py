@@ -193,8 +193,8 @@ class StructuredLoggingTests(unittest.TestCase):
             db_path = data_dir / "portfolio.db"
             connection = sqlite3.connect(db_path)
             try:
-                connection.execute("CREATE TABLE holdings (ticker TEXT, asset_type TEXT, sector TEXT, annual_div_per_share REAL, dividend_yield_pct REAL)")
-                connection.execute("INSERT INTO holdings VALUES ('O', 'REIT', 'Real Estate', 3.2, 5.1)")
+                connection.execute("CREATE TABLE holdings (ticker TEXT, asset_type TEXT, sector TEXT, annual_div_per_share REAL, dividend_yield_pct REAL, shares REAL)")
+                connection.execute("INSERT INTO holdings VALUES ('O', 'REIT', 'Real Estate', 3.2, 5.1, 1)")
                 connection.commit()
             finally:
                 connection.close()
@@ -217,8 +217,8 @@ class StructuredLoggingTests(unittest.TestCase):
             db_path = data_dir / "portfolio.db"
             connection = sqlite3.connect(db_path)
             try:
-                connection.execute("CREATE TABLE holdings (ticker TEXT, asset_type TEXT, sector TEXT, annual_div_per_share REAL, dividend_yield_pct REAL)")
-                connection.execute("INSERT INTO holdings VALUES ('O', 'REIT', 'Real Estate', 3.2, 5.1)")
+                connection.execute("CREATE TABLE holdings (ticker TEXT, asset_type TEXT, sector TEXT, annual_div_per_share REAL, dividend_yield_pct REAL, shares REAL)")
+                connection.execute("INSERT INTO holdings VALUES ('O', 'REIT', 'Real Estate', 3.2, 5.1, 1)")
                 connection.commit()
             finally:
                 connection.close()

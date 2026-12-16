@@ -109,10 +109,12 @@ def metrics_frame(
 
 
 def portfolio_totals(metrics: pd.DataFrame) -> dict[str, Any]:
+    from portfolio_derived import active_holdings_frame
+    metrics = active_holdings_frame(metrics)
     value = float(metrics.get("market_value", pd.Series(dtype=float)).sum())
     cost = float(metrics.get("cost_basis", pd.Series(dtype=float)).sum())
     income = float(metrics.get("annual_income", pd.Series(dtype=float)).sum())
-    largest = metrics.sort_values("market_value", ascending=False).iloc[0] if not metrics.empty else {}
+    largest = metrics.sort_values("market_value", ascending=False).iloc[0] if not metrics.empty and value > 0 and metrics["market_value"].gt(0).all() else {}
     largest_value = float(largest.get("market_value", 0.0) or 0.0)
     return {"total_portfolio_value": value, "total_cost_basis": cost, "total_unrealized_gain": value-cost, "total_estimated_annual_income": income, "weighted_portfolio_yield": income/value*100 if value else 0.0, "largest_holding": largest.get("ticker", "N/A"), "largest_holding_weight": largest_value/value*100 if value else 0.0}
 

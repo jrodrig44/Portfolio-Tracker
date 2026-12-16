@@ -235,6 +235,21 @@ class HoldingsWriteService:
                 connection.execute("BEGIN IMMEDIATE")
                 columns = self._columns(connection)
                 record = self._storage_values(normalized, columns)
+                # Adding a formerly closed ticker reopens its original identity;
+                # transaction history and legacy columns remain on that row.
+                closed = connection.execute(
+                    f"SELECT rowid FROM {HOLDINGS_TABLE} WHERE UPPER(TRIM(ticker))=? AND shares=0",
+                    (normalized["ticker"],),
+                ).fetchall()
+                if len(closed) > 1:
+                    raise HoldingValidationError("Multiple closed records exist; reopen the intended row in the Holdings editor.")
+                if closed:
+                    holding_id = int(closed[0][0])
+                    assignments = ", ".join(f"{name}=?" for name in record)
+                    connection.execute(f"UPDATE {HOLDINGS_TABLE} SET {assignments} WHERE rowid=?", [*record.values(), holding_id])
+                    result = self.get(holding_id, connection=connection)
+                    connection.commit()
+                    return result
                 names = list(record)
                 placeholders = ", ".join("?" for _ in names)
                 cursor = connection.execute(
@@ -365,6 +380,15 @@ class HoldingsWriteService:
                         normalized_rows.append((holding_id, values, normalize_holding_input(values, existing=current)))
                     else:
                         normalized_rows.append((None, values, normalize_holding_input(values)))
+
+                # Existing closed rows stay visible in the editor. Reopen that
+                # row in place rather than creating another identity for its ticker.
+                for holding_id, _, normalized in normalized_rows:
+                    if holding_id is None and connection.execute(
+                        f"SELECT 1 FROM {HOLDINGS_TABLE} WHERE UPPER(TRIM(ticker))=? AND shares=0",
+                        (normalized["ticker"],),
+                    ).fetchone():
+                        raise HoldingValidationError("Reopen the existing closed row by editing its shares and amount invested.")
 
                 removed_ids = set(expected_by_id) - submitted_ids
                 for holding_id in removed_ids:

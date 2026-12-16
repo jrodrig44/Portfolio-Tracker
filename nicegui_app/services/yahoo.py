@@ -121,7 +121,8 @@ def yahoo_intelligence_package(metrics:pd.DataFrame)->dict[str,Any]:
     Research. Callers must not invoke it merely because a page rendered.
     """
     intelligence=[]; dividend_metadata=[]; historical=[]; fund_weights={}; monthly={month:0.0 for month in ("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec")}
-    for row in metrics.to_dict(orient="records"):
+    from portfolio_derived import active_holdings_frame
+    for row in active_holdings_frame(metrics).to_dict(orient="records"):
         ticker=str(row.get("ticker","")).upper(); proxy=yf.Ticker(ticker)
         def load_intelligence(p=proxy, source=row):
             info=p.info or {}

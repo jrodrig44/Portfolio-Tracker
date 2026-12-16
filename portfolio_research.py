@@ -6,6 +6,8 @@ from pathlib import Path
 import threading
 from typing import Any, Iterable
 
+from portfolio_derived import is_active_holding
+
 from supplemental_research import (
     FAILED_RETRY_DELAY,
     GENERAL_RESEARCH_EXPIRY,
@@ -34,7 +36,7 @@ def research_contexts(
     contexts: dict[str, dict[str, Any]] = {}
     for holding in holdings:
         ticker = str(holding.get("ticker") or "").strip().upper()
-        if not ticker:
+        if not ticker or not is_active_holding(holding):
             continue
         metric = metrics_by_ticker.get(ticker, {})
         contexts[ticker] = {

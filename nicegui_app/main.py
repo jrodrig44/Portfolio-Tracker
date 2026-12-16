@@ -1061,7 +1061,10 @@ async def index() -> None:
         """Render the production-style single-grid holdings workflow."""
         area = areas["Holdings"]
         area.clear()
-        display_holdings = metrics.to_dict(orient="records") if metrics is not None else holdings
+        # Keep all persisted editor rows so reopening preserves identity and saves
+        # cannot interpret hidden historical positions as deletions.
+        from portfolio_derived import is_active_holding
+        display_holdings = [row for row in (metrics.to_dict(orient="records") if metrics is not None else holdings) if is_active_holding(row)]
         summary = portfolio_summary(display_holdings)
         editor_rows = []
         for stored in holdings:
@@ -1077,6 +1080,7 @@ async def index() -> None:
             ui.label("Holdings").classes("text-2xl font-semibold")
             ui.label("Manage Holdings").classes("text-xl font-semibold")
             ui.label("Add, edit, or remove rows, then click Save when finished.").classes("text-gray-500 dark:text-gray-400")
+            ui.label("Closed positions remain in this editor. To reopen one, edit its existing Shares and Amount Invested, then Save.").classes("text-gray-500 dark:text-gray-400")
             ui.label("HD rows are normalized on Save: regular/special contributions are zero, ESPP is enabled with a 15% discount and six-month cadence, and a non-positive ESPP contribution uses $100.").classes("w-full rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100")
             grid = ui.aggrid({
                 "columnDefs": column_defs,
@@ -2295,7 +2299,7 @@ async def index() -> None:
             "Data changed; this section will refresh when opened.",
         )
         if client_is_alive(page_client, lifecycle):
-            status.set_text(f"Refreshed {len(holdings)} holdings and {len(history)} history points")
+            status.set_text(f"Refreshed {len(holdings)} holding records and {len(history)} history points")
     async def refresh_after_holding_write() -> None:
         """Complete validate -> persist -> forced refresh -> view invalidation.
 
@@ -2338,7 +2342,7 @@ async def index() -> None:
             return
         holdings=initial.holdings or [];history=initial.history or [];metrics=initial.metrics
         render_holdings()
-        status.set_text(f"Loaded {len(holdings)} holdings and {len(history)} history points")
+        status.set_text(f"Loaded {len(holdings)} holding records and {len(history)} history points")
     except Exception as exc:
         if client_is_alive(page_client, lifecycle):
             status.set_text("Unable to load the read-only portfolio sources.")

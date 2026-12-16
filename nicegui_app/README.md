@@ -50,3 +50,47 @@ Both entry points open the same shared dialog. Changing the selected stock
 resets shares, price, proceeds, override, confirmation, preview, and
 submission state. The selector is searchable, alphabetical, and limited to
 active non-HD holdings.
+
+
+### Closed positions and manual reopening
+
+An active ordinary security has a finite share quantity greater than zero,
+including fractional shares. Zero-share positions are historical records, not
+current investments. Missing prices do not close a position; when active prices
+are incomplete, the app does not identify an unsupported largest holding.
+HD beneficial exposure is reconciled before filtering analysis positions.
+
+Selling an entire position removes it from active summaries, allocation, income,
+Health, Insights, research scheduling, AI current context, and Holdings CSV.
+The original holding row, stable identity, legacy columns, recorded dividends,
+statements, and sale transactions remain stored. The editable Holdings grid
+continues to show closed rows. Save retains those rows unless explicitly removed.
+
+To reopen JEPI after a complete sale, edit its existing row to **10 shares** and
+**$550 Amount Invested**, then save. Its current average cost becomes **$55**;
+previous sale proceeds and realized gains remain historical. Do not add a second
+grid row for that closed ticker: the grid directs you to reopen the existing row.
+The existing add service also reuses an unambiguous closed record. An earlier
+sale cannot be reversed over a subsequently reopened position.
+
+A complete sale can be reversed from Transactions when the original identity,
+post-sale shares/basis, and subsequent-activity checks still pass. Restoration
+uses current price and per-share dividend inputs and keeps the sale marked as
+reversed; reversed realized gains no longer count in active transaction totals.
+
+With no active securities, current value, remaining basis, unrealized gain,
+projected annual/monthly income, counts, and largest weight are zero. Largest
+holding is N/A. Charts and analysis receive empty current-position datasets;
+the editor and Transactions remain available. Today's live snapshot can be zero
+without erasing older historical values. Reports retain historical transaction
+summary information. Sales, reversals, and Holdings saves trigger shared financial
+recalculation; market-data outages do not reuse pre-sale quantities.
+
+Supported transactions remain sales and safe reversals. Purchases are entered
+manually through Holdings; purchase transaction management and active cash
+management are not implemented. Sale proceeds are historical, outside tracked
+securities value. Missing prices can leave valuation incomplete and suppress
+live snapshots. Existing HD ESPP/DRIP restrictions and Snowball contribution
+assumptions remain in effect. Interactive release verification is documented in
+[the Phase 1G release readiness report](../PHASE_1G_RELEASE_READINESS.md); automated tests alone do not establish browser
+workflow readiness.

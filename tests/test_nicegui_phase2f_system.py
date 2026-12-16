@@ -104,7 +104,7 @@ class NiceGUIPhase2FSystemTests(unittest.TestCase):
             cache_calls.append((key, ttl))
             return loader()
 
-        metrics = pd.DataFrame([{"ticker": "ABC", "asset_type": "Stock", "sector": "Technology", "annual_income": 12.0}])
+        metrics = pd.DataFrame([{"ticker": "ABC", "shares": 1.0, "asset_type": "Stock", "sector": "Technology", "annual_income": 12.0}])
         with patch("nicegui_app.services.yahoo._cached", side_effect=observe_cache), patch(
             "nicegui_app.services.yahoo.yf.download", return_value=download
         ), patch("nicegui_app.services.yahoo.yf.Ticker", return_value=proxy):

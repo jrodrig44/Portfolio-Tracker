@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from portfolio_derived import active_holdings_frame, is_active_holding
 from portfolio_analysis import build_analysis
 from portfolio_health import build_portfolio_health
 from portfolio_history import build_history_package
@@ -32,6 +33,7 @@ def _sanitize(value: Any) -> Any:
 
 def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, *, history: list[dict[str, Any]] | None = None, fund_weights: dict[str, dict[str, float]] | None = None, external_context: dict[str, Any] | None = None, hd_historical_context: dict[str, Any] | None = None, generated_at: str | None = None, use_export_json_data: bool = False, strict_export_accuracy: bool = False, current_live_export: bool = True, projection_biweekly: float = 280.0, projection_return_pct: float = 8.0, espp_biweekly: float = 100.0, espp_purchase_frequency: str = "6_months", espp_discount: float = 0.15, portfolio_db_path: str | Any = None, available_cash: float | None = None) -> dict[str, Any]:
     """Build a comprehensive read-only export from the shared portfolio packages."""
+    holdings = [row for row in holdings if is_active_holding(row)]
     if portfolio_db_path is None:
         candidate = Path(__file__).resolve().parent / "data" / "portfolio.db"
     else:
@@ -55,6 +57,9 @@ def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, 
     analysis = build_analysis(prepared_metrics, fund_weights=fund_weights, expected_return=projection_return_pct, projection_biweekly=projection_biweekly, hd_historical_context=hd_context, available_cash=cash)
     health = build_portfolio_health(prepared_metrics, fund_weights=fund_weights, hd_historical_context=hd_context, available_cash=cash)
     insights = build_portfolio_insights(prepared_metrics, fund_weights=fund_weights, hd_historical_context=hd_context, available_cash=cash)
+    # Reconcile beneficial HD from the complete custody frame first. Reports'
+    # current holdings detail remains custody-only and excludes historical rows.
+    prepared_metrics = active_holdings_frame(prepared_metrics)
     historical = build_history_package(history or [], "ALL")
     totals = analysis.get("totals", {})
     contribution = insights["contribution"]
@@ -70,7 +75,7 @@ def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, 
         "snapshot_timestamp": generated_at or datetime.now().isoformat(timespec="seconds"), "currency": "USD", "export_version": "2.0", "schema_version": "2.0",
         "transaction_summary": transaction_summary,
         "export_accuracy": {"use_export_json_data": bool(use_export_json_data), "strict_export_accuracy": bool(strict_export_accuracy), "current_live_export": bool(current_live_export), "market_data_resolution": "already_resolved_metrics"},
-        "totals": {"portfolio_value": totals.get("securities_market_value", totals.get("total_portfolio_value", 0.0)), "securities_market_value": totals.get("securities_market_value", totals.get("total_portfolio_value", 0.0)), "cost_basis": totals.get("total_cost_basis", 0.0), "unrealized_gain": totals.get("total_unrealized_gain", 0.0), "annual_income": totals.get("total_estimated_annual_income", 0.0), "weighted_yield_pct": totals.get("weighted_portfolio_yield", 0.0), "securities_income_yield_pct": totals.get("securities_income_yield", 0.0), "holdings_count": len(metrics.index), "largest_holding": totals.get("largest_holding", "N/A"), "largest_holding_weight_pct": totals.get("largest_holding_weight", 0.0)},
+        "totals": {"portfolio_value": totals.get("securities_market_value", totals.get("total_portfolio_value", 0.0)), "securities_market_value": totals.get("securities_market_value", totals.get("total_portfolio_value", 0.0)), "cost_basis": totals.get("total_cost_basis", 0.0), "unrealized_gain": totals.get("total_unrealized_gain", 0.0), "annual_income": totals.get("total_estimated_annual_income", 0.0), "weighted_yield_pct": totals.get("weighted_portfolio_yield", 0.0), "securities_income_yield_pct": totals.get("securities_income_yield", 0.0), "holdings_count": len(prepared_metrics.index), "largest_holding": totals.get("largest_holding", "N/A"), "largest_holding_weight_pct": totals.get("largest_holding_weight", 0.0)},
         "holdings": prepared_metrics.to_dict(orient="records"),
         "allocation": {"asset_type": analysis.get("asset_allocation", []), "economic_exposure": totals.get("economic_exposure_allocation", [])},
         "exposure": {"direct_sector_exposure": analysis.get("direct_sector", []), "look_through_exposure": analysis.get("fund_lookthrough", {}).get("records", []), "unresolved_fund_exposure": analysis.get("fund_lookthrough", {}).get("unresolved_records", []), "data_completeness": analysis.get("data_completeness", {})},
@@ -145,4 +150,4 @@ def build_export_markdown(payload: dict[str, Any]) -> str:
 
 def build_export_package(holdings: list[dict[str, Any]], metrics: pd.DataFrame, **kwargs: Any) -> dict[str, str]:
     payload = build_export_payload(holdings, metrics, **kwargs)
-    return {"holdings.csv": metrics.to_csv(index=False), "portfolio_export.md": build_export_markdown(payload), "portfolio_export.json": build_export_json(payload)}
+    return {"holdings.csv": active_holdings_frame(metrics).to_csv(index=False), "portfolio_export.md": build_export_markdown(payload), "portfolio_export.json": build_export_json(payload)}

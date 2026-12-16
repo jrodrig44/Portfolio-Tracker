@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 import pandas as pd
+from portfolio_derived import active_holdings_frame
 
 
 def _decimal(value: Any) -> Decimal | None:
@@ -48,14 +49,18 @@ def beneficial_hd_exposure(metrics: pd.DataFrame, hd_context: dict[str, Any] | N
 
 
 def beneficial_metrics_frame(metrics: pd.DataFrame, hd_context: dict[str, Any] | None) -> pd.DataFrame:
-    """Return an analysis-only frame with HD expressed as beneficial exposure."""
+    """Return active analysis positions after reconciling beneficial HD.
+
+    Reconcile before filtering: zero Merrill custody may coexist with positive
+    externally held Equate shares. Ordinary closed rows remain historical only.
+    """
     frame = metrics.copy() if isinstance(metrics, pd.DataFrame) else pd.DataFrame()
     exposure = beneficial_hd_exposure(frame, hd_context)
     if frame.empty or not exposure["supplemented"]:
-        return frame
+        return active_holdings_frame(frame)
     mask = frame["ticker"].astype(str).str.upper().eq("HD")
     if not mask.any():
-        return frame
+        return active_holdings_frame(frame)
     index = frame.index[mask][0]
     old_shares = float(frame.at[index, "shares"] or 0)
     new_shares = float(exposure["combined_beneficial_shares"])
@@ -77,7 +82,7 @@ def beneficial_metrics_frame(metrics: pd.DataFrame, hd_context: dict[str, Any] |
     total = float(pd.to_numeric(frame["market_value"], errors="coerce").fillna(0).sum())
     if "portfolio_weight_pct" in frame:
         frame["portfolio_weight_pct"] = frame["market_value"] / total if total else 0.0
-    return frame
+    return active_holdings_frame(frame)
 
 
 __all__ = ["beneficial_hd_exposure", "beneficial_metrics_frame"]

@@ -85,3 +85,24 @@ def derive_holding_financials(
         "dividend_yield_pct": dividend_yield,
         "yield_on_cost_pct": yield_on_cost,
     }
+
+
+def is_active_holding(row: dict[str, Any]) -> bool:
+    """Finite positive shares define active custody, independently of pricing.
+
+    Closed/invalid records stay persisted for editing and safe sale reversal.
+    Reconcile HD beneficial shares before filtering economic exposure.
+    """
+    shares = finite_float(row.get("shares"))
+    return shares is not None and shares > 0
+
+
+def active_holdings_frame(frame):
+    """Copy current positions, retaining columns for empty rendering.
+
+    Missing quantities cannot establish an active investment. This helper only
+    selects rows; persisted records and validation remain unchanged.
+    """
+    if "shares" not in frame:
+        return frame.iloc[0:0].copy()
+    return frame.loc[frame["shares"].map(lambda value: is_active_holding({"shares": value}))].copy()

@@ -6,6 +6,23 @@ historical release dates or tags are implied.
 
 ## 2.2.0
 
+- Fixed closed positions being counted as active investments or named as the
+  largest holding. Shared positive-share eligibility includes fractional shares
+  and does not depend on market pricing; unsupported largest rankings show N/A.
+- Applied current-position filtering to shared analysis, Health, Insights,
+  Snowball, research eligibility/scheduling, AI/report holdings, CSV, and the
+  Streamlit calculation fallback, preserving HD beneficial reconciliation.
+- Preserved closed editor rows and stable identities for manual reopening and
+  safe full-sale reversal. Adding a closed ticker through the add service reuses
+  its original row; duplicate closed-ticker grid additions are rejected.
+- Preserved historical sale records, realized results, statements, and snapshots;
+  empty current portfolios retain zero valuation and usable editing/history.
+- Recalculate committed quantity changes during partial market-data outages
+  rather than retaining a pre-sale metric frame.
+- Added isolated behavioral closed-position regressions and a disposable manual
+  NiceGUI smoke harness. Browser workflow validation remains environment-blocked;
+  see `PHASE_1G_RELEASE_READINESS.md` for exact release checks and limitations.
+
 - Added persistent stock sale transactions with decimal-safe average-cost
   estimates, full and fractional position sales, sale proceeds, and safe
   transaction reversal.

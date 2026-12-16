@@ -1656,7 +1656,9 @@ def _compute_metrics(df: pd.DataFrame, price_map: dict[str, float], yield_map: d
     result["portfolio_weight_pct"] = (
         result["market_value"] / total_portfolio_value if total_portfolio_value > 0 else 0.0
     )
-    return result
+    # Current calculations exclude closed records; the editor still loads all rows.
+    from portfolio_derived import active_holdings_frame
+    return active_holdings_frame(result)
 
 
 def _build_portfolio_level_calculations(metrics: pd.DataFrame) -> dict[str, object]:
@@ -6607,11 +6609,12 @@ def _format_onemin_ai_response_diagnostic(diagnostic: object) -> str:
 
 
 def _supplemental_research_contexts(holdings: pd.DataFrame, metrics: pd.DataFrame) -> dict[str, dict[str, object]]:
+    from portfolio_derived import is_active_holding
     contexts: dict[str, dict[str, object]] = {}
     normalized = _normalize_columns(holdings, drop_blank_tickers=True)
     for _, holding in normalized.iterrows():
         ticker = str(holding.get("ticker", "")).strip().upper()
-        if not ticker:
+        if not ticker or not is_active_holding(holding.to_dict()):
             continue
         matching_metrics = metrics[metrics["ticker"].eq(ticker)] if "ticker" in metrics.columns else pd.DataFrame()
         metric = matching_metrics.iloc[0].to_dict() if not matching_metrics.empty else {}

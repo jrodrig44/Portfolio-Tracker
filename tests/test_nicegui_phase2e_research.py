@@ -45,7 +45,7 @@ class NiceGUIPhase2EResearchTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.db_path = Path(self.temp.name) / "portfolio.db"
         self.now = datetime(2026, 8, 21, 12, tzinfo=timezone.utc)
-        self.context = research_contexts([{"ticker": "O", "asset_type": "REIT", "sector": "Real Estate"}])
+        self.context = research_contexts([{"ticker": "O", "shares": 1, "asset_type": "REIT", "sector": "Real Estate"}])
         self.response = {
             "ticker": "O", "entity_name": "Realty Income", "retrieved_at": self.now.isoformat(),
             "verified_facts": [{"field": "property_focus", "value": "Net lease", "source_url": "https://example.com/o", "source_title": "Issuer", "source_type": "official", "source_date": "2026-08-01", "confidence": "high"}],

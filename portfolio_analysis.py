@@ -5,6 +5,7 @@ import re
 from typing import Any
 
 import pandas as pd
+from portfolio_derived import active_holdings_frame
 from beneficial_exposure import beneficial_metrics_frame
 
 from income_quality_engine import compute_income_quality
@@ -87,7 +88,7 @@ def snowball_tracker(
     """
     snowball_value: float | None = None
     if isinstance(current_annual_income, pd.DataFrame):
-        source = current_annual_income.copy()
+        source = active_holdings_frame(current_annual_income)
         tickers = source.get("ticker", pd.Series("", index=source.index, dtype=str))
         # Snowball models the regular dividend portfolio; all HD custody and
         # beneficial-exposure representations are intentionally out of scope.
@@ -136,6 +137,9 @@ def snowball_tracker(
 
 
 def contribution_context(metrics: pd.DataFrame, default_espp: float = 100.0) -> dict[str, Any]:
+    # Closed holdings retain stored contribution settings for future reopening,
+    # but those settings are not current contributors.
+    metrics = active_holdings_frame(metrics)
     rows=[]
     for raw in metrics.to_dict(orient="records"):
         ticker=str(raw.get("ticker","")).strip().upper()
@@ -206,10 +210,12 @@ def build_analysis(metrics: pd.DataFrame, fund_weights: dict[str,dict[str,float]
     employer=contributions["employer_stock_rows"]
     historical = hd_historical_context if isinstance(hd_historical_context, dict) else None
     historical_note = " Historical ESPP activity is documented separately and does not change forward contribution assumptions." if historical and historical.get("available") else ""
-    concentration={"largest_holding_by_value":top.ticker,"largest_holding_weight_pct":finite(top.market_value)/value*100 if value else 0,"largest_income_contributor":top_income.ticker,"largest_income_weight_pct":finite(top_income.annual_income)/income*100 if income else 0,"espp_concentration_flag":bool(employer),"employer_stock":employer,"guidance":("Employer-stock concentration detected. Apply ESPP-specific context." + historical_note) if employer else "Capital concentration and income concentration should be evaluated separately."}
+    # No ranking is supportable with incomplete/zero-priced active exposure.
+    largest_ticker = top.ticker if value > 0 and df.market_value.gt(0).all() else "N/A"
+    concentration={"largest_holding_by_value":largest_ticker,"largest_holding_weight_pct":finite(top.market_value)/value*100 if largest_ticker != "N/A" else 0,"largest_income_contributor":top_income.ticker,"largest_income_weight_pct":finite(top_income.annual_income)/income*100 if income else 0,"espp_concentration_flag":bool(employer),"employer_stock":employer,"guidance":("Employer-stock concentration detected. Apply ESPP-specific context." + historical_note) if employer else "Capital concentration and income concentration should be evaluated separately."}
     lookthrough=resolve_fund_lookthrough(df,fund_weights)
     direct_resolved=float(df[~df.asset_type.isin(FUND_ASSET_TYPES)&~df.sector.eq("Unresolved Direct Sector")].market_value.sum());direct_total=float(df[~df.asset_type.isin(FUND_ASSET_TYPES)].market_value.sum())
     overall_coverage=(direct_resolved+lookthrough["resolved_value"])/value*100 if value else 0
     completeness={"direct_sector_classification_coverage_pct":direct_resolved/direct_total*100 if direct_total else 100,"fund_lookthrough_coverage_pct":lookthrough["fund_lookthrough_completeness_pct"],"overall_resolved_exposure_coverage_pct":max(0.0,min(overall_coverage,100.0))}
-    totals={"total_portfolio_value":value,"securities_market_value":securities_value,"available_cash":cash,"total_cost_basis":cost,"total_unrealized_gain":unrealized,"unrealized_gain_basis_scope":df.attrs.get("unrealized_gain_basis_scope","custody_only_known_basis"),"total_estimated_annual_income":income,"weighted_portfolio_yield":income/value*100 if value else 0,"securities_income_yield":income/securities_value*100 if securities_value else 0,"largest_holding":top.ticker,"largest_holding_weight":finite(top.market_value)/value*100 if value else 0,"economic_exposure_allocation":econ.to_dict("records"),"income_allocation_by_asset_type":assets.to_dict("records")}
+    totals={"total_portfolio_value":value,"securities_market_value":securities_value,"available_cash":cash,"total_cost_basis":cost,"total_unrealized_gain":unrealized,"unrealized_gain_basis_scope":df.attrs.get("unrealized_gain_basis_scope","custody_only_known_basis"),"total_estimated_annual_income":income,"weighted_portfolio_yield":income/value*100 if value else 0,"securities_income_yield":income/securities_value*100 if securities_value else 0,"largest_holding":largest_ticker,"largest_holding_weight":finite(top.market_value)/value*100 if largest_ticker != "N/A" else 0,"economic_exposure_allocation":econ.to_dict("records"),"income_allocation_by_asset_type":assets.to_dict("records")}
     return {"totals":totals,"summary":{"active_contributors":sum(r["total_contribution"]>0 for r in contributions["holdings"])},"snapshot":{"projected_10y_value":future_value(value,expected_return,projection_biweekly,10),"projected_20y_value":future_value(value,expected_return,projection_biweekly,20),"projection_contribution_note":"Projection calculations use the regular $280 biweekly contribution assumption and do not include ESPP contributions unless otherwise stated."},"snowball":snowball_tracker(df,regular_biweekly_contribution=projection_biweekly),"concentration":concentration,"hd_historical_context":historical or {"available":False},"asset_allocation":assets.to_dict("records"),"direct_sector":direct.to_dict("records"),"income_quality":quality_rows,"income_quality_summary":quality,"contributions":contributions,"fund_lookthrough":lookthrough,"data_completeness":completeness}

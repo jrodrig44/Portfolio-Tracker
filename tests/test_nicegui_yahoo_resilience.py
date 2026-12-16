@@ -43,7 +43,8 @@ class NiceGuiYahooResilienceTests(unittest.TestCase):
 
     @staticmethod
     def metrics(*rows: dict[str, object]) -> pd.DataFrame:
-        return pd.DataFrame(rows)
+        # Yahoo resilience fixtures describe active investments.
+        return pd.DataFrame([{"shares": 1.0, **row} for row in rows])
 
     def test_non_fund_holding_does_not_request_fund_data(self) -> None:
         proxy = FundDataTicker("APLE", fail_fund_data=True)
