@@ -594,7 +594,7 @@ class TransactionService:
         shares_sold: Any,
         sale_price: Any,
         net_proceeds: Any,
-        destination: str,
+        destination: str = "securities",
         explicit_fees: Any = ZERO,
         broker_cost_basis: Any | None = None,
         notes: str = "",
@@ -613,7 +613,7 @@ class TransactionService:
         """
         if not confirmed:
             raise TransactionValidationError("Sale requires final confirmation.")
-        if destination not in {"retain", "withdraw"}:
+        if destination not in {"retain", "withdraw", "securities"}:
             raise TransactionValidationError("Invalid proceeds destination.")
         try:
             parsed_sale_date = date.fromisoformat(sale_date)
@@ -778,11 +778,12 @@ class TransactionService:
                         (str(pretty_decimal(preview["shares_after"])),
                          str(pretty_decimal(preview["cost_basis_after"])), holding_id),
                     )
-                connection.execute(
-                    "UPDATE portfolio_cash SET balance=?, updated_at=datetime('now') "
-                    "WHERE account_name='available'",
-                    (str(pretty_decimal(cash_after)),),
-                )
+                if destination in {"retain", "withdraw"}:
+                    connection.execute(
+                        "UPDATE portfolio_cash SET balance=?, updated_at=datetime('now') "
+                        "WHERE account_name='available'",
+                        (str(pretty_decimal(cash_after)),),
+                    )
                 if destination == "withdraw":
                     withdrawal_id = uuid.uuid4().hex
                     connection.execute(
@@ -1011,7 +1012,7 @@ class TransactionService:
                     "WHERE account_name='available'",
                     (str(pretty_decimal(reversed_cash)),),
                 )
-            else:
+            elif sale["proceeds_destination"] == "withdraw":
                 connection.execute(
                     "UPDATE transactions SET transaction_status='REVERSED',"
                     "reversed_at=datetime('now') WHERE reversal_transaction_id=?",

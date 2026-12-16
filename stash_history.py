@@ -719,8 +719,8 @@ def upsert_live_portfolio_snapshot(portfolio_value: float, snapshot_date: str | 
     series. Statement rows remain in their own table, so a legitimate statement
     and live observation on the same date are both retained by ``UNION ALL``.
     """
-    if not isinstance(portfolio_value, (int, float)) or not math.isfinite(float(portfolio_value)) or portfolio_value <= 0:
-        raise ValueError("Live portfolio snapshot requires a positive finite value.")
+    if not isinstance(portfolio_value, (int, float)) or not math.isfinite(float(portfolio_value)) or portfolio_value < 0:
+        raise ValueError("Live portfolio snapshot requires a finite non-negative value.")
     prepare_history_database(db_path)
     snapshot_date = snapshot_date or date.today().isoformat()
     if _parse_date(snapshot_date) is None:

@@ -6,21 +6,24 @@ historical release dates or tags are implied.
 
 ## 2.2.0
 
-- Added persistent stock sale transactions with retained or withdrawn cash
-  proceeds, decimal-safe average-cost estimates, broker cost-basis overrides,
-  full and fractional position sales, linked withdrawal records, and safe
-  active-transaction reversal.
+- Added persistent stock sale transactions with decimal-safe average-cost
+  estimates, full and fractional position sales, sale proceeds, and safe
+  transaction reversal.
+- Simplified sales to four fields: ticker, shares sold, sale price, and actual
+  proceeds. Stock selections are available from Holdings or Transactions.
+- Removed active cash management and cash-inclusive portfolio valuation. Sale
+  proceeds remain historical transaction data and do not increase tracked cash.
 - Fixed transaction reversal safety: reversals now verify stable holding
-  identity, post-sale shares, post-sale basis, subsequent dependent activity,
-  and available cash before an atomic reversal.
+  identity, post-sale shares, post-sale basis, and subsequent dependent
+  activity before an atomic reversal.
 - Fixed full-sale detection to include an actual shares-sold quantity equal to
-  all owned shares, even when the checkbox is unchecked.
+  all owned shares without requiring a separate checkbox.
 - Centralized sale preview and commit calculations in
   `portfolio_transactions.calculate_sale()`, with shared validation for
   full-sale basis reconciliation, positive prices, negative values, nonfinite
   inputs, and zero-basis returns.
-- Added explicit brokerage fees and signed proceeds adjustments. Unclassified
-  differences are no longer stored as brokerage fees.
+- Preserved signed proceeds adjustments and historical fee data for legacy
+  compatibility. New sales do not expose brokerage fee or cash controls.
 - Added persisted submission idempotency and an SQLite online backup and
   integrity-check migration workflow.
 - Completed Transactions filtering for ticker, type, year/date range, status,
@@ -35,12 +38,13 @@ historical release dates or tags are implied.
   realized-return constraint is rebuilt safely with legacy records preserved.
 - Added collision-resistant, integrity-verified SQLite online backups before
   required migrations, with rollback-safe table rebuilds.
-- Added a shared cash-inclusive valuation module for securities value,
-  available cash, total portfolio value, unrealized securities gain, and both
-  portfolio and securities income yield metrics.
+- Added a shared securities-only valuation module for securities value,
+  remaining cost basis, unrealized gain, and securities income yield.
 - Updated live snapshots, exports, AI context, NiceGUI and Streamlit fallback
-  totals to include retained cash exactly once. Withdrawals remain external
-  cash flows and are excluded from investment loss calculations.
+  totals to exclude retained or legacy cash. Legacy cash records remain
+  preserved but excluded from current calculations.
+- Allowed valid zero-value live snapshots after a final position is sold and
+  updated snapshot documentation for the securities-only portfolio model.
 - Fixed the Phase 1C callback regression in Holdings saving: Save Holdings now
   creates an independent submission token and never references the Sell dialog
   scope.

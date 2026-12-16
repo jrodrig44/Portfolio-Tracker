@@ -108,14 +108,14 @@ def portfolio_summary(holdings: list[dict[str, Any]], available_cash: float = 0.
     largest = max(holdings, key=lambda row: _number(row.get("market_value")), default={})
     largest_value = _number(largest.get("market_value"))
     return {
-        "portfolio_value": total_value + max(0.0, _number(available_cash)),
+        "portfolio_value": total_value,
         "securities_value": total_value,
-        "available_cash": max(0.0, _number(available_cash)),
+        "available_cash": 0.0,
         "cost_basis": cost_basis,
         "unrealized_gain": total_value - cost_basis,
         "annual_income": annual_income,
-        "portfolio_total": total_value + max(0.0, _number(available_cash)),
-        "weighted_yield_pct": annual_income / (total_value + max(0.0, _number(available_cash))) * 100 if (total_value + max(0.0, _number(available_cash))) else 0.0,
+        "portfolio_total": total_value,
+        "weighted_yield_pct": annual_income / total_value * 100 if total_value else 0.0,
         "securities_income_yield_pct": annual_income / total_value * 100 if total_value else 0.0,
         "holding_count": len(holdings),
         "largest_holding": largest.get("ticker", "—"),

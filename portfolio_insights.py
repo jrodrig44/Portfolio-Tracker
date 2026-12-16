@@ -37,7 +37,7 @@ def build_portfolio_insights(metrics: pd.DataFrame, *, fund_weights: dict[str, d
     frame = beneficial_metrics_frame(metrics, hd_historical_context)
     if frame.empty:
         return {
-            "totals": {"portfolio_value": max(0.0, float(available_cash or 0.0)), "securities_market_value": 0.0, "available_cash": max(0.0, float(available_cash or 0.0)), "annual_income": 0.0, "weighted_yield_pct": 0.0, "average_monthly_income": 0.0},
+            "totals": {"portfolio_value": 0.0, "securities_market_value": 0.0, "available_cash": 0.0, "annual_income": 0.0, "weighted_yield_pct": 0.0, "average_monthly_income": 0.0},
             "yield": {"highest_yield_ticker": "N/A", "highest_yield_pct": 0.0, "lowest_positive_yield_ticker": "N/A", "lowest_positive_yield_pct": 0.0, "yield_spread_pct": None},
             "contribution": {"rows": [], "summary": {"regular_biweekly": 0.0, "espp_biweekly": 0.0, "special_contribution": 0.0, "special_total": 0.0, "special_biweekly": 0.0, "combined_biweekly": 0.0, "regular_annual": 0.0, "espp_annual": 0.0, "combined_annual": 0.0}, "active_contributors": 0},
             "allocation": [], "economic_exposure": [], "direct_sector": [], "income_allocation": [], "income_quality": [], "concentration": {}, "fund_lookthrough": {}, "data_completeness": {}, "observations": [],
@@ -45,8 +45,8 @@ def build_portfolio_insights(metrics: pd.DataFrame, *, fund_weights: dict[str, d
 
     analysis = build_analysis(frame, fund_weights=fund_weights, hd_historical_context=hd_historical_context, available_cash=available_cash)
     securities_value = finite(frame.get("market_value", pd.Series(dtype=float)).sum())
-    cash=max(0.0,float(available_cash or 0.0))
-    value=securities_value+cash
+    cash=0.0
+    value=securities_value
     income = finite(frame.get("annual_income", pd.Series(dtype=float)).sum())
     yields = [{"ticker": str(row.get("ticker", "N/A")), "yield_pct": _holding_yield(row)} for row in frame.to_dict(orient="records")]
     positive = [row for row in yields if row["yield_pct"] > 0]

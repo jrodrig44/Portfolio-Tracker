@@ -689,7 +689,7 @@ async def index() -> None:
         area = areas["Holdings"]
         area.clear()
         display_holdings = metrics.to_dict(orient="records") if metrics is not None else holdings
-        summary = portfolio_summary(display_holdings, available_cash=float(transaction_service.available_cash()))
+        summary = portfolio_summary(display_holdings)
         editor_rows = []
         for stored in holdings:
             editor_rows.append({
@@ -757,7 +757,7 @@ async def index() -> None:
                 save_button = ui.button("Save Holdings", icon="save", on_click=save_grid).classes("w-full sm:w-auto min-h-11")
             ui.label("Removed rows are not deleted from the database until you click Save Holdings.").classes("text-xs text-gray-500 dark:text-gray-400")
 
-            metric_cards([("Portfolio value", currency(summary["portfolio_value"])), ("Invested securities", currency(summary["securities_value"])), ("Available cash", currency(summary["available_cash"])), ("Cost basis", currency(summary["cost_basis"])), ("Unrealized gain/loss", currency(summary["unrealized_gain"])), ("Estimated annual income", currency(summary["annual_income"])), ("Portfolio income yield", percent(summary["weighted_yield_pct"])), ("Securities income yield", percent(summary["securities_income_yield_pct"])), ("Holdings", format_count(summary["holding_count"])), ("Largest holding", str(summary["largest_holding"])), ("Largest weight", percent(summary["largest_weight_pct"]))])
+            metric_cards([("Portfolio value", currency(summary["portfolio_value"])), ("Cost basis", currency(summary["cost_basis"])), ("Unrealized gain/loss", currency(summary["unrealized_gain"])), ("Estimated annual income", currency(summary["annual_income"])), ("Weighted yield", percent(summary["weighted_yield_pct"])), ("Holdings", format_count(summary["holding_count"])), ("Largest holding", str(summary["largest_holding"])), ("Largest weight", percent(summary["largest_weight_pct"]))])
             ui.label("Live Calculated Fields").classes("text-xl font-semibold mt-3")
             ui.label("Read-only market and portfolio calculations refresh after a successful Save.").classes("text-sm text-gray-500 dark:text-gray-400")
             live_fields = (("ticker", "Ticker"), ("shares", "Shares"), ("current_price", "Current Price"), ("market_value", "Market Value"), ("average_cost", "Average Cost"), ("cost_basis", "Cost Basis"), ("unrealized_gain", "Unrealized G/L"), ("dividend_yield_pct", "Dividend Yield %"), ("annual_income", "Annual Income"), ("employer_stock", "Employer Stock"), ("espp_enabled", "ESPP"))
@@ -848,15 +848,9 @@ async def index() -> None:
                         ui.label(f"Total cost basis: {currency(cost_before)}")
                         ui.label(f"Average cost: {currency(cost_before / shares_before if shares_before else 0)}")
                         ui.label(f"Current market price: {currency(current_price)}")
-                    sale_date = ui.input("Sale date (YYYY-MM-DD)", value=date.today().isoformat()).classes(FULL_WIDTH_CONTROL)
                     sale_price = ui.number("Sale price per share", value=current_price, min=0, step=0.01).classes(FULL_WIDTH_CONTROL)
                     shares_sold = ui.number("Shares sold", value=shares_before, min=0, step=0.000000001).classes(FULL_WIDTH_CONTROL)
-                    full_position = ui.checkbox("Sell entire position", value=False)
                     net_override = ui.number("Cash proceeds received", value=current_price * shares_before, min=0, step=0.01).classes(FULL_WIDTH_CONTROL)
-                    explicit_fees = ui.number("Explicit brokerage fees (optional)", value=0, min=0, step=0.01).classes(FULL_WIDTH_CONTROL)
-                    broker_basis = ui.number("Broker-reported cost basis (optional)", value=None, min=0, step=0.01).classes(FULL_WIDTH_CONTROL)
-                    destination = ui.select({"retain": "Keep cash in portfolio", "withdraw": "Withdraw cash from portfolio"}, value="retain", label="Proceeds destination").classes(FULL_WIDTH_CONTROL)
-                    notes = ui.input("Transaction notes", value="").classes(FULL_WIDTH_CONTROL)
                     preview = ui.column().classes("w-full gap-1")
                     confirmed = ui.checkbox("I confirm this sale.", value=False)
                     manual_net = {"value": False}
@@ -873,40 +867,33 @@ async def index() -> None:
                         if manual_net["value"]:
                             override_label.set_text("Manual override active; reset to calculated amount to resynchronize.")
                             return
-                        sold = shares_before if full_position.value else float(shares_sold.value or 0)
+                        sold = float(shares_sold.value or 0)
                         gross = sold * float(sale_price.value or 0)
-                        fees = float(explicit_fees.value or 0)
-                        calculated_net = max(0.0, gross - fees)
+                        calculated_net = max(0.0, gross)
                         suppress_net_event["value"] = True
                         net_override.set_value(calculated_net)
                         suppress_net_event["value"] = False
-                        override_label.set_text("Calculated net proceeds (gross proceeds minus explicit fees).")
+                        override_label.set_text("Calculated from sale price and quantity.")
 
                     def refresh_preview() -> None:
                         preview.clear()
                         try:
-                            sold = shares_before if full_position.value else float(shares_sold.value or 0)
+                            sold = float(shares_sold.value or 0)
                             gross = sold * float(sale_price.value or 0)
                             net = float(net_override.value) if manual_net["value"] else gross
-                            fees = float(explicit_fees.value or 0)
-                            if not manual_net["value"]:
-                                net = max(0.0, gross - fees)
-                            basis = float(broker_basis.value) if broker_basis.value not in (None, "") else None
                             impact = transaction_service.preview_sale(
                                 holding_id,
                                 shares_sold=sold,
                                 sale_price=float(sale_price.value or 0),
                                 net_proceeds=net,
-                                explicit_fees=fees,
-                                broker_cost_basis=basis,
-                                full_position=bool(full_position.value),
+                                full_position=sold == shares_before,
                             )
                             with preview:
                                 ui.label(f"Shares: {format_count(shares_before)} -> {format_count(float(impact['shares_after']))}")
                                 ui.label(f"Cost basis: {currency(cost_before)} -> {currency(float(impact['cost_basis_after']))}")
                                 ui.label(f"Gross proceeds: {currency(float(impact['gross_proceeds']))}")
                                 ui.label(f"Net proceeds: {currency(float(impact['net_proceeds']))}")
-                                ui.label(f"Explicit brokerage fees: {currency(float(impact['explicit_fees']))}")
+                                ui.label("Brokerage cash balances are not tracked.")
                                 adjustment = float(impact["proceeds_adjustment"])
                                 ui.label(f"Unclassified proceeds adjustment: {currency(adjustment)}")
                                 ui.label(f"Cost basis sold: {currency(float(impact['cost_basis_sold']))}")
@@ -941,9 +928,8 @@ async def index() -> None:
                         refresh_preview()
 
                     net_override.on_value_change(on_manual_net_change)
-                    for control in (sale_price, shares_sold, explicit_fees, broker_basis, full_position):
+                    for control in (sale_price, shares_sold):
                         control.on_value_change(on_calculated_input_change)
-                    sale_date.on_value_change(lambda _event: reset_confirmation())
                     ui.button("Reset to Calculated Amount", icon="restart_alt", on_click=reset_net_override).props("outline").classes("w-full sm:w-auto min-h-11")
                     refresh_preview()
                     saving = {"value": False}
@@ -953,24 +939,21 @@ async def index() -> None:
                             return
                         saving["value"] = True
                         try:
-                            sold = shares_before if full_position.value else float(shares_sold.value or 0)
+                            sold = float(shares_sold.value or 0)
                             gross = sold * float(sale_price.value or 0)
                             net = float(net_override.value) if manual_net["value"] else gross
-                            fees = float(explicit_fees.value or 0)
-                            if not manual_net["value"]:
-                                net = max(0.0, gross - fees)
                             sale_details = {
                                 "holding_identity": str(row.get("holding_identity") or "") or None,
                                 "ticker": ticker,
-                                "sale_date": sale_date.value,
+                                "sale_date": date.today().isoformat(),
                                 "shares_sold": sold,
                                 "sale_price": float(sale_price.value or 0),
                                 "net_proceeds": net,
-                                "destination": str(destination.value),
-                                "explicit_fees": fees,
-                                "broker_cost_basis": broker_basis.value,
-                                "full_position": bool(full_position.value),
-                                "notes": notes.value or "",
+                                "destination": "securities",
+                                "explicit_fees": 0.0,
+                                "broker_cost_basis": None,
+                                "full_position": sold == shares_before,
+                                "notes": "",
                             }
                             # Binding the same logical sale to the database submission
                             # key prevents retries from creating a second transaction.
@@ -979,16 +962,16 @@ async def index() -> None:
                                 "sale_commit",
                                 transaction_service.sell,
                                 holding_id,
-                                sale_date=sale_date.value,
+                                sale_date=date.today().isoformat(),
                                 shares_sold=sold,
                                 sale_price=float(sale_price.value or 0),
                                 net_proceeds=net,
-                                destination=str(destination.value),
-                                explicit_fees=fees,
-                                broker_cost_basis=broker_basis.value,
-                                notes=notes.value or "",
+                                destination="securities",
+                                explicit_fees=0,
+                                broker_cost_basis=None,
+                                notes="",
                                 confirmed=bool(confirmed.value),
-                                full_position=bool(full_position.value),
+                                full_position=sold == shares_before,
                                 submission_token=logical_submission_token,
                                 expected_identity=str(row.get("holding_identity") or "") or None,
                                 expected_shares=shares_before,
@@ -1064,15 +1047,128 @@ async def index() -> None:
             realized = sum((float(row["realized_gain_loss"]) for row in ytd_sales if float(row["realized_gain_loss"]) >= 0), 0.0)
             losses = sum((-float(row["realized_gain_loss"]) for row in ytd_sales if float(row["realized_gain_loss"]) < 0), 0.0)
             lifetime = sum((float(row["realized_gain_loss"]) for row in active_sales), 0.0)
-            withdrawn = sum((float(row["net_proceeds"]) for row in all_transactions if row["transaction_type"] == "WITHDRAWAL" and row["transaction_status"] == "ACTIVE"), 0.0)
             metric_cards([
-                ("Available cash", currency(float(transaction_service.available_cash()))),
                 ("Realized gains YTD", currency(realized)),
                 ("Realized losses YTD", currency(losses)),
                 ("Net realized gains YTD", currency(realized - losses)),
                 ("Lifetime net realized gains", currency(lifetime)),
-                ("Total withdrawn proceeds", currency(withdrawn)),
+                ("Total recorded sale proceeds", currency(sum((float(row["net_proceeds"]) for row in active_sales), 0.0))),
+                ("Completed sales", format_count(len(active_sales))),
             ])
+
+            def open_transaction_record_sale() -> None:
+                eligible = {
+                    str(row["ticker"]).strip().upper(): int(row["_holding_id"])
+                    for row in holdings
+                    if str(row.get("ticker") or "").strip()
+                    and float(row.get("shares") or 0) > 0
+                    and str(row.get("ticker") or "").strip().upper() != "HD"
+                }
+                if not eligible:
+                    ui.notify("No eligible holdings are available for sale.", type="warning")
+                    return
+                with ui.dialog() as dialog, ui.card().classes(DIALOG_CARD):
+                    ui.label("Record Sale").classes("text-xl font-semibold")
+                    ticker_select = ui.select(eligible, value=next(iter(eligible)), label="Stock / ticker", with_input=True).classes(FULL_WIDTH_CONTROL)
+                    shares_input = ui.number("Shares sold", value=0, min=0, step=0.000000001).classes(FULL_WIDTH_CONTROL)
+                    price_input = ui.number("Sale price per share", value=0, min=0, step=0.01).classes(FULL_WIDTH_CONTROL)
+                    proceeds_input = ui.number("Cash proceeds received", value=0, min=0, step=0.01).classes(FULL_WIDTH_CONTROL)
+                    info = ui.column().classes("w-full gap-1")
+                    manual = {"value": False}
+                    suppress = {"value": False}
+                    confirmed = ui.checkbox("I confirm this sale.", value=False)
+
+                    def refresh_transaction_sale() -> None:
+                        ticker = str(ticker_select.value or "").strip().upper()
+                        holding = next((row for row in holdings if str(row.get("ticker") or "").upper() == ticker), None)
+                        info.clear()
+                        if holding is None:
+                            return
+                        shares = float(holding.get("shares") or 0)
+                        cost = float(holding.get("cost_basis") or holding.get("amount_invested") or 0)
+                        price = float(holding.get("current_price") or 0)
+                        if shares_input.value in (None, ""):
+                            shares_sold = 0.0
+                        else:
+                            shares_sold = float(shares_input.value)
+                        if not manual["value"]:
+                            suppress["value"] = True
+                            proceeds_input.set_value(max(0.0, shares_sold * float(price_input.value or 0)))
+                            suppress["value"] = False
+                        with info:
+                            ui.label(f"Ticker: {ticker}")
+                            ui.label(f"Current shares: {format_count(shares)}")
+                            ui.label(f"Amount invested: {currency(cost)}")
+                            ui.label(f"Average cost: {currency(cost / shares if shares else 0)}")
+                            ui.label(f"Current market price: {currency(price)}")
+
+                    def on_manual_proceeds(_event: Any) -> None:
+                        if suppress["value"]:
+                            return
+                        manual["value"] = True
+                        confirmed.set_value(False)
+
+                    def reset_proceeds() -> None:
+                        manual["value"] = False
+                        refresh_transaction_sale()
+                        confirmed.set_value(False)
+
+                    proceeds_input.on_value_change(on_manual_proceeds)
+                    ticker_select.on_value_change(lambda _event: (manual.update({"value": False}), refresh_transaction_sale()))
+                    shares_input.on_value_change(lambda _event: (confirmed.set_value(False), refresh_transaction_sale()))
+                    price_input.on_value_change(lambda _event: (confirmed.set_value(False), refresh_transaction_sale()))
+                    refresh_transaction_sale()
+
+                    async def submit_transaction_sale() -> None:
+                        ticker = str(ticker_select.value or "").strip().upper()
+                        holding = next((row for row in holdings if str(row.get("ticker") or "").upper() == ticker), None)
+                        if holding is None:
+                            ui.notify("Select a valid holding.", type="negative")
+                            return
+                        sold = float(shares_input.value or 0)
+                        price = float(price_input.value or 0)
+                        net = float(proceeds_input.value or 0)
+                        try:
+                            sale_state = SaleSubmissionState.new()
+                            fingerprint = {
+                                "holding_identity": str(holding.get("holding_identity") or "") or None,
+                                "ticker": ticker,
+                                "shares_sold": sold,
+                                "sale_price": price,
+                                "net_proceeds": net,
+                                "destination": "securities",
+                                "sale_date": date.today().isoformat(),
+                            }
+                            token = sale_state.ensure(fingerprint)
+                            await critical_io(
+                                "sale_commit",
+                                transaction_service.sell,
+                                int(holding["_holding_id"]),
+                                sale_date=date.today().isoformat(),
+                                shares_sold=sold,
+                                sale_price=price,
+                                net_proceeds=net,
+                                destination="securities",
+                                confirmed=bool(confirmed.value),
+                                full_position=sold == float(holding.get("shares") or 0),
+                                submission_token=token,
+                                expected_identity=str(holding.get("holding_identity") or "") or None,
+                                expected_shares=float(holding.get("shares") or 0),
+                                expected_cost_basis=float(holding.get("cost_basis") or holding.get("amount_invested") or 0),
+                            )
+                            ui.notify("Sale recorded.", type="positive")
+                            dialog.close()
+                            await refresh_after_holding_write()
+                        except Exception as exc:
+                            ui.notify(str(exc), type="negative", timeout=0)
+
+                    with ui.element("div").classes(RESPONSIVE_ACTIONS):
+                        ui.button("Reset to Calculated Amount", on_click=reset_proceeds).props("outline").classes("w-full sm:w-auto")
+                        ui.button("Cancel", on_click=dialog.close).props("outline").classes("w-full sm:w-auto")
+                        ui.button("Confirm Sale", on_click=submit_transaction_sale).classes("w-full sm:w-auto")
+                dialog.open()
+
+            ui.button("Record Sale", icon="sell", on_click=open_transaction_record_sale).classes("w-full sm:w-auto min-h-11")
 
             ticker_filter = ui.input("Ticker filter").classes(FULL_WIDTH_CONTROL)
             type_filter = ui.select(["All", "SELL", "WITHDRAWAL"], value="All", label="Transaction type").classes(FULL_WIDTH_CONTROL)
@@ -1109,13 +1205,10 @@ async def index() -> None:
                     "Execution price": currency(float(row["price_per_share"])),
                     "Gross proceeds": currency(float(row["gross_proceeds"])),
                     "Net proceeds": currency(float(row["net_proceeds"])),
-                    "Explicit fees": currency(float(row.get("explicit_fees") or 0)),
-                    "Proceeds adjustment": currency(float(row.get("proceeds_adjustment") or 0)),
                     "Cost basis sold": currency(float(row["cost_basis_sold"])),
                     "Realized gain/loss": currency(float(row["realized_gain_loss"])),
                     "Return %": "Unavailable" if row["realized_return_pct"] is None else percent(float(row["realized_return_pct"])),
                     "Basis method": row["cost_basis_method"],
-                    "Destination": row["proceeds_destination"] or "—",
                     "Status": row["transaction_status"],
                     "Notes": row["notes"],
                     "_transaction_id": row["transaction_id"],
@@ -1523,7 +1616,6 @@ async def index() -> None:
                 analysis_package,
                 metrics,
                 hd_historical_context=hd_context,
-                available_cash=float(transaction_service.available_cash()),
             )
             area.clear()
             totals, summary = package["totals"], package["summary"]
@@ -1812,7 +1904,6 @@ async def index() -> None:
             insights_package,
             metrics,
             hd_historical_context=hd_context,
-            available_cash=float(transaction_service.available_cash()),
         )
         area.clear()
         with area:
@@ -1861,7 +1952,6 @@ async def index() -> None:
                 health_package,
                 metrics,
                 hd_historical_context=hd_context,
-                available_cash=float(transaction_service.available_cash()),
             )
             area.clear()
             with area:

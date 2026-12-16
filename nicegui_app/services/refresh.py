@@ -14,7 +14,6 @@ from nicegui_app.services.portfolio_data import HISTORY_DB_PATH,PORTFOLIO_DB_PAT
 from shared_data_preparation import persist_live_snapshot_if_ready
 from beneficial_exposure import beneficial_hd_exposure
 from hd_espp_integration import load_hd_historical_integration_context
-from portfolio_valuation import load_available_cash
 
 Fingerprint=tuple[int,int]
 
@@ -82,11 +81,7 @@ class ReadOnlyRefreshCoordinator:
         live_snapshot_changed=False
         # Live history advances from current calculations without waiting for a
         # new brokerage statement, but only when every priced holding is usable.
-        snapshot_attempted=bool(
-            self.market_loader
-            and market_data_complete
-            and (priced_tickers or load_available_cash(self.portfolio_path) > 0)
-        )
+        snapshot_attempted=bool(self.market_loader and market_data_complete)
         if snapshot_attempted:
             context=load_hd_historical_integration_context(recalculated,self.history_path)
             total_value=float(beneficial_hd_exposure(recalculated,context)["total_beneficial_portfolio_value"])

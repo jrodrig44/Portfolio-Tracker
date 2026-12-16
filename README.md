@@ -173,25 +173,24 @@ specialized reconciliation workflow.
 
 To record a sale:
 
-1. Open **Holdings** and select **Sell Ticker**.
-2. Enter the sale date, sale price, and quantity sold.
-3. Verify **Cash proceeds received**. It initially updates from gross proceeds
-   (or gross proceeds minus explicit fees).
-4. Use the optional manual proceeds override only for broker-reported net cash.
-5. Optionally enter explicit brokerage fees or a broker-reported basis sold.
-6. Choose to retain proceeds as available cash or record an external withdrawal.
-7. Review the live preview and confirm the sale.
-8. Verify the result in **Transactions**.
+1. Open **Holdings** and select **Sell Ticker**, or open **Transactions** and
+   click **Record Sale**.
+2. Select the stock when using the Transactions dialog.
+3. Enter the shares sold.
+4. Enter the sale price per share.
+5. Verify **Cash proceeds received**. It initially equals gross proceeds.
+6. Override the proceeds only when actual brokerage proceeds differ.
+7. Review the live before-and-after preview and confirm the sale.
+8. Verify the updated holdings and transaction in **Transactions**.
 
 Estimated cost basis sold is average cost multiplied by shares sold. Average
-cost is the stored cost basis divided by stored shares. Broker-reported basis
-is only used when explicitly entered and is labeled separately. Full sales
-require broker basis to reconcile with the stored total basis. A zero cost
-basis produces an unavailable realized-return percentage rather than infinity.
+cost is the stored cost basis divided by stored shares. A full sale is detected
+automatically when the quantity sold equals all owned shares. A zero cost basis
+produces an unavailable realized-return percentage rather than infinity.
 
-Retained proceeds increase available cash and total portfolio value. Withdrawn
-proceeds leave cash unchanged and are recorded as external cash flows. Realized
-gains are not added again to portfolio market value.
+Cash proceeds are preserved in historical sale records for audit and realized
+gain calculations. They do not increase an available cash balance and do not
+increase the securities-only total portfolio value.
 
 ```text
 JEPI example:
@@ -200,17 +199,17 @@ Remaining shares: 75
 Remaining basis: $3,900
 Realized gain: $162.50
 Realized return: 12.50%
-Retained cash: $1,462.50
 Securities value: $4,387.50
-Total portfolio value: $5,850
+Total portfolio value: $4,387.50
 ```
 
 ### Transaction Corrections
 
 Transactions can be reversed only when confirmed, active, and safe. Reversal
 is blocked if shares or cost basis changed after the sale, a subsequent
-dependent transaction exists, available cash is insufficient, or the holding
-cannot be identified safely. Original transaction records remain in the audit
+dependent transaction exists, or the holding cannot be identified safely.
+New securities-only reversals restore shares and amount invested without
+changing legacy cash balances. Original transaction records remain in the audit
 ledger.
 
 ### Holdings and sale submission retries
@@ -271,13 +270,12 @@ replaced when necessary because a zero-cost-basis sale must persist a valid
 gain with an unavailable/`N/A` return rather than inserting a zero or dividing
 by zero.
 
-### Cash-inclusive portfolio valuation
+### Securities-only portfolio valuation
 
 The shared valuation formula is:
 
-- Total portfolio value = securities market value + available cash
+- Total portfolio value = securities market value
 - Unrealized securities gain = securities market value - remaining securities cost basis
-- Portfolio income yield = projected annual income / total portfolio value
 - Securities income yield = projected annual income / securities market value
 
 Cash is included in totals, asset allocation, live snapshots, exports, AI

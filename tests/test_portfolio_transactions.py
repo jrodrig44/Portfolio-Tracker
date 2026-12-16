@@ -368,6 +368,59 @@ class PortfolioTransactionTests(unittest.TestCase):
         changed_token = sale.ensure(changed)
         self.assertNotEqual(retry_token, changed_token)
 
+    def test_securities_only_sale_does_not_change_available_cash(self) -> None:
+        sale = self.service.sell(
+            1,
+            sale_date="2026-12-15",
+            shares_sold="25",
+            sale_price="58.50",
+            net_proceeds="1462.50",
+            destination="securities",
+            confirmed=True,
+        )
+        self.assertEqual(self.service.available_cash(), 0)
+        self.assertEqual(float(sale["shares_after"]), 75)
+        self.assertEqual(float(sale["cost_basis_after"]), 3900)
+        self.assertEqual(float(sale["realized_gain_loss"]), 162.5)
+
+    def test_live_snapshot_accepts_zero_securities_value(self) -> None:
+        import pandas as pd
+        import tempfile
+        from shared_data_preparation import persist_live_snapshot_if_ready
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp_dir:
+            history_db = Path(temp_dir) / "history.db"
+            result = persist_live_snapshot_if_ready(
+                pd.DataFrame(),
+                history_db,
+                total_value=0.0,
+            )
+            self.assertEqual(result, "Updated")
+            import sqlite3
+            with sqlite3.connect(history_db) as connection:
+                row = connection.execute(
+                    "SELECT portfolio_value FROM live_portfolio_snapshots "
+                    "ORDER BY snapshot_date DESC LIMIT 1"
+                ).fetchone()
+            self.assertIsNotNone(row)
+            self.assertEqual(float(row[0]), 0.0)
+
+    def test_full_securities_sale_excludes_holding_and_zeroes_basis(self) -> None:
+        sale = self.service.sell(
+            1,
+            sale_date="2026-12-15",
+            shares_sold="100",
+            sale_price="58.50",
+            net_proceeds="5850",
+            destination="securities",
+            confirmed=True,
+        )
+        self.assertEqual(float(sale["shares_after"]), 0)
+        self.assertEqual(float(sale["cost_basis_after"]), 0)
+        with sqlite3.connect(self.db) as connection:
+            row = connection.execute("SELECT shares, amount_invested FROM holdings").fetchone()
+        self.assertEqual(row[0], 0)
+        self.assertEqual(float(row[1]), 0)
+
     def test_separate_identical_sale_and_jepe_duplicate_financial_validation(self) -> None:
         sale_token = "jepe-logical-token"
         first = self.service.sell(
@@ -421,6 +474,19 @@ class PortfolioTransactionTests(unittest.TestCase):
                 net_proceeds="585.00", destination="retain", confirmed=True,
                 submission_token="bound-token",
             )
+
+    def test_simplified_nicegui_sale_contract(self) -> None:
+        source = (Path(__file__).parents[1] / "nicegui_app" / "main.py").read_text(encoding="utf-8")
+        self.assertIn('ui.number("Shares sold"', source)
+        self.assertIn('ui.number("Sale price per share"', source)
+        self.assertIn('ui.number("Cash proceeds received"', source)
+        holdings_to_sale = source.split("def open_sell_dialog", 1)[1].split("ui.label(\"Sell holdings\"", 1)[0]
+        self.assertNotIn('ui.input("Sale date', holdings_to_sale)
+        self.assertNotIn('Explicit brokerage fees', holdings_to_sale)
+        self.assertNotIn('Broker-reported cost basis', holdings_to_sale)
+        self.assertNotIn('Sell entire position', holdings_to_sale)
+        self.assertNotIn('Proceeds destination', holdings_to_sale)
+        self.assertIn('ui.button("Record Sale"', source)
 
     def test_save_and_sale_callbacks_have_no_cross_scope_name_dependency(self) -> None:
         source_path = Path(__file__).parents[1] / "nicegui_app" / "main.py"

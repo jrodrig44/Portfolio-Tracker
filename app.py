@@ -62,7 +62,7 @@ from logging_setup import configure_structured_logging, log_event
 from application_metadata import APPLICATION_NAME, APPLICATION_VERSION
 from project_environment import initialize_project_environment
 from shared_data_preparation import persist_live_snapshot_if_ready, prepare_shared_data
-from portfolio_valuation import load_available_cash, portfolio_valuation
+from portfolio_valuation import portfolio_valuation
 from portfolio_transactions import TransactionService
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -5544,8 +5544,8 @@ def _build_portfolio_analysis_summary(
 
     total_cost = float(analysis_df.get("cost_basis", analysis_df.get("amount_invested", 0.0)).sum()) if not analysis_df.empty else 0.0
     securities_value = float(analysis_df["market_value"].sum()) if not analysis_df.empty else 0.0
-    available_cash = load_available_cash(DEFAULT_DB_PATH)
-    valuation = portfolio_valuation(securities_value, total_cost, float(analysis_df["annual_income"].sum()) if not analysis_df.empty else 0.0, available_cash)
+    available_cash = 0.0
+    valuation = portfolio_valuation(securities_value, total_cost, float(analysis_df["annual_income"].sum()) if not analysis_df.empty else 0.0, 0.0)
     total_value = valuation["total_portfolio_market_value"]
     total_income = float(analysis_df["annual_income"].sum()) if not analysis_df.empty else 0.0
     gain = valuation["unrealized_securities_gain"]
@@ -5607,7 +5607,7 @@ def _filter_performance_history(
 def _persist_live_snapshot_if_ready(metrics: pd.DataFrame, total_value: float, *, db_path: Path = STATEMENT_HISTORY_DB_PATH, use_export_json_data: bool | None = None, strict_export_accuracy_mode: bool | None = None) -> bool:
     use_export_json_data = _use_export_json_data() if use_export_json_data is None else use_export_json_data
     strict_export_accuracy_mode = bool(st.session_state.get("strict_export_accuracy_mode", False)) if strict_export_accuracy_mode is None else strict_export_accuracy_mode
-    if use_export_json_data or strict_export_accuracy_mode or total_value <= 0:
+    if use_export_json_data or strict_export_accuracy_mode or total_value < 0:
         return False
     return persist_live_snapshot_if_ready(metrics, db_path, total_value=total_value) != "Not applicable"
 
@@ -5856,14 +5856,12 @@ def _render_analysis_tab(metrics: pd.DataFrame, mobile_mode: bool = False, hd_hi
         c3, c4 = st.columns(2)
         c3.metric("Annual Income", _format_currency(total_income))
         c4.metric("Portfolio Yield", _format_percent((total_income / total_value * 100) if total_value > 0 else 0.0))
-        st.caption(f"Securities: {_format_currency(securities_value)} | Available cash: {_format_currency(available_cash)}")
     else:
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Total Cost Basis", _format_currency(total_cost))
         c2.metric("Current Market Value", _format_currency(total_value), delta=_format_currency(gain))
         c3.metric("Est. Annual Dividend Income", _format_currency(total_income))
         c4.metric("Portfolio Yield", _format_percent((total_income / total_value * 100) if total_value > 0 else 0.0))
-        st.caption(f"Securities: {_format_currency(securities_value)} | Available cash: {_format_currency(available_cash)}")
 
     contribution_context = _build_contribution_context(
         analysis_df,

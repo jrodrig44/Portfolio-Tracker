@@ -29,3 +29,19 @@ No database synchronization or copy is required. Use **System → Prepare Shared
 The normal launcher creates/repairs `.venv` and installs changed `requirements.txt` dependencies automatically. A usable Python 3 installation is still required on a new machine.
 
 Runtime databases, `.env`, `.nicegui/`, logs, statements, process files, and user-specific state remain local and Git-ignored. Never commit real credentials or private portfolio data.
+
+## Stock sale workflow
+
+Open **Holdings** and select **Sell Ticker**, or open **Transactions** and click
+**Record Sale**. The sale dialog requires only:
+
+1. Stock/ticker
+2. Shares sold
+3. Sale price per share
+4. Cash proceeds received
+
+Proceeds calculate automatically from shares multiplied by sale price. The
+fourth field may be overridden for an actual brokerage amount. Sales record
+the local date automatically and do not create or update a portfolio cash
+balance. Remaining shares and amount invested update automatically and every
+visible derived section is refreshed.

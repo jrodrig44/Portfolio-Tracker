@@ -94,20 +94,15 @@ def persist_live_snapshot_if_ready(
     portfolio_db_path: Path | None = None,
     snapshot_writer: Callable[..., None] = upsert_live_portfolio_snapshot,
 ) -> str:
-    """Persist today's cash-inclusive live snapshot.
+    """Persist today's securities-only live snapshot.
 
-    Empty metrics are valid for a cash-only portfolio.  Invalid positive-share
-    prices still suppress snapshots, while a fully closed portfolio can retain
-    and persist available cash.  Historical statement rows remain untouched.
+    Empty or closed holdings persist a zero securities snapshot; legacy cash
+    balances are never added.  Invalid positive-share prices suppress snapshots.
     """
     shares = pd.to_numeric(metrics.get("shares", pd.Series(0.0, index=metrics.index)), errors="coerce").fillna(0.0) if not metrics.empty else pd.Series(dtype=float)
     prices = pd.to_numeric(metrics.get("current_price", pd.Series(0.0, index=metrics.index)), errors="coerce") if not metrics.empty else pd.Series(dtype=float)
     if bool(((shares > 0) & (prices.isna() | ~prices.apply(math.isfinite) | (prices <= 0))).any()):
         return "Not applicable"
-    inferred_portfolio = portfolio_db_path
-    if inferred_portfolio is None:
-        inferred_portfolio = history_db_path.parent / "portfolio.db"
-    cash = load_available_cash(inferred_portfolio) if inferred_portfolio else 0.0
     if total_value is None:
         # Imported statements are immutable custody snapshots; only today's live
         # point represents current total beneficial exposure, including Equate HD.
@@ -118,10 +113,10 @@ def persist_live_snapshot_if_ready(
             securities_value = 0.0
         cost_basis = float(pd.to_numeric(metrics.get("cost_basis", pd.Series(dtype=float)), errors="coerce").fillna(0.0).sum()) if not metrics.empty else 0.0
         income = float(pd.to_numeric(metrics.get("annual_income", pd.Series(dtype=float)), errors="coerce").fillna(0.0).sum()) if not metrics.empty else 0.0
-        total_value = portfolio_valuation(securities_value, cost_basis, income, cash)["total_portfolio_market_value"]
+        total_value = portfolio_valuation(securities_value, cost_basis, income, 0)["total_portfolio_market_value"]
     else:
-        total_value = finite_float(total_value) + cash
-    if not math.isfinite(total_value) or total_value <= 0:
+        total_value = finite_float(total_value)
+    if not math.isfinite(total_value) or total_value < 0:
         return "Not applicable"
     snapshot_date = date.today().isoformat()
     previous_value: float | None = None

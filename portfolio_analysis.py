@@ -186,7 +186,7 @@ def build_analysis(metrics: pd.DataFrame, fund_weights: dict[str,dict[str,float]
     # (and never replaces or duplicates) the Merrill custody row.
     df=beneficial_metrics_frame(metrics, hd_historical_context)
     if df.empty:
-        cash=max(0.0,float(available_cash or 0.0))
+        cash=0.0
         empty_totals={"total_portfolio_value":cash,"securities_market_value":0.0,"available_cash":cash,"total_cost_basis":0.0,"total_unrealized_gain":0.0,"total_estimated_annual_income":0.0,"weighted_portfolio_yield":0.0,"securities_income_yield":0.0,"largest_holding":"N/A","largest_holding_weight":0.0,"economic_exposure_allocation":[],"income_allocation_by_asset_type":[{"asset_type":"Cash","market_value":cash,"annualized_income":0.0,"allocation_pct":100.0 if cash else 0.0,"income_allocation_pct":0.0}]}
         empty_assets=empty_totals["income_allocation_by_asset_type"]
         return {"totals":empty_totals,"summary":{"active_contributors":0},"snapshot":{"projected_10y_value":cash,"projected_20y_value":cash},"snowball":snowball_tracker(df,regular_biweekly_contribution=projection_biweekly),"concentration":{},"asset_allocation":empty_assets,"direct_sector":[],"income_quality":[],"income_quality_summary":compute_income_quality(df,{},{}),"contributions":contribution_context(df),"fund_lookthrough":resolve_fund_lookthrough(df,fund_weights)}
@@ -194,10 +194,8 @@ def build_analysis(metrics: pd.DataFrame, fund_weights: dict[str,dict[str,float]
     sectors=df["sector"] if "sector" in df else pd.Series("",index=df.index)
     df["asset_type"]=asset_types.map(canonical_asset_type);df["sector"]=sectors.map(normalize_sector)
     for col in ("market_value","cost_basis","unrealized_gain","annual_income"):df[col]=pd.to_numeric(df.get(col,0),errors="coerce").fillna(0.0)
-    securities_value=float(df.market_value.sum());cost=float(df.cost_basis.sum());unrealized=float(df.unrealized_gain.sum());income=float(df.annual_income.sum());cash=max(0.0,float(available_cash or 0.0));value=securities_value+cash;top=df.sort_values("market_value",ascending=False).iloc[0];top_income=df.sort_values("annual_income",ascending=False).iloc[0]
+    securities_value=float(df.market_value.sum());cost=float(df.cost_basis.sum());unrealized=float(df.unrealized_gain.sum());income=float(df.annual_income.sum());cash=0.0;value=securities_value;top=df.sort_values("market_value",ascending=False).iloc[0];top_income=df.sort_values("annual_income",ascending=False).iloc[0]
     assets=df.groupby("asset_type",dropna=False).agg(market_value=("market_value","sum"),annualized_income=("annual_income","sum")).reset_index();assets["allocation_pct"]=assets.market_value/value*100 if value else 0;assets["income_allocation_pct"]=assets.annualized_income/income*100 if income else 0
-    if cash>0:
-        assets=pd.concat([assets,pd.DataFrame([{"asset_type":"Cash","market_value":cash,"annualized_income":0.0,"allocation_pct":cash/value*100,"income_allocation_pct":0.0}])],ignore_index=True)
     econ=df.assign(economic_exposure_category=df.asset_type.map(ECONOMIC_EXPOSURE)).groupby("economic_exposure_category").agg(market_value=("market_value","sum"),annualized_income=("annual_income","sum")).reset_index();econ["portfolio_weight_pct"]=econ.market_value/value*100 if value else 0
     direct=df[~df.asset_type.isin(FUND_ASSET_TYPES)].groupby("sector").agg(market_value=("market_value","sum"),annualized_income=("annual_income","sum")).reset_index();direct["portfolio_weight_pct"]=direct.market_value/value*100 if value else 0
     contributions=contribution_context(df);quality=compute_income_quality(df,month_weights or {},dict(zip(df.ticker,df.asset_type)))
