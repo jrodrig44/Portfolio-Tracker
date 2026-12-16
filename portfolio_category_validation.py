@@ -162,6 +162,8 @@ def validate_classification_namespaces(check, rows, sources, payload, value, inc
             expected_fund.setdefault(label,[]).append(amount)
             if weight>0: expected_fund_sources[label].add(ticker)
             resolved=resolved+amount if resolved is not None and amount is not None else None
+        # This numerator measures resolved underlying value, not the complete
+        # value of funds having any metadata. Phase 3 displays both separately.
         fund_resolved.append((ticker,resolved))
         expected_unresolved[ticker]=market-resolved if market is not None and resolved is not None else None
     expected={namespace:{label:(_sum(x[0] for x in parts),_sum(x[1] for x in parts)) for label,parts in categories.items()} for namespace,categories in groups.items()}

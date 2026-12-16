@@ -526,6 +526,7 @@ async def index() -> None:
     # Only approved child containers refresh after AI completion. Excluded
     # section controls, expansion state and Yahoo content are never rebuilt.
     analysis_ai = dict(dirty=True,containers={},summary=None,package=None,hd_context=None,revision=None)
+    insights_ai = dict(dirty=True,containers={},hd_context=None,revision=None)
 
     def open_shared_sale_dialog(initial_identity: str | None = None) -> None:
         """Open the one sale dialog used by Holdings and Transactions.
@@ -2103,6 +2104,9 @@ async def index() -> None:
                         output.set_content(state.result_markdown)
                         render_snapshot()
                         analysis_ai['dirty']=True
+                        insights_ai['dirty']=True
+                        if ui_state.selected_navigation=='Portfolio Insights':
+                            await refresh_insights_intelligence()
                         if ui_state.selected_navigation=='Portfolio Analysis':
                             await refresh_analysis_intelligence()
                         status.set_text(f"Completed with {state.result_model} at {state.generated_at}.")
@@ -2137,13 +2141,50 @@ async def index() -> None:
             render_snapshot()
         loaded["AI Analysis"] = True
 
+    async def refresh_insights_intelligence() -> None:
+        """Rebuild approved Insights children using captured local inputs only."""
+        try:
+            await update_insights_intelligence()
+        except Exception as exc:
+            log_event(logging.getLogger('portfolio_tracker'),'insights_presentation_unavailable','Insights presentation unavailable',error_type=type(exc).__name__)
+            for container in insights_ai['containers'].values():
+                container.clear()
+                with container: ui.label('AI presentation unavailable; existing financial calculations remain available.').classes('text-sm text-gray-500')
+
+    async def update_insights_intelligence() -> None:
+        """Capture current inputs without fetching or rebuilding baseline controls."""
+        if not insights_ai['containers'] or metrics is None: return
+        from nicegui_app.services.insights_intelligence import build_insights_intelligence
+        saved=snapshot_service.load()
+        metadata=saved.metadata if saved else None
+        if saved and not metadata: metadata={'legacy_report_available':True}
+        research=research_service.successful_export_rows([str(r.get('ticker','')) for r in holdings])
+        weights,external=yahoo_export_state.export_inputs(metrics,research)
+        captured=await run.io_bound(prepare_snapshot,holdings,metrics,
+            saved.analysis_type if saved else 'Comprehensive Portfolio Review',saved.model if saved else 'not-requested','',
+            history=history,portfolio_db_path=coordinator.portfolio_path,fund_weights=weights,external_context=external,
+            hd_historical_context=insights_ai['hd_context'],analysis_configuration=(metadata or {}).get('analysis_configuration'))
+        model=await run.io_bound(build_insights_intelligence,captured,metadata)
+        for section,container in insights_ai['containers'].items():
+            container.clear()
+            with container: render_section_intelligence(model,section,records_table)
+        insights_ai['dirty']=False
+        # Store the revision actually rendered. A concurrent save during this
+        # await must remain detectable by the next read-only refresh.
+        insights_ai['revision']=(metadata or {}).get('snapshot_id',saved.completed_at_utc) if saved else None
+
     async def render_insights() -> None:
+        """Preserve deterministic layout and add three read-only AI contexts."""
         if loaded["Portfolio Insights"]:
+            if insights_ai['dirty'] or insights_ai['revision']!=saved_analysis_revision():
+                await refresh_insights_intelligence()
             return
+        insights_ai['containers']={}
         area = areas["Portfolio Insights"]
         with area:
             ui.spinner(size="lg")
         hd_context = await run.io_bound(load_hd_historical_integration_context, metrics)
+        insights_ai['hd_context']=hd_context
         package = await run.io_bound(
             insights_package,
             metrics,
@@ -2155,6 +2196,7 @@ async def index() -> None:
             for observation in package["observations"]:
                 ui.label(f"• {observation}")
             with ui.expansion("Allocation and diversification", value=True).classes("w-full"):
+                insights_ai['containers']['allocation_diversification']=ui.column().classes('w-full')
                 records_table(package["allocation"])
                 records_table(package.get("economic_exposure", []), "Economic exposure")
                 records_table(package.get("direct_sector", []), "Direct sector exposure")
@@ -2170,11 +2212,13 @@ async def index() -> None:
                         ("Lifetime Return", str(historical.get("summary", {}).get("lifetime_return_status", "Unavailable")).title()),
                     ])
             with ui.expansion("Yield and income observations").classes("w-full"):
+                insights_ai['containers']['yield_income']=ui.column().classes('w-full')
                 yield_context = package.get("yield", {})
                 detail_cards([(human_label(key), format_field_value(key, value)) for key, value in yield_context.items() if not isinstance(value, (dict, list))])
                 records_table(package.get("income_allocation", []), "Income allocation by asset type")
                 records_table(package.get("income_quality", []), "Income quality")
             with ui.expansion("Fund look-through and completeness").classes("w-full"):
+                insights_ai['containers']['fund_lookthrough']=ui.column().classes('w-full')
                 fund_context = package.get("fund_lookthrough", {})
                 records_table(fund_context.get("records", []), "Resolved fund exposure")
                 records_table(fund_context.get("unresolved_records", []), "Unresolved fund exposure")
@@ -2182,6 +2226,7 @@ async def index() -> None:
                 ui.label("Data completeness").classes("text-lg font-semibold mt-3")
                 detail_cards([(human_label(key), format_field_value(key, value)) for key, value in completeness.items()])
         loaded["Portfolio Insights"] = True
+        await refresh_insights_intelligence()
 
     async def render_health() -> None:
         if loaded["Portfolio Health"]:
@@ -2425,6 +2470,9 @@ async def index() -> None:
         if loaded['Portfolio Analysis'] and analysis_ai['revision']!=saved_analysis_revision():
             analysis_ai['dirty']=True
             if ui_state.selected_navigation=='Portfolio Analysis': await refresh_analysis_intelligence()
+        if loaded['Portfolio Insights'] and insights_ai['revision']!=saved_analysis_revision():
+            insights_ai['dirty']=True
+            if ui_state.selected_navigation=='Portfolio Insights': await refresh_insights_intelligence()
         if not result.portfolio_changed and not result.history_changed and not result.metrics_changed:
             return
         if result.portfolio_changed:

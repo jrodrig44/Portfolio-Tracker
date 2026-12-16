@@ -318,6 +318,8 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
         check(section,'source_evidence',None,None,explanation=reason)
         findings[-1].update(kind='coverage',scope='overlap' if section=='exposure' else 'transactions')
         if section=='exposure' and coverage['overlap']['status']=='Not applicable': findings[-1]['status']='NOT_APPLICABLE'
+    from portfolio_insights_validation import validate_insights
+    validate_insights(payload, rows, v, income, coverage, check, tolerances, inputs)
     for f in findings:
         for k,value in f.items():
             if isinstance(value,Decimal): f[k]=float(value)

@@ -9,7 +9,7 @@ import math
 import re
 from portfolio_analysis_evidence import ANALYSIS_METRICS
 
-SCHEMA_VERSION='1.1'
+SCHEMA_VERSION='1.2'
 ANALYSIS_INSTRUCTIONS = (
     'Populate the five portfolio_analysis sections using supplied evidence only. '
     'analysis_findings entries: finding_id, section, metric (optional), ticker (optional), '
@@ -20,7 +20,7 @@ ANALYSIS_INSTRUCTIONS = (
     'source URLs or future portfolio values. No evidence means qualitative limitations only. '
     'For income distinguish REIT FFO/AFFO, variable option distributions, bond income and stock '
     'cash-flow coverage. Commentary is not mathematical verification. Do not enhance excluded '
-    'Concentration/ESPP, Contribution Allocation, Yahoo context, Insights or Health sections.'
+    'Concentration/ESPP, Contribution Allocation, Yahoo context or Health sections.'
 )
 ANALYSIS_INSTRUCTIONS+=' Allowed metric identifiers: '+', '.join(sorted(ANALYSIS_METRICS))+'. Omit metric if none applies.'
 SECTIONS={
@@ -37,7 +37,7 @@ def response_template(snapshot_id):
     return dict(schema_version=SCHEMA_VERSION,snapshot_id=snapshot_id,comprehensive_assessment='Markdown text',
         calculation_review='Explain local findings without changing their statuses.',
         **{key:{section:'' for section in sorted(values)} for key,values in SECTIONS.items()},
-        research_findings=[],discrepancies=[],supporting_sources=[],data_limitations=[],recommendations=[],analysis_findings=[])
+        research_findings=[],discrepancies=[],supporting_sources=[],data_limitations=[],recommendations=[],analysis_findings=[],insights_findings=[])
 
 
 def safe_text(value):
@@ -57,13 +57,21 @@ def validate_response(content,snapshot_id,tickers,evidence=None):
     if text.startswith('```json') and text.endswith('```'): text=text[7:-3].strip()
     data=json.loads(text,parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite value')))
     template=response_template(snapshot_id)
+    if isinstance(data,dict):
+        data.setdefault('portfolio_insights',{})
+        if data.get('schema_version')==SCHEMA_VERSION: data.setdefault('insights_findings',[])
     # Read older schema 1.0 responses without manufacturing Phase 2 fields.
     # Existing saved records remain readable and no SQLite migration is needed.
     if isinstance(data,dict) and data.get('schema_version')=='1.0':
         template.pop('analysis_findings')
+    if isinstance(data,dict) and data.get('schema_version') in ('1.0','1.1'):
+        template.pop('insights_findings')
+        # Older callers may adapt the current template to a legacy version.
+        # Empty optional additions carry no claims and remain harmless.
+        if data.get('insights_findings')==[]: data.pop('insights_findings')
     if not isinstance(data,dict) or set(data)!=set(template): raise ValueError('Unexpected or missing response fields')
-    if data['schema_version'] not in ('1.0',SCHEMA_VERSION) or data['snapshot_id']!=snapshot_id: raise ValueError('Response snapshot/schema mismatch')
-    if data['schema_version']==SCHEMA_VERSION:
+    if data['schema_version'] not in ('1.0','1.1',SCHEMA_VERSION) or data['snapshot_id']!=snapshot_id: raise ValueError('Response snapshot/schema mismatch')
+    if data['schema_version']!='1.0':
         from portfolio_analysis_evidence import validate_analysis_finding
         if not isinstance(data['analysis_findings'],list) or len(data['analysis_findings'])>100: raise ValueError('Invalid Analysis findings')
         data['analysis_findings']=[validate_analysis_finding(row,tickers,evidence or {}) for row in data['analysis_findings']]
@@ -72,6 +80,7 @@ def validate_response(content,snapshot_id,tickers,evidence=None):
     for key in ('comprehensive_assessment','calculation_review'): data[key]=safe_text(data[key])
     if not data['comprehensive_assessment'].strip(): raise ValueError('Missing assessment')
     for key,sections in SECTIONS.items():
+        if key=='portfolio_insights': continue
         if not isinstance(data[key],dict) or set(data[key])-sections: raise ValueError('Unsupported section')
         data[key]={name:safe_text(value) for name,value in data[key].items()}
     for key in LISTS:
@@ -99,6 +108,8 @@ def validate_response(content,snapshot_id,tickers,evidence=None):
                     if type(value) not in (int,float) or not math.isfinite(value) or not 0<=value<=(1 if name=='confidence' else 100): raise ValueError('Invalid numeric range')
             cleaned.append({name:safe_text(value) if isinstance(value,str) else value for name,value in row.items()})
         data[key]=cleaned
+    from portfolio_insights_evidence import clean_insights
+    clean_insights(data,evidence or {},safe_text,tickers)
     return data
 
 
@@ -121,5 +132,11 @@ def render_report(result,validation):
         if text: lines.extend(['\n## Analysis: '+section.replace('_',' ').title(),text])
     for finding in result.get('analysis_findings',[]):
         lines.append('- '+finding['observation']+' (evidence: '+', '.join(finding.get('evidence_ids',[]))+')')
+    for section,text in result.get('portfolio_insights',{}).items():
+        if text: lines.extend(['\n## Insights: '+section.replace('_',' ').title(),text])
+    for finding in result.get('insights_findings',[]):
+        lines.append('- '+finding['observation']+f" ({finding['metric']}: {finding['value']}; evidence: {finding['evidence_id']})")
+    for section,error in result.get('insights_validation_errors',{}).items():
+        lines.append('- '+section+': '+error)
     lines.append('\nNo live external research was performed. Supplied Yahoo and cached research are context only.')
     return '\n\n'.join(lines)

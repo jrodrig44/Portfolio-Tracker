@@ -1,4 +1,4 @@
-"""Small responsive presenters for the five approved Analysis sections only.
+"""Small responsive presenters for approved Analysis and Insights sections.
 
 Untrusted observations use text labels, never raw HTML. Python financial and
 evidence logic lives in the service; these views have no execution controls.
@@ -37,6 +37,15 @@ def render_section_intelligence(model, section_name, table_renderer):
                 ui.label(label+': '+(format_currency(amount) if amount is not None else 'Unavailable'))
             overlap=section.coverage['overlap']
             ui.label('Underlying security overlap: '+('Not applicable' if overlap['status']=='Not applicable' else 'Insufficient evidence'))
+            information=section.coverage.get('fund_information')
+            if information:
+                ui.label(f"Funds with current information: {information['funds_with_information']} / {information['eligible_funds']}")
+                for key,label in [('fund_count_pct','Eligible fund count with information'),
+                                  ('eligible_value_with_information_pct','Eligible fund value with information'),
+                                  ('portfolio_value_with_information_pct','Portfolio value with fund information')]:
+                    value=information[key]
+                    ui.label(label+': '+(f'{value:.2f}%' if value is not None else 'Not available / not applicable'))
+                ui.label('Resolved underlying fund exposure uses the separate Fund look-through coverage percentage above.')
         ui.label('Underlying exposure calculation: '+str(section.underlying_status)).classes('text-xs font-medium')
         with ui.expansion('Coverage denominators and source limitations').classes('w-full text-sm'):
             for key in ('direct','fund'):

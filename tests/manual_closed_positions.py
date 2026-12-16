@@ -232,6 +232,10 @@ def main() -> None:
                     income_quality='Synthetic income review: option distributions vary; payout coverage is incomplete.',
                     projections_milestones='Synthetic projection review: baseline contributions and total return remain unchanged.').items():
                     response['portfolio_analysis'][section]=text
+                response['portfolio_insights'].update(
+                    allocation_diversification='Synthetic Insights allocation: classifications retain unresolved exposure.',
+                    yield_income='Synthetic Insights income: missing distribution history limits interpretation.',
+                    fund_lookthrough='Synthetic Insights fund coverage: security-level holdings evidence is unavailable.')
                 if 'analysis_findings' in response:
                     response['analysis_findings']=[dict(finding_id='synthetic-summary',section='summary',metric='portfolio_value',
                         observation='Unsupported AI estimate $99,999 is not an authoritative portfolio value.',severity='warning',

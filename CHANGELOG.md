@@ -6,6 +6,11 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- Phase 3: integrated the three approved Insights sections into the existing single manual Analysis request, with shared read-only presentation and separate mathematical verification, data coverage and saved-AI freshness.
+- Added independent Insights totals, yield, allocation category, concentration and fund completeness checks using captured beneficial source quantities; preserved missing dividend evidence rather than manufacturing confirmed zero distributions.
+- Extended the response contract to schema 1.2 with grouped verified Insights evidence, exact numeric claims and isolated optional-section rejection; legacy 1.0/1.1 records remain readable. Fund information count/value coverage is distinct from resolved underlying exposure. No storage schema change, live research or automatic AI execution was added.
+- Added synthetic regression/browser checks and complete-request Phase 2A comparisons, documented in docs/AI_PHASE3_COMPLETION.md. Health AI and its existing ranking tie defect remain Phase 4 backlog.
+
 - Phase 2A: corrected direct-sector finding routing and reconciled complete expected/actual category unions across sector, asset, economic and income allocation, detecting missing and duplicate records independently of aggregate totals.
 - Separated current mathematical verification from AI freshness and direct/fund/overlap coverage; added independent coverage denominators, unresolved exposure and signed classification impact indicators while preserving baseline accounting and excluded sections.
 - Preserved legacy sector amount IDs with explicit corrected destinations, complete local reports and lossless compact AI failure reporting. Added synthetic sector fault/browser fixtures and before/after request benchmarks; local verification never requires a paid request.
@@ -26,7 +31,7 @@ historical release dates or tags are implied.
 - Added backward-compatible metadata and result history with verified SQLite migration backup; preserved legacy reports and the last success after failures.
 - Added synthetic mocked-provider regressions and isolated default-database regression execution. No live AI request or production database migration is part of validation.
 - Documented provider search/schema limitations, data ownership, formulas, tolerances, privacy, freshness, credit safeguards and future integration boundaries in docs/AI_PHASE1_ARCHITECTURE.md.
-- Insights and full Health research integration remain planned for subsequent phases. Existing Yahoo, transactions, contributions and Snowball methodology are retained.
+- Full Health research integration remains planned for a subsequent phase. Existing Yahoo, transactions, contributions and Snowball methodology are retained.
 
 ## 2.2.0
 

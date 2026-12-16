@@ -62,6 +62,10 @@ def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options
                 # Explicit raw zero remains legitimate, while a new positive
                 # resolved quote can fill a genuinely absent stored price.
                 source[k]=None if k=='current_price' and value==0 and finite_float(row.get(k)) is None else value
+                if k!='current_price' and value==0 and all(finite_float(row.get(field)) is None for field in ('annual_div_per_share','effective_annual_div_per_share','estimated_annual_distribution_per_share')):
+                    # Display preparation fills absent distributions with zero;
+                    # that fallback is not source evidence of a suspended payout.
+                    source[k]=None
         sources.append(source)
     return capture_snapshot(sources,payload,configuration or {'analysis_type':analysis_type,'model':model,'instructions':instructions})
 
