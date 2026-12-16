@@ -250,3 +250,12 @@ class ClosedPositionTests(unittest.TestCase):
         self.assertEqual(transaction_totals(self.db)['lifetime_realized'],650)
         self.sales.reverse(a['transaction_id'],confirmed=True)
         self.assertEqual(transaction_totals(self.db)['lifetime_realized'],0)
+
+
+    def test_empty_analysis_preserves_projection_renderer_contract(self):
+        """An all-sold portfolio still supplies the renderer's projection note."""
+        self.sell();self.sell(2)
+        snapshot=build_analysis(self.metrics())['snapshot']
+        self.assertEqual(snapshot['projected_10y_value'],0)
+        self.assertEqual(snapshot['projected_20y_value'],0)
+        self.assertIn('regular $280 biweekly contribution',snapshot['projection_contribution_note'])

@@ -1,4 +1,5 @@
 import os
+import base64
 import shutil
 import subprocess
 import tempfile
@@ -296,52 +297,65 @@ if ((Get-StartupCleanupExitCode $false) -ne 3) { exit 23 }
 
     @unittest.skipUnless(os.name == "nt" and shutil.which("powershell"), "Windows PowerShell is required")
     def test_observed_research_child_is_stopped_after_root_exits(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root_script = Path(directory) / "short_root.ps1"
-            child_pid_path = Path(directory) / "child.pid"
+        """Exercise real launcher identity checks inside a test-owned kernel job."""
+        from tests.windows_process_fixture import OwnedWindowsShell
+        with OwnedWindowsShell() as owned:
+            directory = owned.root
+            root_script = directory / 'short_root.ps1'
+            child_pid_path = directory / 'child.pid'
             root_script.write_text(
-                "$child = Start-Process -FilePath 'powershell.exe' "
+                "$child = Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden "
                 "-ArgumentList @('-NoProfile','-Command','Start-Sleep -Seconds 30') -PassThru\n"
                 f"Set-Content -LiteralPath '{child_pid_path}' -Value $child.Id -NoNewline\n"
-                "Start-Sleep -Seconds 2\n",
-                encoding="utf-8",
+                "$deadline = [DateTime]::UtcNow.AddSeconds(15)\n"
+                "while (-not (Test-Path -LiteralPath $env:TRACKER_TEST_ROOT_RELEASE)) { if ([DateTime]::UtcNow -gt $deadline) { throw 'Root release timed out' }; Start-Sleep -Milliseconds 20 }\n"
+                "$child.Dispose()\n", encoding='utf-8',
             )
-            command = r"""
+            command = r'''
+$ErrorActionPreference = 'Stop'
 $source = Get-Content -Raw -LiteralPath $env:TRACKER_LAUNCHER_SCRIPT
 $tokens = $null
 $errors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseInput($source, [ref]$tokens, [ref]$errors)
-foreach ($name in @("ConvertTo-CreationTimeUtcTicks", "Get-TrackedProcessTreeIds", "Get-ProcessIdentity", "Merge-TrackedProcessTreeIds", "Get-RunningTrackedProcessIds", "Stop-TrackedProcessTree")) {
+foreach ($name in @('ConvertTo-CreationTimeUtcTicks', 'Get-TrackedProcessTreeIds', 'Get-ProcessIdentity', 'Merge-TrackedProcessTreeIds', 'Get-RunningTrackedProcessIds', 'Stop-TrackedProcessTree')) {
     $definition = $ast.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name }, $true)
     if ($null -eq $definition) { throw "Missing function $name" }
     Invoke-Expression $definition.Extent.Text
 }
-$root = Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',$env:TRACKER_TEST_ROOT_SCRIPT) -PassThru
-$identity = Get-ProcessIdentity -ProcessId $root.Id
-$deadline = [DateTime]::UtcNow.AddSeconds(10)
-while (-not (Test-Path -LiteralPath $env:TRACKER_TEST_CHILD_PID) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 50 }
-if (-not (Test-Path -LiteralPath $env:TRACKER_TEST_CHILD_PID)) { throw "Test child was not launched" }
-$childId = [int](Get-Content -Raw -LiteralPath $env:TRACKER_TEST_CHILD_PID)
-$observed = @(Get-TrackedProcessTreeIds -RootProcessId $root.Id -RootCreationTimeUtcTicks $identity.CreationTimeUtcTicks)
-if (-not ($observed | Where-Object { $_.ProcessId -eq $childId })) { throw "Research child was not observed under its root" }
-$root.WaitForExit()
-$stillRunning = @(Get-RunningTrackedProcessIds -ProcessIds $observed)
-if (-not ($stillRunning | Where-Object { $_.ProcessId -eq $childId })) { throw "Child exited before the shutdown fallback test" }
-$result = Stop-TrackedProcessTree -RootProcessId $root.Id -RootCreationTimeUtcTicks $identity.CreationTimeUtcTicks -ConfirmationTimeoutSeconds 5 -KnownProcessIds $observed
-if (-not $result.Terminated) { throw "The observed child was not confirmed stopped" }
-if (Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $childId" -ErrorAction SilentlyContinue) { throw "Test child remains alive" }
-"""
+$root = Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -ArgumentList @('-NoProfile','-EncodedCommand',$env:TRACKER_TEST_ROOT_COMMAND) -PassThru
+try {
+    $identity = Get-ProcessIdentity -ProcessId $root.Id
+    $deadline = [DateTime]::UtcNow.AddSeconds(10)
+    while (-not (Test-Path -LiteralPath $env:TRACKER_TEST_CHILD_PID) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 20 }
+    if (-not (Test-Path -LiteralPath $env:TRACKER_TEST_CHILD_PID)) { throw 'Test child was not launched' }
+    $childId = [int](Get-Content -Raw -LiteralPath $env:TRACKER_TEST_CHILD_PID)
+    $observed = @(Get-TrackedProcessTreeIds -RootProcessId $root.Id -RootCreationTimeUtcTicks $identity.CreationTimeUtcTicks)
+    Write-Output (ConvertTo-Json -Compress -Depth 5 @{root=$identity; observed=$observed; child=$childId})
+    if (-not ($observed | Where-Object { $_.ProcessId -eq $childId })) { throw 'Research child was not observed under its root' }
+    Set-Content -LiteralPath $env:TRACKER_TEST_ROOT_RELEASE -Value 'release'
+    if (-not $root.WaitForExit(10000)) { throw 'Root did not exit after release' }
+    $stillRunning = @(Get-RunningTrackedProcessIds -ProcessIds $observed)
+    if (-not ($stillRunning | Where-Object { $_.ProcessId -eq $childId })) { throw 'Child exited before the shutdown fallback test' }
+    $result = Stop-TrackedProcessTree -RootProcessId $root.Id -RootCreationTimeUtcTicks $identity.CreationTimeUtcTicks -ConfirmationTimeoutSeconds 5 -KnownProcessIds $observed
+    if (-not $result.Terminated) { throw 'The observed child was not confirmed stopped' }
+    if (Get-CimInstance -ClassName Win32_Process -Filter "ProcessId = $childId" -ErrorAction SilentlyContinue) { throw 'Test child remains alive' }
+    Write-Output (ConvertTo-Json -Compress -Depth 5 @{root_exited=$root.HasExited; termination=$result})
+} finally {
+    # The private test job drains undiscovered descendants on failure.
+    $root.Dispose()
+}
+'''
             environment = os.environ.copy()
-            environment["TRACKER_LAUNCHER_SCRIPT"] = str(ROOT / "run_nicegui.ps1")
-            environment["TRACKER_TEST_ROOT_SCRIPT"] = str(root_script)
-            environment["TRACKER_TEST_CHILD_PID"] = str(child_pid_path)
-            result = subprocess.run(
-                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", command],
-                capture_output=True,
-                text=True,
-                env=environment,
-                timeout=20,
+            environment.update(
+                TRACKER_LAUNCHER_SCRIPT=str(ROOT / 'run_nicegui.ps1'),
+                # Execute the fixture from memory: no parser retains a mapping
+                # of the diagnostic source file after process exit. This changes
+                # test transport only; all launcher identity assertions remain.
+                TRACKER_TEST_ROOT_COMMAND=base64.b64encode(root_script.read_text(encoding='utf-8').encode('utf-16-le')).decode('ascii'),
+                TRACKER_TEST_CHILD_PID=str(child_pid_path),
+                TRACKER_TEST_ROOT_RELEASE=str(directory / 'root.release'),
             )
+            result = owned.run(command, environment, timeout=20)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_intentional_and_failed_exits_remain_distinct(self) -> None:

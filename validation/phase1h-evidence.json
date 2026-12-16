@@ -1,0 +1,365 @@
+{
+  "review_base": "78e2fb8",
+  "original_sandbox_trace": "ATTEMPT 1\nSUBPROCESS RESULT 1 elapsed 1.937000000034459 STDOUT '' STDERR 'Get-CimInstance : Access denied \\nAt line:4 char:16\\n+ ...  $process = Get-CimInstance -ClassName Win32_Process -Filter \"Process ...\\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\\n    + CategoryInfo          : PermissionDenied: (:) [Get-CimInstance], CimException\\n    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand\\n \\n'\nORIGINAL TEST EXCEPTION 345 AssertionError('1 != 0 : Get-CimInstance : Access denied \\nAt line:4 char:16\\n+ ...  $process = Get-CimInstance -ClassName Win32_Process -Filter \"Process ...\\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\\n    + CategoryInfo          : PermissionDenied: (:) [Get-CimInstance], CimException\\n    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand\\n \\n')\ntest_observed_research_child_is_stopped_after_root_exits (tests.test_nicegui_startup.NiceGuiStartupTests.test_observed_research_child_is_stopped_after_root_exits) ... FAIL\nATTEMPT 2\n\n======================================================================\nFAIL: test_observed_research_child_is_stopped_after_root_exits (tests.test_nicegui_startup.NiceGuiStartupTests.test_observed_research_child_is_stopped_after_root_exits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\tests\\test_nicegui_startup.py\", line 345, in test_observed_research_child_is_stopped_after_root_exits\n    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)\nAssertionError: 1 != 0 : Get-CimInstance : Access denied \nAt line:4 char:16\n+ ...  $process = Get-CimInstance -ClassName Win32_Process -Filter \"Process ...\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : PermissionDenied: (:) [Get-CimInstance], CimException\n    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand\n \n\n\n----------------------------------------------------------------------\nRan 1 test in 1.964s\n\nFAILED (failures=1)\nSUBPROCESS RESULT 1 elapsed 1.2189999999827705 STDOUT '' STDERR 'Get-CimInstance : Access denied \\nAt line:4 char:16\\n+ ...  $process = Get-CimInstance -ClassName Win32_Process -Filter \"Process ...\\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\\n    + CategoryInfo          : PermissionDenied: (:) [Get-CimInstance], CimException\\n    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand\\n \\n'\nORIGINAL TEST EXCEPTION 345 AssertionError('1 != 0 : Get-CimInstance : Access denied \\nAt line:4 char:16\\n+ ...  $process = Get-CimInstance -ClassName Win32_Process -Filter \"Process ...\\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\\n    + CategoryInfo          : PermissionDenied: (:) [Get-CimInstance], CimException\\n    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand\\n \\n')\ntest_observed_research_child_is_stopped_after_root_exits (tests.test_nicegui_startup.NiceGuiStartupTests.test_observed_research_child_is_stopped_after_root_exits) ... FAIL\n\n======================================================================\nFAIL: test_observed_research_child_is_stopped_after_root_exits (tests.test_nicegui_startup.NiceGuiStartupTests.test_observed_research_child_is_stopped_after_root_exits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\tests\\test_nicegui_startup.py\", line 345, in test_observed_research_child_is_stopped_after_root_exits\n    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)\nAssertionError: 1 != 0 : Get-CimInstance : Access denied \nAt line:4 char:16\n+ ...  $process = Get-CimInstance -ClassName Win32_Process -Filter \"Process ...\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : PermissionDenied: (:) [Get-CimInstance], CimException\n    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand\n \n\n\n----------------------------------------------------------------------\nRan 1 test in 1.234s\n\nFAILED (failures=1)\nATTEMPT 3\nSUBPROCESS RESULT 1 elapsed 1.5149999999557622 STDOUT '' STDERR 'Get-CimInstance : Access denied \\nAt line:4 char:16\\n+ ...  $process = Get-CimInstance -ClassName Win32_Process -Filter \"Process ...\\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\\n    + CategoryInfo          : PermissionDenied: (:) [Get-CimInstance], CimException\\n    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand\\n \\n'\nORIGINAL TEST EXCEPTION 345 AssertionError('1 != 0 : Get-CimInstance : Access denied \\nAt line:4 char:16\\n+ ...  $process = Get-CimInstance -ClassName Win32_Process -Filter \"Process ...\\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\\n    + CategoryInfo          : PermissionDenied: (:) [Get-CimInstance], CimException\\n    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand\\n \\n')\ntest_observed_research_child_is_stopped_after_root_exits (tests.test_nicegui_startup.NiceGuiStartupTests.test_observed_research_child_is_stopped_after_root_exits) ... FAIL\n\n======================================================================\nFAIL: test_observed_research_child_is_stopped_after_root_exits (tests.test_nicegui_startup.NiceGuiStartupTests.test_observed_research_child_is_stopped_after_root_exits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\tests\\test_nicegui_startup.py\", line 345, in test_observed_research_child_is_stopped_after_root_exits\n    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)\nAssertionError: 1 != 0 : Get-CimInstance : Access denied \nAt line:4 char:16\n+ ...  $process = Get-CimInstance -ClassName Win32_Process -Filter \"Process ...\n+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n    + CategoryInfo          : PermissionDenied: (:) [Get-CimInstance], CimException\n    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand\n \n\n\n----------------------------------------------------------------------\nRan 1 test in 1.532s\n\nFAILED (failures=1)\n",
+  "original_unrestricted_trace": "ATTEMPT 1\nSUBPROCESS RESULT 0 elapsed 8.547000000020489 STDOUT 'ROOT pid=162100 start=2026-12-16T04:20:35.9335959Z exited=False\\nCHILD pid=167244\\n' STDERR ''\nORIGINAL TEST EXCEPTION 299 PermissionError(13, 'Access is denied')\ntest_observed_research_child_is_stopped_after_root_exits (tests.test_nicegui_startup.NiceGuiStartupTests.test_observed_research_child_is_stopped_after_root_exits) ... ERROR\n\n======================================================================\nERROR: test_observed_research_child_is_stopped_after_root_exits (tests.test_nicegui_startup.NiceGuiStartupTests.test_observed_research_child_is_stopped_after_root_exits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\shutil.py\", line 633, in _rmtree_unsafe\n    os.unlink(fullname)\nPermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\MEDIAS~1\\\\AppData\\\\Local\\\\Temp\\\\tmpj5t7pax8\\\\short_root.ps1'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\tests\\test_nicegui_startup.py\", line 299, in test_observed_research_child_is_stopped_after_root_exits\n    with tempfile.TemporaryDirectory() as directory:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\tempfile.py\", line 950, in __exit__\n    self.cleanup()\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\tempfile.py\", line 954, in cleanup\n    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\tempfile.py\", line 934, in _rmtree\n    _shutil.rmtree(name, onexc=onexc)\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\shutil.py\", line 781, in rmtree\n    return _rmtree_unsafe(path, onexc)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\shutil.py\", line 635, in _rmtree_unsafe\n    onexc(os.unlink, fullname, err)\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\tempfile.py\", line 909, in onexc\n    _os.unlink(path)\nPermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\MEDIAS~1\\\\AppData\\\\Local\\\\Temp\\\\tmpj5t7pax8\\\\short_root.ps1'\n\n----------------------------------------------------------------------\nRan 1 test in 8.581s\n\nFAILED (errors=1)\nATTEMPT 2\nSUBPROCESS RESULT 0 elapsed 6.0 STDOUT 'ROOT pid=167824 start=2026-12-16T04:20:43.4795919Z exited=False\\nCHILD pid=163576\\n' STDERR ''\ntest_observed_research_child_is_stopped_after_root_exits (tests.test_nicegui_startup.NiceGuiStartupTests.test_observed_research_child_is_stopped_after_root_exits) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 6.012s\n\nOK\nATTEMPT 3\nSUBPROCESS RESULT 0 elapsed 5.7189999999827705 STDOUT 'ROOT pid=139508 start=2026-12-16T04:20:49.4016973Z exited=False\\nCHILD pid=165720\\n' STDERR ''\nORIGINAL TEST EXCEPTION 299 PermissionError(13, 'Access is denied')\ntest_observed_research_child_is_stopped_after_root_exits (tests.test_nicegui_startup.NiceGuiStartupTests.test_observed_research_child_is_stopped_after_root_exits) ... ERROR\n\n======================================================================\nERROR: test_observed_research_child_is_stopped_after_root_exits (tests.test_nicegui_startup.NiceGuiStartupTests.test_observed_research_child_is_stopped_after_root_exits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\shutil.py\", line 633, in _rmtree_unsafe\n    os.unlink(fullname)\nPermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\MEDIAS~1\\\\AppData\\\\Local\\\\Temp\\\\tmpv2e606xf\\\\short_root.ps1'\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\tests\\test_nicegui_startup.py\", line 299, in test_observed_research_child_is_stopped_after_root_exits\n    with tempfile.TemporaryDirectory() as directory:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\tempfile.py\", line 950, in __exit__\n    self.cleanup()\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\tempfile.py\", line 954, in cleanup\n    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\tempfile.py\", line 934, in _rmtree\n    _shutil.rmtree(name, onexc=onexc)\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\shutil.py\", line 781, in rmtree\n    return _rmtree_unsafe(path, onexc)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\shutil.py\", line 635, in _rmtree_unsafe\n    onexc(os.unlink, fullname, err)\n  File \"C:\\Users\\mediaserver\\OneDrive\\Documents\\Portfolio Tracker\\.uv-python-ai\\cpython-3.12.13-windows-x86_64-none\\Lib\\tempfile.py\", line 909, in onexc\n    _os.unlink(path)\nPermissionError: [WinError 5] Access is denied: 'C:\\\\Users\\\\MEDIAS~1\\\\AppData\\\\Local\\\\Temp\\\\tmpv2e606xf\\\\short_root.ps1'\n\n----------------------------------------------------------------------\nRan 1 test in 5.731s\n\nFAILED (errors=1)\n",
+  "ten_consecutive_runs": [
+    {
+      "returncode": 0,
+      "elapsed_seconds": 5.0,
+      "stderr": "",
+      "root": {
+        "ProcessId": 162860,
+        "CreationTimeUtcTicks": 639329926238012210
+      },
+      "child": {
+        "ProcessId": 167300,
+        "ParentProcessId": 162860,
+        "CreationTimeUtcTicks": 639329926247261230
+      },
+      "termination": {
+        "termination": {
+          "SnapshotSucceeded": true,
+          "TaskkillSucceeded": true,
+          "TaskkillErrors": [],
+          "RunningProcessIds": [],
+          "Terminated": true
+        },
+        "root_exited": true
+      },
+      "cleanup": [
+        {
+          "owned_active_after_cleanup": 0
+        },
+        {
+          "temporary_root_removed": true,
+          "cleanup_attempts": 1
+        }
+      ]
+    },
+    {
+      "returncode": 0,
+      "elapsed_seconds": 3.7179999999934807,
+      "stderr": "",
+      "root": {
+        "ProcessId": 163884,
+        "CreationTimeUtcTicks": 639329926284885090
+      },
+      "child": {
+        "ProcessId": 167312,
+        "ParentProcessId": 163884,
+        "CreationTimeUtcTicks": 639329926292490740
+      },
+      "termination": {
+        "termination": {
+          "SnapshotSucceeded": true,
+          "TaskkillSucceeded": true,
+          "TaskkillErrors": [],
+          "RunningProcessIds": [],
+          "Terminated": true
+        },
+        "root_exited": true
+      },
+      "cleanup": [
+        {
+          "owned_active_after_cleanup": 0
+        },
+        {
+          "temporary_root_removed": true,
+          "cleanup_attempts": 1
+        }
+      ]
+    },
+    {
+      "returncode": 0,
+      "elapsed_seconds": 3.25,
+      "stderr": "",
+      "root": {
+        "ProcessId": 168532,
+        "CreationTimeUtcTicks": 639329926321232760
+      },
+      "child": {
+        "ProcessId": 163464,
+        "ParentProcessId": 168532,
+        "CreationTimeUtcTicks": 639329926325476250
+      },
+      "termination": {
+        "termination": {
+          "SnapshotSucceeded": true,
+          "TaskkillSucceeded": true,
+          "TaskkillErrors": [],
+          "RunningProcessIds": [],
+          "Terminated": true
+        },
+        "root_exited": true
+      },
+      "cleanup": [
+        {
+          "owned_active_after_cleanup": 0
+        },
+        {
+          "temporary_root_removed": true,
+          "cleanup_attempts": 1
+        }
+      ]
+    },
+    {
+      "returncode": 0,
+      "elapsed_seconds": 3.3910000000032596,
+      "stderr": "",
+      "root": {
+        "ProcessId": 96840,
+        "CreationTimeUtcTicks": 639329926353708550
+      },
+      "child": {
+        "ProcessId": 164720,
+        "ParentProcessId": 96840,
+        "CreationTimeUtcTicks": 639329926358257720
+      },
+      "termination": {
+        "termination": {
+          "SnapshotSucceeded": true,
+          "TaskkillSucceeded": true,
+          "TaskkillErrors": [],
+          "RunningProcessIds": [],
+          "Terminated": true
+        },
+        "root_exited": true
+      },
+      "cleanup": [
+        {
+          "owned_active_after_cleanup": 0
+        },
+        {
+          "temporary_root_removed": true,
+          "cleanup_attempts": 1
+        }
+      ]
+    },
+    {
+      "returncode": 0,
+      "elapsed_seconds": 3.187999999965541,
+      "stderr": "",
+      "root": {
+        "ProcessId": 162000,
+        "CreationTimeUtcTicks": 639329926387743410
+      },
+      "child": {
+        "ProcessId": 165792,
+        "ParentProcessId": 162000,
+        "CreationTimeUtcTicks": 639329926391832620
+      },
+      "termination": {
+        "termination": {
+          "SnapshotSucceeded": true,
+          "TaskkillSucceeded": true,
+          "TaskkillErrors": [],
+          "RunningProcessIds": [],
+          "Terminated": true
+        },
+        "root_exited": true
+      },
+      "cleanup": [
+        {
+          "owned_active_after_cleanup": 0
+        },
+        {
+          "temporary_root_removed": true,
+          "cleanup_attempts": 1
+        }
+      ]
+    },
+    {
+      "returncode": 0,
+      "elapsed_seconds": 3.172000000020489,
+      "stderr": "",
+      "root": {
+        "ProcessId": 165948,
+        "CreationTimeUtcTicks": 639329926419708190
+      },
+      "child": {
+        "ProcessId": 165188,
+        "ParentProcessId": 165948,
+        "CreationTimeUtcTicks": 639329926423784790
+      },
+      "termination": {
+        "termination": {
+          "SnapshotSucceeded": true,
+          "TaskkillSucceeded": true,
+          "TaskkillErrors": [],
+          "RunningProcessIds": [],
+          "Terminated": true
+        },
+        "root_exited": true
+      },
+      "cleanup": [
+        {
+          "owned_active_after_cleanup": 0
+        },
+        {
+          "temporary_root_removed": true,
+          "cleanup_attempts": 1
+        }
+      ]
+    },
+    {
+      "returncode": 0,
+      "elapsed_seconds": 3.1560000000172295,
+      "stderr": "",
+      "root": {
+        "ProcessId": 139456,
+        "CreationTimeUtcTicks": 639329926451305170
+      },
+      "child": {
+        "ProcessId": 166624,
+        "ParentProcessId": 139456,
+        "CreationTimeUtcTicks": 639329926455358700
+      },
+      "termination": {
+        "termination": {
+          "SnapshotSucceeded": true,
+          "TaskkillSucceeded": true,
+          "TaskkillErrors": [],
+          "RunningProcessIds": [],
+          "Terminated": true
+        },
+        "root_exited": true
+      },
+      "cleanup": [
+        {
+          "owned_active_after_cleanup": 0
+        },
+        {
+          "temporary_root_removed": true,
+          "cleanup_attempts": 1
+        }
+      ]
+    },
+    {
+      "returncode": 0,
+      "elapsed_seconds": 3.327999999979511,
+      "stderr": "",
+      "root": {
+        "ProcessId": 162220,
+        "CreationTimeUtcTicks": 639329926483161800
+      },
+      "child": {
+        "ProcessId": 164540,
+        "ParentProcessId": 162220,
+        "CreationTimeUtcTicks": 639329926487846530
+      },
+      "termination": {
+        "termination": {
+          "SnapshotSucceeded": true,
+          "TaskkillSucceeded": true,
+          "TaskkillErrors": [],
+          "RunningProcessIds": [],
+          "Terminated": true
+        },
+        "root_exited": true
+      },
+      "cleanup": [
+        {
+          "owned_active_after_cleanup": 0
+        },
+        {
+          "temporary_root_removed": true,
+          "cleanup_attempts": 1
+        }
+      ]
+    },
+    {
+      "returncode": 0,
+      "elapsed_seconds": 3.3119999999762513,
+      "stderr": "",
+      "root": {
+        "ProcessId": 168320,
+        "CreationTimeUtcTicks": 639329926516187350
+      },
+      "child": {
+        "ProcessId": 160136,
+        "ParentProcessId": 168320,
+        "CreationTimeUtcTicks": 639329926520354730
+      },
+      "termination": {
+        "termination": {
+          "SnapshotSucceeded": true,
+          "TaskkillSucceeded": true,
+          "TaskkillErrors": [],
+          "RunningProcessIds": [],
+          "Terminated": true
+        },
+        "root_exited": true
+      },
+      "cleanup": [
+        {
+          "owned_active_after_cleanup": 0
+        },
+        {
+          "temporary_root_removed": true,
+          "cleanup_attempts": 1
+        }
+      ]
+    },
+    {
+      "returncode": 0,
+      "elapsed_seconds": 3.375,
+      "stderr": "",
+      "root": {
+        "ProcessId": 166400,
+        "CreationTimeUtcTicks": 639329926549405840
+      },
+      "child": {
+        "ProcessId": 164592,
+        "ParentProcessId": 166400,
+        "CreationTimeUtcTicks": 639329926554258760
+      },
+      "termination": {
+        "termination": {
+          "SnapshotSucceeded": true,
+          "TaskkillSucceeded": true,
+          "TaskkillErrors": [],
+          "RunningProcessIds": [],
+          "Terminated": true
+        },
+        "root_exited": true
+      },
+      "cleanup": [
+        {
+          "owned_active_after_cleanup": 0
+        },
+        {
+          "temporary_root_removed": true,
+          "cleanup_attempts": 1
+        }
+      ]
+    }
+  ],
+  "browser_steps": [
+    "Initial landing/Holdings totals: 2; 8850 value; 7700 basis; 1150 unrealized; 500 income; 5.65% yield",
+    "Holdings partial sale and automatic recalculation passed without Refresh Data/browser reload",
+    "Analysis allocation, dividend income and Snowball updated",
+    "Insights, Health and current live History rendered after sale",
+    "CSV/JSON/Markdown downloads and read-only real AI context passed; prior analysis marked stale; no AI generated",
+    "Partial sale exactly once and safe reversal restored original totals",
+    "Transactions selector/search, manual override/reset and selection-clearing passed; shared partial sale matched",
+    "Both full sales, empty current views, manual editor and historical transactions passed",
+    "Both full reversals restored original portfolio",
+    "No browser page errors; final state ready for server restart persistence check"
+  ],
+  "restart_browser_result": "RESTART PASS: original 8850 value, 7700 basis, 500 income; four recorded sales remain reversed; zero active sales\n",
+  "full_suite_summary": "Ran 685 tests in 132.185s\n\nOK",
+  "shutdown_status": {
+    "schema_version": 1,
+    "outcome": "graceful",
+    "workers": {
+      "market_refresh_worker": "stopped",
+      "supplemental_research_worker": "stopped"
+    }
+  },
+  "windows_token": {
+    "identity": "PLEXMEDIASERVER\\mediaserver",
+    "administrator_token": false
+  },
+  "browser_artifacts": "%TEMP%\\pt-phase1h-smoke-r4kzr3ui\\browser-artifacts",
+  "test_launcher_stop_cli": "TEST MODE - synthetic JEPI/SCHD only. Ctrl+C stops this server.\nRestart preserves the last test session. Use -Reset for original holdings or -Fresh for a new temporary session.\nRequested graceful shutdown of synthetic TEST MODE session only\n"
+}

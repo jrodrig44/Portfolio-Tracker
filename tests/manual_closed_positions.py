@@ -1,39 +1,180 @@
-"""Disposable Phase 1G NiceGUI smoke server; all writes stay under a temp root.
+"""Run the real NiceGUI UI with disposable, credential-free synthetic data.
 
-Run with project Python and dependencies. Fixed market data removes network and
-price drift; application UI, transaction services and persistence remain real.
+No production dependencies or startup paths are changed. A marked directory
+under the OS temp root owns all SQLite files. --root resumes that session;
+--reset replaces only that validated synthetic directory. Ctrl+C shuts down
+normally. Market data is fixed, external AI/Yahoo calls and workers are blocked.
 """
-import sys
+from __future__ import annotations
 import argparse
-import tempfile
-import sqlite3
+from contextlib import closing
+import json
+import os
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from stash_history import ensure_history_schema
-from nicegui_app.services.refresh import ReadOnlyRefreshCoordinator
-import nicegui_app.research_worker_lifecycle as research_worker
-import nicegui_app.market_refresh_worker as market_worker
-research_worker.start_research_worker=lambda:None
-market_worker.start_market_refresh_worker=lambda:None
-from tests.test_nicegui_phase2b_holdings import COLUMNS
-import nicegui_app.main as main
-from nicegui import ui
-parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--root',type=Path,help='Reuse a previously printed synthetic root for restart testing')
-args=parser.parse_args()
-root=args.root if args.root else Path(tempfile.mkdtemp(prefix='pt-phase1g-smoke-'))
-marker=root/'.phase1g-synthetic'
-if args.root and not marker.is_file():
- raise SystemExit('Refusing to use a root without the synthetic smoke marker')
-marker.write_text('Synthetic Phase 1G test data only')
-portfolio=root/'portfolio.db'; history=root/'history.db'
-with sqlite3.connect(portfolio) as c:
- if not portfolio.stat().st_size:
-  c.execute(f'CREATE TABLE holdings ({COLUMNS}, current_price REAL)')
-  c.executemany('INSERT INTO holdings(ticker,shares,amount_invested,current_price,annual_div_per_share,asset_type,sector) VALUES (?,?,?,?,?,?,?)',[('JEPI',100,5200,58.5,4,'ETF','Unclassified'),('SCHD',100,2500,30,1,'ETF','Unclassified')])
-ensure_history_schema(history)
-main.ReadOnlyRefreshCoordinator=lambda **kw:ReadOnlyRefreshCoordinator(portfolio,history,market_loader=lambda tickers:({'JEPI':58.5,'SCHD':30},{}))
-main.load_hd_historical_integration_context=lambda *a,**kw:{'available':False}
-main.yahoo_intelligence_package=lambda *a,**kw:{'fund_weights':{},'investment_intelligence':[],'historical_context':[],'seasonality':{},'dividend_metadata':[]}
-print(f'ISOLATED DATABASE: {portfolio}',flush=True)
-ui.run(host='127.0.0.1',port=8519,reload=False,show=False,storage_secret='isolated-phase1g',title='Phase 1G Synthetic Portfolio')
+import shutil
+import socket
+import sqlite3
+import sys
+import tempfile
+import webbrowser
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+MARKER = '.phase1g-synthetic'
+MARKER_VALUE = 'Synthetic Phase 1G test data only'
+SCHEMA = '''ticker TEXT, shares REAL DEFAULT 0, amount_invested REAL DEFAULT 0,
+annual_div_per_share REAL DEFAULT 0, regular_biweekly_contribution REAL DEFAULT 0,
+espp_biweekly_contribution REAL DEFAULT 0, espp_contribution_biweekly REAL DEFAULT 0,
+special_contribution REAL DEFAULT 0, employer_stock INTEGER DEFAULT 0,
+espp_enabled INTEGER DEFAULT 0, is_espp INTEGER DEFAULT 0, espp_discount REAL DEFAULT 0,
+espp_discount_pct REAL DEFAULT 0, espp_purchase_frequency_months REAL DEFAULT 6,
+espp_purchase_frequency TEXT DEFAULT '', espp_acquired_shares REAL DEFAULT 0,
+sector TEXT, asset_type TEXT, current_price REAL'''
+
+
+def session_root(requested: Path | None, reset: bool = False) -> Path:
+    """Validate ownership before reset/resume; never accept production folders."""
+    temp_root=Path(tempfile.gettempdir()).resolve()
+    if requested is None:
+        root=Path(tempfile.mkdtemp(prefix='pt-phase1h-smoke-')).resolve()
+        (root/MARKER).write_text(MARKER_VALUE,encoding='utf-8')
+    else:
+        root=requested.resolve()
+        if temp_root not in root.parents or not root.name.startswith(('pt-phase1h-smoke-','pt-phase1g-smoke-')) or (root/MARKER).read_text(encoding='utf-8') != MARKER_VALUE:
+            raise ValueError('Test root must be a marked synthetic session under the OS temporary directory')
+    if reset:
+        # The absolute path and marker were checked above. All contents are
+        # synthetic; no user-selected arbitrary directory can be removed.
+        shutil.rmtree(root)
+        root.mkdir()
+        (root/MARKER).write_text(MARKER_VALUE,encoding='utf-8')
+    return root
+
+
+def available_port(requested: int = 0) -> int:
+    """Select a loopback-only nonproduction port without displacing a server."""
+    if requested == 8501:
+        raise ValueError('Production port 8501 is not allowed in test mode')
+    with socket.socket() as probe:
+        probe.bind(('127.0.0.1',requested))
+        return probe.getsockname()[1]
+
+
+def seed(portfolio: Path, history: Path) -> None:
+    """Create JEPI/SCHD once; deliberate restarts retain transactions/history."""
+    from stash_history import ensure_history_schema
+    with closing(sqlite3.connect(portfolio)) as connection:
+        if not connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='holdings'").fetchone():
+            connection.execute(f'CREATE TABLE holdings ({SCHEMA})')
+            connection.executemany('INSERT INTO holdings(ticker,shares,amount_invested,current_price,annual_div_per_share,asset_type,sector) VALUES (?,?,?,?,?,?,?)',
+                                   [('JEPI',100,5200,58.5,4,'ETF','Unclassified'),('SCHD',100,2500,30,1,'ETF','Unclassified')])
+            connection.commit()
+    ensure_history_schema(history)
+
+
+def install_isolation(root: Path) -> None:
+    """Fail closed on any accidental production SQLite or external provider use."""
+    import dotenv
+    dotenv.load_dotenv=lambda *args,**kwargs: False
+    import project_environment
+    project_environment.initialize_project_environment=lambda *args,**kwargs: project_environment.EnvironmentInitialization(False,False)
+    os.environ.pop('ONEMIN_AI_API_KEY',None)
+    os.environ['NICEGUI_STORAGE_PATH']=str(root/'ui-storage')
+    os.environ['NICEGUI_SHUTDOWN_REQUEST_FILE']=str(root/'stop.request')
+    os.environ['NICEGUI_SHUTDOWN_WAIT_FILE']=str(root/'stop.waiting')
+    os.environ['NICEGUI_SHUTDOWN_STATUS_FILE']=str(root/'stop.status.json')
+    connect=sqlite3.connect
+    def isolated_connect(database, *args, **kwargs):
+        value=str(database)
+        if value != ':memory:':
+            path=Path(value.removeprefix('file:').split('?',1)[0]).resolve()
+            if root not in path.parents:
+                raise RuntimeError(f'TEST MODE blocked SQLite outside synthetic root: {path}')
+        return connect(database,*args,**kwargs)
+    sqlite3.connect=isolated_connect
+    import yfinance
+    def blocked(*args,**kwargs):
+        raise RuntimeError('External provider requests are disabled in TEST MODE')
+    yfinance.Ticker=blocked
+    yfinance.download=blocked
+    import nicegui_app.research_worker_lifecycle as research_worker
+    import nicegui_app.market_refresh_worker as market_worker
+    research_worker.start_research_worker=lambda:None
+    market_worker.start_market_refresh_worker=lambda:None
+
+
+def main() -> None:
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root',type=Path,help='Resume the printed synthetic root')
+    parser.add_argument('--reset',action='store_true',help='Reset only the marked synthetic session')
+    parser.add_argument('--stop',action='store_true',help='Request graceful shutdown of the marked --root session')
+    parser.add_argument('--port',type=int,default=0)
+    parser.add_argument('--open-browser',action='store_true')
+    parser.add_argument('--state-file',type=Path,help='Write URL/root for the Windows test launcher')
+    args=parser.parse_args()
+    if args.stop:
+        if args.root is None or args.reset:
+            parser.error('--stop requires --root and cannot be combined with --reset')
+        root=session_root(args.root)
+        (root/'stop.request').touch()
+        print('Requested graceful shutdown of synthetic TEST MODE session only',flush=True)
+        return
+    root=session_root(args.root,args.reset)
+    port=available_port(args.port)
+    install_isolation(root)
+    portfolio=root/'portfolio.db'; history=root/'history.db'
+    seed(portfolio,history)
+    from nicegui_app.services.refresh import ReadOnlyRefreshCoordinator
+    from nicegui_app.services.exports import export_package
+    from portfolio_statement_history import StatementHistoryService
+    from hd_espp_history import HDESPPHistoryService
+    from nicegui_app.services.ai_snapshot import AIAnalysisSnapshotService
+    import nicegui_app.main as application
+    from nicegui import ui,app
+    from nicegui_app.process_lifecycle import start_shutdown_request_watcher
+    (root/'stop.request').unlink(missing_ok=True)
+    start_shutdown_request_watcher(app.shutdown)
+    application.APPLICATION_NAME='Portfolio Tracker v2.2.0 - TEST MODE'
+    application.PORT=port
+    application.ReadOnlyRefreshCoordinator=lambda **kw:ReadOnlyRefreshCoordinator(portfolio,history,market_loader=lambda tickers:({'JEPI':58.5,'SCHD':30},{}))
+    application.StatementHistoryService=lambda **kw:StatementHistoryService(source_dir=root/'statements',db_path=history)
+    application.HDESPPHistoryService=lambda **kw:HDESPPHistoryService(source_dir=root/'hd-statements',db_path=history)
+    application.load_hd_historical_integration_context=lambda *a,**kw:{'available':False}
+    application.yahoo_intelligence_package=lambda *a,**kw:{'fund_weights':{},'investment_intelligence':[],'historical_context':[],'seasonality':{},'dividend_metadata':[]}
+    def local_export(holdings,metrics,**kwargs):
+        kwargs.update(portfolio_db_path=portfolio,hd_historical_context={})
+        return export_package(holdings,metrics,**kwargs)
+    application.export_package=local_export
+    def no_ai(*args,**kwargs):
+        raise RuntimeError('AI generation is disabled in TEST MODE; no credits can be consumed')
+    application.run_ai_analysis=no_ai
+    snapshots=AIAnalysisSnapshotService(portfolio)
+    if snapshots.load() is None:
+        snapshots.save(analysis_type='Comprehensive Portfolio Review',model='synthetic-fixture',result_markdown='Synthetic saved analysis before the test sale. No provider request was made.')
+
+    @app.get('/test-mode/context.json')
+    def context():
+        """Read-only inspection of the real AI context builder; never call AI."""
+        from nicegui_app.services.ai_context import build_ai_context
+        from nicegui_app.services.portfolio_data import load_holdings,load_history
+        from nicegui_app.services.calculations import metrics_frame
+        rows=load_holdings(portfolio)
+        return build_ai_context(rows,metrics_frame(rows),'Comprehensive Portfolio Review','',history=load_history(history),external_context={},portfolio_db_path=portfolio,hd_historical_context={})
+
+    url=f'http://127.0.0.1:{port}'
+    state={'test_mode':True,'url':url,'root':str(root),'portfolio':str(portfolio),'history':str(history)}
+    if args.state_file:
+        state_file=args.state_file.resolve()
+        if Path(tempfile.gettempdir()).resolve() not in state_file.parents:
+            raise ValueError('Test launcher state must be under the OS temporary directory')
+        state_file.write_text(json.dumps(state),encoding='utf-8')
+    print(json.dumps(state),flush=True)
+    print(f'TEST MODE: {url}\nSynthetic root: {root}\nRestart with --root "{root}"; reset with --root "{root}" --reset. Ctrl+C to stop.',flush=True)
+    if args.open_browser:
+        app.on_startup(lambda:webbrowser.open(url))
+    ui.run(host='127.0.0.1',port=port,reload=False,show=False,storage_secret='isolated-phase1h',title='Portfolio Tracker - TEST MODE')
+
+
+if __name__ in {'__main__','__mp_main__'}:
+    main()

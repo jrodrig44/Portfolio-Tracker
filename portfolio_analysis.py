@@ -192,8 +192,10 @@ def build_analysis(metrics: pd.DataFrame, fund_weights: dict[str,dict[str,float]
     if df.empty:
         cash=0.0
         empty_totals={"total_portfolio_value":cash,"securities_market_value":0.0,"available_cash":cash,"total_cost_basis":0.0,"total_unrealized_gain":0.0,"total_estimated_annual_income":0.0,"weighted_portfolio_yield":0.0,"securities_income_yield":0.0,"largest_holding":"N/A","largest_holding_weight":0.0,"economic_exposure_allocation":[],"income_allocation_by_asset_type":[{"asset_type":"Cash","market_value":cash,"annualized_income":0.0,"allocation_pct":100.0 if cash else 0.0,"income_allocation_pct":0.0}]}
+        # Empty models retain the projection explanation consumed by NiceGUI;
+        # omitting it prevents the entire Analysis page from rendering.
         empty_assets=empty_totals["income_allocation_by_asset_type"]
-        return {"totals":empty_totals,"summary":{"active_contributors":0},"snapshot":{"projected_10y_value":cash,"projected_20y_value":cash},"snowball":snowball_tracker(df,regular_biweekly_contribution=projection_biweekly),"concentration":{},"asset_allocation":empty_assets,"direct_sector":[],"income_quality":[],"income_quality_summary":compute_income_quality(df,{},{}),"contributions":contribution_context(df),"fund_lookthrough":resolve_fund_lookthrough(df,fund_weights)}
+        return {"totals":empty_totals,"summary":{"active_contributors":0},"snapshot":{"projected_10y_value":cash,"projected_20y_value":cash,"projection_contribution_note":"Projection calculations use the regular $280 biweekly contribution assumption and do not include ESPP contributions unless otherwise stated."},"snowball":snowball_tracker(df,regular_biweekly_contribution=projection_biweekly),"concentration":{},"asset_allocation":empty_assets,"direct_sector":[],"income_quality":[],"income_quality_summary":compute_income_quality(df,{},{}),"contributions":contribution_context(df),"fund_lookthrough":resolve_fund_lookthrough(df,fund_weights)}
     asset_types=df["asset_type"] if "asset_type" in df else pd.Series("Stock",index=df.index)
     sectors=df["sector"] if "sector" in df else pd.Series("",index=df.index)
     df["asset_type"]=asset_types.map(canonical_asset_type);df["sector"]=sectors.map(normalize_sector)

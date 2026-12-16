@@ -6,6 +6,21 @@ historical release dates or tags are implied.
 
 ## 2.2.0
 
+- Fixed the Windows startup regression harness: test-owned kernel job cleanup,
+  explicit root/child handshake, creation-time diagnostics, bounded cleanup, and
+  original-exception preservation. Fixture code executes from memory to avoid
+  executable temporary-script lifetime; production launcher behavior is unchanged.
+- Added isolated TEST MODE startup with automatic nonproduction port selection,
+  marked temporary databases, restart/reset support and blocked production SQLite,
+  external provider requests and background workers.
+- Added test-only Playwright coverage of real NiceGUI sales, reversals, exports,
+  empty portfolios and automatic recalculation without production dependencies.
+- Fixed the empty Analysis snapshot's missing projection note, discovered by
+  browser validation after all investments were sold. Projection assumptions and
+  financial calculations are unchanged.
+- Updated release validation evidence and manual test instructions in the Phase
+  1H report; version remains 2.2.0.
+
 - Fixed closed positions being counted as active investments or named as the
   largest holding. Shared positive-share eligibility includes fractional shares
   and does not depend on market pricing; unsupported largest rankings show N/A.
@@ -20,8 +35,8 @@ historical release dates or tags are implied.
 - Recalculate committed quantity changes during partial market-data outages
   rather than retaining a pre-sale metric frame.
 - Added isolated behavioral closed-position regressions and a disposable manual
-  NiceGUI smoke harness. Browser workflow validation remains environment-blocked;
-  see `PHASE_1G_RELEASE_READINESS.md` for exact release checks and limitations.
+  NiceGUI smoke harness. Phase 1G browser validation was environment-blocked; Phase 1H uses isolated
+  Playwright. See `PHASE_1H_RELEASE_READINESS.md` for current release evidence.
 
 - Added persistent stock sale transactions with decimal-safe average-cost
   estimates, full and fractional position sales, sale proceeds, and safe

@@ -3,6 +3,11 @@
 Review base: `a1ba03cb30f32e820525a32c3adb35caca62bf8a`.
 Version remains 2.2.0. GitHub publication was requested after this validation.
 
+**Historical Phase 1G evidence.** Its startup cleanup and browser-validation
+blockers are resolved by Phase 1H. See [the current release readiness report](PHASE_1H_RELEASE_READINESS.md)
+for repeated Windows tests, isolated Playwright workflow, restart verification
+and the final regression count. Statements below describe the earlier checkpoint.
+
 ## 1. Confirmed root cause
 
 Reproduced before editing, using a temporary SQLite database and the real
@@ -214,7 +219,7 @@ Ready for code review, not cleared for final production release. No commit or
 push was made. No deployment was performed. Resolve the full-suite status and
 complete the required isolated interactive smoke workflow before release approval.
 
-## 17. Outstanding release blockers
+## 17. Phase 1G blockers (resolved in Phase 1H)
 
 - Required browser workflow could not run under available URL-policy support.
 - The unchanged Windows startup test still errors on temporary-file cleanup;

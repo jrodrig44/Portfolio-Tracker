@@ -402,5 +402,62 @@ management are not implemented. Sale proceeds are historical, outside tracked
 securities value. Missing prices can leave valuation incomplete and suppress
 live snapshots. Existing HD ESPP/DRIP restrictions and Snowball contribution
 assumptions remain in effect. Interactive release verification is documented in
-[the Phase 1G release readiness report](PHASE_1G_RELEASE_READINESS.md); automated tests alone do not establish browser
+[the current Phase 1H release readiness report](PHASE_1H_RELEASE_READINESS.md); automated tests alone do not establish browser
 workflow readiness.
+
+
+### Isolated sale/reversal test mode (v2.2.0 Phase 1H)
+
+Use **Start Portfolio Tracker Test Mode.bat** to launch the real NiceGUI UI with
+synthetic JEPI and SCHD holdings. The console displays an available loopback URL
+and opens the default browser. The header and browser title say **TEST MODE**.
+This launcher reuses an existing validated Python environment; it does not alter
+production startup, install production dependencies, or change production data.
+
+Test mode uses marked temporary portfolio/history databases, fixed prices and
+dividends, no external Yahoo/AI requests and no research/market workers. An
+outside-root SQLite guard rejects accidental production database access. A
+synthetic saved analysis allows testing the stale-analysis warning without credits.
+
+Close the test server with Ctrl+C in its console, or run the test launcher with
+`-Stop` in another console to request its normal graceful shutdown. Relaunching preserves the last
+synthetic session for deliberate restart checks. Options (append to the batch
+filename when running in a console):
+
+- `-Reset`: reset the last marked synthetic session to the original two holdings.
+- `-Fresh`: create a separate new temporary session.
+- `-NoBrowser`: print the URL without opening a browser.
+
+The Python utility also accepts `--root <printed temporary directory>` to resume,
+`--reset` to reset that marked directory, and `--port` for an explicit available
+nonproduction port. Port 8501 and unmarked/outside-temp reset roots are rejected.
+Synthetic files are retained under the OS temp directory for persistence testing;
+use Reset/Fresh or normal OS temp cleanup after stopping the test server.
+
+Concise manual checklist:
+
+1. Initial Holdings landing view: 2 investments, $8,850 value, $7,700 basis,
+   $1,150 unrealized gain, $500 annual income, 5.65% yield; JEPI largest at 66.10%.
+2. Sell JEPI: 25 shares at $58.50; proceeds $1,462.50. Preview: 75 shares,
+   $3,900 basis, $4,387.50 value, $300 annual income, $162.50 realized gain.
+3. Confirm once. Without Refresh Data or browser reload: portfolio $7,387.50,
+   basis $6,400, unrealized $987.50, annual income $400 (monthly $33.33), yield 5.41%.
+4. Check Analysis allocation/income, Snowball $400 current annual income,
+   Health/Insights JEPI concentration 59.39%, live History $7,387.50, CSV/JSON/Markdown,
+   stale saved-analysis warning, and exactly one active sale. Do not click Analyze.
+5. Reverse JEPI in Transactions; verify original totals. Open Record Sale: selection
+   starts empty. Search/select JEPI, enter the partial sale, override proceeds,
+   reset them, select SCHD and verify inputs/confirmation clear. Re-select JEPI,
+   record the same partial sale, verify matching results, then reverse it.
+6. Sell all JEPI: only SCHD active, $3,000 value, $2,500 basis, $100 annual income,
+   SCHD weight 100%, realized $650. Sell all SCHD: no active investments, zero
+   value/basis/income, N/A largest, $1,150 realized and $8,850 historical proceeds.
+   Check empty Analysis, Health and Insights; keep Transactions/editor available.
+7. Reverse SCHD then JEPI. Verify original totals. Stop/restart the test server;
+   restored holdings and reversed transactions must persist.
+
+There is no separate Dashboard tab in this version; Holdings is the landing view.
+The [Phase 1H release report](PHASE_1H_RELEASE_READINESS.md) distinguishes browser,
+automated regression and inspection evidence. Optional Playwright automation is
+in `tests/browser_closed_positions.py`; Playwright/Chromium are test-only tools,
+not additions to production requirements.
