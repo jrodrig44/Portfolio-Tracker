@@ -226,6 +226,48 @@ Transaction writes use `BEGIN IMMEDIATE`, Decimal financial calculations,
 persisted submission tokens, and one atomic rollback boundary for the holding,
 cash, and ledger.
 
+### Migration compatibility and recovery
+
+The transaction migration supports fresh databases, the original Phase 1
+schema, Phase 1A databases, partially upgraded databases, and repeated
+launches. It:
+
+1. inspects the existing tables and constraints;
+2. creates an online SQLite backup with collision-resistant naming;
+3. verifies backup integrity;
+4. acquires `BEGIN IMMEDIATE` write protection;
+5. rechecks and applies additive changes or a compatible table rebuild;
+6. preserves transaction identifiers, timestamps, status, reversals, linked
+   withdrawals, fees, and historical financial values;
+7. makes `realized_return_pct` nullable; and
+8. validates transaction totals before committing.
+
+Migration backups are written beside `data/portfolio.db`, for example
+`data/portfolio.db.transactions-backup-<unique>.sqlite`. To recover, stop the
+app and replace `data/portfolio.db` only after opening the backup and verifying
+it with SQLite integrity checks. An original database is never intentionally
+deleted during migration failure.
+
+The original `realized_return_pct TEXT NOT NULL DEFAULT '0'` constraint is
+replaced when necessary because a zero-cost-basis sale must persist a valid
+gain with an unavailable/`N/A` return rather than inserting a zero or dividing
+by zero.
+
+### Cash-inclusive portfolio valuation
+
+The shared valuation formula is:
+
+- Total portfolio value = securities market value + available cash
+- Unrealized securities gain = securities market value - remaining securities cost basis
+- Portfolio income yield = projected annual income / total portfolio value
+- Securities income yield = projected annual income / securities market value
+
+Cash is included in totals, asset allocation, live snapshots, exports, AI
+context and applicable fallback calculations exactly once. It is not a
+synthetic ticker and does not generate Yahoo requests. Reversed transactions
+do not affect active realized totals. Withdrawals are external cash flows, not
+investment losses.
+
 ## Application Versioning
 
 The current product version is **v2.2.0**, sourced from `application_metadata.py`.

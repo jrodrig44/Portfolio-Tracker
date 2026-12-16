@@ -62,6 +62,7 @@ from logging_setup import configure_structured_logging, log_event
 from application_metadata import APPLICATION_NAME, APPLICATION_VERSION
 from project_environment import initialize_project_environment
 from shared_data_preparation import persist_live_snapshot_if_ready, prepare_shared_data
+from portfolio_valuation import load_available_cash, portfolio_valuation
 from portfolio_transactions import TransactionService
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -5542,9 +5543,12 @@ def _build_portfolio_analysis_summary(
     analysis_df["holding_yield_pct"] = pd.to_numeric(analysis_df["holding_yield_pct"], errors="coerce").fillna(0.0)
 
     total_cost = float(analysis_df.get("cost_basis", analysis_df.get("amount_invested", 0.0)).sum()) if not analysis_df.empty else 0.0
-    total_value = float(analysis_df["market_value"].sum()) if not analysis_df.empty else 0.0
+    securities_value = float(analysis_df["market_value"].sum()) if not analysis_df.empty else 0.0
+    available_cash = load_available_cash(DEFAULT_DB_PATH)
+    valuation = portfolio_valuation(securities_value, total_cost, float(analysis_df["annual_income"].sum()) if not analysis_df.empty else 0.0, available_cash)
+    total_value = valuation["total_portfolio_market_value"]
     total_income = float(analysis_df["annual_income"].sum()) if not analysis_df.empty else 0.0
-    gain = total_value - total_cost
+    gain = valuation["unrealized_securities_gain"]
     weighted_portfolio_yield_pct = (total_income / total_value * 100) if total_value > 0 else 0.0
     average_holding_yield_pct = float(analysis_df["holding_yield_pct"].mean()) if not analysis_df.empty else 0.0
 
@@ -5832,10 +5836,10 @@ def _render_analysis_tab(metrics: pd.DataFrame, mobile_mode: bool = False, hd_hi
     annual_contribution = biweekly_contribution * 26
     annual_regular_contribution = biweekly_contribution * 26
 
-    _persist_live_snapshot_if_ready(analysis_df, total_value)
+    _persist_live_snapshot_if_ready(analysis_df, securities_value)
     _render_statement_history_import(total_value)
 
-    weighted_yield_pct = (total_income / total_value * 100) if total_value > 0 else 0.0
+    weighted_yield_pct = valuation["portfolio_income_yield_pct"]
     average_holding_yield_pct = float(analysis_df["holding_yield_pct"].mean()) if not analysis_df.empty else 0.0
     est_annual_income_with_contrib = total_income + (annual_regular_contribution * (weighted_yield_pct / 100))
     est_monthly_income_current = total_income / 12 if total_income > 0 else 0.0
@@ -5852,12 +5856,14 @@ def _render_analysis_tab(metrics: pd.DataFrame, mobile_mode: bool = False, hd_hi
         c3, c4 = st.columns(2)
         c3.metric("Annual Income", _format_currency(total_income))
         c4.metric("Portfolio Yield", _format_percent((total_income / total_value * 100) if total_value > 0 else 0.0))
+        st.caption(f"Securities: {_format_currency(securities_value)} | Available cash: {_format_currency(available_cash)}")
     else:
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Total Cost Basis", _format_currency(total_cost))
         c2.metric("Current Market Value", _format_currency(total_value), delta=_format_currency(gain))
         c3.metric("Est. Annual Dividend Income", _format_currency(total_income))
         c4.metric("Portfolio Yield", _format_percent((total_income / total_value * 100) if total_value > 0 else 0.0))
+        st.caption(f"Securities: {_format_currency(securities_value)} | Available cash: {_format_currency(available_cash)}")
 
     contribution_context = _build_contribution_context(
         analysis_df,

@@ -30,6 +30,17 @@ historical release dates or tags are implied.
   ESPP/DRIP reconciliation workflow.
 - Added automatic migration and an isolated migration backup for transaction
   and available-cash tables.
+- Fixed legacy database migration ordering: missing transaction columns are
+  now added before submission indexes are created, and the original NOT NULL
+  realized-return constraint is rebuilt safely with legacy records preserved.
+- Added collision-resistant, integrity-verified SQLite online backups before
+  required migrations, with rollback-safe table rebuilds.
+- Added a shared cash-inclusive valuation module for securities value,
+  available cash, total portfolio value, unrealized securities gain, and both
+  portfolio and securities income yield metrics.
+- Updated live snapshots, exports, AI context, NiceGUI and Streamlit fallback
+  totals to include retained cash exactly once. Withdrawals remain external
+  cash flows and are excluded from investment loss calculations.
 
 ## 2.1.2
 

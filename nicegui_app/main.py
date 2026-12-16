@@ -687,7 +687,7 @@ async def index() -> None:
                         holdings_writer.save_grid,
                         client_rows,
                         expected_rows=list(holdings),
-                        submission_token=uuid.uuid4().hex,
+                        submission_token=logical_submission_token,
                     )
                 except ShutdownInProgress:
                     release_save_guard(saving, save_button, ui_will_be_rebuilt=False)
@@ -706,7 +706,7 @@ async def index() -> None:
                 save_button = ui.button("Save Holdings", icon="save", on_click=save_grid).classes("w-full sm:w-auto min-h-11")
             ui.label("Removed rows are not deleted from the database until you click Save Holdings.").classes("text-xs text-gray-500 dark:text-gray-400")
 
-            metric_cards([("Portfolio value", currency(summary["portfolio_value"])), ("Invested securities", currency(summary["securities_value"])), ("Available cash", currency(summary["available_cash"])), ("Cost basis", currency(summary["cost_basis"])), ("Unrealized gain/loss", currency(summary["unrealized_gain"])), ("Estimated annual income", currency(summary["annual_income"])), ("Weighted yield", percent(summary["weighted_yield_pct"])), ("Holdings", format_count(summary["holding_count"])), ("Largest holding", str(summary["largest_holding"])), ("Largest weight", percent(summary["largest_weight_pct"]))])
+            metric_cards([("Portfolio value", currency(summary["portfolio_value"])), ("Invested securities", currency(summary["securities_value"])), ("Available cash", currency(summary["available_cash"])), ("Cost basis", currency(summary["cost_basis"])), ("Unrealized gain/loss", currency(summary["unrealized_gain"])), ("Estimated annual income", currency(summary["annual_income"])), ("Portfolio income yield", percent(summary["weighted_yield_pct"])), ("Securities income yield", percent(summary["securities_income_yield_pct"])), ("Holdings", format_count(summary["holding_count"])), ("Largest holding", str(summary["largest_holding"])), ("Largest weight", percent(summary["largest_weight_pct"]))])
             ui.label("Live Calculated Fields").classes("text-xl font-semibold mt-3")
             ui.label("Read-only market and portfolio calculations refresh after a successful Save.").classes("text-sm text-gray-500 dark:text-gray-400")
             live_fields = (("ticker", "Ticker"), ("shares", "Shares"), ("current_price", "Current Price"), ("market_value", "Market Value"), ("average_cost", "Average Cost"), ("cost_basis", "Cost Basis"), ("unrealized_gain", "Unrealized G/L"), ("dividend_yield_pct", "Dividend Yield %"), ("annual_income", "Annual Income"), ("employer_stock", "Employer Stock"), ("espp_enabled", "ESPP"))
@@ -788,6 +788,7 @@ async def index() -> None:
 
                 with ui.dialog() as dialog, ui.card().classes(DIALOG_CARD):
                     ui.label(f"Sell {ticker}").classes("text-xl font-semibold")
+                    logical_submission_token = uuid.uuid4().hex
                     ui.label("Estimated calculations are not verified tax-lot reporting.").classes("text-sm text-amber-700 dark:text-amber-300")
                     with ui.element("div").classes("w-full grid grid-cols-1 sm:grid-cols-2 gap-2"):
                         ui.label(f"Current shares: {format_count(shares_before)}")
@@ -1428,7 +1429,12 @@ async def index() -> None:
             ui.label("Calculating portfolio analysis…")
         try:
             hd_context = await run.io_bound(load_hd_historical_integration_context, metrics)
-            package = await run.io_bound(analysis_package, metrics, hd_historical_context=hd_context)
+            package = await run.io_bound(
+                analysis_package,
+                metrics,
+                hd_historical_context=hd_context,
+                available_cash=float(transaction_service.available_cash()),
+            )
             area.clear()
             totals, summary = package["totals"], package["summary"]
             with area:
@@ -1712,7 +1718,12 @@ async def index() -> None:
         with area:
             ui.spinner(size="lg")
         hd_context = await run.io_bound(load_hd_historical_integration_context, metrics)
-        package = await run.io_bound(insights_package, metrics, hd_historical_context=hd_context)
+        package = await run.io_bound(
+            insights_package,
+            metrics,
+            hd_historical_context=hd_context,
+            available_cash=float(transaction_service.available_cash()),
+        )
         area.clear()
         with area:
             ui.label("Portfolio Insights").classes("text-2xl font-semibold")
@@ -1756,7 +1767,12 @@ async def index() -> None:
             ui.label("Calculating tracker health…")
         try:
             hd_context = await run.io_bound(load_hd_historical_integration_context, metrics)
-            package = await run.io_bound(health_package, metrics, hd_historical_context=hd_context)
+            package = await run.io_bound(
+                health_package,
+                metrics,
+                hd_historical_context=hd_context,
+                available_cash=float(transaction_service.available_cash()),
+            )
             area.clear()
             with area:
                 ui.label("Portfolio Health").classes("text-2xl font-semibold")

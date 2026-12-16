@@ -211,6 +211,7 @@ def _production_shape(payload: dict[str, Any]) -> dict[str, Any]:
         employer_capital_concentration = employer.get("portfolio_weight_pct")
     return {
         "portfolio_snapshot": {**totals, "top_holding": totals.get("largest_holding"), "top_holding_weight_pct": totals.get("largest_holding_weight_pct"), **(payload.get("projections", {}) or {})},
+        "transaction_summary": payload.get("transaction_summary", {}),
         "calculated_metrics": calculated_metrics,
         "asset_allocation": (payload.get("allocation", {}) or {}).get("asset_type", []),
         "economic_exposure_allocation": (payload.get("allocation", {}) or {}).get("economic_exposure", []),

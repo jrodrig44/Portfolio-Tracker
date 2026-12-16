@@ -78,51 +78,72 @@ class TransactionService:
         return connection
 
     def migrate(self) -> None:
-        """Create or add transaction tables using an online SQLite backup.
+        """Apply an ordered, atomic transaction-schema migration.
 
-        The backup is created with ``sqlite3.Connection.backup`` so WAL data is
-        included.  It is verified with ``PRAGMA integrity_check`` before additive
-        schema changes begin.  Migration does not rewrite or delete holdings or
-        historical statement databases.
+        The migration first inspects the legacy schema, creates and verifies an
+        online SQLite backup, then acquires ``BEGIN IMMEDIATE`` and rechecks
+        dependencies.  Missing tables and columns are additive.  A NOT NULL
+        ``realized_return_pct`` column is replaced atomically through a temporary
+        table so legacy values are preserved and zero-basis returns remain NULL.
         """
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        if self.db_path.exists():
-            migration_needed = False
-            inspection = sqlite3.connect(self.db_path, timeout=30)
-            try:
-                tables = {row[0] for row in inspection.execute(
-                    "SELECT name FROM sqlite_master WHERE type='table'"
-                ).fetchall()}
-                if "portfolio_cash" not in tables or "transactions" not in tables:
-                    migration_needed = True
-                if "transactions" in tables:
-                    columns = {row[1] for row in inspection.execute(
+        inspection = sqlite3.connect(self.db_path, timeout=30)
+        inspection.row_factory = sqlite3.Row
+        try:
+            inspection.execute("PRAGMA foreign_keys=ON")
+            tables = {row["name"] for row in inspection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()}
+            rebuild_needed = False
+            migration_needed = "portfolio_cash" not in tables or "transactions" not in tables
+            if "transactions" in tables:
+                legacy_columns = {
+                    row["name"]: row for row in inspection.execute(
                         "PRAGMA table_info(transactions)"
-                    ).fetchall()}
-                    migration_needed |= not {
-                        "transaction_submission_token", "holding_identity",
-                        "explicit_fees", "proceeds_adjustment",
-                        "realized_return_pct", "created_sequence",
-                    }.issubset(columns)
-            finally:
-                inspection.close()
-            backup = self.db_path.with_suffix(self.db_path.suffix + ".transactions-backup.sqlite")
-            should_backup = migration_needed and not backup.exists()
-            if should_backup:
-                source = sqlite3.connect(self.db_path, timeout=30)
-                destination = sqlite3.connect(backup, timeout=30)
-                try:
-                    source.backup(destination)
-                    destination.execute("PRAGMA integrity_check").fetchone()
-                finally:
-                    destination.close()
-                    source.close()
-                log_event(self.logger, "transaction_migration_backup_created",
-                          "Transaction migration backup created", backup=str(backup))
+                    ).fetchall()
+                }
+                required = {
+                    "transaction_submission_token", "holding_identity", "explicit_fees",
+                    "proceeds_adjustment", "realized_return_pct", "created_sequence",
+                    "reversed_at", "reversal_transaction_id",
+                }
+                migration_needed |= not required.issubset(legacy_columns)
+                return_column = legacy_columns.get("realized_return_pct")
+                rebuild_needed = bool(return_column is not None and return_column["notnull"] != 0)
+        finally:
+            inspection.close()
 
-        with self._connect() as connection:
+        if migration_needed or rebuild_needed:
+            backup = self.db_path.with_name(
+                f"{self.db_path.stem}.transactions-backup-{uuid.uuid4().hex}{self.db_path.suffix}"
+            )
+            source = sqlite3.connect(self.db_path, timeout=30)
+            destination = sqlite3.connect(backup, timeout=30)
+            try:
+                source.backup(destination)
+                check = destination.execute("PRAGMA integrity_check").fetchone()
+                if not check or str(check[0]).lower() != "ok":
+                    raise sqlite3.DatabaseError("Transaction migration backup integrity check failed")
+            except Exception:
+                destination.close()
+                source.close()
+                backup.unlink(missing_ok=True)
+                raise
+            destination.close()
+            source.close()
+            log_event(self.logger, "transaction_migration_backup_created",
+                      "Verified transaction migration backup created", backup=str(backup))
+
+        connection = sqlite3.connect(self.db_path, timeout=30)
+        connection.row_factory = sqlite3.Row
+        try:
+            connection.execute("PRAGMA foreign_keys=ON")
             connection.execute("BEGIN IMMEDIATE")
             try:
+                tables = {row["name"] for row in connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                ).fetchall()}
+
                 connection.execute(
                     "CREATE TABLE IF NOT EXISTS portfolio_cash "
                     "(account_name TEXT PRIMARY KEY, balance TEXT NOT NULL DEFAULT '0.00', "
@@ -132,76 +153,197 @@ class TransactionService:
                     "INSERT OR IGNORE INTO portfolio_cash(account_name, balance, updated_at) "
                     "VALUES ('available', '0.00', datetime('now'))"
                 )
-                connection.execute(
-                    """
-                    CREATE TABLE IF NOT EXISTS transactions (
-                        transaction_id TEXT PRIMARY KEY,
-                        transaction_submission_token TEXT,
-                        holding_identity TEXT,
-                        ticker TEXT,
-                        transaction_type TEXT NOT NULL,
-                        transaction_date TEXT NOT NULL,
-                        shares TEXT NOT NULL DEFAULT '0',
-                        price_per_share TEXT NOT NULL DEFAULT '0',
-                        gross_proceeds TEXT NOT NULL DEFAULT '0',
-                        net_proceeds TEXT NOT NULL DEFAULT '0',
-                        explicit_fees TEXT NOT NULL DEFAULT '0',
-                        proceeds_adjustment TEXT NOT NULL DEFAULT '0',
-                        fees TEXT NOT NULL DEFAULT '0',
-                        cost_basis_sold TEXT NOT NULL DEFAULT '0',
-                        cost_basis_method TEXT NOT NULL DEFAULT 'AVERAGE_COST_ESTIMATE',
-                        realized_gain_loss TEXT NOT NULL DEFAULT '0',
-                        realized_return_pct TEXT,
-                        proceeds_destination TEXT,
-                        shares_before TEXT NOT NULL DEFAULT '0',
-                        shares_after TEXT NOT NULL DEFAULT '0',
-                        cost_basis_before TEXT NOT NULL DEFAULT '0',
-                        cost_basis_after TEXT NOT NULL DEFAULT '0',
-                        notes TEXT NOT NULL DEFAULT '',
-                        created_at TEXT NOT NULL,
-                        created_sequence INTEGER NOT NULL DEFAULT 0,
-                        transaction_status TEXT NOT NULL DEFAULT 'ACTIVE',
-                        reversed_at TEXT,
-                        reversal_transaction_id TEXT
+
+                if "transactions" not in tables:
+                    connection.execute(
+                        """
+                        CREATE TABLE transactions (
+                            transaction_id TEXT PRIMARY KEY,
+                            transaction_submission_token TEXT,
+                            holding_identity TEXT,
+                            ticker TEXT,
+                            transaction_type TEXT NOT NULL,
+                            transaction_date TEXT NOT NULL,
+                            shares TEXT NOT NULL DEFAULT '0',
+                            price_per_share TEXT NOT NULL DEFAULT '0',
+                            gross_proceeds TEXT NOT NULL DEFAULT '0',
+                            net_proceeds TEXT NOT NULL DEFAULT '0',
+                            explicit_fees TEXT NOT NULL DEFAULT '0',
+                            proceeds_adjustment TEXT NOT NULL DEFAULT '0',
+                            fees TEXT NOT NULL DEFAULT '0',
+                            cost_basis_sold TEXT NOT NULL DEFAULT '0',
+                            cost_basis_method TEXT NOT NULL DEFAULT 'AVERAGE_COST_ESTIMATE',
+                            realized_gain_loss TEXT NOT NULL DEFAULT '0',
+                            realized_return_pct TEXT,
+                            proceeds_destination TEXT,
+                            shares_before TEXT NOT NULL DEFAULT '0',
+                            shares_after TEXT NOT NULL DEFAULT '0',
+                            cost_basis_before TEXT NOT NULL DEFAULT '0',
+                            cost_basis_after TEXT NOT NULL DEFAULT '0',
+                            notes TEXT NOT NULL DEFAULT '',
+                            created_at TEXT NOT NULL,
+                            created_sequence INTEGER NOT NULL DEFAULT 0,
+                            transaction_status TEXT NOT NULL DEFAULT 'ACTIVE',
+                            reversed_at TEXT,
+                            reversal_transaction_id TEXT
+                        )
+                        """
                     )
-                    """
+
+                column_rows = connection.execute("PRAGMA table_info(transactions)").fetchall()
+                existing = {row["name"]: row for row in column_rows}
+                return_column = existing.get("realized_return_pct")
+                rebuild_needed = bool(return_column is not None and return_column["notnull"] != 0)
+
+                if rebuild_needed:
+                    before_count = connection.execute("SELECT COUNT(*) FROM transactions").fetchone()[0]
+                    before_realized = connection.execute(
+                        "SELECT COALESCE(SUM(CAST(realized_gain_loss AS REAL)),0) FROM transactions"
+                    ).fetchone()[0]
+                    before_withdrawals = connection.execute(
+                        "SELECT COALESCE(SUM(CASE WHEN transaction_type='WITHDRAWAL' "
+                        "THEN CAST(net_proceeds AS REAL) ELSE 0 END),0) FROM transactions"
+                    ).fetchone()[0] if "net_proceeds" in existing and "transaction_type" in existing else 0.0
+
+                    connection.execute("ALTER TABLE transactions RENAME TO transactions_legacy")
+                    connection.execute(
+                        """
+                        CREATE TABLE transactions (
+                            transaction_id TEXT PRIMARY KEY,
+                            transaction_submission_token TEXT,
+                            holding_identity TEXT,
+                            ticker TEXT,
+                            transaction_type TEXT NOT NULL,
+                            transaction_date TEXT NOT NULL,
+                            shares TEXT NOT NULL DEFAULT '0',
+                            price_per_share TEXT NOT NULL DEFAULT '0',
+                            gross_proceeds TEXT NOT NULL DEFAULT '0',
+                            net_proceeds TEXT NOT NULL DEFAULT '0',
+                            explicit_fees TEXT NOT NULL DEFAULT '0',
+                            proceeds_adjustment TEXT NOT NULL DEFAULT '0',
+                            fees TEXT NOT NULL DEFAULT '0',
+                            cost_basis_sold TEXT NOT NULL DEFAULT '0',
+                            cost_basis_method TEXT NOT NULL DEFAULT 'AVERAGE_COST_ESTIMATE',
+                            realized_gain_loss TEXT NOT NULL DEFAULT '0',
+                            realized_return_pct TEXT,
+                            proceeds_destination TEXT,
+                            shares_before TEXT NOT NULL DEFAULT '0',
+                            shares_after TEXT NOT NULL DEFAULT '0',
+                            cost_basis_before TEXT NOT NULL DEFAULT '0',
+                            cost_basis_after TEXT NOT NULL DEFAULT '0',
+                            notes TEXT NOT NULL DEFAULT '',
+                            created_at TEXT NOT NULL,
+                            created_sequence INTEGER NOT NULL DEFAULT 0,
+                            transaction_status TEXT NOT NULL DEFAULT 'ACTIVE',
+                            reversed_at TEXT,
+                            reversal_transaction_id TEXT
+                        )
+                        """
+                    )
+                    legacy_columns = {row["name"] for row in connection.execute(
+                        "PRAGMA table_info(transactions_legacy)"
+                    ).fetchall()}
+                    def column(name: str, fallback: str) -> str:
+                        return name if name in legacy_columns else fallback
+
+                    connection.execute(
+                        f"""
+                        INSERT INTO transactions (
+                            transaction_id,transaction_submission_token,holding_identity,ticker,
+                            transaction_type,transaction_date,shares,price_per_share,gross_proceeds,
+                            net_proceeds,explicit_fees,proceeds_adjustment,fees,cost_basis_sold,
+                            cost_basis_method,realized_gain_loss,realized_return_pct,
+                            proceeds_destination,shares_before,shares_after,cost_basis_before,
+                            cost_basis_after,notes,created_at,created_sequence,transaction_status,
+                            reversed_at,reversal_transaction_id
+                        )
+                        SELECT
+                            {column('transaction_id', "''")},
+                            {column('transaction_submission_token', 'NULL')},
+                            {column('holding_identity', 'NULL')},
+                            {column('ticker', 'NULL')},
+                            {column('transaction_type', "'SALE'")},
+                            {column('transaction_date', "strftime('%Y-%m-%d','now')")},
+                            {column('shares', "'0'")},
+                            {column('price_per_share', "'0'")},
+                            {column('gross_proceeds', "'0'")},
+                            {column('net_proceeds', "'0'")},
+                            {column('explicit_fees', "'0'")},
+                            {column('proceeds_adjustment', "'0'")},
+                            {column('fees', "'0'")},
+                            {column('cost_basis_sold', "'0'")},
+                            {column('cost_basis_method', "'AVERAGE_COST_ESTIMATE'")},
+                            {column('realized_gain_loss', "'0'")},
+                            CASE
+                                WHEN CAST({column('cost_basis_sold', "'0'")} AS REAL)=0 THEN NULL
+                                ELSE {column('realized_return_pct', 'NULL')}
+                            END,
+                            {column('proceeds_destination', 'NULL')},
+                            {column('shares_before', "'0'")},
+                            {column('shares_after', "'0'")},
+                            {column('cost_basis_before', "'0'")},
+                            {column('cost_basis_after', "'0'")},
+                            {column('notes', "''")},
+                            {column('created_at', "datetime('now')")},
+                            {column('created_sequence', '0')},
+                            {column('transaction_status', "'ACTIVE'")},
+                            {column('reversed_at', 'NULL')},
+                            {column('reversal_transaction_id', 'NULL')}
+                        FROM transactions_legacy
+                        """
+                    )
+                    connection.execute("DROP TABLE transactions_legacy")
+
+                    after_count = connection.execute("SELECT COUNT(*) FROM transactions").fetchone()[0]
+                    after_realized = connection.execute(
+                        "SELECT COALESCE(SUM(CAST(realized_gain_loss AS REAL)),0) FROM transactions"
+                    ).fetchone()[0]
+                    after_withdrawals = connection.execute(
+                        "SELECT COALESCE(SUM(CASE WHEN transaction_type='WITHDRAWAL' "
+                        "THEN CAST(net_proceeds AS REAL) ELSE 0 END),0) FROM transactions"
+                    ).fetchone()[0]
+                    if (before_count != after_count or
+                        abs(before_realized - after_realized) > 0.005 or
+                        abs(before_withdrawals - after_withdrawals) > 0.005):
+                        raise sqlite3.DatabaseError("Transaction rebuild validation failed")
+                else:
+                    additions = {
+                        "transaction_submission_token": "TEXT",
+                        "holding_identity": "TEXT",
+                        "explicit_fees": "TEXT NOT NULL DEFAULT '0'",
+                        "proceeds_adjustment": "TEXT NOT NULL DEFAULT '0'",
+                        "fees": "TEXT NOT NULL DEFAULT '0'",
+                        "created_sequence": "INTEGER NOT NULL DEFAULT 0",
+                        "reversed_at": "TEXT",
+                        "reversal_transaction_id": "TEXT",
+                    }
+                    for name, definition in additions.items():
+                        if name not in existing:
+                            connection.execute(f"ALTER TABLE transactions ADD COLUMN {name} {definition}")
+
+                connection.execute(
+                    "CREATE TABLE IF NOT EXISTS transaction_submission_tokens "
+                    "(submission_token TEXT PRIMARY KEY, transaction_id TEXT NOT NULL, "
+                    "created_at TEXT NOT NULL)"
                 )
                 connection.execute(
                     "CREATE UNIQUE INDEX IF NOT EXISTS idx_transactions_submission "
                     "ON transactions(transaction_submission_token) "
                     "WHERE transaction_submission_token IS NOT NULL"
                 )
-                connection.execute(
-                    "CREATE TABLE IF NOT EXISTS transaction_submission_tokens "
-                    "(submission_token TEXT PRIMARY KEY, transaction_id TEXT NOT NULL, "
-                    "created_at TEXT NOT NULL)"
-                )
                 connection.execute("CREATE INDEX IF NOT EXISTS idx_transactions_date ON transactions(transaction_date)")
                 connection.execute("CREATE INDEX IF NOT EXISTS idx_transactions_ticker ON transactions(ticker)")
                 connection.execute("CREATE INDEX IF NOT EXISTS idx_transactions_status ON transactions(transaction_status)")
 
-                existing = {str(row[1]) for row in connection.execute("PRAGMA table_info(transactions)").fetchall()}
-                additions = {
-                    "transaction_submission_token": "TEXT",
-                    "holding_identity": "TEXT",
-                    "explicit_fees": "TEXT NOT NULL DEFAULT '0'",
-                    "proceeds_adjustment": "TEXT NOT NULL DEFAULT '0'",
-                    "realized_return_pct": "TEXT",
-                    "created_sequence": "INTEGER NOT NOT NULL DEFAULT 0",
-                    "reversed_at": "TEXT",
-                    "reversal_transaction_id": "TEXT",
-                }
-                for name, definition in additions.items():
-                    if name not in existing:
-                        sqlite_definition = "INTEGER NOT NULL DEFAULT 0" if name == "created_sequence" else definition
-                        sqlite_definition = sqlite_definition.replace("NOT NOT", "NOT")
-                        connection.execute(f"ALTER TABLE transactions ADD COLUMN {name} {sqlite_definition}")
-
-                if "holdings" in {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}:
-                    holding_columns = {str(row[1]) for row in connection.execute("PRAGMA table_info(holdings)").fetchall()}
+                if "holdings" in tables:
+                    holding_columns = {row["name"] for row in connection.execute(
+                        "PRAGMA table_info(holdings)"
+                    ).fetchall()}
                     if "holding_identity" not in holding_columns:
                         connection.execute("ALTER TABLE holdings ADD COLUMN holding_identity TEXT")
-                    for row in connection.execute("SELECT rowid, holding_identity FROM holdings").fetchall():
+                    for row in connection.execute(
+                        "SELECT rowid, holding_identity FROM holdings"
+                    ).fetchall():
                         if not row["holding_identity"]:
                             connection.execute(
                                 "UPDATE holdings SET holding_identity=? WHERE rowid=?",
@@ -211,9 +353,10 @@ class TransactionService:
             except Exception:
                 connection.rollback()
                 raise
-
-        log_event(self.logger, "transaction_schema_migrated",
-                  "Transaction schema migration completed", db=str(self.db_path))
+            log_event(self.logger, "transaction_schema_migrated",
+                      "Transaction schema migration completed", db=str(self.db_path))
+        finally:
+            connection.close()
 
     def available_cash(self) -> Decimal:
         """Return the persisted available-cash balance."""

@@ -231,6 +231,122 @@ class PortfolioTransactionTests(unittest.TestCase):
         )
         self.assertEqual(duplicate["transaction_id"], first["transaction_id"])
 
+    def test_original_phase1_schema_migrates_without_submission_column_or_null_constraint(self) -> None:
+        legacy_db = Path(self.temp.name) / "legacy.db"
+        with sqlite3.connect(legacy_db) as connection:
+            connection.execute(
+                "CREATE TABLE holdings (ticker TEXT, shares REAL, amount_invested REAL, "
+                "annual_div_per_share REAL DEFAULT 0)"
+            )
+            connection.execute(
+                "INSERT INTO holdings VALUES ('ZERO', 10, 0, 2)"
+            )
+            connection.execute(
+                """
+                CREATE TABLE transactions (
+                    transaction_id TEXT PRIMARY KEY,
+                    ticker TEXT,
+                    transaction_type TEXT NOT NULL,
+                    transaction_date TEXT NOT NULL,
+                    shares TEXT NOT NULL DEFAULT '0',
+                    price_per_share TEXT NOT NULL DEFAULT '0',
+                    gross_proceeds TEXT NOT NULL DEFAULT '0',
+                    net_proceeds TEXT NOT NULL DEFAULT '0',
+                    fees TEXT NOT NULL DEFAULT '0',
+                    cost_basis_sold TEXT NOT NULL DEFAULT '0',
+                    cost_basis_method TEXT NOT NULL DEFAULT 'AVERAGE_COST_ESTIMATE',
+                    realized_gain_loss TEXT NOT NULL DEFAULT '0',
+                    realized_return_pct TEXT NOT NULL DEFAULT '0',
+                    proceeds_destination TEXT,
+                    shares_before TEXT NOT NULL DEFAULT '0',
+                    shares_after TEXT NOT NULL DEFAULT '0',
+                    cost_basis_before TEXT NOT NULL DEFAULT '0',
+                    cost_basis_after TEXT NOT NULL DEFAULT '0',
+                    notes TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    transaction_status TEXT NOT NULL DEFAULT 'ACTIVE',
+                    reversed_at TEXT,
+                    reversal_transaction_id TEXT
+                )
+                """
+            )
+            connection.execute(
+                "INSERT INTO transactions "
+                "(transaction_id,ticker,transaction_type,transaction_date,shares,"
+                "price_per_share,gross_proceeds,net_proceeds,fees,cost_basis_sold,"
+                "cost_basis_method,realized_gain_loss,realized_return_pct,"
+                "proceeds_destination,shares_before,shares_after,cost_basis_before,"
+                "cost_basis_after,notes,created_at,transaction_status)"
+                " VALUES ('legacy-sale','ZERO','SELL','2026-12-15','5','20','100','100','0','0',"
+                "'AVERAGE_COST_ESTIMATE','100','0','retain','10','5','0','0','',"
+                "'2026-12-15 12:00:00','ACTIVE')"
+            )
+            connection.execute(
+                "CREATE TABLE portfolio_cash "
+                "(account_name TEXT PRIMARY KEY, balance TEXT NOT NULL DEFAULT '0.00', updated_at TEXT NOT NULL)"
+            )
+            connection.execute(
+                "INSERT INTO portfolio_cash VALUES ('available','100.00','2026-12-15 12:00:00')"
+            )
+
+        service = TransactionService(legacy_db)
+        service.migrate()
+        with sqlite3.connect(legacy_db) as connection:
+            return_column = next(
+                row for row in connection.execute("PRAGMA table_info(transactions)")
+                if row[1] == "realized_return_pct"
+            )
+            self.assertEqual(return_column[3], 0)
+            row = connection.execute(
+                "SELECT transaction_id,shares_after,realized_gain_loss,"
+                "realized_return_pct,transaction_status FROM transactions "
+                "WHERE transaction_id='legacy-sale'"
+            ).fetchone()
+            self.assertEqual(row[0], "legacy-sale")
+            self.assertEqual(row[1], "5")
+            self.assertEqual(float(row[2]), 100)
+            self.assertIsNone(row[3])
+            self.assertEqual(row[4], "ACTIVE")
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM transactions").fetchone()[0], 1)
+            self.assertEqual(connection.execute(
+                "SELECT COUNT(*) FROM holdings WHERE holding_identity IS NOT NULL"
+            ).fetchone()[0], 1)
+            self.assertEqual(
+                connection.execute(
+                    "SELECT balance FROM portfolio_cash WHERE account_name='available'"
+                ).fetchone()[0],
+                "100.00",
+            )
+
+    def test_zero_cost_basis_sale_persists_after_original_schema_migration(self) -> None:
+        legacy_db = Path(self.temp.name) / "zero.db"
+        with sqlite3.connect(legacy_db) as connection:
+            connection.execute(
+                "CREATE TABLE holdings (ticker TEXT, shares REAL, amount_invested REAL, "
+                "annual_div_per_share REAL DEFAULT 0)"
+            )
+            connection.execute("INSERT INTO holdings VALUES ('ZERO', 10, 0, 0)")
+        service = TransactionService(legacy_db)
+        sale = service.sell(
+            1, sale_date="2026-12-15", shares_sold="5", sale_price="20",
+            net_proceeds="100", destination="retain", confirmed=True,
+        )
+        self.assertEqual(float(sale["shares_after"]), 5)
+        self.assertEqual(float(sale["cost_basis_after"]), 0)
+        self.assertEqual(float(sale["realized_gain_loss"]), 100)
+        self.assertIsNone(sale["realized_return_pct"])
+
+    def test_shared_valuation_and_cash_only_portfolio(self) -> None:
+        from portfolio_valuation import portfolio_valuation
+        retained = portfolio_valuation(4387.50, 3900, 500, 1462.50)
+        self.assertEqual(retained["total_portfolio_market_value"], 5850)
+        self.assertEqual(retained["unrealized_securities_gain"], 487.5)
+        self.assertEqual(retained["portfolio_income_yield_pct"], 500 / 5850 * 100)
+
+        cash_only = portfolio_valuation(0, 0, 0, 5850)
+        self.assertEqual(cash_only["total_portfolio_market_value"], 5850)
+        self.assertEqual(cash_only["unrealized_securities_gain"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

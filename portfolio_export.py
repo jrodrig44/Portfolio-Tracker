@@ -4,6 +4,7 @@ import json
 import math
 from datetime import datetime
 from typing import Any
+from pathlib import Path
 
 import pandas as pd
 
@@ -12,6 +13,7 @@ from portfolio_health import build_portfolio_health
 from portfolio_history import build_history_package
 from portfolio_insights import build_portfolio_insights
 from hd_espp_integration import load_hd_historical_integration_context
+from portfolio_valuation import load_available_cash, transaction_totals
 
 
 def _sanitize(value: Any) -> Any:
@@ -28,8 +30,14 @@ def _sanitize(value: Any) -> Any:
     return str(value)
 
 
-def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, *, history: list[dict[str, Any]] | None = None, fund_weights: dict[str, dict[str, float]] | None = None, external_context: dict[str, Any] | None = None, hd_historical_context: dict[str, Any] | None = None, generated_at: str | None = None, use_export_json_data: bool = False, strict_export_accuracy: bool = False, current_live_export: bool = True, projection_biweekly: float = 280.0, projection_return_pct: float = 8.0, espp_biweekly: float = 100.0, espp_purchase_frequency: str = "6_months", espp_discount: float = 0.15) -> dict[str, Any]:
+def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, *, history: list[dict[str, Any]] | None = None, fund_weights: dict[str, dict[str, float]] | None = None, external_context: dict[str, Any] | None = None, hd_historical_context: dict[str, Any] | None = None, generated_at: str | None = None, use_export_json_data: bool = False, strict_export_accuracy: bool = False, current_live_export: bool = True, projection_biweekly: float = 280.0, projection_return_pct: float = 8.0, espp_biweekly: float = 100.0, espp_purchase_frequency: str = "6_months", espp_discount: float = 0.15, portfolio_db_path: str | Any = None, available_cash: float | None = None) -> dict[str, Any]:
     """Build a comprehensive read-only export from the shared portfolio packages."""
+    if portfolio_db_path is None:
+        candidate = Path(__file__).resolve().parent / "data" / "portfolio.db"
+    else:
+        candidate = Path(portfolio_db_path)
+    cash = float(available_cash) if available_cash is not None else load_available_cash(candidate)
+    transaction_summary = transaction_totals(candidate)
     prepared_metrics = metrics.copy()
     if not prepared_metrics.empty and "ticker" in prepared_metrics:
         hd = prepared_metrics["ticker"].fillna("").astype(str).str.upper().eq("HD")
@@ -41,9 +49,9 @@ def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, 
             prepared_metrics.loc[hd, "employer_stock"] = True
             prepared_metrics.loc[hd, "espp_enabled"] = True
     hd_context = hd_historical_context if isinstance(hd_historical_context, dict) else load_hd_historical_integration_context(prepared_metrics)
-    analysis = build_analysis(prepared_metrics, fund_weights=fund_weights, expected_return=projection_return_pct, projection_biweekly=projection_biweekly, hd_historical_context=hd_context)
-    health = build_portfolio_health(prepared_metrics, fund_weights=fund_weights, hd_historical_context=hd_context)
-    insights = build_portfolio_insights(prepared_metrics, fund_weights=fund_weights, hd_historical_context=hd_context)
+    analysis = build_analysis(prepared_metrics, fund_weights=fund_weights, expected_return=projection_return_pct, projection_biweekly=projection_biweekly, hd_historical_context=hd_context, available_cash=cash)
+    health = build_portfolio_health(prepared_metrics, fund_weights=fund_weights, hd_historical_context=hd_context, available_cash=cash)
+    insights = build_portfolio_insights(prepared_metrics, fund_weights=fund_weights, hd_historical_context=hd_context, available_cash=cash)
     historical = build_history_package(history or [], "ALL")
     totals = analysis.get("totals", {})
     contribution = insights["contribution"]
@@ -57,8 +65,9 @@ def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, 
     data_quality = analysis.get("data_completeness", {})
     payload = {
         "snapshot_timestamp": generated_at or datetime.now().isoformat(timespec="seconds"), "currency": "USD", "export_version": "2.0", "schema_version": "2.0",
+        "transaction_summary": transaction_summary,
         "export_accuracy": {"use_export_json_data": bool(use_export_json_data), "strict_export_accuracy": bool(strict_export_accuracy), "current_live_export": bool(current_live_export), "market_data_resolution": "already_resolved_metrics"},
-        "totals": {"portfolio_value": totals.get("total_portfolio_value", 0.0), "cost_basis": totals.get("total_cost_basis", 0.0), "unrealized_gain": totals.get("total_unrealized_gain", 0.0), "annual_income": totals.get("total_estimated_annual_income", 0.0), "weighted_yield_pct": totals.get("weighted_portfolio_yield", 0.0), "holdings_count": len(metrics.index), "largest_holding": totals.get("largest_holding", "N/A"), "largest_holding_weight_pct": totals.get("largest_holding_weight", 0.0)},
+        "totals": {"portfolio_value": totals.get("total_portfolio_value", cash), "securities_market_value": totals.get("securities_market_value", totals.get("total_portfolio_value", 0.0)), "available_cash": cash, "cost_basis": totals.get("total_cost_basis", 0.0), "unrealized_gain": totals.get("total_unrealized_gain", 0.0), "annual_income": totals.get("total_estimated_annual_income", 0.0), "weighted_yield_pct": totals.get("weighted_portfolio_yield", 0.0), "securities_income_yield_pct": totals.get("securities_income_yield", 0.0), "holdings_count": len(metrics.index), "largest_holding": totals.get("largest_holding", "N/A"), "largest_holding_weight_pct": totals.get("largest_holding_weight", 0.0)},
         "holdings": prepared_metrics.to_dict(orient="records"),
         "allocation": {"asset_type": analysis.get("asset_allocation", []), "economic_exposure": totals.get("economic_exposure_allocation", [])},
         "exposure": {"direct_sector_exposure": analysis.get("direct_sector", []), "look_through_exposure": analysis.get("fund_lookthrough", {}).get("records", []), "unresolved_fund_exposure": analysis.get("fund_lookthrough", {}).get("unresolved_records", []), "data_completeness": analysis.get("data_completeness", {})},
@@ -110,7 +119,8 @@ def _pct(value: Any) -> str:
 
 def build_export_markdown(payload: dict[str, Any]) -> str:
     payload = _sanitize(payload); totals = payload["totals"]; health = payload["health_score"]; contributions = payload["contributions"]; history = payload["historical"]
-    sections = ["# Dividend Portfolio Tracker Export", "", "## AI Context Summary", f"- Total Portfolio Value: {_money(totals['portfolio_value'])}", f"- Cost Basis: {_money(totals['cost_basis'])}", f"- Unrealized Gain/Loss: {_money(totals['unrealized_gain'])}", f"- Estimated Annual Income: {_money(totals['annual_income'])}", f"- Weighted Portfolio Yield: {float(totals['weighted_yield_pct'] or 0.0):.2f}%", f"- Number of Holdings: {totals['holdings_count']}", f"- Largest Holding: {totals['largest_holding']} ({float(totals['largest_holding_weight_pct'] or 0.0):.2f}%)", "", "## Portfolio Health", f"- Tracker Health Score: {float(health.get('health_score', 0.0) or 0.0):.1f}/100", f"- Health Score Basis: {health.get('methodology', health.get('health_score_methodology', 'Shared production health engine'))}", f"- Strongest Areas: {json.dumps(health.get('strongest_areas', []), allow_nan=False)}", f"- Weakest Areas: {json.dumps(health.get('weakest_areas', []), allow_nan=False)}", f"- Disclaimer: {health.get('disclaimer', '')}", "", "## Employer Stock / ESPP Context", f"- Regular recurring biweekly: {_money(contributions['regular_biweekly'])}", f"- ESPP recurring biweekly: {_money(contributions['espp_biweekly'])}", f"- Combined recurring annual: {_money(contributions['combined_recurring_annual'])}", f"- Special contribution (not annualized): {_money(contributions['special_contribution'])}", "", "## History / Performance Context", "- Historical change below is nominal portfolio value change, not investment return.", f"- Starting portfolio value: {_money(history['summary']['starting_portfolio_value'])}", f"- Ending portfolio value: {_money(history['summary']['ending_portfolio_value'])}", f"- Nominal value change: {_money(history['summary']['absolute_change'])} ({float(history['summary']['percentage_change'] or 0.0):.2f}%)"]
+    transaction_summary = payload.get("transaction_summary", {})
+    sections = ["# Dividend Portfolio Tracker Export", "", "## AI Context Summary", f"- Securities Market Value: {_money(totals.get('securities_market_value', 0.0))}", f"- Available Cash: {_money(totals.get('available_cash', 0.0))}", f"- Total Portfolio Value: {_money(totals['portfolio_value'])}", f"- Cost Basis: {_money(totals['cost_basis'])}", f"- Unrealized Securities Gain/Loss: {_money(totals['unrealized_gain'])}", f"- Estimated Annual Income: {_money(totals['annual_income'])}", f"- Portfolio Income Yield (including cash): {float(totals['weighted_yield_pct'] or 0.0):.2f}%", f"- Securities Income Yield: {float(totals.get('securities_income_yield_pct', 0.0) or 0.0):.2f}%", f"- Number of Holdings: {totals['holdings_count']}", f"- Largest Holding: {totals['largest_holding']} ({float(totals['largest_holding_weight_pct'] or 0.0):.2f}%)", "", "## Recorded Transactions", f"- Active transaction count: {int(transaction_summary.get('transaction_count', 0))}", f"- Realized gains YTD: {_money(transaction_summary.get('realized_gains_ytd', 0.0))}", f"- Realized losses YTD: {_money(transaction_summary.get('realized_losses_ytd', 0.0))}", f"- Net realized gains YTD: {_money(transaction_summary.get('net_realized_ytd', 0.0))}", f"- Lifetime realized net: {_money(transaction_summary.get('lifetime_realized', 0.0))}", f"- External withdrawals: {_money(transaction_summary.get('external_withdrawals', 0.0))}", f"- Explicit brokerage fees: {_money(transaction_summary.get('explicit_fees', 0.0))}", f"- Unclassified proceeds adjustments: {_money(transaction_summary.get('proceeds_adjustments', 0.0))}", "", "## Portfolio Health", f"- Tracker Health Score: {float(health.get('health_score', 0.0) or 0.0):.1f}/100", f"- Health Score Basis: {health.get('methodology', health.get('health_score_methodology', 'Shared production health engine'))}", f"- Strongest Areas: {json.dumps(health.get('strongest_areas', []), allow_nan=False)}", f"- Weakest Areas: {json.dumps(health.get('weakest_areas', []), allow_nan=False)}", f"- Disclaimer: {health.get('disclaimer', '')}", "", "## Employer Stock / ESPP Context", f"- Regular recurring biweekly: {_money(contributions['regular_biweekly'])}", f"- ESPP recurring biweekly: {_money(contributions['espp_biweekly'])}", f"- Combined recurring annual: {_money(contributions['combined_recurring_annual'])}", f"- Special contribution (not annualized): {_money(contributions['special_contribution'])}", "", "## History / Performance Context", "- Historical change below is nominal portfolio value change, not investment return.", f"- Starting portfolio value: {_money(history['summary']['starting_portfolio_value'])}", f"- Ending portfolio value: {_money(history['summary']['ending_portfolio_value'])}", f"- Nominal value change: {_money(history['summary']['absolute_change'])} ({float(history['summary']['percentage_change'] or 0.0):.2f}%)"]
     json_sections = (("Holdings Detail", payload["holdings"]), ("Asset Allocation", payload["allocation"]["asset_type"]), ("Economic Exposure Allocation", payload["allocation"]["economic_exposure"]), ("Exposure Interpretation", payload["analysis_guidance"]), ("Direct Sector Exposure", payload["exposure"]["direct_sector_exposure"]), ("Direct Holdings by Sector", payload["holdings"]), ("Look-Through Sector Exposure", payload["exposure"]["look_through_exposure"]), ("Unresolved Fund Look-Through Exposure", payload["exposure"]["unresolved_fund_exposure"]), ("Data Completeness", payload["exposure"]["data_completeness"]), ("Concentration", payload["concentration"]), ("Income Allocation and Quality", payload["income"]), ("Income Allocation by Holding", payload["holdings"]), ("Income Allocation by Asset Type", payload["income"]["by_asset_type"]), ("Income Quality", payload["income"]["quality"]), ("Contribution Allocation", contributions["distribution_by_holding"]), ("Projections", payload["projections"]), ("Historical Portfolio Values", history["records"]), ("Dividend Data Metadata", payload["dividend_data_metadata"]), ("Supplemental Investment Intelligence", payload["supplemental_investment_intelligence"]), ("Historical Security Context", payload["historical_security_context"]), ("Dividend Seasonality", payload["dividend_seasonality"]), ("Supplemental External Context", payload["external_context"]))
     hd_context = payload.get("hd_historical_context", {}) if isinstance(payload.get("hd_historical_context"), dict) else {}
     if hd_context.get("available"):

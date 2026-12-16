@@ -33,18 +33,20 @@ def _insights_asset_type(value: Any) -> str:
     return "Other/Unassigned"
 
 
-def build_portfolio_insights(metrics: pd.DataFrame, *, fund_weights: dict[str, dict[str, float]] | None = None, hd_historical_context: dict[str, Any] | None = None) -> dict[str, Any]:
+def build_portfolio_insights(metrics: pd.DataFrame, *, fund_weights: dict[str, dict[str, float]] | None = None, hd_historical_context: dict[str, Any] | None = None, available_cash: float = 0.0) -> dict[str, Any]:
     frame = beneficial_metrics_frame(metrics, hd_historical_context)
     if frame.empty:
         return {
-            "totals": {"portfolio_value": 0.0, "annual_income": 0.0, "weighted_yield_pct": 0.0, "average_monthly_income": 0.0},
+            "totals": {"portfolio_value": max(0.0, float(available_cash or 0.0)), "securities_market_value": 0.0, "available_cash": max(0.0, float(available_cash or 0.0)), "annual_income": 0.0, "weighted_yield_pct": 0.0, "average_monthly_income": 0.0},
             "yield": {"highest_yield_ticker": "N/A", "highest_yield_pct": 0.0, "lowest_positive_yield_ticker": "N/A", "lowest_positive_yield_pct": 0.0, "yield_spread_pct": None},
             "contribution": {"rows": [], "summary": {"regular_biweekly": 0.0, "espp_biweekly": 0.0, "special_contribution": 0.0, "special_total": 0.0, "special_biweekly": 0.0, "combined_biweekly": 0.0, "regular_annual": 0.0, "espp_annual": 0.0, "combined_annual": 0.0}, "active_contributors": 0},
             "allocation": [], "economic_exposure": [], "direct_sector": [], "income_allocation": [], "income_quality": [], "concentration": {}, "fund_lookthrough": {}, "data_completeness": {}, "observations": [],
         }
 
-    analysis = build_analysis(frame, fund_weights=fund_weights, hd_historical_context=hd_historical_context)
-    value = finite(frame.get("market_value", pd.Series(dtype=float)).sum())
+    analysis = build_analysis(frame, fund_weights=fund_weights, hd_historical_context=hd_historical_context, available_cash=available_cash)
+    securities_value = finite(frame.get("market_value", pd.Series(dtype=float)).sum())
+    cash=max(0.0,float(available_cash or 0.0))
+    value=securities_value+cash
     income = finite(frame.get("annual_income", pd.Series(dtype=float)).sum())
     yields = [{"ticker": str(row.get("ticker", "N/A")), "yield_pct": _holding_yield(row)} for row in frame.to_dict(orient="records")]
     positive = [row for row in yields if row["yield_pct"] > 0]
@@ -106,7 +108,7 @@ def build_portfolio_insights(metrics: pd.DataFrame, *, fund_weights: dict[str, d
         observations.append(f"Fund look-through coverage: {finite(lookthrough.get('fund_lookthrough_completeness_pct')):.2f}%.")
 
     return {
-        "totals": {"portfolio_value": value, "annual_income": income, "weighted_yield_pct": income / value * 100.0 if value else 0.0, "average_monthly_income": income / 12.0 if income else 0.0},
+        "totals": {"portfolio_value": value, "securities_market_value": securities_value, "available_cash": cash, "annual_income": income, "weighted_yield_pct": income / value * 100.0 if value else 0.0, "securities_income_yield_pct": income / securities_value * 100.0 if securities_value else 0.0, "average_monthly_income": income / 12.0 if income else 0.0},
         "yield": yield_summary,
         "contribution": {"rows": contribution_rows, "summary": contribution_summary, "active_contributors": active},
         "allocation": allocation.to_dict(orient="records"),

@@ -17,6 +17,7 @@ from nicegui_app.services.portfolio_data import load_history, load_holdings
 from stash_history import upsert_live_portfolio_snapshot
 from beneficial_exposure import beneficial_hd_exposure
 from hd_espp_integration import load_hd_historical_integration_context
+from portfolio_valuation import finite_float, load_available_cash, portfolio_valuation
 
 
 PORTFOLIO_REQUIRED_TABLES = {"holdings"}
@@ -90,19 +91,36 @@ def persist_live_snapshot_if_ready(
     history_db_path: Path,
     *,
     total_value: float | None = None,
+    portfolio_db_path: Path | None = None,
     snapshot_writer: Callable[..., None] = upsert_live_portfolio_snapshot,
 ) -> str:
-    if metrics.empty:
-        return "Not applicable"
-    shares = pd.to_numeric(metrics.get("shares", pd.Series(0.0, index=metrics.index)), errors="coerce").fillna(0.0)
-    prices = pd.to_numeric(metrics.get("current_price", pd.Series(0.0, index=metrics.index)), errors="coerce")
+    """Persist today's cash-inclusive live snapshot.
+
+    Empty metrics are valid for a cash-only portfolio.  Invalid positive-share
+    prices still suppress snapshots, while a fully closed portfolio can retain
+    and persist available cash.  Historical statement rows remain untouched.
+    """
+    shares = pd.to_numeric(metrics.get("shares", pd.Series(0.0, index=metrics.index)), errors="coerce").fillna(0.0) if not metrics.empty else pd.Series(dtype=float)
+    prices = pd.to_numeric(metrics.get("current_price", pd.Series(0.0, index=metrics.index)), errors="coerce") if not metrics.empty else pd.Series(dtype=float)
     if bool(((shares > 0) & (prices.isna() | ~prices.apply(math.isfinite) | (prices <= 0))).any()):
         return "Not applicable"
+    inferred_portfolio = portfolio_db_path
+    if inferred_portfolio is None:
+        inferred_portfolio = history_db_path.parent / "portfolio.db"
+    cash = load_available_cash(inferred_portfolio) if inferred_portfolio else 0.0
     if total_value is None:
         # Imported statements are immutable custody snapshots; only today's live
         # point represents current total beneficial exposure, including Equate HD.
-        context = load_hd_historical_integration_context(metrics)
-        total_value = float(beneficial_hd_exposure(metrics, context)["total_beneficial_portfolio_value"])
+        if not metrics.empty:
+            context = load_hd_historical_integration_context(metrics)
+            securities_value = float(beneficial_hd_exposure(metrics, context)["total_beneficial_portfolio_value"])
+        else:
+            securities_value = 0.0
+        cost_basis = float(pd.to_numeric(metrics.get("cost_basis", pd.Series(dtype=float)), errors="coerce").fillna(0.0).sum()) if not metrics.empty else 0.0
+        income = float(pd.to_numeric(metrics.get("annual_income", pd.Series(dtype=float)), errors="coerce").fillna(0.0).sum()) if not metrics.empty else 0.0
+        total_value = portfolio_valuation(securities_value, cost_basis, income, cash)["total_portfolio_market_value"]
+    else:
+        total_value = finite_float(total_value) + cash
     if not math.isfinite(total_value) or total_value <= 0:
         return "Not applicable"
     snapshot_date = date.today().isoformat()
@@ -161,7 +179,12 @@ def prepare_shared_data(
                 raise SharedDataPreparationError("Market refresh", str(exc)) from exc
 
             try:
-                snapshot_status = persist_live_snapshot_if_ready(metrics, history_path, snapshot_writer=snapshot_writer)
+                snapshot_status = persist_live_snapshot_if_ready(
+                    metrics,
+                    history_path,
+                    portfolio_db_path=portfolio_path,
+                    snapshot_writer=snapshot_writer,
+                )
             except Exception as exc:
                 raise SharedDataPreparationError("Live snapshot", str(exc)) from exc
 
