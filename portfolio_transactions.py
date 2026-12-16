@@ -23,6 +23,7 @@ from datetime import date
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any, Mapping
+from portfolio_derived import derive_holding_financials, reliable_per_share_dividend
 
 from logging_setup import log_event
 
@@ -369,6 +370,51 @@ class TransactionService:
                       "Transaction schema migration completed", db=str(self.db_path))
         finally:
             connection.close()
+
+    def _update_derived_holding_columns(
+        self,
+        connection: sqlite3.Connection,
+        *,
+        row: sqlite3.Row | Mapping[str, Any],
+        holding_id: int,
+        shares: Decimal,
+        cost_basis: Decimal,
+    ) -> None:
+        """Persist recalculated derived columns in the sale/reversal transaction.
+
+        The authoritative values are the current shares, amount invested, existing
+        current price, and per-share dividend.  Stored aggregates are never used
+        to recalculate income or market value.
+        """
+        columns = {str(r[1]) for r in connection.execute("PRAGMA table_info(holdings)").fetchall()}
+        mapping = dict(row)
+        per_share = reliable_per_share_dividend(mapping)
+        derived = derive_holding_financials(
+            shares=pretty_decimal(shares),
+            amount_invested=pretty_decimal(cost_basis),
+            current_price=mapping.get("current_price"),
+            annual_dividend_per_share=per_share,
+        )
+        assignments: list[str] = []
+        parameters: list[Any] = []
+        for name, value in (
+            ("avg_cost", derived["average_cost"]),
+            ("market_value", derived["market_value"]),
+            ("unrealized_gain", derived["unrealized_gain"]),
+            ("unrealized_gain_pct", derived["unrealized_gain_pct"]),
+            ("annualized_income", derived["annual_income"]),
+            ("dividend_yield_pct", derived["dividend_yield_pct"]),
+            ("yield_on_cost_pct", derived["yield_on_cost_pct"]),
+        ):
+            if name in columns:
+                assignments.append(f"{name}=?")
+                parameters.append(None if value is None else str(pretty_decimal(Decimal(str(value)))))
+        if assignments:
+            parameters.append(holding_id)
+            connection.execute(
+                f"UPDATE holdings SET {', '.join(assignments)} WHERE rowid=?",
+                parameters,
+            )
 
     def available_cash(self) -> Decimal:
         """Return the persisted available-cash balance."""
@@ -778,6 +824,13 @@ class TransactionService:
                         (str(pretty_decimal(preview["shares_after"])),
                          str(pretty_decimal(preview["cost_basis_after"])), holding_id),
                     )
+                self._update_derived_holding_columns(
+                    connection,
+                    row=row,
+                    holding_id=holding_id,
+                    shares=preview["shares_after"],
+                    cost_basis=preview["cost_basis_after"],
+                )
                 if destination in {"retain", "withdraw"}:
                     connection.execute(
                         "UPDATE portfolio_cash SET balance=?, updated_at=datetime('now') "
@@ -994,6 +1047,13 @@ class TransactionService:
                 connection.execute(
                     "UPDATE holdings SET shares=?,amount_invested=? WHERE rowid=?",
                     (sale["shares_before"], sale["cost_basis_before"], holding["_holding_id"]),
+                )
+                self._update_derived_holding_columns(
+                    connection,
+                    row=holding,
+                    holding_id=holding["_holding_id"],
+                    shares=decimal_value(sale["shares_before"]),
+                    cost_basis=decimal_value(sale["cost_basis_before"]),
                 )
 
             net = decimal_value(sale["net_proceeds"])

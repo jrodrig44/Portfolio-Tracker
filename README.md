@@ -218,6 +218,21 @@ New securities-only reversals restore shares and amount invested without
 changing legacy cash balances. Original transaction records remain in the audit
 ledger.
 
+### Financial recalculation
+
+After a sale or reversal, stored market value and dividend aggregates are
+recalculated from current shares, amount invested, current price, and
+per-share dividend data. Missing market or dividend data is not replaced with
+a stale aggregate. When available, market value, unrealized gain, annual
+income, monthly income, yield, and portfolio weights are refreshed immediately
+for the Holdings, Analysis, Health, Insights, Snowball, History, export, and AI
+contexts.
+
+When a Holdings edit or sale changes shares or amount invested, previously
+stored `market_value`, `annualized_income`, `unrealized_gain`, and
+`dividend_yield_pct` fields are recalculated from authoritative values. Stored
+aggregates are not used as current income after share quantities change.
+
 ### Holdings and sale submission retries
 
 The NiceGUI Holdings editor and Sell dialog use independent submission tokens.

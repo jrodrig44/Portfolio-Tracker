@@ -539,7 +539,9 @@ async def index() -> None:
                 None,
             )
 
-        selected_identity = initial_identity if initial_identity in options else next(iter(options))
+        if initial_identity is not None and initial_identity not in options:
+            ui.notify("The requested holding is no longer available. Select a valid stock.", type="warning")
+        selected_identity = initial_identity if initial_identity in options else None
         sale_state = SaleSubmissionState.new()
 
         with ui.dialog() as dialog, ui.card().classes(DIALOG_CARD):
@@ -746,7 +748,6 @@ async def index() -> None:
             shares_input.on_value_change(on_calculated_input_change)
             price_input.on_value_change(on_calculated_input_change)
             proceeds_input.on_value_change(on_manual_override)
-            reset_button.on_click(reset_proceeds)
             reset_button.on_click(reset_proceeds)
 
             refresh_holding_info()

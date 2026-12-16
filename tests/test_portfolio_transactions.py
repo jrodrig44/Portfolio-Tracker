@@ -11,6 +11,7 @@ from portfolio_transactions import (
     TransactionService,
     TransactionValidationError,
 )
+from nicegui_app.services.portfolio_data import load_holdings
 from nicegui_app.main import (
     HoldingsSubmissionState,
     SaleSubmissionState,
@@ -40,6 +41,154 @@ class PortfolioTransactionTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self.temp.cleanup()
+
+    def test_load_holdings_recalculates_stale_derived_values_after_sale(self) -> None:
+        with sqlite3.connect(self.db) as connection:
+            connection.execute(
+                "ALTER TABLE holdings ADD COLUMN avg_cost REAL"
+            )
+            connection.execute(
+                "ALTER TABLE holdings ADD COLUMN market_value REAL"
+            )
+            connection.execute(
+                "ALTER TABLE holdings ADD COLUMN unrealized_gain REAL"
+            )
+            connection.execute(
+                "ALTER TABLE holdings ADD COLUMN annualized_income REAL"
+            )
+            connection.execute(
+                "ALTER TABLE holdings ADD COLUMN effective_annual_div_per_share REAL"
+            )
+            connection.execute(
+                "ALTER TABLE holdings ADD COLUMN dividend_yield_pct REAL"
+            )
+            connection.execute(
+                "ALTER TABLE holdings ADD COLUMN current_price REAL"
+            )
+            connection.execute(
+                "UPDATE holdings SET holding_identity='jepi-identity', "
+                "avg_cost=52, market_value=5850, unrealized_gain=650, "
+                "annualized_income=400, effective_annual_div_per_share=4, "
+                "dividend_yield_pct=6.84, current_price=58.5 "
+                "WHERE ticker='JEPI'"
+            )
+
+        sale = self.service.sell(
+            1,
+            sale_date="2026-12-15",
+            shares_sold="25",
+            sale_price="58.50",
+            net_proceeds="1462.50",
+            destination="securities",
+            confirmed=True,
+        )
+        row = load_holdings(self.db)[0]
+        self.assertEqual(row["shares"], 75)
+        self.assertEqual(row["cost_basis"], 3900)
+        self.assertEqual(row["average_cost"], 52)
+        self.assertEqual(row["market_value"], 4387.5)
+        self.assertEqual(row["unrealized_gain"], 487.5)
+        self.assertEqual(row["annual_income"], 300)
+        self.assertEqual(float(sale["realized_gain_loss"]), 162.5)
+
+    def test_full_sale_clears_stale_derived_columns_and_empty_portfolio(self) -> None:
+        with sqlite3.connect(self.db) as connection:
+            for name in ("avg_cost", "market_value", "unrealized_gain",
+                         "annualized_income", "effective_annual_div_per_share",
+                         "dividend_yield_pct", "current_price"):
+                connection.execute(f"ALTER TABLE holdings ADD COLUMN {name} REAL")
+            connection.execute(
+                "UPDATE holdings SET holding_identity='jepi-identity', avg_cost=52, "
+                "market_value=5850, unrealized_gain=650, annualized_income=400, "
+                "effective_annual_div_per_share=4, dividend_yield_pct=6.84, "
+                "current_price=58.5"
+            )
+        sale = self.service.sell(
+            1,
+            sale_date="2026-12-15",
+            shares_sold="100",
+            sale_price="58.50",
+            net_proceeds="5850",
+            destination="securities",
+            confirmed=True,
+        )
+        row = load_holdings(self.db)[0]
+        self.assertEqual(row["shares"], 0)
+        self.assertEqual(row["cost_basis"], 0)
+        self.assertEqual(row["market_value"], 0)
+        self.assertEqual(row["annual_income"], 0)
+        self.assertEqual(row["unrealized_gain"], 0)
+        self.assertEqual(float(sale["realized_gain_loss"]), 650)
+
+    def test_missing_and_zero_dividend_and_price_values_remain_distinct(self) -> None:
+        derived_db = Path(self.temp.name) / "derived.db"
+        with sqlite3.connect(derived_db) as connection:
+            connection.execute(
+                "CREATE TABLE holdings (ticker TEXT, shares REAL, amount_invested REAL, "
+                "annual_div_per_share REAL, effective_annual_div_per_share REAL, "
+                "current_price REAL)"
+            )
+            connection.execute(
+                "INSERT INTO holdings VALUES ('ZERO', 10, 100, 0, 0, 0)"
+            )
+            connection.execute(
+                "INSERT INTO holdings VALUES ('MISSING', 10, 100, NULL, NULL, NULL)"
+            )
+        rows = load_holdings(derived_db)
+        zero = next(row for row in rows if row["ticker"] == "ZERO")
+        missing = next(row for row in rows if row["ticker"] == "MISSING")
+        self.assertEqual(zero["annual_income"], 0)
+        self.assertEqual(zero["market_value"], 0)
+        self.assertIsNone(missing["market_value"])
+        self.assertIsNone(missing["annual_income"])
+
+    def test_multi_security_loader_recalculates_totals_after_sale(self) -> None:
+        multi_db = Path(self.temp.name) / "multi.db"
+        with sqlite3.connect(multi_db) as connection:
+            connection.execute(
+                "CREATE TABLE holdings (ticker TEXT, shares REAL, amount_invested REAL, "
+                "annual_div_per_share REAL, effective_annual_div_per_share REAL, "
+                "current_price REAL, market_value REAL, annualized_income REAL, "
+                "unrealized_gain REAL)"
+            )
+            connection.execute(
+                "INSERT INTO holdings VALUES ('JEPI',100,5200,4,4,58.5,5850,400,650)"
+            )
+            connection.execute(
+                "INSERT INTO holdings VALUES ('SCHD',100,2500,1,1,30,3000,100,500)"
+            )
+        rows = load_holdings(multi_db)
+        jepi = next(row for row in rows if row["ticker"] == "JEPI")
+        schd = next(row for row in rows if row["ticker"] == "SCHD")
+        self.assertEqual(jepi["market_value"], 5850)
+        self.assertEqual(jepi["annual_income"], 400)
+        self.assertEqual(schd["market_value"], 3000)
+        self.assertEqual(schd["annual_income"], 100)
+        service = TransactionService(multi_db)
+        sale = service.sell(
+            1,
+            sale_date="2026-12-15",
+            shares_sold="25",
+            sale_price="58.50",
+            net_proceeds="1462.50",
+            destination="securities",
+            confirmed=True,
+        )
+        after = load_holdings(multi_db)
+        jepi = next(row for row in after if row["ticker"] == "JEPI")
+        schd = next(row for row in after if row["ticker"] == "SCHD")
+        market_total = sum(float(row["market_value"] or 0) for row in after)
+        income_total = sum(float(row["annual_income"] or 0) for row in after)
+        cost_total = sum(float(row["cost_basis"] or 0) for row in after)
+        self.assertEqual(jepi["shares"], 75)
+        self.assertEqual(jepi["market_value"], 4387.5)
+        self.assertEqual(jepi["annual_income"], 300)
+        self.assertEqual(schd["market_value"], 3000)
+        self.assertEqual(schd["annual_income"], 100)
+        self.assertEqual(market_total, 7387.5)
+        self.assertEqual(cost_total, 6400)
+        self.assertEqual(income_total, 400)
+        self.assertEqual(float(sale["realized_gain_loss"]), 162.5)
 
     def test_mandatory_jepi_retained_partial_sale_preview(self) -> None:
         preview = self.service.preview_sale(
@@ -180,6 +329,33 @@ class PortfolioTransactionTests(unittest.TestCase):
             )
         with self.assertRaises(TransactionReversalError):
             self.service.reverse(sale["transaction_id"], confirmed=True)
+
+    def test_reversal_uses_current_market_price_and_dividend_data(self) -> None:
+        with sqlite3.connect(self.db) as connection:
+            connection.execute("ALTER TABLE holdings ADD COLUMN current_price REAL")
+            connection.execute("ALTER TABLE holdings ADD COLUMN market_value REAL")
+            connection.execute("ALTER TABLE holdings ADD COLUMN avg_cost REAL")
+            connection.execute("ALTER TABLE holdings ADD COLUMN unrealized_gain REAL")
+            connection.execute("ALTER TABLE holdings ADD COLUMN annualized_income REAL")
+            connection.execute("UPDATE holdings SET current_price=58.5")
+        sale = self.service.sell(
+            1,
+            sale_date="2026-12-15",
+            shares_sold="25",
+            sale_price="58.50",
+            net_proceeds="1462.50",
+            destination="securities",
+            confirmed=True,
+        )
+        with sqlite3.connect(self.db) as connection:
+            connection.execute("UPDATE holdings SET current_price=60")
+        self.service.reverse(sale["transaction_id"], confirmed=True)
+        row = load_holdings(self.db)[0]
+        self.assertEqual(row["shares"], 100)
+        self.assertEqual(row["cost_basis"], 5200)
+        self.assertEqual(row["market_value"], 6000)
+        self.assertEqual(row["unrealized_gain"], 800)
+        self.assertEqual(row["annual_income"], 400)
 
         with sqlite3.connect(self.db) as connection:
             connection.execute("UPDATE holdings SET shares=?, amount_invested=?", (75, 3900))
@@ -508,6 +684,15 @@ class PortfolioTransactionTests(unittest.TestCase):
         self.assertEqual(options["schd-id"], "SCHD - Schwab US Dividend Equity ETF")
         self.assertNotIn("2", options)
         self.assertEqual(stable_holding_identity(rows[0]), "schd-id")
+
+    def test_shared_dialog_transactions_start_unselected_and_holdings_preselect_identity(self) -> None:
+        source = (Path(__file__).parents[1] / "nicegui_app" / "main.py").read_text(encoding="utf-8")
+        shared_dialog = source.split("def open_shared_sale_dialog", 1)[1].split("def open_sell_dialog", 1)[0]
+        self.assertIn("selected_identity = initial_identity if initial_identity in options else None", shared_dialog)
+        self.assertIn("open_shared_sale_dialog()", source)
+        self.assertIn("open_shared_sale_dialog(stable_holding_identity(row))", source)
+        self.assertIn("ui.notify", shared_dialog)
+        self.assertEqual(source.count("reset_button.on_click(reset_proceeds)"), 1)
 
     def test_save_and_sale_callbacks_have_no_cross_scope_name_dependency(self) -> None:
         source_path = Path(__file__).parents[1] / "nicegui_app" / "main.py"

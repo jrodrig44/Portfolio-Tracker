@@ -48,6 +48,9 @@ historical release dates or tags are implied.
 - Consolidated Holdings Sell and Transactions Record Sale into one shared
   dialog implementation with stable holding selectors, selection-change reset,
   frozen sale dates, and shared submission/recalculation behavior.
+- Recalculated stored holdings derived values after sales, reversals, and
+  manual quantity/basis changes. Stale market_value and annualized_income
+  aggregates no longer override shares or per-share dividend information.
 - Fixed the Phase 1C callback regression in Holdings saving: Save Holdings now
   creates an independent submission token and never references the Sell dialog
   scope.
