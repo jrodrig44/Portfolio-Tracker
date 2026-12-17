@@ -7,7 +7,11 @@ separate future metric. Decimal limits bound arithmetic without losing precision
 from dataclasses import dataclass
 from decimal import Decimal
 
-VALIDATION_VERSION = '5A.1'
+# 5A.2 adds an authenticated issuer-disclosure date basis; numerical domains
+# remain unchanged while current eligibility has a distinct audit version.
+VALIDATION_VERSION = '5A.2'
+# Comparison decisions have their own version; metric domains are unchanged.
+COMPARISON_POLICY_VERSION = '5A.2'
 ALL_SECURITIES = ('stock','reit','equity_etf','option_income_etf','bond_fund')
 FUNDS = ('equity_etf','option_income_etf','bond_fund')
 

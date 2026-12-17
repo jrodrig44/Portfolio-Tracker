@@ -122,7 +122,14 @@ def benchmark():
                 from unittest.mock import patch
                 with patch('research_evidence.utc_now',collector.now_factory), patch('financial_research.utc_now',collector.now_factory):
                     measured=measure(ai,response,snapshot,payload,validation,bundle)
-                measurements.append(dict(stage=stage,**measured,external_retrievals=bundle['external_requests'],
+                from financial_research import current_bundle
+                revalidation_started=time.perf_counter();view=current_bundle(bundle,collector.now_factory())
+                revalidation_seconds=time.perf_counter()-revalidation_started
+                measurements.append(dict(stage=stage,**measured,
+                    current_revalidation_seconds=round(revalidation_seconds,6),recomputed_comparison_count=view.get('recomputed_comparison_count',0),
+                    valid_evidence_count=sum(f['status'] in ('Verified','Conflicting') for f in view['facts']),
+                    rejected_evidence_count=sum(f['status'] not in ('Verified','Conflicting') for f in view['facts']),
+                    cache_hit_rate=round(bundle['cache_hits']/max(1,bundle['cache_hits']+bundle['external_requests']),4),external_retrievals=bundle['external_requests'],
                     simulated_cache_warmup_retrievals=warmup,cache_hits=bundle['cache_hits'],outcome=bundle['outcome'],
                     public_processing_seconds=bundle['elapsed_seconds'],estimated_research_credit_cost=None,
                     input_change_pct=round((measured['input_chars']/before['input_chars']-1)*100,2)))

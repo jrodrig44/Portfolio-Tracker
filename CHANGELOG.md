@@ -6,6 +6,8 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- Phase 5A.2: recompute historical comparisons, eligibility and derived coverage; separate captured research audit from current UI/export views; validate reviewed source configuration; add explicit public-only readiness diagnostics and iShares holdings/allocation CSV parsing. Limited issuer metrics verified live; SEC live testing remains pending identification configuration. Production research, paid search and corrections remain disabled. See `docs/AI_PHASE5A2_COMPLETION.md`.
+
 - Phase 5A.1: central financial validation, current eligibility for historical/cache evidence, precise comparison tolerances, review-only source disagreements, safe dividend/holdings handling, and deterministic lifecycle test acknowledgment. Live research remains disabled. See `docs/AI_PHASE5A1_COMPLETION.md`.
 
 - Phase 5A: added opt-in application-managed public research, approved JSON/CSV/SEC adapters, Decimal verification, dated provenance, immutable sidecar history, cache review policies and review-only conflicts. Research joins the existing single manual assessment; native provider search remains disabled. No live credits, source activation, financial corrections or Health formula changes. See docs/AI_PHASE5A_COMPLETION.md and docs/AI_RESEARCH_POLICY.md for capabilities, simulations and limitations.

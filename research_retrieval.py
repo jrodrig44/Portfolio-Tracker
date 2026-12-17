@@ -43,12 +43,38 @@ class SourceSpec:
     metadata_map: dict = field(default_factory=dict)
     literal_fields: dict = field(default_factory=dict)
     value_maps: dict = field(default_factory=dict)
+    enabled: bool = True
+    approved_domain: str = ''
+    access_policy_url: str = ''
 
     def __post_init__(self):
+        """Validate adapter scope before any public request can be constructed."""
+        if type(self.enabled) is not bool: raise ValueError('Source enabled must be boolean')
+        if not isinstance(self.source_id,str) or not self.source_id or not isinstance(self.organization,str) or not self.organization: raise ValueError('Source identification is required')
+        candidate=self.url_template.replace('{ticker}','PUBLIC').replace('{cik}','0000000001')
+        parsed=validate_url(candidate,{candidate})
+        # A private SEC contact must never be redirected to another publisher,
+        # even if a local configuration incorrectly labels it a SEC source.
+        if self.source_type=='sec' and parsed.hostname not in ('www.sec.gov','data.sec.gov'): raise ValueError('SEC identification is restricted to official SEC destinations')
+        for redirect in self.redirects:
+            destination=validate_url(redirect,{redirect})
+            if self.source_type=='sec' and destination.hostname not in ('www.sec.gov','data.sec.gov'): raise ValueError('SEC redirects must remain on official SEC domains')
+        if self.access_policy_url: validate_url(self.access_policy_url,{self.access_policy_url})
+        if self.approved_domain and self.approved_domain!=parsed.hostname: raise ValueError('Source approved_domain does not match URL')
+        from research_policy import METRICS,PROFILES
+        if not self.security_types or any(k not in PROFILES or k in ('unresolved','other') for k in self.security_types): raise ValueError('Unsupported source security classification')
+        if any(m not in METRICS for m in self.metrics): raise ValueError('Unsupported configured metric')
         if type(self.tier) is not int or self.tier not in (1,2,3) or self.access_policy_reviewed is not True: raise ValueError('Source needs explicit access/authority review')
         if self.source_type not in ('issuer','sec','exchange','financial_data','publication'): raise ValueError('Unapproved source type')
         if self.tier==1 and self.source_type not in ('issuer','sec'): raise ValueError('Tier 1 requires an original source')
-        if self.adapter not in ('json_rows','csv_rows','sec_companyfacts','sec_directory'): raise ValueError('Unsupported source adapter')
+        if self.adapter not in ('json_rows','csv_rows','sec_companyfacts','sec_directory','ishares_holdings_csv'): raise ValueError('Unsupported source adapter')
+        if self.adapter=='ishares_holdings_csv':
+            if parsed.hostname!='www.ishares.com' or not re.fullmatch(r'/us/products/[0-9]+/[a-z0-9-]+/latest-holdings.csv',parsed.path) or parsed.query or self.redirects:
+                raise ValueError('iShares adapter requires an exact official holdings download')
+            if self.organization!='BlackRock / iShares' or self.tier!=1 or self.source_type!='issuer' or (not self.metrics or set(self.metrics)-{'holding_weight','sector_weight','geographic_weight'}): raise ValueError('Invalid iShares authority/metric scope')
+            for ticker,identity in self.instruments.items():
+                if not identity.get('fund_name') or not re.fullmatch(r'CUSIP:[A-Z0-9]{9}',identity.get('instrument_id','')) or identity.get('share_class')!='ETF Shares' or identity.get('currency')!='USD': raise ValueError('iShares identity requires reviewed fund name/CUSIP/ETF class/USD')
+            if not self.instruments: raise ValueError('iShares reviewed instrument mapping is required')
         # Reviewed format semantics may supply units/conventions from a source
         # header, but never invent a financial value, identity or financial date.
         if set(self.literal_fields)-{'metric','unit','currency','measurement','distribution_kind','adjustment'}:
@@ -102,6 +128,21 @@ def public_addresses(host,resolver=socket.getaddrinfo):
     return addresses
 
 
+def validate_sec_identity(user_agent):
+    """SEC needs a declared application and real contact, not a corporation.
+
+    Published examples use a company name; a personal application name plus
+    reachable contact identifies the requester without inventing an employer.
+    The value is never included in error text, diagnostics or source metadata.
+    """
+    if not isinstance(user_agent,str) or len(user_agent)>200 or any(c in user_agent for c in '\r\n'):
+        raise ValueError('SEC application identification and valid contact email required')
+    match=re.fullmatch(r'[^@]+\s+([A-Za-z0-9.!#$%&*+/=?^_`{|}~-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})',user_agent)
+    if not match or match[1].lower().endswith(('@example.com','@example.org','@example.net')):
+        raise ValueError('SEC application identification and valid contact email required')
+    return True
+
+
 class _PinnedHTTPS(http.client.HTTPSConnection):
     """Connect to the checked IP, keeping certificate validation and SNI by host."""
     def __init__(self,host,address,timeout):
@@ -139,7 +180,7 @@ class PublicRetriever:
         if not spec.approves(url): raise ValueError('URL does not match reviewed source adapter')
         if self.started is None: self.started=time.monotonic()
         approved={url,*spec.redirects};target=url
-        if spec.source_type=='sec' and '@' not in self.user_agent: raise ValueError('SEC requires an approved organizational contact user agent')
+        if spec.source_type=='sec': validate_sec_identity(self.user_agent)
         for _ in range(4):
             remaining=self.deadline_seconds-(time.monotonic()-self.started)
             if self.requests>=self.max_requests or remaining<=0: raise TimeoutError('Public retrieval budget exhausted')
@@ -156,7 +197,7 @@ class PublicRetriever:
             try:
                 path=parsed.path or '/'
                 if parsed.query: path+='?'+parsed.query
-                connection.request('GET',path,headers={'User-Agent':self.user_agent,'Accept':'application/json,text/csv','Accept-Encoding':'identity'})
+                connection.request('GET',path,headers={'User-Agent':self.user_agent if spec.source_type=='sec' else 'Portfolio Tracker public research/2.3.0','Accept':'application/json,text/csv','Accept-Encoding':'identity'})
                 response=connection.getresponse()
                 if response.status in (301,302,303,307,308):
                     target=urljoin(target,response.getheader('Location',''))
@@ -164,7 +205,7 @@ class PublicRetriever:
                     continue
                 if response.status!=200: raise ValueError('Public source unavailable: HTTP '+str(response.status))
                 content_type=response.getheader('Content-Type','').split(';')[0].strip().lower()
-                if content_type not in ('application/json','text/csv','application/csv'): raise ValueError('Unsupported source content type')
+                if content_type not in (('text/csv','application/csv','text/plain') if spec.adapter=='ishares_holdings_csv' else ('application/json','text/csv','application/csv')): raise ValueError('Unsupported source content type')
                 if response.getheader('Content-Encoding','identity').lower()!='identity': raise ValueError('Compressed source content unsupported')
                 length=response.getheader('Content-Length')
                 if length and int(length)>self.max_bytes: raise ValueError('Oversized source document')
@@ -175,7 +216,7 @@ class PublicRetriever:
                     if not chunk: break
                     body.extend(chunk)
                     if len(body)>self.max_bytes: raise ValueError('Oversized source document')
-                return dict(url=target,body=bytes(body),content_type=content_type,fingerprint=hashlib.sha256(body).hexdigest())
+                return dict(url=target,status=200,body=bytes(body),content_type=content_type,fingerprint=hashlib.sha256(body).hexdigest())
             finally: connection.close()
         raise ValueError('Too many redirects')
 
@@ -186,6 +227,9 @@ def parse_rows(document,spec):
     JSON/CSV adapters require explicit metadata in the source itself. Identity,
     period, currency and units cannot be manufactured from local field defaults.
     """
+    if spec.adapter=='ishares_holdings_csv':
+        from research_sources import parse_ishares_holdings
+        return parse_ishares_holdings(document,spec)
     text=document['body'].decode('utf-8-sig',errors='strict')
     metadata={}
     if spec.adapter=='csv_rows':

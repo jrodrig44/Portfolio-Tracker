@@ -44,6 +44,32 @@ class AIAnalysisSnapshot:
         return view
 
 
+def current_report_metadata(metadata,db_path,now=None):
+    """Attach a detached present-use research view while keeping captured audit.
+
+    Saved reports contain summary counts, not the facts needed to recompute
+    old comparisons. Read the immutable research run from its separate sidecar;
+    never migrate, retrieve a source, invoke AI or alter historical summary bytes.
+    If operands are unavailable, current research cannot inherit captured counts.
+    """
+    if not isinstance(metadata,dict): return metadata
+    captured=metadata.get('research')
+    if not isinstance(captured,dict) or not captured.get('application_managed_retrieval'): return metadata
+    from financial_research import research_summary
+    from research_store import ResearchStore
+    from research_evidence import utc_now
+    now=now or utc_now()
+    try: run=ResearchStore(Path(db_path).with_name('financial_research.sqlite')).load_run(captured.get('run_id',''))
+    except (ValueError,TypeError,KeyError,sqlite3.Error): run=None
+    if run is None:
+        run={**captured,'facts':[],'comparisons':[],'correction_candidates':[],'outcome':'Research unavailable'}
+    current=research_summary(run,now)
+    if not current.get('evidence_ids'):
+        current['warnings']=[*current.get('warnings',[]),'Underlying research evidence unavailable; captured counts do not establish current eligibility']
+    return {**metadata,'current_research':current,
+            'research_representation':{'research':'captured_historical_only','current_research':'current_revalidated','correction_authority':'none; Phase 5A.2 review only'}}
+
+
 def utc_timestamp(now: datetime | None = None) -> str:
     value = now or datetime.now(timezone.utc)
     if value.tzinfo is None:
@@ -94,7 +120,8 @@ class AIAnalysisSnapshotService:
         # Read-time sanitization protects all UI, Markdown and to_dict/JSON
         # consumers. Persisted snapshot/history bytes remain untouched.
         from portfolio_insights_evidence import safe_saved_report
-        markdown,metadata=safe_saved_report(str(row['result_markdown']),json.loads(row['metadata_json']) if row['metadata_json'] else None)
+        metadata=current_report_metadata(json.loads(row['metadata_json']) if row['metadata_json'] else None,self.db_path)
+        markdown,metadata=safe_saved_report(str(row['result_markdown']),metadata)
         return AIAnalysisSnapshot(
             analysis_type=str(row["analysis_type"]),
             completed_at_utc=str(row["completed_at_utc"]),
@@ -239,7 +266,8 @@ def resolve_analysis_download(service: AIAnalysisSnapshotService, state: Any) ->
     """Resolve display-ready Markdown without creating or modifying persistence."""
     if is_successful_analysis_state(state):
         from portfolio_insights_evidence import safe_saved_report
-        return safe_saved_report(str(getattr(state, "result_markdown", "")),getattr(state,'integrated_result',None))[0]
+        metadata=current_report_metadata(getattr(state,'integrated_result',None),service.db_path)
+        return safe_saved_report(str(getattr(state, "result_markdown", "")),metadata)[0]
     snapshot = service.load()
     if snapshot is not None and snapshot.result_markdown.strip():
         return snapshot.result_markdown

@@ -247,8 +247,13 @@ def main() -> None:
         @app.post('/test-mode/research-scenario/{scenario}')
         def research_scenario(scenario:str):
             """Bounded public fixture changes cannot edit financial records."""
-            if scenario not in ('success','partial','failed','conflict'): raise ValueError('Unknown simulated research case')
+            if scenario not in ('success','partial','failed','conflict','disabled','missing'): raise ValueError('Unknown simulated research case')
             source_case['case']=scenario
+            # Isolated UI diagnostics exercise disabled/missing setup without
+            # changing .env or introducing another production action.
+            research_collector.enabled=scenario!='disabled'
+            if scenario=='missing': research_collector.sources=()
+            elif scenario!='conflict': research_collector.sources=(spec,)
             if scenario in ('partial','failed'):
                 clock['days']+=2;clock_file.write_text(json.dumps(clock))
             if scenario=='conflict':
@@ -265,7 +270,7 @@ def main() -> None:
         def research_status():
             """Expose synthetic counters and safe saved evidence summary only."""
             saved=AIAnalysisSnapshotService(portfolio).load()
-            return {'public_requests':transport.requests,'research':(saved.metadata or {}).get('research') if saved else None}
+            return {'public_requests':transport.requests,'research':(saved.metadata or {}).get('research') if saved else None,'current_research':(saved.metadata or {}).get('current_research') if saved else None}
     if args.health_integration:
         # Test-only output fault injection: source records and financial DBs are
         # never changed by this switch. Both UI and AI capture use this boundary.

@@ -1,0 +1,178 @@
+{
+  "production_research": "Disabled",
+  "paid_ai_requests": 0,
+  "sec_status": "Pending configuration",
+  "sources": [
+    {
+      "source_id": "ishares-tflo",
+      "organization": "BlackRock / iShares",
+      "approved_domain": "www.ishares.com",
+      "adapter": "ishares_holdings_csv",
+      "metrics": [
+        "holding_weight"
+      ],
+      "security_types": [
+        "bond_fund"
+      ],
+      "status": "Configured",
+      "access_policy_url": "https://www.ishares.com/robots.txt"
+    },
+    {
+      "source_id": "ishares-iefa",
+      "organization": "BlackRock / iShares",
+      "approved_domain": "www.ishares.com",
+      "adapter": "ishares_holdings_csv",
+      "metrics": [
+        "sector_weight",
+        "geographic_weight"
+      ],
+      "security_types": [
+        "equity_etf"
+      ],
+      "status": "Configured",
+      "access_policy_url": "https://www.ishares.com/robots.txt"
+    },
+    {
+      "source_id": "ishares-agg",
+      "organization": "BlackRock / iShares",
+      "approved_domain": "www.ishares.com",
+      "adapter": "ishares_holdings_csv",
+      "metrics": [
+        "holding_weight"
+      ],
+      "security_types": [
+        "bond_fund"
+      ],
+      "status": "Configured",
+      "access_policy_url": "https://www.ishares.com/robots.txt"
+    }
+  ],
+  "errors": [],
+  "configuration": "Configured",
+  "sec_configured": false,
+  "disabled_sources": [],
+  "sec_live_test": "Skipped by instruction; SEC connectivity pending configuration; implementation retained",
+  "live_results": [
+    {
+      "source_id": "ishares-tflo",
+      "source_organization": "BlackRock / iShares",
+      "source_url": "https://www.ishares.com/us/products/260652/ishares-treasury-floating-rate-bond-etf/latest-holdings.csv",
+      "status": "Successfully verified live financial evidence",
+      "paid_ai_requests": 0,
+      "evaluated_at": "2026-12-17T05:57:53.274757+00:00",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 7593,
+      "fingerprint": "f1a924c72f4da40041df4b57d4cd4c88bf015b07807e7f3bc72e0aeed03dcde1",
+      "ticker": "TFLO",
+      "instrument_id": "CUSIP:46434V860",
+      "share_class": "ETF Shares",
+      "parsed_rows": 8,
+      "valid_evidence_count": 8,
+      "rejected_evidence_count": 0,
+      "status_counts": {
+        "Verified": 8
+      },
+      "verified_metrics": [
+        "holding_weight"
+      ],
+      "effective_dates": [
+        "2026-12-15"
+      ],
+      "currencies": [
+        "USD"
+      ],
+      "units": [
+        "fraction"
+      ],
+      "dataset_complete": false,
+      "publication_date": "Not reported; issuer holdings as-of disclosure used explicitly",
+      "limitation": "Partial disclosed long-only holdings or equity-weight aggregates only; no completeness or ticker-only security ownership; excluded exposure remains unresolved",
+      "cache_verified_records": 8,
+      "cache_external_requests": 0,
+      "expired_records_after_review": 8,
+      "external_requests": 1
+    },
+    {
+      "source_id": "ishares-iefa",
+      "source_organization": "BlackRock / iShares",
+      "source_url": "https://www.ishares.com/us/products/244049/ishares-core-msci-eafe-etf/latest-holdings.csv",
+      "status": "Successfully verified live financial evidence",
+      "paid_ai_requests": 0,
+      "evaluated_at": "2026-12-17T05:57:53.602914+00:00",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 446549,
+      "fingerprint": "614cddd500acc2fe9d125ed7a7aadaaca27af76b83fa8e4d120313739d1d0ad4",
+      "ticker": "IEFA",
+      "instrument_id": "CUSIP:46432F842",
+      "share_class": "ETF Shares",
+      "parsed_rows": 32,
+      "valid_evidence_count": 32,
+      "rejected_evidence_count": 0,
+      "status_counts": {
+        "Verified": 32
+      },
+      "verified_metrics": [
+        "geographic_weight",
+        "sector_weight"
+      ],
+      "effective_dates": [
+        "2026-12-15"
+      ],
+      "currencies": [
+        "USD"
+      ],
+      "units": [
+        "fraction"
+      ],
+      "dataset_complete": false,
+      "publication_date": "Not reported; issuer holdings as-of disclosure used explicitly",
+      "limitation": "Partial disclosed long-only holdings or equity-weight aggregates only; no completeness or ticker-only security ownership; excluded exposure remains unresolved",
+      "cache_verified_records": 32,
+      "cache_external_requests": 0,
+      "expired_records_after_review": 32,
+      "external_requests": 1
+    },
+    {
+      "source_id": "ishares-agg",
+      "source_organization": "BlackRock / iShares",
+      "source_url": "https://www.ishares.com/us/products/239458/ishares-core-total-us-bond-market-etf/latest-holdings.csv",
+      "status": "Successfully verified live financial evidence",
+      "paid_ai_requests": 0,
+      "evaluated_at": "2026-12-17T05:57:54.619635+00:00",
+      "http_status": 200,
+      "content_type": "text/plain",
+      "bytes": 3722145,
+      "fingerprint": "decc8dbb8bfa4c9e4fd74ee96f306822fbfb26cd2ee22f09a70df556cf93b868",
+      "ticker": "AGG",
+      "instrument_id": "CUSIP:464287226",
+      "share_class": "ETF Shares",
+      "parsed_rows": 13458,
+      "valid_evidence_count": 13458,
+      "rejected_evidence_count": 0,
+      "status_counts": {
+        "Verified": 13458
+      },
+      "verified_metrics": [
+        "holding_weight"
+      ],
+      "effective_dates": [
+        "2026-12-15"
+      ],
+      "currencies": [
+        "USD"
+      ],
+      "units": [
+        "fraction"
+      ],
+      "dataset_complete": false,
+      "publication_date": "Not reported; issuer holdings as-of disclosure used explicitly",
+      "limitation": "Partial disclosed long-only holdings or equity-weight aggregates only; no completeness or ticker-only security ownership; excluded exposure remains unresolved",
+      "cache_verified_records": 13458,
+      "cache_external_requests": 0,
+      "expired_records_after_review": 13458,
+      "external_requests": 1
+    }
+  ]
+}

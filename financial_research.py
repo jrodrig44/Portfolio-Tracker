@@ -216,6 +216,8 @@ class ResearchCollector:
             correction_candidates=[c for c in conflicts if c['correction_candidate']],overlap=verified_overlap(facts,now),
             external_requests=self.retriever.requests,elapsed_seconds=round(time.monotonic()-started,3),
             simulated=bool(getattr(self.retriever,'simulated',False)))
+        # New captured runs also use the same derived-state engine as history.
+        bundle=current_bundle(bundle,now)
         self.store.save_run(bundle)
         return bundle
 
@@ -263,20 +265,106 @@ def configured_collector(db_path):
     enabled=os.environ.get('PORTFOLIO_PUBLIC_RESEARCH_ENABLED','').strip().lower()=='true'
     if not enabled: return None
     sources,sec,overrides=read_source_configuration(os.environ.get('PORTFOLIO_RESEARCH_SOURCE_FILE'))
-    user_agent=os.environ.get('PORTFOLIO_RESEARCH_USER_AGENT','')
-    retriever=PublicRetriever(user_agent) if user_agent else None
+    # Personal identification is needed only for SEC; issuer downloads use a
+    # fixed public application agent and never receive the private contact.
+    user_agent=os.environ.get('PORTFOLIO_RESEARCH_USER_AGENT','') or 'Portfolio Tracker public research/2.3.0'
+    retriever=PublicRetriever(user_agent)
     return ResearchCollector(ResearchStore(Path(db_path).with_name('financial_research.sqlite')),sources,
         retriever=retriever,sec_enabled=sec,enabled=True,review_days=overrides)
 
 
+from research_validation import COMPARISON_POLICY_VERSION
+
+
 def current_bundle(bundle,now=None):
-    """Revalidate a detached current-use view; preserve captured report history."""
-    now=now or utc_now()
-    facts=[current_evidence(Evidence(**f),now).to_dict() for f in bundle.get('facts',[])]
-    eligible={f['evidence_id'] for f in facts if f['status'] in ('Verified','Conflicting')}
-    coverage=[{**r,'verified':sorted({f['metric'] for f in facts if f['ticker']==r['ticker'] and f['status']=='Verified'}),'missing':sorted(set(PROFILES.get(r['security_type'],()))-{f['metric'] for f in facts if f['ticker']==r['ticker'] and f['status']=='Verified'})} for r in bundle.get('coverage',[])]
-    return {**bundle,'facts':facts,'coverage':coverage,'comparisons':[c for c in bundle.get('comparisons',[]) if c.get('left') in eligible and c.get('right') in eligible],
-            'correction_candidates':[], 'overlap':verified_overlap([Evidence(**f) for f in facts],now)}
+    """Rebuild present decisions from facts, never from saved comparison claims.
+
+    Phase 5A.1 only filtered old comparisons by eligible IDs. That preserved
+    obsolete tolerance results and even correction flags. Captured Conflicting
+    is a derived annotation: remove it before full financial revalidation, then
+    reconstruct it using the approved engine at one explicit timestamp. The
+    original bundle/store is never mutated and its policy/time audit is retained.
+    """
+    from research_validation import VALIDATION_VERSION
+    now=now or utc_now();warnings=[];by_id={};original_versions=set()
+    for raw in bundle.get('facts',[]):
+        try:
+            fact=Evidence(**raw)
+            if not fact.evidence_id: raise ValueError('Missing evidence ID')
+            original_versions.add(fact.validation_version or 'legacy/unrecorded')
+            # A historical conflict does not independently establish current
+            # support. Every semantic, authority and freshness check runs again.
+            candidate=replace(fact,status='Verified') if fact.status=='Conflicting' else fact
+            candidate=current_evidence(candidate,now)
+            if fact.evidence_id in by_id:
+                if by_id[fact.evidence_id].to_dict()!=candidate.to_dict():
+                    by_id[fact.evidence_id]=replace(candidate,status='Unsupported',reason='Ambiguous duplicate evidence ID')
+                    warnings.append('Ambiguous duplicate evidence ID withheld')
+                continue
+            by_id[fact.evidence_id]=candidate
+        except (ValueError,TypeError,KeyError):
+            warnings.append('Malformed historical evidence withheld')
+    base=_validate_weight_sets(list(by_id.values()));by_id={f.evidence_id:f for f in base}
+    pairs={};missing=[]
+    for saved in bundle.get('comparisons',[]):
+        # Only identifiers select the operands; none of the saved financial or
+        # authority decisions are copied into the new comparison result.
+        if not isinstance(saved,dict): warnings.append('Malformed historical comparison withheld');continue
+        left=saved.get('left');right=saved.get('right')
+        if not isinstance(left,str) or not isinstance(right,str) or left==right:
+            warnings.append('Invalid comparison identifiers withheld');continue
+        key=tuple(sorted((left,right)))
+        if key in pairs: continue
+        pairs[key]=(left,right)
+    groups={}
+    for f in base: groups.setdefault((f.ticker,f.metric,f.subject_id),[]).append(f)
+    for group in groups.values():
+        for left,right in combinations(group,2):
+            if left.source_url!=right.source_url:
+                pairs.setdefault(tuple(sorted((left.evidence_id,right.evidence_id))),(left.evidence_id,right.evidence_id))
+    comparisons=[]
+    for left_id,right_id in pairs.values():
+        if left_id not in by_id or right_id not in by_id:
+            missing.append((left_id,right_id))
+            result=dict(left=left_id,right=right_id,status='Incomparable',correction_candidate=False,
+                        reason='Underlying evidence missing; application relationships are not reconstructed from historical metadata')
+        else: result=compare(by_id[left_id],by_id[right_id],now)
+        comparisons.append({**result,'comparison_policy_version':COMPARISON_POLICY_VERSION,'evaluated_at':now.isoformat()})
+    conflicts=[c for c in comparisons if c['status']=='Conflicting']
+    disputed={c[k] for c in conflicts for k in ('left','right')}
+    facts=[replace(f,status='Conflicting',reason='Current comparable verified sources disagree') if f.evidence_id in disputed else f for f in base]
+    coverage=[];securities={}
+    for r in bundle.get('coverage',[]):
+        if isinstance(r,dict) and isinstance(r.get('ticker'),str): securities[r['ticker']]=r.get('security_type','unresolved')
+    for f in facts: securities.setdefault(f.ticker,f.security_type or 'unresolved')
+    for ticker,kind in securities.items():
+        requested=set(PROFILES.get(kind,()))
+        supported={f.metric for f in facts if f.ticker==ticker and f.status=='Verified'} & requested
+        coverage.append(dict(ticker=ticker,security_type=kind,requested=sorted(requested),verified=sorted(supported),
+                             missing=sorted(requested-supported),coverage_percent=round(100*len(supported)/len(requested),2) if requested else 0))
+    valid=[f for f in facts if f.status=='Verified'];complete=bool(coverage) and all(r['requested'] and not r['missing'] for r in coverage)
+    if missing: warnings.append('Missing comparison operands: '+str(len(missing)))
+    for status in ('Stale','Unsupported','Partially verified','Unverified'):
+        count=sum(f.status==status for f in facts)
+        if count: warnings.append(str(count)+' '+status.lower()+' evidence records are not eligible')
+    if conflicts: outcome='Conflicting information detected'
+    elif valid and not bundle.get('external_requests') and bundle.get('cache_hits'): outcome='Verified cached evidence used'
+    elif complete: outcome='Research completed'
+    elif valid: outcome='Research partially completed'
+    elif not facts and bundle.get('outcome')=='Research disabled': outcome='Research disabled'
+    elif bundle.get('failures'): outcome='Some sources unavailable'
+    else: outcome='Research unavailable'
+    return {**bundle,'facts':[f.to_dict() for f in facts],'coverage':coverage,'comparisons':comparisons,
+            'correction_candidates':[], 'overlap':verified_overlap(facts,now),'outcome':outcome,
+            'reason':'Current evidence and comparison policies applied; historical decisions retained only in the original audit record',
+            'warnings':warnings,'conflict_count':len(conflicts),'recomputed_comparison_count':len(comparisons)-len(missing),
+            'verified_evidence_count':len(valid),'missing_evidence_count':sum(len(r['missing']) for r in coverage),
+            'current_validation_policy_version':VALIDATION_VERSION,'comparison_policy_version':COMPARISON_POLICY_VERSION,
+            'revalidated_at':now.isoformat(),'representation':'current_revalidated',
+            'historical_assessment':bundle.get('historical_assessment') or dict(captured_at=bundle.get('captured_at'),outcome=bundle.get('outcome'),
+                evidence_validation_versions=sorted(original_versions),
+                comparison_policy_versions=sorted({str(c.get('comparison_policy_version','legacy/unrecorded')) for c in bundle.get('comparisons',[]) if isinstance(c,dict)})),
+            'source_freshness':{url:sorted({f.status for f in facts if f.source_url==url}) for url in {f.source_url for f in facts}}}
 
 
 def compact_research(bundle,now=None):
@@ -318,6 +406,7 @@ def compact_research(bundle,now=None):
         for key in ('left','right'): conflict[key]=identities.get(conflict[key],conflict[key])
         conflicts.append(conflict)
     return dict(phase='5A evidence only; no corrections or new score assumptions',outcome=bundle.get('outcome'),
+        comparison_policy_version=COMPARISON_POLICY_VERSION,revalidated_at=bundle['revalidated_at'],conflict_count=bundle['conflict_count'],warnings=bundle['warnings'],
         sources={v[0]:[v[1],v[2],k] for k,v in sources.items()},
         fact_id_policy='facts[i] is fi; full evidence IDs retained locally in original run',
         fact_columns=['ticker','metric','value','source_id','convention_id','subject_id'],
@@ -349,7 +438,8 @@ def research_summary(bundle,now=None):
     facts=bundle.get('facts',[])
     return {k:bundle.get(k) for k in ('research_boundary_version','run_id','snapshot_id','captured_at','outcome','reason',
         'external_requests','cache_hits','paid_research_requests','provider_web_search','elapsed_seconds','simulated',
-        'application_managed_retrieval','coverage','failures','correction_candidates')} | dict(
+        'application_managed_retrieval','coverage','failures','correction_candidates','warnings','conflict_count',
+        'recomputed_comparison_count','comparison_policy_version','current_validation_policy_version','revalidated_at','representation','historical_assessment')} | dict(
         status_counts={s:(sum(len(r['missing']) for r in bundle.get('coverage',[])) if s=='Missing' else sum(f['status']==s for f in facts)) for s in ('Verified','Partially verified','Unverified','Conflicting','Missing','Stale','Unsupported')},
         evidence_ids=[f['evidence_id'] for f in facts],
         provider_fact_ids=[f['evidence_id'] for f in facts if f['status'] in ('Verified','Conflicting') and f['metric']!='holding_weight'],

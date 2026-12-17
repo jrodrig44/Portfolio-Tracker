@@ -19,19 +19,30 @@ SEC_FACTS=SourceSpec('sec-companyfacts','US Securities and Exchange Commission',
 
 def read_source_configuration(path):
     """Read human-reviewed public adapters; never accept model-supplied sources."""
-    if path is None: return [],False,{}
+    if not path: return [],False,{}
     p=Path(path)
+    if not p.is_file(): raise ValueError('Research source configuration file is missing')
     if p.stat().st_size>500_000: raise ValueError('Oversized research configuration')
-    data=json.loads(p.read_text(encoding='utf-8'))
+    try: data=json.loads(p.read_text(encoding='utf-8-sig'))
+    except (ValueError,UnicodeError): raise ValueError('Research configuration must be valid UTF-8 JSON') from None
     if not isinstance(data,dict) or set(data)-{'sources','sec_enabled','review_days'}: raise ValueError('Unsupported research configuration')
-    specs=[]
+    if type(data.get('sec_enabled',False)) is not bool: raise ValueError('sec_enabled must be boolean')
+    if not isinstance(data.get('sources',[]),list) or len(data.get('sources',[]))>50: raise ValueError('sources must be a list of at most 50 entries')
+    overrides=data.get('review_days',{})
+    if not isinstance(overrides,dict): raise ValueError('review_days must be an object')
+    from research_policy import review_interval
+    for metric in overrides:
+        if metric not in METRICS: raise ValueError('Unsupported cache review metric')
+        review_interval(metric,overrides)
+    specs=[];seen=set()
     for raw in data.get('sources',[]):
-        if not isinstance(raw,dict) or len(specs)>=50: raise ValueError('Invalid source configuration')
-        spec=SourceSpec(**raw)
-        if any(m not in METRICS for m in spec.metrics): raise ValueError('Unsupported configured metric')
-        specs.append(spec)
-    if len({s.source_id for s in specs})!=len(specs): raise ValueError('Duplicate source IDs')
-    return specs,data.get('sec_enabled') is True,data.get('review_days',{})
+        if not isinstance(raw,dict): raise ValueError('Invalid source configuration entry')
+        try: spec=SourceSpec(**raw)
+        except TypeError: raise ValueError('Source configuration has missing or unsupported adapter fields') from None
+        if spec.source_id in seen: raise ValueError('Duplicate source IDs')
+        seen.add(spec.source_id)
+        if spec.enabled: specs.append(spec)
+    return specs,data.get('sec_enabled',False),overrides
 
 
 def parse_directory(document):
@@ -76,4 +87,64 @@ def parse_sec_facts(document,request):
             period_start=row['start'],period_end=row['end'],effective_date=row['end'],publication_date=row['filed'],
             measurement='historical',distribution_kind='unspecified' if metric=='dividend_per_share' else 'not_applicable',
             adjustment='unadjusted' if metric=='dividend_per_share' else 'not_applicable'))
+    return result
+
+
+def parse_ishares_holdings(document,spec):
+    """Parse the issuer's named/as-of CSV download, not a product HTML page.
+
+    Fund identity is bound to a reviewed exact product URL, in-file fund name
+    and the official product's CUSIP/ETF share class mapping. Rows must disclose
+    actual ISINs. Cash, derivatives, unidentifiable rows and all unsupported
+    exposure structures stay unresolved; the resulting dataset is always partial.
+    The disclosed as-of date is NOT fabricated into a publication date.
+    """
+    import csv,io
+    from datetime import datetime
+    if document['content_type'] not in ('text/csv','application/csv','text/plain'): raise ValueError('iShares CSV content type required')
+    rows=list(csv.reader(io.StringIO(document['body'].decode('utf-8-sig'))))
+    if not 3<=len(rows)<=20000: raise ValueError('Invalid iShares CSV size')
+    matches=[(ticker,identity) for ticker,identity in spec.instruments.items() if rows[0] and rows[0][0].strip()==identity['fund_name']]
+    if len(matches)!=1: raise ValueError('iShares in-file fund identity mismatch')
+    ticker,identity=matches[0]
+    dated=[r for r in rows[:20] if len(r)>1 and r[0].strip()=='Fund Holdings as of']
+    if len(dated)!=1: raise ValueError('iShares holdings disclosure date required')
+    asof=datetime.strptime(dated[0][1],'%b %d, %Y').date().isoformat()
+    required={'Name','Sector','Asset Class','Weight (%)','Currency'}
+    if 'holding_weight' in spec.metrics: required.add('ISIN')
+    if 'geographic_weight' in spec.metrics: required.add('Location')
+    headers=[(i,r) for i,r in enumerate(rows[:30]) if required<=set(r)]
+    if len(headers)!=1: raise ValueError('iShares holdings columns missing or ambiguous')
+    index,header=headers[0]
+    if len(set(header))!=len(header): raise ValueError('Duplicate iShares CSV columns')
+    result=[];sectors={};countries={}
+    # These are taxonomy labels, not inferred security identities. Aggregate
+    # only disclosed equity weights; excluded exposure remains a residual.
+    sector_map={'Information Technology':'Technology','Health Care':'Healthcare','Financials':'Financial Services','Consumer Staples':'Consumer Defensive','Consumer Discretionary':'Consumer Cyclical','Communication':'Communication Services','Communication Services':'Communication Services','Materials':'Basic Materials','Industrials':'Industrials','Energy':'Energy','Utilities':'Utilities','Real Estate':'Real Estate'}
+    country_map=dict(zip(('United States','Canada','Japan','United Kingdom','France','Germany','Switzerland','Australia','Netherlands','Sweden','Denmark','Spain','Italy','Hong Kong','Singapore','Finland','Norway','Belgium','Ireland','Austria','Portugal','Israel','New Zealand'),('US','CA','JP','GB','FR','DE','CH','AU','NL','SE','DK','ES','IT','HK','SG','FI','NO','BE','IE','AT','PT','IL','NZ')))
+    for values in rows[index+1:]:
+        if len(values)!=len(header): continue # Blank/footer/licensing prose is never a fact.
+        record=dict(zip(header,values));isin=record.get('ISIN','')
+        if record['Asset Class'] not in ('Equity','Fixed Income') or record['Sector']=='Cash and/or Derivatives': continue
+        # Validate currency and weight strictly; no commas, FX conversion,
+        # ticker-only identity or inferred zero is allowed for a holding.
+        from research_evidence import decimal_value
+        weight=decimal_value(record['Weight (%)'])
+        if not 0<=weight<=100: raise ValueError('iShares holding weight out of range')
+        if record['Currency']!=identity['currency']: raise ValueError('iShares reporting currency mismatch')
+        if record['Asset Class']=='Equity':
+            sector=sector_map.get(record['Sector']);country=country_map.get(record.get('Location'))
+            if sector: sectors[sector]=sectors.get(sector,Decimal(0))+weight
+            if country: countries[country]=countries.get(country,Decimal(0))+weight
+        if 'holding_weight' not in spec.metrics or not re.fullmatch(r'[A-Z]{2}[A-Z0-9]{9}[0-9]',isin): continue
+        result.append(dict(ticker=ticker,instrument_id=identity['instrument_id'],share_class=identity['share_class'],
+            metric='holding_weight',value=str(weight),unit='percent',currency=identity['currency'],
+            period_start=asof,period_end=asof,effective_date=asof,publication_date='',publication_date_basis='issuer_holdings_as_of',
+            measurement='point_in_time',distribution_kind='not_applicable',adjustment='not_applicable',
+            subject_id='ISIN:'+isin,dataset_complete=False,exposure_structure='long_only'))
+    for metric,weights in (('sector_weight',sectors),('geographic_weight',countries)):
+        if metric not in spec.metrics: continue
+        for subject,value in sorted(weights.items()):
+            result.append(dict(ticker=ticker,instrument_id=identity['instrument_id'],share_class=identity['share_class'],metric=metric,value=str(value),unit='percent',currency=identity['currency'],period_start=asof,period_end=asof,effective_date=asof,publication_date='',publication_date_basis='issuer_holdings_as_of',measurement='point_in_time',distribution_kind='not_applicable',adjustment='not_applicable',subject_id=subject,dataset_complete=False,exposure_structure='long_only'))
+    if not result: raise ValueError('iShares source has no supported disclosed allocation measurements')
     return result

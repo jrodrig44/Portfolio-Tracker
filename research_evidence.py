@@ -9,7 +9,7 @@ from decimal import Decimal,InvalidOperation,localcontext
 import hashlib
 import json
 import re
-from research_validation import POLICIES,VALIDATION_VERSION,validate_domain
+from research_validation import POLICIES,VALIDATION_VERSION,COMPARISON_POLICY_VERSION,validate_domain
 from research_policy import METRICS,MEASUREMENTS,DISTRIBUTIONS,ADJUSTMENTS,CATEGORIES,review_interval
 
 
@@ -82,6 +82,7 @@ class Evidence:
     ex_dividend_date: str = ''
     payment_date: str = ''
     exposure_structure: str = 'long_only'
+    publication_date_basis: str = ''
 
     def to_dict(self):
         """Persist primitive values; preserve original reported value and units."""
@@ -146,6 +147,8 @@ def verify_row(row,request,source,url,fingerprint,now=None,overrides=None):
     dates={}
     for key in ('period_start','period_end','effective_date','publication_date'):
         raw=str(row.get(key,'') or '')
+        if key=='publication_date' and not raw and source.adapter=='ishares_holdings_csv' and metric in ('holding_weight','sector_weight','geographic_weight') and row.get('publication_date_basis')=='issuer_holdings_as_of':
+            dates[key]='';continue # Retain unknown publication; authenticate the disclosed holdings date.
         try:
             parsed=date.fromisoformat(raw)
             if parsed>now.date(): raise ValueError()
@@ -184,7 +187,7 @@ def verify_row(row,request,source,url,fingerprint,now=None,overrides=None):
         dates['publication_date'],dates['effective_date'],now.isoformat(),review.isoformat(),
         source.adapter+':'+source.source_id+':'+policy_id+'; exact identity, units and financial-period checks',
         status,fingerprint,f'{metric}={original} {unit}; period={dates["period_start"]}/{dates["period_end"]}',
-        str(row.get('subject_id','')),row.get('dataset_complete') is True,'; '.join(reasons),request.security_type,VALIDATION_VERSION,*(str(row.get(k,'') or '') for k in ('declaration_date','ex_dividend_date','payment_date')),str(row.get('exposure_structure','long_only')))
+        str(row.get('subject_id','')),row.get('dataset_complete') is True,'; '.join(reasons),request.security_type,VALIDATION_VERSION,*(str(row.get(k,'') or '') for k in ('declaration_date','ex_dividend_date','payment_date')),str(row.get('exposure_structure','long_only')),str(row.get('publication_date_basis','')))
 
 
 def current_evidence(evidence,now=None):
@@ -209,12 +212,14 @@ def current_evidence(evidence,now=None):
         if not evidence.instrument_id or not evidence.share_class: raise ValueError('Missing security identity')
         if evidence.source_tier==1 and evidence.source_type not in ('issuer','sec'): raise ValueError('Invalid original source authority')
         if evidence.source_tier==2 and evidence.source_type not in ('exchange','financial_data'): raise ValueError('Invalid secondary source authority')
-        if evidence.source_tier not in (1,2) or not evidence.content_fingerprint or not evidence.verification_method or not evidence.source_url.startswith('https://') or not evidence.source_organization: raise ValueError('Insufficient source provenance')
+        if (evidence.source_tier not in (1,2) and not (evidence.source_tier==3 and evidence.status=='Partially verified' and evidence.source_type=='publication')) or not evidence.content_fingerprint or not evidence.verification_method or not evidence.source_url.startswith('https://') or not evidence.source_organization: raise ValueError('Insufficient source provenance')
         if evidence.unit in ('currency','currency_per_share') and not re.fullmatch('[A-Z]{3}',evidence.currency): raise ValueError('Missing currency')
-        dates=[date.fromisoformat(getattr(evidence,k)) for k in ('period_start','period_end','publication_date','effective_date')]
+        disclosure_only=(evidence.metric in ('holding_weight','sector_weight','geographic_weight') and evidence.publication_date_basis=='issuer_holdings_as_of' and evidence.verification_method.startswith('ishares_holdings_csv:') and evidence.source_organization=='BlackRock / iShares' and evidence.source_url.startswith('https://www.ishares.com/us/products/'))
+        dates=[date.fromisoformat(getattr(evidence,k)) if getattr(evidence,k) else None for k in ('period_start','period_end','publication_date','effective_date')]
+        if any(dates[i] is None for i in (0,1,3)) or (dates[2] is None and not disclosure_only): raise ValueError('Missing financial date')
         if evidence.metric in ('price_return','total_return','volatility','dividend_growth') and dates[0]>=dates[1]: raise ValueError('Historical measurement requires a nonempty interval')
         if evidence.unit=='currency' and dates[1]>dates[2]: raise ValueError('Statement published before reporting period ended')
-        if any(d>now.date() for d in dates) or dates[0]>dates[1]: raise ValueError('Invalid financial dates')
+        if any(d>now.date() for d in dates if d is not None) or dates[0]>dates[1]: raise ValueError('Invalid financial dates')
         events=[date.fromisoformat(getattr(evidence,k)) if getattr(evidence,k) else None for k in ('declaration_date','ex_dividend_date','payment_date')]
         if events[0] and events[0]>now.date(): raise ValueError('Future declaration')
         present=[d for d in events if d]
@@ -235,6 +240,7 @@ def compare(left,right,now=None):
     fields=('ticker','instrument_id','share_class','metric','unit','currency','period_start','period_end',
             'measurement','distribution_kind','adjustment','effective_date','subject_id')
     result=dict(left=left.evidence_id,right=right.evidence_id,status='Incomparable',correction_candidate=False,
+                comparison_policy_version=COMPARISON_POLICY_VERSION,evaluated_at=now.isoformat(),
                 reason='Identity, date, period, currency, units and conventions must match.',potential_portfolio_impact='Not applied or estimated in Phase 5A')
     if left.status!='Verified' or right.status!='Verified' or any(getattr(left,k)!=getattr(right,k) for k in fields): return result
     if left.unit=='category': different=left.value!=right.value;delta=None
@@ -245,7 +251,7 @@ def compare(left,right,now=None):
         different=delta.copy_abs()>tolerance
     result.update(status='Conflicting' if different else 'Consistent',difference=str(delta) if delta is not None else None,
         ticker=left.ticker,metric=left.metric,left_value=left.value,right_value=right.value,unit=left.unit,
-        currency=left.currency,period=[left.period_start,left.period_end],effective_date=left.effective_date,
+        currency=left.currency,tolerance=POLICIES[left.metric].tolerance,period=[left.period_start,left.period_end],effective_date=left.effective_date,
         source_freshness='Both within financial-effective and cache review policy',measurement_compatible=True,
         significance='Review compatible reported values' if different else 'Within established rounding tolerance',
         source_tiers=[left.source_tier,right.source_tier],verification_confidence='exact comparable verified measurements',

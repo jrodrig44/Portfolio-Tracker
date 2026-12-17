@@ -1074,7 +1074,7 @@ async def index() -> None:
                 try:
                     saved_research=snapshot_service.load()
                     metadata=(saved_research.metadata or {}) if saved_research else {}
-                    research_status_label.set_text(summary_text(metadata.get('research')))
+                    research_status_label.set_text(summary_text(metadata.get('current_research') or metadata.get('research')))
                 except Exception:
                     research_status_label.set_text('Public-source research: saved status unavailable; portfolio calculations remain available.')
             refresh_research_status()

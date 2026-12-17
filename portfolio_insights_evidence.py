@@ -204,13 +204,15 @@ def safe_saved_report(markdown, metadata):
     """
     import re
     from portfolio_health_evidence import revalidate_saved_health
+    # Current research is a detached sidecar-backed view; the captured research
+    # summary remains available unchanged for historical audit/export.
     saved=revalidate_saved_health(revalidate_saved_insights(metadata))
     structured=saved.get('structured_result')
     if isinstance(structured,dict) and ('portfolio_insights' in structured or 'insights_findings' in structured):
         from portfolio_ai_response import render_report
         required=('comprehensive_assessment','calculation_review','research_findings','discrepancies','data_limitations','recommendations')
         if all(k in structured for k in required) and isinstance(saved.get('validation'),dict):
-            try: return render_report(structured,saved['validation'],research=saved.get('research')),saved
+            try: return render_report(structured,saved['validation'],research=saved.get('current_research') or saved.get('research')),saved
             except (ValueError,TypeError,KeyError): pass
         # Exact known untrusted strings must also disappear from old ad-hoc
         # report formats, including copies outside a tagged Insights block.

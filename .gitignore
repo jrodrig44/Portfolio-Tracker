@@ -121,3 +121,7 @@ dist/
 # Disposable Phase 5A.1 browser tools and artifacts.
 /tmp/phase5a1-tools/
 /validation/phase5a1-browser/
+
+# Phase 5A.2 synthetic browser/live diagnostic artifacts (no private records).
+/validation/phase5a2-browser/
+/validation/phase5a2-live-*.json
