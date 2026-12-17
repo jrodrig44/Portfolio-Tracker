@@ -134,3 +134,6 @@ dist/
 /validation/phase5b3-browser/
 /tmp/phase5b3*
 /tmp/phase5b2*
+
+# Private controlled-live backups, copied data and process-local launch files.
+/data/phase5c-private/
