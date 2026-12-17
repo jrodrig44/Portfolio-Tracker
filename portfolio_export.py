@@ -105,6 +105,11 @@ def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, 
     payload["totals"]["unrealized_gain_basis_scope"] = totals.get("unrealized_gain_basis_scope", "custody_only_known_basis")
     # Expose the monthly display input explicitly for independent validation.
     payload["totals"]["monthly_income"] = payload["totals"]["annual_income"] / 12
+    # Preserve raw holding quantities while disclosing their independently
+    # reconciled scope. A legacy combined HD row is not Merrill-only custody.
+    from beneficial_exposure import hd_holding_quantity_scope
+    payload['holding_quantity_scopes']={'HD':hd_holding_quantity_scope(metrics,hd_context)} if 'ticker' in metrics and 'HD' in metrics['ticker'].values else {}
+    payload['field_definitions']['holdings']='Quantities as recorded; holding_quantity_scopes identifies reconciled combined HD versus Merrill-only custody. External shares are never added twice.'
     return _sanitize(payload)
 
 

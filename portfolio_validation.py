@@ -149,16 +149,47 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
     hd_complete=True
     if hd_source is not None and hd.get('available'):
         quantity=number(hd_source.get('shares'))
-        check('reconciliation','merrill_custody_shares',merrill,quantity,'HD',tolerances.shares,
-              explanation='Current reconciliation Merrill shares must match captured custody Holdings.')
+        scopes=context.get('holding_quantity_scopes',payload.get('holding_quantity_scopes',{}))
+        quantity_scope=scopes.get('HD','merrill_custody') if isinstance(scopes,dict) else 'unresolved'
+        combined_holding=quantity_scope=='combined_beneficial'
+        scope_valid=quantity_scope in ('merrill_custody','combined_beneficial')
+        check('reconciliation','holding_quantity_scope',int(scope_valid),1,'HD',explanation='Only explicit custody or independently reconciled combined holding scopes are supported.')
+        if combined_holding:
+            check('reconciliation','recorded_combined_shares',quantity,combined,'HD',tolerances.shares,
+                  explanation='Captured holding explicitly records combined beneficial shares, not Merrill-only custody.')
+            check('reconciliation','merrill_custody_shares',merrill,combined-equate if combined is not None and equate is not None else None,'HD',tolerances.shares,
+                  explanation='Independent current Merrill custody equals combined ownership less verified Equate shares.')
+        else:
+            check('reconciliation','merrill_custody_shares',merrill,quantity,'HD',tolerances.shares,
+                  explanation='Current reconciliation Merrill shares must match captured custody Holdings.')
         valid=(equate is not None and equate>=0 and merrill is not None and quantity is not None and
-               abs(merrill-quantity)<=tolerances.shares and combined is not None and
+               scope_valid and combined is not None and
+               abs((combined if combined_holding else merrill)-quantity)<=tolerances.shares and
                abs(combined-merrill-equate)<=tolerances.shares and
-               custody.get('reconciliation_complete') is not False)
+               custody.get('reconciliation_complete') is not False and
+               (not combined_holding or custody.get('reconciliation_complete') is True and merrill>=0 and combined>=0))
         check('reconciliation','combined_beneficial_shares',combined,
               merrill+equate if merrill is not None and equate is not None else None,'HD',tolerances.shares,
               explanation='Current Merrill plus current Equate; historical sold and transferred shares excluded.')
-        if valid:
+        if combined_holding:
+            check('reconciliation','combined_scope_support',int(valid),1,'HD',explanation='Combined scope requires complete reconciliation, nonnegative quantities, matching holding shares and exact custody-sum agreement within the unchanged share tolerance.')
+        if valid and combined_holding:
+            # Reconstruct from both custody quantities, never the scope label
+            # alone. Adding Equate to an already-combined holding duplicates it.
+            # Retain its supplied basis; do not invent a custodian basis split.
+            price=number(hd_source.get('current_price'))
+            values=[number(hd_source.get(k)) for k in ('annual_div_per_share','effective_annual_div_per_share','estimated_annual_distribution_per_share')]
+            dividend=next((max(Decimal(0),d) for d in values if d is not None),None)
+            combined=merrill+equate
+            hd_value=combined*price if price is not None else None
+            hd_income=combined*dividend if dividend is not None else None
+            holding_basis=number(hd_source.get('amount_invested'))
+            hd_gain=hd_value-holding_basis if hd_value is not None and holding_basis is not None else None
+            rows=[r for r in rows if r[0]!='HD']+([('HD',hd_value,holding_basis,hd_income,hd_gain)] if combined>0 else [])
+            check('reconciliation','custodian_basis_allocation',None,None,
+                  explanation='Already-combined holding basis is retained as supplied; no Merrill/Equate basis allocation is inferred.')
+            v,b,income,gain=(total(i) for i in (1,2,3,4))
+        elif valid:
             # Expected exposure comes from independent custody plus external
             # quantities, allowing the documented share rounding tolerance.
             combined=quantity+equate

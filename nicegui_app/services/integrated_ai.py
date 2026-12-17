@@ -59,6 +59,9 @@ def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options
     # ESPP treatment, without embedding a ticker assumption in new AI rules.
     employer_tickers={r['ticker'] for r in contribution_context(metrics).get('employer_stock_rows',[])}
     payload['validation_context']={'fund_weights':options.get('fund_weights',{}),
+        # Capture scope before compacting historical context; quantities remain
+        # unchanged and must still match independently verified custody records.
+        'holding_quantity_scopes':payload.get('holding_quantity_scopes',{}),
         # Optional scoring flags are allowlisted, never whole metric rows.
         'health_inputs':{str(r.get('ticker')):{k:r[k] for k in ('dividend_yield_pct','dividend_trend_negative','dividend_trend_pct','dividend_trend','volatility','employer_stock') if k in r and r[k] is not None and str(r[k])!='nan'} for r in metrics.to_dict(orient='records')},
         'hd_custody':{k:custody.get(k) for k in ('combined_beneficial_shares','equate_shares','merrill_shares','reconciliation_complete')},

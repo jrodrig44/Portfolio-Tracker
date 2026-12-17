@@ -15,6 +15,26 @@ def _decimal(value: Any) -> Decimal | None:
         return None
 
 
+def hd_holding_quantity_scope(metrics: pd.DataFrame, hd_context: dict[str, Any] | None) -> str:
+    """Identify an already-combined holding only from complete custody proof.
+
+    Some existing holdings record the combined quantity, rather than Merrill
+    custody alone. Do not subtract/add shares or reinterpret basis in those rows.
+    Equality to a verified Merrill+Equate sum establishes the scope; arbitrary
+    mismatches, missing checkpoints and incomplete reconciliation do not.
+    The independent validator reconstructs these conditions separately.
+    """
+    if metrics.empty or 'ticker' not in metrics:return 'merrill_custody'
+    rows=metrics[metrics['ticker'].astype(str).str.upper().eq('HD')]
+    custody=((hd_context or {}).get('reconciliation') or {}).get('current_custody') or {}
+    if len(rows)!=1 or not (hd_context or {}).get('available') or custody.get('reconciliation_complete') is not True:return 'merrill_custody'
+    values=[_decimal(rows.iloc[0].get('shares'))]+[_decimal(custody.get(k)) for k in ('merrill_shares','equate_shares','combined_beneficial_shares')]
+    if any(v is None or not v.is_finite() or v<0 for v in values):return 'merrill_custody'
+    quantity,merrill,equate,combined=values;epsilon=Decimal('0.00000001')
+    if abs(combined-merrill-equate)<=epsilon and abs(quantity-combined)<=epsilon and abs(quantity-merrill)>epsilon:return 'combined_beneficial'
+    return 'merrill_custody'
+
+
 def beneficial_hd_exposure(metrics: pd.DataFrame, hd_context: dict[str, Any] | None) -> dict[str, Any]:
     """Value external HD without changing the custody-oriented holdings data."""
     frame = metrics if isinstance(metrics, pd.DataFrame) else pd.DataFrame()
@@ -34,6 +54,7 @@ def beneficial_hd_exposure(metrics: pd.DataFrame, hd_context: dict[str, Any] | N
     external_value = external_shares * price if price is not None else Decimal("0")
     custody_total = Decimal(str(pd.to_numeric(frame.get("market_value", pd.Series(dtype=float)), errors="coerce").fillna(0).sum()))
     return {
+        "holding_quantity_scope": hd_holding_quantity_scope(frame,hd_context),
         "custody_hd_shares": custody_shares,
         "equate_shares": equate,
         "merrill_shares": merrill if merrill is not None else custody_shares,
@@ -87,4 +108,4 @@ def beneficial_metrics_frame(metrics: pd.DataFrame, hd_context: dict[str, Any] |
     return active_holdings_frame(frame)
 
 
-__all__ = ["beneficial_hd_exposure", "beneficial_metrics_frame"]
+__all__ = ["beneficial_hd_exposure", "beneficial_metrics_frame", "hd_holding_quantity_scope"]

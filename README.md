@@ -4,6 +4,8 @@ Dividend Portfolio Tracker is a self-contained local NiceGUI application for man
 
 ## v2.3.0 — under development
 
+Controlled live validation now distinguishes Merrill-only HD quantities from legacy holdings that already record reconciled combined beneficial ownership. Snapshots and JSON exports preserve the quantity scope; independent valuation checks both custodians without double-counting or changing holdings/basis. Missing or inconsistent reconciliation still withholds validation. Fund look-through remains unresolved until valid sector evidence is supplied; a first AI assessment is not itself a coverage guarantee.
+
 Phase 5B.3 resolves dividend program events before selecting recurring income, preserving pending/paid history, explicit overrides and immutable original inputs. Production research and adjustments remain disabled. See the [completion report](docs/AI_PHASE5B3_COMPLETION.md) and [dividend event policy](docs/AI_DIVIDEND_EVENT_POLICY.md).
 
 Phase 5A adds an opt-in public-source evidence foundation to the existing manual assessment. It remains disabled by default; verified evidence, missing coverage, stale sources and conflicts are distinct from financial validation and Health scores. No researched correction is applied. Native provider search remains disabled, and no live credits were used for validation. See [completion and validation](docs/AI_PHASE5A_COMPLETION.md) and [capabilities, source policy and activation prerequisites](docs/AI_RESEARCH_POLICY.md). Earlier phase descriptions below describe their original scope.
