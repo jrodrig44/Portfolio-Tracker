@@ -122,8 +122,11 @@ class ResearchCollector:
                 jobs.append((SEC_FACTS,replace(request,instrument_id='CIK:'+directory[request.ticker],share_class='issuer')))
             for spec in self.sources:
                 identity=spec.instruments.get(request.ticker)
-                if request.security_type in spec.security_types and isinstance(identity,dict):
-                    jobs.append((spec,replace(request,instrument_id=str(identity.get('instrument_id','')),
+                # A reviewed single-class mapping can admit an unclassified
+                # active holding. This dispatch hint is not a classification fact.
+                hinted=replace(request,security_type=spec.security_types[0]) if request.security_type=='unresolved' and len(spec.security_types)==1 else request
+                if hinted.security_type in spec.security_types and isinstance(identity,dict):
+                    jobs.append((spec,replace(hinted,instrument_id=str(identity.get('instrument_id','')),
                         share_class=str(identity.get('share_class','')),currency=str(identity.get('currency','USD')))))
         for spec,request in jobs:
             try: url=spec.url_for(request)
@@ -276,7 +279,7 @@ def configured_collector(db_path):
 from research_validation import COMPARISON_POLICY_VERSION
 
 
-def current_bundle(bundle,now=None):
+def current_bundle(bundle,now=None,*,as_of=None):
     """Rebuild present decisions from facts, never from saved comparison claims.
 
     Phase 5A.1 only filtered old comparisons by eligible IDs. That preserved
@@ -296,6 +299,9 @@ def current_bundle(bundle,now=None):
             # support. Every semantic, authority and freshness check runs again.
             candidate=replace(fact,status='Verified') if fact.status=='Conflicting' else fact
             candidate=current_evidence(candidate,now)
+            if as_of is not None:
+                from research_temporal import known_as_of
+                if not known_as_of(candidate,as_of,now):candidate=replace(candidate,status='Unsupported',reason='Not publicly available at requested assessment date')
             if fact.evidence_id in by_id:
                 if by_id[fact.evidence_id].to_dict()!=candidate.to_dict():
                     by_id[fact.evidence_id]=replace(candidate,status='Unsupported',reason='Ambiguous duplicate evidence ID')
@@ -355,7 +361,7 @@ def current_bundle(bundle,now=None):
     elif bundle.get('failures'): outcome='Some sources unavailable'
     else: outcome='Research unavailable'
     from distribution_history import summarize_history
-    history=summarize_history([f for f in facts if (f.payment_date and f.unit=='currency_per_share') or f.metric in ('distribution_status','dividend_frequency')],now=now)
+    history=summarize_history([f for f in facts if (f.payment_date and f.unit=='currency_per_share') or f.metric in ('distribution_status','dividend_frequency')],now=now,as_of=as_of)
     return {**bundle,'facts':[f.to_dict() for f in facts],'coverage':coverage,'comparisons':comparisons,
             'distribution_history':history,
             'correction_candidates':[], 'overlap':verified_overlap(facts,now),'outcome':outcome,

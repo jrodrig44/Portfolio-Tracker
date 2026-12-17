@@ -148,6 +148,9 @@ def build_export_markdown(payload: dict[str, Any]) -> str:
     for title, content in json_sections:
         sections.extend(["", f"## {title}", "```json", json.dumps(content, indent=2, allow_nan=False), "```"])
     sections.extend(["", "## Data Limitations", *[f"- {note}" for note in payload["data_limitations"]]])
+    if payload.get('research_adjustments'):
+        from nicegui_app.services.integrated_ai import json_change_summary
+        sections.extend(['','## Research-backed financial changes',json_change_summary(payload['research_adjustments'])])
     sections.extend(["", "## Unrealized Gain Basis", f"- Scope: {str(totals.get('unrealized_gain_basis_scope', 'custody_only_known_basis')).replace('_', ' ')}"])
     return "\n".join(sections)
 

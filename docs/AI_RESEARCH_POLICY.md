@@ -1,5 +1,9 @@
 # Public research capability and source policy — Phase 5B.1
 
+## Phase 5B.2 update
+
+The optional Phase 5B.2 calculation overlay is governed by [financial source precedence](AI_FINANCIAL_SOURCE_PRECEDENCE.md), superseding earlier research-only restrictions solely for its enumerated eligible targets. Raw Yahoo and personal inputs remain immutable. Historical availability gates every derived research consumer. Both production flags remain disabled; all source security restrictions continue.
+
 ## Current Phase 5B.1 rules
 
 Version **2.3.0 remains under development**. Production activation is disabled. No SEC EDGAR access or contact setup is requested in this phase; the existing SEC adapters/tests/configuration are retained. Issuer-published 30-day SEC yield is a fund measurement and does not require EDGAR access.

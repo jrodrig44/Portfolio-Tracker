@@ -377,6 +377,27 @@ def guidance_text(text: Any) -> None:
         ui.label(str(text).strip()).classes("w-full rounded-lg bg-blue-50 p-3 text-sm leading-relaxed text-blue-900 dark:bg-blue-950 dark:text-blue-100")
 
 
+def render_financial_changes(audit) -> None:
+    """Compact local changes and expandable source evidence; no approval buttons."""
+    if not audit:return
+    changes=audit['changes']
+    source_label='Research supplemented' if any(d['applied'] for d in audit['decisions']) else 'Existing sources retained'
+    ui.label(f"{source_label} · annual income change {currency(changes['annual_income']['difference'])} · yield change {changes['weighted_yield_pct']['difference']:+.2f} points · Health change {audit['health_overall']['difference']:+.1f}").classes('text-sm break-words')
+    with ui.expansion('Financial sources and research changes').classes('w-full'):
+        records_table(audit['decisions'],'Original and effective financial inputs')
+        records_table([dict(component=k,**v) for k,v in audit['health_components'].items()],'Independently calculated Health changes')
+        records_table(audit.get('exposure',{}).get('datasets',[]),'Underlying coverage and residuals')
+        records_table(audit.get('geographic_exposure',{}).get('records',[]),'Verified fund geographic exposure')
+        records_table(audit.get('geographic_exposure',{}).get('funds',[]),'Unresolved fund geography and disclosure dates')
+        records_table([dict(status=k,records=v) for k,v in audit.get('source_status_counts',{}).items()],'Evidence freshness and unresolved conflicts')
+        records_table(audit.get('coverage',[]),'Research coverage and missing fields')
+        records_table(audit.get('supplemental_metrics',[]),'Verified supplemental facts: no unsupported scoring changes')
+        records_table(audit.get('distribution_history',{}).get('summaries',[]),'Historical distributions: forward and trailing income remain distinct')
+        exposures=audit.get('exposure',{}).get('exposures',[])
+        records_table(sorted(exposures,key=lambda r:float(r['combined_value']),reverse=True)[:20],'Material verified direct and indirect exposure')
+        for text in audit.get('limitations',[]):ui.label(text).classes('text-sm break-words')
+
+
 def records_table(records: list[dict[str, Any]], title: str | None = None) -> None:
     if title:
         ui.label(title).classes("text-lg font-semibold mt-3")
@@ -1074,7 +1095,11 @@ async def index() -> None:
                 try:
                     saved_research=snapshot_service.load()
                     metadata=(saved_research.metadata or {}) if saved_research else {}
-                    research_status_label.set_text(summary_text(metadata.get('current_research') or metadata.get('research')))
+                    research_text = summary_text(metadata.get('current_research') or metadata.get('research'))
+                    from financial_source_resolution import adjustments_enabled
+                    if adjustments_enabled():
+                        research_text = research_text.replace('Evidence only; portfolio values and Health scores are unchanged.', 'Eligible validated evidence may supplement calculations; see the current financial change summary.')
+                    research_status_label.set_text(research_text)
                 except Exception:
                     research_status_label.set_text('Public-source research: saved status unavailable; portfolio calculations remain available.')
             refresh_research_status()
@@ -1728,11 +1753,30 @@ async def index() -> None:
     def saved_analysis_revision():
         """Read the saved success identity without generating or migrating data."""
         saved=snapshot_service.load()
-        return (saved.metadata or {}).get('snapshot_id',saved.completed_at_utc) if saved else None
+        revision=(saved.metadata or {}).get('snapshot_id',saved.completed_at_utc) if saved else None
+        from financial_source_resolution import adjustments_enabled
+        if adjustments_enabled():
+            financial=snapshot_service.load_financial()
+            if financial:
+                from research_evidence import utc_now
+                from research_evidence import Evidence,current_evidence
+                from collections import Counter
+                now=utc_now()
+                statuses=Counter(current_evidence(Evidence(**f),now).status for f in financial['research'].get('facts',[]))
+                return (revision,financial['revision'],tuple(sorted(statuses.items())))
+        return revision
 
     async def refresh_analysis_intelligence() -> None:
         """Refresh approved child views only; never rebuild excluded controls."""
         if analysis_ai['summary'] is None or metrics is None: return
+        from financial_source_resolution import adjustments_enabled
+        if adjustments_enabled() and not analysis_ai.get('_rebuilding',False):
+            analysis_ai['_rebuilding']=True
+            try:
+                loaded['Portfolio Analysis']=False
+                await render_analysis()
+            finally:analysis_ai['_rebuilding']=False
+            return
         try:
             saved=snapshot_service.load()
             metadata=saved.metadata if saved else None
@@ -1758,7 +1802,7 @@ async def index() -> None:
                 container.clear()
                 with container: render_section_intelligence(model,section,records_table)
             analysis_ai['dirty']=False
-            analysis_ai['revision']=(metadata or {}).get('snapshot_id',saved.completed_at_utc) if saved else None
+            analysis_ai['revision']=saved_analysis_revision() if adjustments_enabled() else (metadata or {}).get('snapshot_id',saved.completed_at_utc) if saved else None
         except Exception as exc:
             # Analysis remains usable if optional saved evidence is unavailable.
             log_event(logging.getLogger('portfolio_tracker'),'analysis_presentation_unavailable','Analysis presentation unavailable',error_type=type(exc).__name__)
@@ -1779,9 +1823,9 @@ async def index() -> None:
             ui.label("Calculating portfolio analysis…")
         try:
             hd_context = await run.io_bound(load_hd_historical_integration_context, metrics)
+            from research_calculations import approved_package
             package = await run.io_bound(
-                analysis_package,
-                metrics,
+                approved_package,'analysis',holdings,metrics,coordinator.portfolio_path,
                 hd_historical_context=hd_context,
             )
             area.clear()
@@ -1789,6 +1833,7 @@ async def index() -> None:
             analysis_ai.update(package=package,hd_context=hd_context)
             with area:
                 ui.label("Portfolio Analysis").classes("text-2xl font-semibold")
+                render_financial_changes(package.get('research_adjustments'))
                 analysis_ai['summary']=ui.column().classes('w-full')
                 with analysis_ai['summary']:
                     metric_cards([("Valuation", currency(totals["total_portfolio_value"])), ("Cost basis", currency(totals["total_cost_basis"])), ("Unrealized gain/loss (known basis)", currency(totals["total_unrealized_gain"])), ("Annual income", currency(totals["total_estimated_annual_income"])), ("Weighted yield", percent(totals["weighted_portfolio_yield"])), ("Largest holding", str(totals["largest_holding"]))])
@@ -1901,7 +1946,10 @@ async def index() -> None:
                         finally:
                             yahoo_button.enable()
                     yahoo_button = ui.button("Load Yahoo intelligence", on_click=load_yahoo_intelligence).classes("w-full sm:w-auto min-h-11")
-            await refresh_analysis_intelligence()
+            previous_rebuild=analysis_ai.get('_rebuilding',False)
+            analysis_ai['_rebuilding']=True
+            try:await refresh_analysis_intelligence()
+            finally:analysis_ai['_rebuilding']=previous_rebuild
         except Exception as exc:
             area.clear()
             with area:
@@ -1926,6 +1974,19 @@ async def index() -> None:
         area = areas["AI Analysis"]
         with area:
             ui.label("AI Analysis").classes("text-2xl font-semibold")
+            financial_summary_area=ui.column().classes('w-full min-w-0')
+            def render_current_financial_summary():
+                from financial_source_resolution import adjustments_enabled
+                financial_summary_area.clear()
+                financial=snapshot_service.load_financial() if adjustments_enabled() else None
+                if financial:
+                    from research_calculations import current_adjusted
+                    view=current_adjusted(holdings,metrics,coordinator.portfolio_path,hd_historical_context={})
+                    with financial_summary_area:
+                        render_financial_changes(view.state['audit'] if view else financial.get('audit'))
+                        ui.label('AI interpretation: '+financial.get('ai_status','Unavailable')+'; saved commentary remains associated with its captured snapshot.').classes('text-sm')
+            ai_controls['render_financial_summary']=render_current_financial_summary
+            render_current_financial_summary()
             ui.label("No request is sent until Run AI Analysis in the toolbar is clicked. Uses existing compact context and the 1min.AI provider.").classes("text-gray-500 dark:text-gray-400")
             saved = snapshot_service.load()
             current_freshness = 'unknown'
@@ -2086,12 +2147,15 @@ async def index() -> None:
                     import copy
                     captured_holdings = copy.deepcopy(holdings)
                     captured_metrics = metrics.copy(deep=True)
+                    from financial_source_resolution import input_revision
+                    captured_revision=input_revision(captured_holdings,captured_metrics)
                     captured_history = copy.deepcopy(history)
                     research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in captured_holdings])
                     fund_weights, external_context = yahoo_export_state.export_inputs(captured_metrics, research_rows)
                     await critical_io("integrated_ai_analysis", execute_manual_analysis,
                         captured_holdings, captured_metrics, analysis_type.value, model.value, instructions.value or "",
                         service=snapshot_service, state=state, history=captured_history,
+                        publication_guard=lambda:input_revision(holdings,metrics)==captured_revision,
                         progress=lambda name: progress_state.update(stage=name),
                         portfolio_db_path=coordinator.portfolio_path,
                         fund_weights=fund_weights, external_context=external_context)
@@ -2133,6 +2197,7 @@ async def index() -> None:
                     ui.notify(str(exc), type="negative", timeout=0)
                 finally:
                     request_active["value"] = False
+                    render_current_financial_summary()
                     progress_timer.deactivate()
                     ai_progress_label.set_text(state.error_message or "AI Analysis completed. View the report in AI Analysis.")
                     refresh_research_status()
@@ -2170,6 +2235,14 @@ async def index() -> None:
     async def update_insights_intelligence() -> None:
         """Capture current inputs without fetching or rebuilding baseline controls."""
         if not insights_ai['containers'] or metrics is None: return
+        from financial_source_resolution import adjustments_enabled
+        if adjustments_enabled() and not insights_ai.get('_rebuilding',False):
+            insights_ai['_rebuilding']=True
+            try:
+                loaded['Portfolio Insights']=False
+                await render_insights()
+            finally:insights_ai['_rebuilding']=False
+            return
         from nicegui_app.services.insights_intelligence import build_insights_intelligence
         saved=snapshot_service.load()
         metadata=saved.metadata if saved else None
@@ -2187,7 +2260,7 @@ async def index() -> None:
         insights_ai['dirty']=False
         # Store the revision actually rendered. A concurrent save during this
         # await must remain detectable by the next read-only refresh.
-        insights_ai['revision']=(metadata or {}).get('snapshot_id',saved.completed_at_utc) if saved else None
+        insights_ai['revision']=saved_analysis_revision() if adjustments_enabled() else (metadata or {}).get('snapshot_id',saved.completed_at_utc) if saved else None
 
     async def render_insights() -> None:
         """Preserve deterministic layout and add three read-only AI contexts."""
@@ -2201,14 +2274,15 @@ async def index() -> None:
             ui.spinner(size="lg")
         hd_context = await run.io_bound(load_hd_historical_integration_context, metrics)
         insights_ai['hd_context']=hd_context
+        from research_calculations import approved_package
         package = await run.io_bound(
-            insights_package,
-            metrics,
+            approved_package,'insights',holdings,metrics,coordinator.portfolio_path,
             hd_historical_context=hd_context,
         )
         area.clear()
         with area:
             ui.label("Portfolio Insights").classes("text-2xl font-semibold")
+            render_financial_changes(package.get('research_adjustments'))
             for observation in package["observations"]:
                 ui.label(f"• {observation}")
             with ui.expansion("Allocation and diversification", value=True).classes("w-full"):
@@ -2242,7 +2316,10 @@ async def index() -> None:
                 ui.label("Data completeness").classes("text-lg font-semibold mt-3")
                 detail_cards([(human_label(key), format_field_value(key, value)) for key, value in completeness.items()])
         loaded["Portfolio Insights"] = True
-        await refresh_insights_intelligence()
+        previous_rebuild=insights_ai.get('_rebuilding',False)
+        insights_ai['_rebuilding']=True
+        try:await refresh_insights_intelligence()
+        finally:insights_ai['_rebuilding']=previous_rebuild
 
     async def render_health() -> None:
         """Share current captured Health with local checks and original saved AI.
@@ -2274,6 +2351,7 @@ async def index() -> None:
             area.clear()
             with area:
                 ui.label("Portfolio Health").classes("text-2xl font-semibold")
+                render_financial_changes(captured.payload.get('research_adjustments'))
                 ui.label(str(package.get("disclaimer", "Tracker-generated and not an objective investment rating."))).classes("w-full rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100 break-words")
                 metric_cards([("Overall health score", format_score(package.get("health_score"), out_of_100=True)), ("Largest holding", str(package.get("largest_holding", "N/A"))), ("Largest holding weight", percent(package.get("largest_holding_weight", 0.0)))])
                 render_section_intelligence(intelligence,'overall',records_table)
@@ -2305,7 +2383,8 @@ async def index() -> None:
                     ui.label('Components clamp to 0–100 and round to two decimals before the weighted sum rounds to one decimal. Higher Risk means fewer modeled risk penalties.').classes('text-sm break-words')
                     ui.label('Canonical ties: Diversification, Concentration, Income Stability, Dividend Growth Potential, Total Return Potential, Risk, Data Quality. Tied cutoff selections avoid overlap when equivalent alternatives exist; all-equal scores have no relative labels.').classes('text-sm break-words')
                     records_table([dict(component=k,weight_pct=v) for k,v in package.get('health_score_methodology',{}).get('weights',{}).items()])
-            health_ai['revision']=(metadata or {}).get('snapshot_id',saved.completed_at_utc) if saved else None
+            from financial_source_resolution import adjustments_enabled
+            health_ai['revision']=saved_analysis_revision() if adjustments_enabled() else (metadata or {}).get('snapshot_id',saved.completed_at_utc) if saved else None
             # Demand-loaded fund information can change Health even when stored
             # holdings and the last successful AI revision remain identical.
             health_ai['enrichment_revision']=id(yahoo_export_state.package)

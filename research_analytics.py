@@ -8,7 +8,7 @@ from research_evidence import current_evidence, decimal_value, compare, utc_now
 from financial_research import _validate_weight_sets
 
 
-def compare_yahoo(external,yahoo=None,now=None):
+def compare_yahoo(external,yahoo=None,now=None,*,as_of=None):
     """Require typed Yahoo identity/period/conventions before metric comparison.
 
     A raw Yahoo field or captured application estimate is insufficient. The
@@ -18,12 +18,15 @@ def compare_yahoo(external,yahoo=None,now=None):
     base=dict(correction_candidate=False,applied=False,comparison_policy_version='5A.2')
     if external is None:return {**base,'status':'Missing from external source'}
     ext=current_evidence(external,now)
+    from research_temporal import known_as_of
+    if as_of and not known_as_of(ext,as_of,now):return {**base,'status':'Incomplete evidence'}
     if ext.status=='Stale':return {**base,'status':'Stale'}
     if ext.status!='Verified':return {**base,'status':'Incomplete evidence'}
     if yahoo is None:return {**base,'status':'Missing from Yahoo'}
     if yahoo.source_type!='financial_data' or yahoo.source_organization!='Yahoo Finance' or yahoo.source_tier!=2:
         return {**base,'status':'Unsupported'}
     other=current_evidence(yahoo,now)
+    if as_of and not known_as_of(other,as_of,now):return {**base,'status':'Incomplete evidence'}
     if other.status=='Stale':return {**base,'status':'Stale'}
     if other.status!='Verified':return {**base,'status':'Incomplete evidence'}
     result=compare(ext,other,now)
@@ -31,7 +34,7 @@ def compare_yahoo(external,yahoo=None,now=None):
     return {**result,**base,'future_review_eligible':result['status']=='Conflicting'}
 
 
-def coverage_report(holdings,evidence,now=None):
+def coverage_report(holdings,evidence,now=None,*,as_of=None):
     """Use caller-captured active holdings locally; never send values to sources.
 
     Coverage for any metric is separate from full profile coverage. Unknown
@@ -39,6 +42,9 @@ def coverage_report(holdings,evidence,now=None):
     """
     from research_policy import PROFILES
     now=now or utc_now();facts=[current_evidence(f,now) for f in evidence]
+    if as_of:
+        from research_temporal import known_as_of
+        facts=[f for f in facts if known_as_of(f,as_of,now)]
     rows=[]
     for h in holdings:
         ticker=h['ticker'];profile=set(PROFILES[h['security_type']]);own=[f for f in facts if f.ticker==ticker]
@@ -85,13 +91,16 @@ def coverage_report(holdings,evidence,now=None):
         limitation='Any verified metric is not complete research. Unresolved underlying exposure is reported separately.')
 
 
-def look_through(evidence,fund_values,direct=(),now=None):
+def look_through(evidence,fund_values,direct=(),now=None,*,as_of=None):
     """Exact identifiers, same disclosure date/currency; values remain local.
 
     Multiple disclosures for a fund are not summed. Unsupported instruments and
     cash remain residual; a missing/ambiguous dataset never becomes zero risk.
     """
     now=now or utc_now();facts=_validate_weight_sets([current_evidence(f,now) for f in evidence])
+    if as_of:
+        from research_temporal import known_as_of
+        facts=[f for f in facts if known_as_of(f,as_of,now)]
     groups=defaultdict(list)
     for f in facts:
         if f.metric=='holding_weight' and f.status=='Verified':groups[f.ticker].append(f)
@@ -119,3 +128,22 @@ def look_through(evidence,fund_values,direct=(),now=None):
     return dict(datasets=datasets,exposures=[dict(security_id=k[0],as_of=k[1],currency=k[2],
         indirect_value=str(exposure[k]),direct_value=str(direct_values[k]),combined_value=str(exposure[k]+direct_values[k]),evidence_ids=provenance[k]) for k in sorted(set(exposure)|set(direct_values))],
         applied=False,limitation='Matching identifiers and dates only; unresolved exposure is preserved. Direct ownership and fund exposure remain distinct.')
+
+
+def geographic_exposure(evidence,positions,portfolio_value,now=None):
+    """Fund-only geographic namespace; partial sums never change valuation."""
+    from portfolio_analysis import canonical_asset_type,FUND_ASSET_TYPES
+    from research_temporal import available_facts
+    now=now or utc_now();facts=available_facts(evidence,now=now);amounts=defaultdict(Decimal);datasets=[]
+    for ticker,position in positions.items():
+        if canonical_asset_type(position.get('asset_type')) not in FUND_ASSET_TYPES:continue
+        value=decimal_value(position['market_value']);rows=[f for f in facts if f.ticker==ticker and f.metric=='geographic_weight' and f.currency=='USD']
+        if rows:
+            latest=max(f.effective_date for f in rows);rows=[f for f in rows if f.effective_date==latest]
+            if len({f.source_url for f in rows})!=1 or len({f.subject_id for f in rows})!=len(rows):rows=[]
+        total=sum((decimal_value(f.value) for f in rows),Decimal(0))
+        if total>1:rows=[];total=Decimal(0)
+        for f in rows:amounts[f.subject_id]+=value*decimal_value(f.value)
+        datasets.append(dict(ticker=ticker,resolved_value=str(value*total),unresolved_value=str(value*(1-total)),disclosure_date=rows[0].effective_date if rows else None,evidence_ids=[f.evidence_id for f in rows]))
+    return dict(funds=datasets,records=[dict(country=country,market_value=str(value),portfolio_percent=str(value/decimal_value(portfolio_value)*100) if portfolio_value else '0') for country,value in sorted(amounts.items())],
+        valuation_at=now.isoformat(),limitation='Current fund values multiplied by dated disclosed weights. Direct geography and unresolved fund exposure are not redistributed.')

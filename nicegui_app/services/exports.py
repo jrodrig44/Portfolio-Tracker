@@ -82,9 +82,28 @@ class YahooExportEnrichmentState:
 
 def build_export_payload(holdings: list[dict[str,Any]], metrics: pd.DataFrame, **kwargs: Any) -> dict[str,Any]:
     """Build the unified current/live payload used by report exports."""
+    apply=kwargs.pop('apply_research',True)
+    if apply and kwargs.get('portfolio_db_path'):
+        from research_calculations import current_adjusted
+        options={k:v for k,v in kwargs.items() if k!='portfolio_db_path'}
+        view=current_adjusted(holdings,metrics,kwargs['portfolio_db_path'],**options)
+        if view:
+            # Comprehensive exports retain history omitted from the compact AI
+            # snapshot. Holdings CSV below still uses the original raw frame.
+            payload=shared_build_export_payload(view.effective.inputs,view.frame,**{**kwargs,'fund_weights':view.state['fund_weights']})
+            payload['research_adjustments']=view.state['audit']
+            payload['original_financial_values']=view.original.payload['totals']
+            payload['excluded_analysis']=view.effective.payload['excluded_analysis']
+            return payload
     return shared_build_export_payload(holdings, metrics, **kwargs)
 
 
 def export_package(holdings: list[dict[str,Any]],metrics: pd.DataFrame, **kwargs: Any)->dict[str,str]:
     """Render comprehensive formats; AI Analysis Markdown remains separate."""
-    return build_export_package(holdings, metrics, **kwargs)
+    from financial_source_resolution import adjustments_enabled
+    if not adjustments_enabled():return build_export_package(holdings,metrics,**kwargs)
+    from portfolio_export import build_export_markdown,build_export_json
+    from portfolio_derived import active_holdings_frame
+    payload=build_export_payload(holdings,metrics,**kwargs)
+    return {'holdings.csv':active_holdings_frame(metrics).to_csv(index=False),
+        'portfolio_export.md':build_export_markdown(payload),'portfolio_export.json':build_export_json(payload)}

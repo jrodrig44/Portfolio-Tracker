@@ -1,5 +1,9 @@
 # Public holding research coverage — Phase 5B.1
 
+## Phase 5B.2 update
+
+Phase 5B.2 adds simulated calculation validation, not new live-source verification. The Phase 5B.1 live coverage below remains the measured baseline. Eligible missing annual income/classifications/sector weights may supplement calculations under the disabled flag; compatible dated regular declarations require typed original metadata. Other researched metrics remain supplemental, unsupported combinations remain unavailable, and undated Yahoo disagreements stay review only. See [source precedence](AI_FINANCIAL_SOURCE_PRECEDENCE.md) and [completion](AI_PHASE5B2_COMPLETION.md).
+
 Checked 2026-12-17, version **2.3.0 under development**. These eleven symbols are public test references, not a hardcoded production portfolio. Production research remains disabled. **Nine of eleven** have at least one financially validated live issuer metric across the recorded trials. An HTTP success, simulated fixture or literature link is not included in that count. [Per-source results](AI_PHASE5B1_LIVE_RESULTS.json) and the separate [multi-source reference run](AI_PHASE5B1_REFERENCE_RUN.json) distinguish successful trials from transient source failures.
 
 Status: **Live** = fetched, parsed and financially validated by the application; **observed** = partial payment history, not certified complete; **unsupported** = no reviewed extraction for that metric; **blocked** = source transport/access response. Conventional earnings, REIT FFO and AFFO are distinct unsupported issuer-release measurements here; the preserved SEC implementation is deferred, not required for issuer research.

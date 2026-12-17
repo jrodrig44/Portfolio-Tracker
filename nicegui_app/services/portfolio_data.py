@@ -95,8 +95,10 @@ def load_holdings(db_path: Path = PORTFOLIO_DB_PATH) -> list[dict[str, Any]]:
                 "asset_type": str(row.get("asset_type") or "Unclassified"),
                 "sector": str(row.get("sector") or "Unclassified"),
                 "amount_invested": amount_invested,
-                "annual_div_per_share": _number(row.get("annual_div_per_share")),
-                "effective_annual_div_per_share": _number(row.get("effective_annual_div_per_share")),
+                # NULL is missing evidence, whereas an explicit user zero is an
+                # authoritative override. Preserve this distinction for research.
+                "annual_div_per_share": None if row.get("annual_div_per_share") is None else _number(row.get("annual_div_per_share")),
+                "effective_annual_div_per_share": None if row.get("effective_annual_div_per_share") is None else _number(row.get("effective_annual_div_per_share")),
                 "annualized_income": annual_income,
                 "regular_biweekly_contribution": _number(row.get("regular_biweekly_contribution")),
                 "espp_biweekly_contribution": _number(row.get("espp_biweekly_contribution") or row.get("espp_contribution_biweekly")),

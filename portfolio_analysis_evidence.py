@@ -81,6 +81,26 @@ def evidence_registry(payload: dict) -> dict[str, AnalysisEvidence]:
         add(f'fund:{ticker}',ticker,'Cached Yahoo fund sector weights',
             dict(sector_weights=values,weight_unit=meta.get('weight_unit','fraction')),
             meta.get('retrieved_at'),meta.get('source')=='Yahoo Finance')
+    # Original issuer evidence is revalidated independently. The registry time
+    # below explicitly denotes today's validation, NOT a new source retrieval.
+    # Original retrieval/effective/review dates remain in the evidence data.
+    from research_evidence import Evidence,utc_now
+    from research_temporal import available_facts
+    from financial_research import _validate_weight_sets
+    official=[]
+    for raw in external.get('verified_fund_evidence',[]):
+        try:official.append(Evidence(**raw))
+        except (ValueError,TypeError):continue
+    now=utc_now()
+    official=_validate_weight_sets(available_facts(official,now=now))
+    for ticker,values in weights.items():
+        rows=[f for f in official if f.ticker==ticker and f.metric=='sector_weight' and f.status=='Verified' and f.source_tier==1 and f.source_type=='issuer']
+        if not rows or len({(f.source_url,f.effective_date,f.instrument_id,f.share_class) for f in rows})!=1 or len({f.subject_id for f in rows})!=len(rows):continue
+        disclosed={f.subject_id:float(f.value) for f in rows}
+        if disclosed!=values:continue
+        add(f'fund:{ticker}',ticker,'Official issuer sector weights; current financial revalidation',
+            dict(sector_weights=disclosed,weight_unit='fraction',original_retrieved_at=min(f.retrieved_at for f in rows),
+                effective_date=rows[0].effective_date,review_at=min(f.review_at for f in rows),evidence_ids=[f.evidence_id for f in rows]),datetime.now(timezone.utc).isoformat(),True)
     return result
 
 

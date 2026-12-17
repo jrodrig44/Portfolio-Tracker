@@ -155,6 +155,10 @@ class AIAnalysisSnapshotService:
             self.migrate_integrated()
         with closing(self._connect()) as connection:
             with connection:
+                if metadata and metadata.get('financial_state'):
+                    connection.execute('BEGIN IMMEDIATE')
+                    guard=getattr(self,'publication_guard',None)
+                    if guard and not guard():raise ValueError('Portfolio changed before atomic publication')
                 connection.execute(_CREATE_TABLE_SQL)
                 connection.execute(
                     f"""
@@ -181,9 +185,40 @@ class AIAnalysisSnapshotService:
                     connection.execute(f"UPDATE {_TABLE_NAME} SET metadata_json=? WHERE snapshot_id=?",
                         (json.dumps(metadata, allow_nan=False) if metadata else None, SNAPSHOT_ID))
                 if metadata:
+                    if metadata.get('financial_state'):
+                        self._insert_financial(connection,metadata['financial_state'])
                     connection.execute("INSERT INTO ai_analysis_history (analysis_id, metadata_json, result_markdown) VALUES (?, ?, ?)",
                         (metadata["snapshot_id"], json.dumps(metadata, allow_nan=False), result))
         return snapshot
+
+    def load_financial(self):
+        """Read the latest immutable financial publication without migrating."""
+        if not self.db_path.is_file():return None
+        with closing(self._connect()) as connection:
+            if not connection.execute("SELECT 1 FROM sqlite_master WHERE name='research_financial_assessments'").fetchone():return None
+            for row in connection.execute('SELECT body FROM research_financial_assessments ORDER BY rowid DESC'):
+                state=json.loads(row[0])
+                if state.get('publication_status')!='Rejected':return state
+        return None
+
+    def _insert_financial(self,connection,state):
+        """Append only, inside the same transaction as successful AI publication."""
+        connection.execute('CREATE TABLE IF NOT EXISTS research_financial_assessments (revision TEXT PRIMARY KEY, body TEXT NOT NULL)')
+        connection.execute('INSERT INTO research_financial_assessments VALUES (?,?)',(state['revision'],json.dumps(state,allow_nan=False)))
+
+    def publish_financial(self,state):
+        """Validated finance survives unavailable AI; prior complete AI is retained."""
+        with closing(self._connect()) as connection:
+            with connection:
+                connection.execute('BEGIN IMMEDIATE')
+                guard=getattr(self,'publication_guard',None)
+                if guard and not guard():raise ValueError('Portfolio changed before financial publication')
+                self._insert_financial(connection,state)
+
+    def record_financial_failure(self,report):
+        """Append a rejected attempt without replacing any active publication."""
+        with closing(self._connect()) as connection:
+            with connection:self._insert_financial(connection,dict(revision=uuid.uuid4().hex,publication_status='Rejected',assessment_at=utc_timestamp(),report=report))
 
     def migrate_integrated(self) -> None:
         """Add metadata/history only after a verified SQLite online backup.

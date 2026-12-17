@@ -10,7 +10,7 @@ from decimal import Decimal
 # 5B.1 retains the numerical domains and adds explicit distribution status,
 # record dates and authenticated issuer financial disclosures. Historical
 # payments still expire by source review, while retaining their original dates.
-VALIDATION_VERSION = '5B.1'
+VALIDATION_VERSION = '5B.2'
 # Comparison decisions have their own version; metric domains are unchanged.
 COMPARISON_POLICY_VERSION = '5A.2'
 ALL_SECURITIES = ('stock','reit','equity_etf','option_income_etf','bond_fund')

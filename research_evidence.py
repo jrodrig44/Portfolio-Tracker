@@ -236,6 +236,8 @@ def current_evidence(evidence,now=None):
         present=[d for d in events if d]
         if present!=sorted(present) or (evidence.measurement in ('historical','paid') and any(d>now.date() for d in present)): raise ValueError('Contradictory distribution dates')
         if evidence.metric=='holding_weight' and not re.fullmatch(r'[A-Z0-9][A-Z0-9:._/\-]{0,63}',evidence.subject_id): raise ValueError('Missing/invalid underlying identifier')
+        if evidence.metric=='sector_weight' and evidence.subject_id not in CATEGORIES['sector']:raise ValueError('Invalid historical sector subject')
+        if evidence.metric=='geographic_weight' and not re.fullmatch('[A-Z]{2}|Global',evidence.subject_id):raise ValueError('Invalid historical geographic subject')
         retrieved=datetime.fromisoformat(evidence.retrieved_at);review=datetime.fromisoformat(evidence.review_at)
         if retrieved>now or review<=retrieved or (review-retrieved).days>90: raise ValueError('Invalid retrieval/review interval')
         historical_payment=issuer_disclosure and evidence.metric=='distribution_per_share' and bool(evidence.payment_date)

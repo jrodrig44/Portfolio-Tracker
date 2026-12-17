@@ -1,5 +1,9 @@
 # Public financial research setup — Phase 5B.1
 
+## Phase 5B.2 update
+
+Keep production `PORTFOLIO_PUBLIC_RESEARCH_ENABLED=false` and `PORTFOLIO_RESEARCH_ADJUSTMENTS_ENABLED=false`. Run `python -m unittest tests.test_phase5b2_history tests.test_phase5b2_calculations tests.test_phase5b2_workflow` for simulated validation and `python -m tests.benchmark_phase5b2` for the benchmark. `python -m tests.manual_closed_positions --research-adjustments --port 8772` creates a marked temporary UI with mocked providers; its printed root supports restart and `--stop --root`. Never point these commands at production databases. `tests/browser_phase5b2.py --restart` assumes its initial scenario sequence has completed. No paid AI or SEC setup is required. See [source precedence](AI_FINANCIAL_SOURCE_PRECEDENCE.md).
+
 ## Current isolated diagnostics
 
 Keep `PORTFOLIO_PUBLIC_RESEARCH_ENABLED` disabled. No SEC setup is needed or requested. Do not point these commands at a portfolio database. They use only reviewed public source mappings and temporary evidence sidecars, without paid AI calls.

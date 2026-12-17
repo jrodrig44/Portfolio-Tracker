@@ -19,12 +19,28 @@ _LOGGER=logging.getLogger("portfolio_tracker")
 DERIVED=('avg_cost','income_allocation_pct','market_value','cost_basis','average_cost','unrealized_gain','unrealized_gain_pct','annual_income','monthly_income','dividend_yield_pct','yield_on_cost_pct','portfolio_weight_pct')
 
 
+def json_change_summary(audit):
+    """Local financial explanation; no model-generated numbers or prose."""
+    lines=[f"Estimated annual income: {audit['changes']['annual_income']['original']:.2f} → {audit['changes']['annual_income']['effective']:.2f} (difference {audit['changes']['annual_income']['difference']:+.2f}).",
+        f"Weighted yield: {audit['changes']['weighted_yield_pct']['original']:.2f}% → {audit['changes']['weighted_yield_pct']['effective']:.2f}%.",
+        f"Tracker Health: {audit['health_overall']['original']:.1f} → {audit['health_overall']['effective']:.1f}. Tracker-generated, not an objective investment rating."]
+    for d in audit['decisions']:
+        lines.append(f"- {d['ticker']} / {d['field']}: {d['original_value']} → {d['effective_value']}. {d['reason']}. Effective source: {d['effective_source']}. Research reference: {', '.join(d['source_organizations'])}; research effective {d.get('research_effective_date',d['effective_date'])}.")
+    return '\n'.join(lines)
+
+
 def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options):
     """Copy resolved input/output frames before any potentially blocking work.
 
     Private holding notes, IDs, credentials and filesystem paths are excluded.
     Explicit empty enrichment suppresses the legacy on-demand Yahoo fetch.
     """
+    apply_research=options.pop('apply_research',True)
+    if apply_research and options.get('portfolio_db_path'):
+        from research_calculations import current_adjusted
+        adjusted_options={k:v for k,v in options.items() if k!='portfolio_db_path'}
+        view=current_adjusted(holdings,metrics,options['portfolio_db_path'],analysis_type=analysis_type,model=model,instructions=instructions,**adjusted_options)
+        if view:return view.effective
     configuration=options.pop("analysis_configuration", None)
     holdings=copy.deepcopy(holdings); metrics=metrics.copy(deep=True)
     options=copy.deepcopy(options)
@@ -32,7 +48,7 @@ def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options
     if 'hd_historical_context' not in options:
         from hd_espp_integration import load_hd_historical_integration_context
         options['hd_historical_context']=load_hd_historical_integration_context(metrics)
-    payload=build_export_payload(holdings,metrics,**options)
+    payload=build_export_payload(holdings,metrics,apply_research=False,**options)
     custody=options.get('hd_historical_context',{}).get('reconciliation',{}).get('current_custody') or {}
     from portfolio_analysis import contribution_context
     # Reuse the approved employer classification policy, including existing
@@ -89,7 +105,7 @@ def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options
     return capture_snapshot(sources,payload,configuration or {'analysis_type':analysis_type,'model':model,'instructions':instructions})
 
 
-def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,service,state=None,client_factory=None,progress=None,research_collector=None,**options):
+def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,service,state=None,client_factory=None,progress=None,research_collector=None,adjustments=None,publication_guard=None,yahoo_facts=(),**options):
     """Run one admitted request with no retries; atomically save only success.
 
     Caller must be an explicit UI click. Existing lifecycle critical-operation
@@ -109,12 +125,19 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         log_event(_LOGGER,'ai_analysis_stage','Manual analysis lifecycle',stage=name,snapshot_id=correlation_id)
     try:
         stage('Preparing portfolio data')
-        snapshot=prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options)
+        from financial_source_resolution import input_revision
+        admitted_holdings=holdings;admitted_metrics=metrics
+        admitted_revision=input_revision(holdings,metrics)
+        if publication_guard is None:
+            publication_guard=lambda:input_revision(admitted_holdings,admitted_metrics)==admitted_revision
+        holdings=copy.deepcopy(holdings);metrics=metrics.copy(deep=True)
+        snapshot=prepare_snapshot(holdings,metrics,analysis_type,model,instructions,apply_research=False,**options)
         correlation_id=snapshot.snapshot_id
         # Source collection is owned by this explicit global click/admission,
         # never prepare_snapshot, refresh, tab rendering or Supplemental Research.
         from financial_research import configured_collector,disabled_bundle
         stage('Checking cached financial evidence')
+        collector=None
         try:
             collector=research_collector if research_collector is not None else configured_collector(service.db_path)
             research=collector.collect(snapshot,stage) if collector else disabled_bundle(snapshot)
@@ -123,12 +146,42 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
             # deterministic validation or erase the previous successful report.
             research=disabled_bundle(snapshot,'Research unavailable','Source collection unavailable; assessment uses existing portfolio data.')
         stage(research['outcome']+'; preparing assessment with existing portfolio data')
+        from financial_source_resolution import adjustments_enabled,source_bindings
+        adjustment_active=adjustments_enabled() if adjustments is None else adjustments
+        financial_view=None
+        captured_bindings=source_bindings(collector.sources) if collector is not None and collector.enabled else {}
+        if adjustment_active:
+            from research_calculations import build_adjusted
+            stage('Resolving financial sources and recalculating approved metrics')
+            financial_view=build_adjusted(holdings,metrics,research,captured_bindings,analysis_type,model,instructions,yahoo_facts=yahoo_facts,**options)
+            snapshot=financial_view.effective
         stage('Validating financial calculations')
         validation=validate_financials(snapshot.inputs,snapshot.payload)
         log_event(_LOGGER,'ai_financial_validation','Local validation completed',snapshot_id=snapshot.snapshot_id,**validation['summary'])
         stage('Building AI context and requesting analysis')
         kwargs={'client_factory':client_factory} if client_factory else {}
         run_ai_analysis(snapshot.payload,analysis_type,model,instructions,state=state,snapshot=snapshot,validation=validation,research=research,**kwargs)
+        if financial_view:
+            # A late result never publishes over holdings/Yahoo/override edits.
+            # The UI supplies a current-input guard; callers may add stronger
+            # transactional guards. Recheck source expiry after provider latency.
+            if publication_guard and not publication_guard():raise ValueError('Portfolio changed during assessment')
+            from research_evidence import utc_now
+            if any(f.get('applied') for f in financial_view.state['audit']['decisions']):
+                check=build_adjusted(holdings,metrics,research,captured_bindings,analysis_type,model,instructions,yahoo_facts=yahoo_facts,**options)
+                if check.state['audit']['decisions']!=financial_view.state['audit']['decisions']:
+                    # Timestamps differ between views, so compare selected values
+                    # and source IDs rather than the audit timestamp itself.
+                    signature=lambda v:[(d['ticker'],d['field'],d['effective_value'],d['applied'],d['evidence_ids']) for d in v.state['audit']['decisions']]
+                    if signature(check)!=signature(financial_view):raise ValueError('Research eligibility changed during assessment')
+            publication=financial_view.state
+            service.publication_guard=publication_guard
+            publication['ai_status']='Unavailable' if state.error_message else 'Available for captured snapshot'
+            if state.error_message:
+                service.publish_financial(publication)
+                return state
+            state.integrated_result['financial_state']=publication
+            state.result_markdown+='\n\n## Research-backed financial changes\n'+json_change_summary(publication['audit'])
         if state.error_message: return state
         stage('Saving validated analysis')
         state.integrated_result['request_duration_seconds']=round(time.monotonic()-started,3)
@@ -140,9 +193,16 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         stage('Completed')
     except Exception as exc:
         state.error_message='AI Analysis could not be completed and saved.'
+        from research_calculations import AdjustmentValidationError
+        if isinstance(exc,AdjustmentValidationError):
+            state.context_diagnostics['financial_adjustment_validation']=exc.report
+            state.error_message='Research-adjusted calculations failed independent validation; prior valid financial state preserved.'
+            try:service.record_financial_failure(exc.report)
+            except Exception:pass # A failed diagnostic write cannot replace prior finance.
         state.last_stage='error'
         log_event(_LOGGER,'ai_analysis_failed','Manual analysis failed; prior success preserved',error_type=type(exc).__name__)
     finally:
+        if hasattr(service,'publication_guard'):service.publication_guard=None
         _LOCK.release()
     return state
 

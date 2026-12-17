@@ -89,6 +89,10 @@ def summarize_history(evidence,*,as_of=None,now=None,schedule=None,split_reviewe
     now=now or utc_now();as_of=as_of or now.date()
     if as_of>now.date():raise ValueError('Future income aggregation is unsupported')
     evidence=list(evidence)
+    from research_temporal import available_facts
+    # Apply before every derived consumer: declarations, frequency, suspension,
+    # growth, received income and annualization must share one knowledge cutoff.
+    evidence=available_facts(evidence,as_of,now)
     normalized=normalize_payments(evidence,now);payments=normalized['payments']
     statuses=[current_evidence(f,now) for f in evidence if f.metric=='distribution_status']
     groups=defaultdict(list)
@@ -159,4 +163,4 @@ def summarize_history(evidence,*,as_of=None,now=None,schedule=None,split_reviewe
                 consecutive_complete_annual_increases=increases if any(x.get('complete') for x in annual.values()) else None,
                 observed_min=str(min(ordinary)) if ordinary else None,observed_max=str(max(ordinary)) if ordinary else None,
                 evidence_count=len(rows),limitation='Observed cadence is not a complete payment schedule; growth excludes incomplete periods. Future income is not guaranteed.'))
-    return dict(policy_version='5B.1',summaries=summaries,conflicts=normalized['conflicts'])
+    return dict(policy_version='5B.2',summaries=summaries,conflicts=normalized['conflicts'])

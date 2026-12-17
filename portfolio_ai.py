@@ -369,6 +369,10 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             from portfolio_ai_response import response_template, ANALYSIS_INSTRUCTIONS
             from portfolio_analysis_evidence import evidence_registry
             registry=evidence_registry(snapshot.payload)
+            if snapshot.payload.get('research_adjustments'):
+                from portfolio_analysis_evidence import AnalysisEvidence
+                adjusted=snapshot.payload['research_adjustments']
+                registry['research:calculation']=AnalysisEvidence('research:calculation',None,'Validated local effective financial snapshot',data={k:adjusted[k] for k in ('changes','health_overall','health_components','decisions','limitations')},quantitative=False)
             from portfolio_insights_evidence import add_insights_evidence, INSIGHTS_INSTRUCTIONS
             add_insights_evidence(registry,validation,snapshot)
             from portfolio_health_evidence import add_health_evidence, HEALTH_INSTRUCTIONS
@@ -382,8 +386,10 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 from financial_research import compact_research
                 from portfolio_analysis_evidence import AnalysisEvidence
                 registry['research:collection']=AnalysisEvidence('research:collection',None,
-                    'Application-managed public evidence; Phase 5A only',data=compact_research(research,now=research_evaluation_time),quantitative=False)
+                    'Public evidence accompanying Python-validated effective calculations' if snapshot.payload.get('research_adjustments') else 'Application-managed public evidence; Phase 5A only',data=compact_research(research,now=research_evaluation_time),quantitative=False)
             disclosure='Provider web search is disabled. Use only supplied public evidence; Phase 5A does not authorize corrections or new score assumptions.' if research and research.get('application_managed_retrieval') else 'No live research was performed.'
+            if snapshot.payload.get('research_adjustments'):
+                disclosure='Provider web search is disabled. Python has already validated source resolution and effective financial inputs. Interpret the effective snapshot; never supply new financial values, overrides or score formulas.'
             request["model_prompt"] += "\nReturn ONLY JSON matching this template. No executable content or generated sources. "+disclosure+" Preserve deterministic failures.\n" + json.dumps(response_template(snapshot.snapshot_id))
             from portfolio_validation import compact_validation_report
             review_findings=[f for f in validation["findings"] if f["status"] != "PASS"]

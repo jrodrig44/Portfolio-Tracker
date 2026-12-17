@@ -41,6 +41,7 @@ def main():
         # New public retrieval has its own transport, separate from httpx/AI.
         # Default activation is disabled and accidental real sockets fail closed.
         os.environ['PORTFOLIO_PUBLIC_RESEARCH_ENABLED']='false'
+        os.environ['PORTFOLIO_RESEARCH_ADJUSTMENTS_ENABLED']='false'
         import httpx
         def blocked(*a,**kw):raise AssertionError('Live HTTP requests forbidden in regression suite')
         httpx.post=blocked

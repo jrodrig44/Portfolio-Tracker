@@ -115,11 +115,13 @@ def main() -> None:
     parser.add_argument('--insights-corrections',action='store_true',help='Use structured Phase 3A interpretations and fabricated rejection fixtures')
     parser.add_argument('--health-integration',action='store_true',help='Use controlled Phase 4 Health interpretations and isolated calculation faults')
     parser.add_argument('--research-foundation',action='store_true',help='Use isolated Phase 5A simulated public-source collection')
+    parser.add_argument('--research-adjustments',action='store_true',help='Use isolated Phase 5B.2 financial source/AI fixtures')
     parser.add_argument('--stop',action='store_true',help='Request graceful shutdown of the marked --root session')
     parser.add_argument('--port',type=int,default=0)
     parser.add_argument('--open-browser',action='store_true')
     parser.add_argument('--state-file',type=Path,help='Write URL/root for the Windows test launcher')
     args=parser.parse_args()
+    if args.research_adjustments:args.mock_integrated_ai=True
     if args.stop:
         if args.root is None or args.reset:
             parser.error('--stop requires --root and cannot be combined with --reset')
@@ -132,6 +134,15 @@ def main() -> None:
     install_isolation(root)
     portfolio=root/'portfolio.db'; history=root/'history.db'
     seed(portfolio,history)
+    if args.research_adjustments:
+        os.environ['PORTFOLIO_RESEARCH_ADJUSTMENTS_ENABLED']='true'
+        if not (root/'calculation-fixture.json').exists():
+            with closing(sqlite3.connect(portfolio)) as connection:
+                connection.execute('ALTER TABLE holdings ADD COLUMN effective_annual_div_per_share REAL')
+                connection.execute('DELETE FROM holdings')
+                connection.execute("INSERT INTO holdings(ticker,shares,amount_invested,current_price,annual_div_per_share,effective_annual_div_per_share,asset_type,sector) VALUES ('AA',100,4000,50,NULL,4,'Stock','')")
+                connection.commit()
+            (root/'calculation-fixture.json').write_text('{}')
     if args.sector_validation and not (root/'sector-fixture.json').exists():
         # This root was marker/ownership-checked above. Replace only this
         # disposable fixture, never production holdings or brokerage records.
@@ -153,7 +164,7 @@ def main() -> None:
     start_shutdown_request_watcher(app.shutdown)
     application.APPLICATION_NAME='Portfolio Tracker v2.3.0 - TEST MODE'
     application.PORT=port
-    fixture_prices={'AA':100,'BB':100,'FUND':100} if args.sector_validation else {'JEPI':58.5,'SCHD':30}
+    fixture_prices={'AA':50} if args.research_adjustments else {'AA':100,'BB':100,'FUND':100} if args.sector_validation else {'JEPI':58.5,'SCHD':30}
     application.ReadOnlyRefreshCoordinator=lambda **kw:ReadOnlyRefreshCoordinator(portfolio,history,market_loader=lambda tickers:(fixture_prices,{}))
     application.StatementHistoryService=lambda **kw:StatementHistoryService(source_dir=root/'statements',db_path=history)
     application.HDESPPHistoryService=lambda **kw:HDESPPHistoryService(source_dir=root/'hd-statements',db_path=history)
@@ -211,6 +222,47 @@ def main() -> None:
             return sector_scenario
     ai_requests={'count':0,'fail_next':False,'invalid_next':False}
     research_collector=None
+    calculation_yahoo=[]
+    if args.research_adjustments:
+        from dataclasses import replace
+        from datetime import timedelta
+        from tests.phase5a_fixtures import source,row,FakeRetriever
+        from research_evidence import ResearchRequest,verify_row,utc_now
+        from research_store import ResearchStore
+        from financial_research import ResearchCollector
+        real_now=utc_now
+        clock_file=root/'calculation-clock.json';clock=json.loads(clock_file.read_text()) if clock_file.exists() else {'days':0}
+        def calculation_now():return real_now()+timedelta(days=clock['days'])
+        import research_evidence,financial_research,research_temporal,financial_source_resolution,research_calculations
+        for module in (research_evidence,financial_research,research_temporal,financial_source_resolution,research_calculations):module.utc_now=calculation_now
+        today=real_now().date();declared=(today-timedelta(days=1)).isoformat();prior=(today-timedelta(days=2)).isoformat()
+        spec=source('browser-calculations','issuer.example',metrics=('dividend_per_share','dividend_frequency','sector'),tickers=('AA',))
+        common=dict(period_start=declared,period_end=declared,effective_date=declared,publication_date=declared,declaration_date=declared,payment_date=(today+timedelta(days=30)).isoformat())
+        records=[row('AA','dividend_per_share','1.10',measurement='declared',**common),row('AA','dividend_frequency','quarterly',unit='category',measurement='point_in_time',**common),row('AA','sector','Technology',unit='category',measurement='point_in_time',distribution_kind='not_applicable',adjustment='not_applicable',**common)]
+        transport=FakeRetriever({'https://issuer.example/AA.json':{'records':records}})
+        research_collector=ResearchCollector(ResearchStore(root/'financial_research.sqlite'),[spec],retriever=transport,enabled=True,now_factory=calculation_now)
+        yahoo_spec=replace(spec,organization='Yahoo Finance',tier=2,source_type='financial_data',metrics=('annual_dividend_per_share',))
+        q=ResearchRequest('AA','stock','ISIN:TEST-AA','Common')
+        calculation_yahoo=[verify_row(row('AA','annual_dividend_per_share','4',period_start=prior,period_end=prior,effective_date=prior,publication_date=prior),q,yahoo_spec,yahoo_spec.url_for(q),'synthetic-yahoo',real_now())]
+        @app.get('/test-mode/calculation-status.json')
+        def calculation_status():
+            from nicegui_app.services.portfolio_data import load_holdings
+            from nicegui_app.services.calculations import metrics_frame
+            from research_calculations import current_adjusted
+            rows=load_holdings(portfolio);frame=metrics_frame(rows)
+            view=current_adjusted(rows,frame,portfolio,hd_historical_context={},external_context={})
+            saved=AIAnalysisSnapshotService(portfolio).load_financial()
+            return dict(financial=saved['audit'] if saved else None,current=view.effective.payload if view else None,public_requests=transport.requests,ai_requests=ai_requests['count'])
+        @app.post('/test-mode/calculation-scenario/{scenario}')
+        def calculation_scenario(scenario:str):
+            if scenario=='expire':clock['days']+=2;clock_file.write_text(json.dumps(clock))
+            elif scenario=='disable':os.environ['PORTFOLIO_RESEARCH_ADJUSTMENTS_ENABLED']='false'
+            elif scenario=='enable':os.environ['PORTFOLIO_RESEARCH_ADJUSTMENTS_ENABLED']='true'
+            elif scenario=='override':
+                with closing(sqlite3.connect(portfolio)) as connection:
+                    connection.execute("UPDATE holdings SET annual_div_per_share=5 WHERE ticker='AA'");connection.commit()
+            else:raise ValueError('Unknown calculation scenario')
+            return dict(scenario=scenario)
     if args.research_foundation:
         # Explicit fixture injection only: no real public network/provider is
         # enabled and source/portfolio databases remain inside the marked root.
@@ -374,10 +426,13 @@ def main() -> None:
                     response['portfolio_analysis']['direct_sector']=f'Synthetic sector validation: {len(failures)} confirmed sector discrepancies, independently reported under Direct Sector Exposure.'
                 return SimpleNamespace(content=json.dumps(response),model=model,response_diagnostic={})
             return SimpleNamespace(chat_with_ai=chat_with_ai)
+        args_namespace_research_adjustments=args.research_adjustments
         def fake_analysis(*args,**kwargs):
             kwargs['client_factory']=fake_factory
             kwargs['hd_historical_context']={}
             if research_collector is not None: kwargs['research_collector']=research_collector
+            if args_namespace_research_adjustments:
+                kwargs['adjustments']=True;kwargs['yahoo_facts']=calculation_yahoo
             return execute_manual_analysis(*args,**kwargs)
         application.execute_manual_analysis=fake_analysis
 
