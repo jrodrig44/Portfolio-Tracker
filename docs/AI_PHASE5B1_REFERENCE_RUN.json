@@ -1,0 +1,565 @@
+{
+  "evaluated_at": "2026-12-17T15:56:06.527713+00:00",
+  "synthetic_ownership": true,
+  "production_database_access": false,
+  "reference_symbols": [
+    "HD",
+    "NVDA",
+    "JEPI",
+    "SCHD",
+    "SDIV",
+    "IEFA",
+    "O",
+    "GOOD",
+    "APLE",
+    "AGG",
+    "TFLO"
+  ],
+  "verified_live_symbols": [
+    "AGG",
+    "APLE",
+    "GOOD",
+    "HD",
+    "IEFA",
+    "JEPI",
+    "NVDA",
+    "O",
+    "TFLO"
+  ],
+  "verified_live_security_count": 9,
+  "evidence_records": 14650,
+  "verified_records": 14649,
+  "initial_http_requests": 12,
+  "initial_seconds": 21.437,
+  "cached_http_requests": 0,
+  "cache_hits": 12,
+  "cached_seconds": 2.703,
+  "failures": [],
+  "coverage": [
+    {
+      "ticker": "HD",
+      "security_type": "stock",
+      "requested": [
+        "annual_dividend_per_share",
+        "asset_class",
+        "dividend_frequency",
+        "dividend_growth",
+        "dividend_per_share",
+        "issuer_net_income",
+        "issuer_revenue",
+        "payout_ratio",
+        "sector"
+      ],
+      "verified": [
+        "dividend_frequency",
+        "dividend_per_share"
+      ],
+      "missing": [
+        "annual_dividend_per_share",
+        "asset_class",
+        "dividend_growth",
+        "issuer_net_income",
+        "issuer_revenue",
+        "payout_ratio",
+        "sector"
+      ],
+      "coverage_percent": 22.22
+    },
+    {
+      "ticker": "NVDA",
+      "security_type": "stock",
+      "requested": [
+        "annual_dividend_per_share",
+        "asset_class",
+        "dividend_frequency",
+        "dividend_growth",
+        "dividend_per_share",
+        "issuer_net_income",
+        "issuer_revenue",
+        "payout_ratio",
+        "sector"
+      ],
+      "verified": [
+        "dividend_frequency",
+        "dividend_per_share"
+      ],
+      "missing": [
+        "annual_dividend_per_share",
+        "asset_class",
+        "dividend_growth",
+        "issuer_net_income",
+        "issuer_revenue",
+        "payout_ratio",
+        "sector"
+      ],
+      "coverage_percent": 22.22
+    },
+    {
+      "ticker": "JEPI",
+      "security_type": "option_income_etf",
+      "requested": [
+        "asset_class",
+        "distribution_per_share",
+        "expense_ratio",
+        "holding_weight",
+        "return_of_capital",
+        "sector_weight",
+        "strategy"
+      ],
+      "verified": [
+        "expense_ratio"
+      ],
+      "missing": [
+        "asset_class",
+        "distribution_per_share",
+        "holding_weight",
+        "return_of_capital",
+        "sector_weight",
+        "strategy"
+      ],
+      "coverage_percent": 14.29
+    },
+    {
+      "ticker": "SCHD",
+      "security_type": "equity_etf",
+      "requested": [
+        "asset_class",
+        "distribution_per_share",
+        "dividend_frequency",
+        "expense_ratio",
+        "geographic_weight",
+        "holding_weight",
+        "sector_weight",
+        "strategy"
+      ],
+      "verified": [],
+      "missing": [
+        "asset_class",
+        "distribution_per_share",
+        "dividend_frequency",
+        "expense_ratio",
+        "geographic_weight",
+        "holding_weight",
+        "sector_weight",
+        "strategy"
+      ],
+      "coverage_percent": 0.0
+    },
+    {
+      "ticker": "SDIV",
+      "security_type": "equity_etf",
+      "requested": [
+        "asset_class",
+        "distribution_per_share",
+        "dividend_frequency",
+        "expense_ratio",
+        "geographic_weight",
+        "holding_weight",
+        "sector_weight",
+        "strategy"
+      ],
+      "verified": [],
+      "missing": [
+        "asset_class",
+        "distribution_per_share",
+        "dividend_frequency",
+        "expense_ratio",
+        "geographic_weight",
+        "holding_weight",
+        "sector_weight",
+        "strategy"
+      ],
+      "coverage_percent": 0.0
+    },
+    {
+      "ticker": "IEFA",
+      "security_type": "equity_etf",
+      "requested": [
+        "asset_class",
+        "distribution_per_share",
+        "dividend_frequency",
+        "expense_ratio",
+        "geographic_weight",
+        "holding_weight",
+        "sector_weight",
+        "strategy"
+      ],
+      "verified": [
+        "distribution_per_share",
+        "geographic_weight",
+        "sector_weight"
+      ],
+      "missing": [
+        "asset_class",
+        "dividend_frequency",
+        "expense_ratio",
+        "holding_weight",
+        "strategy"
+      ],
+      "coverage_percent": 37.5
+    },
+    {
+      "ticker": "O",
+      "security_type": "reit",
+      "requested": [
+        "affo",
+        "asset_class",
+        "distribution_per_share",
+        "dividend_frequency",
+        "ffo",
+        "sector"
+      ],
+      "verified": [
+        "distribution_per_share"
+      ],
+      "missing": [
+        "affo",
+        "asset_class",
+        "dividend_frequency",
+        "ffo",
+        "sector"
+      ],
+      "coverage_percent": 16.67
+    },
+    {
+      "ticker": "GOOD",
+      "security_type": "reit",
+      "requested": [
+        "affo",
+        "asset_class",
+        "distribution_per_share",
+        "dividend_frequency",
+        "ffo",
+        "sector"
+      ],
+      "verified": [
+        "distribution_per_share"
+      ],
+      "missing": [
+        "affo",
+        "asset_class",
+        "dividend_frequency",
+        "ffo",
+        "sector"
+      ],
+      "coverage_percent": 16.67
+    },
+    {
+      "ticker": "APLE",
+      "security_type": "reit",
+      "requested": [
+        "affo",
+        "asset_class",
+        "distribution_per_share",
+        "dividend_frequency",
+        "ffo",
+        "sector"
+      ],
+      "verified": [
+        "distribution_per_share"
+      ],
+      "missing": [
+        "affo",
+        "asset_class",
+        "dividend_frequency",
+        "ffo",
+        "sector"
+      ],
+      "coverage_percent": 16.67
+    },
+    {
+      "ticker": "AGG",
+      "security_type": "bond_fund",
+      "requested": [
+        "asset_class",
+        "credit_quality",
+        "distribution_per_share",
+        "duration",
+        "holding_weight",
+        "maturity",
+        "sec_yield",
+        "strategy"
+      ],
+      "verified": [
+        "distribution_per_share",
+        "duration",
+        "holding_weight",
+        "maturity",
+        "sec_yield"
+      ],
+      "missing": [
+        "asset_class",
+        "credit_quality",
+        "strategy"
+      ],
+      "coverage_percent": 62.5
+    },
+    {
+      "ticker": "TFLO",
+      "security_type": "bond_fund",
+      "requested": [
+        "asset_class",
+        "credit_quality",
+        "distribution_per_share",
+        "duration",
+        "holding_weight",
+        "maturity",
+        "sec_yield",
+        "strategy"
+      ],
+      "verified": [
+        "distribution_per_share",
+        "duration",
+        "holding_weight",
+        "maturity",
+        "sec_yield"
+      ],
+      "missing": [
+        "asset_class",
+        "credit_quality",
+        "strategy"
+      ],
+      "coverage_percent": 62.5
+    }
+  ],
+  "overlap": {
+    "datasets": [
+      {
+        "ticker": "AGG",
+        "instrument_id": "CUSIP:464287226",
+        "share_class": "ETF Shares",
+        "effective_date": "2026-12-16",
+        "source_url": "https://www.ishares.com/us/products/239458/ishares-core-total-us-bond-market-etf/latest-holdings.csv",
+        "total": "0.8080",
+        "complete": false,
+        "unresolved_residual": "0.1920"
+      },
+      {
+        "ticker": "TFLO",
+        "instrument_id": "CUSIP:46434V860",
+        "share_class": "ETF Shares",
+        "effective_date": "2026-12-16",
+        "source_url": "https://www.ishares.com/us/products/260652/ishares-treasury-floating-rate-bond-etf/latest-holdings.csv",
+        "total": "0.9975",
+        "complete": false,
+        "unresolved_residual": "0.0025"
+      }
+    ],
+    "shared": [],
+    "complete_by_fund": {
+      "AGG": false,
+      "TFLO": false
+    },
+    "unresolved_duplicate_records": 0,
+    "limitation": "Only matching disclosed security identifiers at the same effective date establish overlap; absence from partial lists proves nothing."
+  },
+  "distribution_summaries": [
+    {
+      "ticker": "HD",
+      "evidence_count": 159,
+      "observed_frequency": "quarterly",
+      "trailing_twelve_month": {
+        "start_exclusive": "2025-12-17",
+        "end_inclusive": "2026-12-17",
+        "observed_total": "11.620000",
+        "complete_total": null,
+        "complete": false,
+        "regular_total": null,
+        "payment_count": 5,
+        "classification_totals": {
+          "ordinary_dividend": "11.620000"
+        }
+      },
+      "growth_percent": {
+        "1": null,
+        "3": null,
+        "5": null
+      },
+      "forward_annualized_estimate": {
+        "metric": "annual_dividend_per_share",
+        "value": "9.320000",
+        "unit": "currency_per_share",
+        "measurement": "forward_annualized",
+        "source_evidence_id": "ext:8a83b2d7c5804b3d177e1221",
+        "frequency": "quarterly",
+        "frequency_evidence_id": "ext:c9d9f9e4d4bed518e1f4d3d9",
+        "limitation": "Local annualized estimate from an explicit regular declaration; not guaranteed future income."
+      }
+    },
+    {
+      "ticker": "NVDA",
+      "evidence_count": 1,
+      "observed_frequency": "unknown",
+      "trailing_twelve_month": {
+        "start_exclusive": "2025-12-17",
+        "end_inclusive": "2026-12-17",
+        "observed_total": "0",
+        "complete_total": null,
+        "complete": false,
+        "regular_total": null,
+        "payment_count": 0,
+        "classification_totals": {}
+      },
+      "growth_percent": {
+        "1": null,
+        "3": null,
+        "5": null
+      },
+      "forward_annualized_estimate": {
+        "metric": "annual_dividend_per_share",
+        "value": "1.00",
+        "unit": "currency_per_share",
+        "measurement": "forward_annualized",
+        "source_evidence_id": "ext:8941ec257a01de5cdcd70ec2",
+        "frequency": "quarterly",
+        "frequency_evidence_id": "ext:a3516977e021147d29ca6763",
+        "limitation": "Local annualized estimate from an explicit regular declaration; not guaranteed future income."
+      }
+    },
+    {
+      "ticker": "IEFA",
+      "evidence_count": 29,
+      "observed_frequency": "irregular",
+      "trailing_twelve_month": {
+        "start_exclusive": "2025-12-17",
+        "end_inclusive": "2026-12-17",
+        "observed_total": "3.288645",
+        "complete_total": null,
+        "complete": false,
+        "regular_total": null,
+        "payment_count": 2,
+        "classification_totals": {
+          "etf_distribution": "3.288645"
+        }
+      },
+      "growth_percent": {
+        "1": null,
+        "3": null,
+        "5": null
+      },
+      "forward_annualized_estimate": null
+    },
+    {
+      "ticker": "O",
+      "evidence_count": 387,
+      "observed_frequency": "monthly",
+      "trailing_twelve_month": {
+        "start_exclusive": "2025-12-17",
+        "end_inclusive": "2026-12-17",
+        "observed_total": "3.2515",
+        "complete_total": null,
+        "complete": false,
+        "regular_total": null,
+        "payment_count": 12,
+        "classification_totals": {
+          "reit_distribution": "3.2515"
+        }
+      },
+      "growth_percent": {
+        "1": null,
+        "3": null,
+        "5": null
+      },
+      "forward_annualized_estimate": null
+    },
+    {
+      "ticker": "GOOD",
+      "evidence_count": 3,
+      "observed_frequency": "monthly",
+      "trailing_twelve_month": {
+        "start_exclusive": "2025-12-17",
+        "end_inclusive": "2026-12-17",
+        "observed_total": "0.30",
+        "complete_total": null,
+        "complete": false,
+        "regular_total": null,
+        "payment_count": 3,
+        "classification_totals": {
+          "reit_distribution": "0.30"
+        }
+      },
+      "growth_percent": {
+        "1": null,
+        "3": null,
+        "5": null
+      },
+      "forward_annualized_estimate": null
+    },
+    {
+      "ticker": "APLE",
+      "evidence_count": 123,
+      "observed_frequency": "monthly",
+      "trailing_twelve_month": {
+        "start_exclusive": "2025-12-17",
+        "end_inclusive": "2026-12-17",
+        "observed_total": "0.960000",
+        "complete_total": null,
+        "complete": false,
+        "regular_total": null,
+        "payment_count": 12,
+        "classification_totals": {
+          "reit_distribution": "0.960000"
+        }
+      },
+      "growth_percent": {
+        "1": null,
+        "3": null,
+        "5": null
+      },
+      "forward_annualized_estimate": null
+    },
+    {
+      "ticker": "AGG",
+      "evidence_count": 278,
+      "observed_frequency": "monthly",
+      "trailing_twelve_month": {
+        "start_exclusive": "2025-12-17",
+        "end_inclusive": "2026-12-17",
+        "observed_total": "3.996073",
+        "complete_total": null,
+        "complete": false,
+        "regular_total": null,
+        "payment_count": 12,
+        "classification_totals": {
+          "bond_fund_distribution": "3.996073"
+        }
+      },
+      "growth_percent": {
+        "1": null,
+        "3": null,
+        "5": null
+      },
+      "forward_annualized_estimate": null
+    },
+    {
+      "ticker": "TFLO",
+      "evidence_count": 154,
+      "observed_frequency": "monthly",
+      "trailing_twelve_month": {
+        "start_exclusive": "2025-12-17",
+        "end_inclusive": "2026-12-17",
+        "observed_total": "1.895418",
+        "complete_total": null,
+        "complete": false,
+        "regular_total": null,
+        "payment_count": 12,
+        "classification_totals": {
+          "bond_fund_distribution": "1.895418"
+        }
+      },
+      "growth_percent": {
+        "1": null,
+        "3": null,
+        "5": null
+      },
+      "forward_annualized_estimate": null
+    }
+  ],
+  "restored_same_fact_ids": true,
+  "expired_verified_records": 1,
+  "compact_ai_input_characters": 16331,
+  "estimated_compact_input_tokens": 4083,
+  "paid_ai_requests": 0,
+  "sec_edgar_requests": 0,
+  "limitation": "Actual source evidence; ownership/value denominators are synthetic and omitted. No calculated portfolio values changed. Incomplete datasets do not establish absence of overlap."
+}

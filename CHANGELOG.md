@@ -6,6 +6,8 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- Phase 5B.1: reviewed issuer HTML/embedded JSON and spatial PDF adapters, normalized distribution events, research-only historical arithmetic, conservative Yahoo comparisons, denominator-specific coverage and identifier-based local exposure. Nine reference securities verified live; partial fund safeguards retained. SEC access, production activation and researched calculation corrections remain disabled. See `docs/AI_PHASE5B1_COMPLETION.md`.
+
 - Phase 5A.2: recompute historical comparisons, eligibility and derived coverage; separate captured research audit from current UI/export views; validate reviewed source configuration; add explicit public-only readiness diagnostics and iShares holdings/allocation CSV parsing. Limited issuer metrics verified live; SEC live testing remains pending identification configuration. Production research, paid search and corrections remain disabled. See `docs/AI_PHASE5A2_COMPLETION.md`.
 
 - Phase 5A.1: central financial validation, current eligibility for historical/cache evidence, precise comparison tolerances, review-only source disagreements, safe dividend/holdings handling, and deterministic lifecycle test acknowledgment. Live research remains disabled. See `docs/AI_PHASE5A1_COMPLETION.md`.

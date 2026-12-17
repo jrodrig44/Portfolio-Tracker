@@ -1,0 +1,363 @@
+{
+  "sec_enabled": false,
+  "sources": [
+    {
+      "source_id": "ishares-tflo",
+      "organization": "BlackRock / iShares",
+      "tier": 1,
+      "source_type": "issuer",
+      "url_template": "https://www.ishares.com/us/products/260652/ishares-treasury-floating-rate-bond-etf/latest-holdings.csv",
+      "approved_domain": "www.ishares.com",
+      "security_types": [
+        "bond_fund"
+      ],
+      "metrics": [
+        "holding_weight"
+      ],
+      "adapter": "ishares_holdings_csv",
+      "instruments": {
+        "TFLO": {
+          "instrument_id": "CUSIP:46434V860",
+          "share_class": "ETF Shares",
+          "currency": "USD",
+          "fund_name": "iShares Treasury Floating Rate Bond ETF"
+        }
+      },
+      "enabled": true,
+      "access_policy_reviewed": true,
+      "access_policy_url": "https://www.ishares.com/robots.txt"
+    },
+    {
+      "source_id": "ishares-iefa",
+      "organization": "BlackRock / iShares",
+      "tier": 1,
+      "source_type": "issuer",
+      "url_template": "https://www.ishares.com/us/products/244049/ishares-core-msci-eafe-etf/latest-holdings.csv",
+      "approved_domain": "www.ishares.com",
+      "security_types": [
+        "equity_etf"
+      ],
+      "metrics": [
+        "sector_weight",
+        "geographic_weight"
+      ],
+      "adapter": "ishares_holdings_csv",
+      "instruments": {
+        "IEFA": {
+          "instrument_id": "CUSIP:46432F842",
+          "share_class": "ETF Shares",
+          "currency": "USD",
+          "fund_name": "iShares Core MSCI EAFE ETF"
+        }
+      },
+      "enabled": true,
+      "access_policy_reviewed": true,
+      "access_policy_url": "https://www.ishares.com/robots.txt"
+    },
+    {
+      "source_id": "ishares-agg",
+      "organization": "BlackRock / iShares",
+      "tier": 1,
+      "source_type": "issuer",
+      "url_template": "https://www.ishares.com/us/products/239458/ishares-core-total-us-bond-market-etf/latest-holdings.csv",
+      "approved_domain": "www.ishares.com",
+      "security_types": [
+        "bond_fund"
+      ],
+      "metrics": [
+        "holding_weight"
+      ],
+      "adapter": "ishares_holdings_csv",
+      "instruments": {
+        "AGG": {
+          "instrument_id": "CUSIP:464287226",
+          "share_class": "ETF Shares",
+          "currency": "USD",
+          "fund_name": "iShares Core U.S. Aggregate Bond ETF"
+        }
+      },
+      "enabled": true,
+      "access_policy_reviewed": true,
+      "access_policy_url": "https://www.ishares.com/robots.txt"
+    },
+    {
+      "source_id": "ishares-tflo-product",
+      "organization": "BlackRock / iShares",
+      "tier": 1,
+      "source_type": "issuer",
+      "url_template": "https://www.ishares.com/us/products/260652/ishares-treasury-floating-rate-bond-etf",
+      "approved_domain": "www.ishares.com",
+      "security_types": [
+        "bond_fund"
+      ],
+      "metrics": [
+        "distribution_per_share",
+        "duration",
+        "maturity",
+        "sec_yield"
+      ],
+      "adapter": "ishares_product_html",
+      "instruments": {
+        "TFLO": {
+          "instrument_id": "CUSIP:46434V860",
+          "share_class": "ETF Shares",
+          "currency": "USD",
+          "fund_name": "iShares Treasury Floating Rate Bond ETF"
+        }
+      },
+      "enabled": true,
+      "access_policy_reviewed": true,
+      "access_policy_url": "https://www.ishares.com/robots.txt"
+    },
+    {
+      "source_id": "ishares-iefa-product",
+      "organization": "BlackRock / iShares",
+      "tier": 1,
+      "source_type": "issuer",
+      "url_template": "https://www.ishares.com/us/products/244049/ishares-core-msci-eafe-etf",
+      "approved_domain": "www.ishares.com",
+      "security_types": [
+        "equity_etf"
+      ],
+      "metrics": [
+        "distribution_per_share"
+      ],
+      "adapter": "ishares_product_html",
+      "instruments": {
+        "IEFA": {
+          "instrument_id": "CUSIP:46432F842",
+          "share_class": "ETF Shares",
+          "currency": "USD",
+          "fund_name": "iShares Core MSCI EAFE ETF"
+        }
+      },
+      "enabled": true,
+      "access_policy_reviewed": true,
+      "access_policy_url": "https://www.ishares.com/robots.txt"
+    },
+    {
+      "source_id": "ishares-agg-product",
+      "organization": "BlackRock / iShares",
+      "tier": 1,
+      "source_type": "issuer",
+      "url_template": "https://www.ishares.com/us/products/239458/ishares-core-total-us-bond-market-etf",
+      "approved_domain": "www.ishares.com",
+      "security_types": [
+        "bond_fund"
+      ],
+      "metrics": [
+        "distribution_per_share",
+        "duration",
+        "maturity",
+        "sec_yield"
+      ],
+      "adapter": "ishares_product_html",
+      "instruments": {
+        "AGG": {
+          "instrument_id": "CUSIP:464287226",
+          "share_class": "ETF Shares",
+          "currency": "USD",
+          "fund_name": "iShares Core U.S. Aggregate Bond ETF"
+        }
+      },
+      "enabled": true,
+      "access_policy_reviewed": true,
+      "access_policy_url": "https://www.ishares.com/robots.txt"
+    },
+    {
+      "source_id": "hd-dividends",
+      "organization": "The Home Depot",
+      "tier": 1,
+      "source_type": "issuer",
+      "url_template": "https://ir.homedepot.com/stock-information/dividend-history",
+      "approved_domain": "ir.homedepot.com",
+      "security_types": [
+        "stock"
+      ],
+      "metrics": [
+        "distribution_per_share",
+        "dividend_per_share",
+        "dividend_frequency"
+      ],
+      "adapter": "issuer_dividends_html",
+      "instruments": {
+        "HD": {
+          "instrument_id": "CUSIP:437076102",
+          "share_class": "Common",
+          "currency": "USD",
+          "fund_name": "The Home Depot",
+          "table_scope": "",
+          "distribution_kind": "ordinary"
+        }
+      },
+      "field_map": {
+        "declaration_date": "Declared",
+        "ex_dividend_date": "Ex-Date",
+        "record_date": "Record",
+        "payment_date": "Payable",
+        "value": "Amount",
+        "type": "Type"
+      },
+      "access_policy_reviewed": true,
+      "access_policy_url": "https://ir.homedepot.com/robots.txt",
+      "minimum_interval_seconds": 10
+    },
+    {
+      "source_id": "aple-dividends",
+      "organization": "Apple Hospitality REIT",
+      "tier": 1,
+      "source_type": "issuer",
+      "url_template": "https://ir.applehospitalityreit.com/stock-information/dividend-history/default.aspx",
+      "approved_domain": "ir.applehospitalityreit.com",
+      "security_types": [
+        "reit"
+      ],
+      "metrics": [
+        "distribution_per_share"
+      ],
+      "adapter": "issuer_dividends_html",
+      "instruments": {
+        "APLE": {
+          "instrument_id": "CUSIP:03784Y200",
+          "share_class": "Common",
+          "currency": "USD",
+          "fund_name": "Apple Hospitality REIT",
+          "table_scope": "collapseFour",
+          "distribution_kind": "reit_distribution",
+          "history_start": "2015-05-18"
+        }
+      },
+      "field_map": {
+        "record_date": "Record Date",
+        "payment_date": "Paid Date",
+        "value": "$ per Share"
+      },
+      "access_policy_reviewed": true,
+      "access_policy_url": "https://ir.applehospitalityreit.com/robots.txt",
+      "minimum_interval_seconds": 10
+    },
+    {
+      "source_id": "nvda-declarations",
+      "organization": "NVIDIA Corporation",
+      "tier": 1,
+      "source_type": "issuer",
+      "url_template": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx",
+      "approved_domain": "investor.nvidia.com",
+      "security_types": [
+        "stock"
+      ],
+      "metrics": [
+        "dividend_per_share",
+        "distribution_per_share",
+        "dividend_frequency"
+      ],
+      "adapter": "issuer_declaration_html",
+      "instruments": {
+        "NVDA": {
+          "instrument_id": "CUSIP:67066G104",
+          "share_class": "Common",
+          "currency": "USD",
+          "fund_name": "NVIDIA Corporation",
+          "declaration_subject": "NVIDIA"
+        }
+      },
+      "field_map": {},
+      "access_policy_reviewed": true,
+      "access_policy_url": "https://investor.nvidia.com/robots.txt"
+    },
+    {
+      "source_id": "good-declarations",
+      "organization": "Gladstone Commercial Corporation",
+      "tier": 1,
+      "source_type": "issuer",
+      "url_template": "https://www.gladstonecommercial.com/investors/news-events/press-releases/detail/561/gladstone-commercial-corporation-announces-monthly-cash",
+      "approved_domain": "www.gladstonecommercial.com",
+      "security_types": [
+        "reit"
+      ],
+      "metrics": [
+        "distribution_per_share"
+      ],
+      "adapter": "issuer_cash_release_html",
+      "instruments": {
+        "GOOD": {
+          "instrument_id": "CUSIP:376536108",
+          "share_class": "Common",
+          "currency": "USD",
+          "fund_name": "Gladstone Commercial Corporation"
+        }
+      },
+      "field_map": {},
+      "access_policy_reviewed": true,
+      "access_policy_url": "https://www.gladstonecommercial.com/robots.txt"
+    },
+    {
+      "source_id": "o-declarations",
+      "organization": "Realty Income",
+      "tier": 1,
+      "source_type": "issuer",
+      "url_template": "https://otp.tools.investis.com/clients/us/realty_income_corporation1/dvc/default.aspx?culture=en-US",
+      "approved_domain": "otp.tools.investis.com",
+      "security_types": [
+        "reit"
+      ],
+      "metrics": [
+        "distribution_per_share"
+      ],
+      "adapter": "issuer_dividends_html",
+      "instruments": {
+        "O": {
+          "instrument_id": "CUSIP:756109104",
+          "share_class": "Common",
+          "currency": "USD",
+          "fund_name": "Realty Income",
+          "table_summary": "Dividend details for Realty Income",
+          "amount_format": "usd_per_share_numeric",
+          "distribution_kind": "reit_distribution"
+        }
+      },
+      "field_map": {
+        "value": "DIVIDEND AMOUNT",
+        "declaration_date": "Declared date",
+        "ex_dividend_date": "EX-DIVIDEND DATE",
+        "record_date": "Record date",
+        "payment_date": "Payment Date"
+      },
+      "access_policy_reviewed": true,
+      "access_policy_url": "https://otp.tools.investis.com/robots.txt",
+      "request_timeout_seconds": 15
+    },
+    {
+      "source_id": "jpm-jepi-factsheet",
+      "organization": "J.P. Morgan Asset Management",
+      "tier": 1,
+      "source_type": "issuer",
+      "url_template": "https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/FS-JEPI.PDF",
+      "approved_domain": "am.jpmorgan.com",
+      "adapter": "jpm_factsheet_pdf",
+      "security_types": [
+        "option_income_etf"
+      ],
+      "metrics": [
+        "expense_ratio",
+        "sec_yield"
+      ],
+      "instruments": {
+        "JEPI": {
+          "instrument_id": "CUSIP:46641Q332",
+          "share_class": "ETF Shares",
+          "currency": "USD",
+          "fund_name": "JPMorgan Equity Premium Income ETF"
+        }
+      },
+      "access_policy_reviewed": true,
+      "access_policy_url": "https://am.jpmorgan.com/robots.txt",
+      "minimum_interval_seconds": 10,
+      "request_timeout_seconds": 15
+    }
+  ],
+  "review_days": {
+    "holding_weight": 7,
+    "issuer_net_income": 7
+  }
+}

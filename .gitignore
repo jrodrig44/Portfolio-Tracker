@@ -125,3 +125,8 @@ dist/
 # Phase 5A.2 synthetic browser/live diagnostic artifacts (no private records).
 /validation/phase5a2-browser/
 /validation/phase5a2-live-*.json
+
+# Phase 5B.1 public raw inspections, PDFs, temporary caches and browser artifacts.
+/tmp/phase5b1*
+/tmp/jepi-*.json
+/validation/phase5b1-browser/

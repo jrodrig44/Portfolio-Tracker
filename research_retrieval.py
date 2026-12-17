@@ -46,10 +46,14 @@ class SourceSpec:
     enabled: bool = True
     approved_domain: str = ''
     access_policy_url: str = ''
+    minimum_interval_seconds: float = 1.0
+    request_timeout_seconds: float = 5.0
 
     def __post_init__(self):
         """Validate adapter scope before any public request can be constructed."""
         if type(self.enabled) is not bool: raise ValueError('Source enabled must be boolean')
+        if type(self.minimum_interval_seconds) not in (int,float) or not math.isfinite(self.minimum_interval_seconds) or not 1<=self.minimum_interval_seconds<=60:raise ValueError('Invalid source rate limit')
+        if type(self.request_timeout_seconds) not in (int,float) or not math.isfinite(self.request_timeout_seconds) or not 0<self.request_timeout_seconds<=30:raise ValueError('Invalid source timeout')
         if not isinstance(self.source_id,str) or not self.source_id or not isinstance(self.organization,str) or not self.organization: raise ValueError('Source identification is required')
         candidate=self.url_template.replace('{ticker}','PUBLIC').replace('{cik}','0000000001')
         parsed=validate_url(candidate,{candidate})
@@ -67,7 +71,19 @@ class SourceSpec:
         if type(self.tier) is not int or self.tier not in (1,2,3) or self.access_policy_reviewed is not True: raise ValueError('Source needs explicit access/authority review')
         if self.source_type not in ('issuer','sec','exchange','financial_data','publication'): raise ValueError('Unapproved source type')
         if self.tier==1 and self.source_type not in ('issuer','sec'): raise ValueError('Tier 1 requires an original source')
-        if self.adapter not in ('json_rows','csv_rows','sec_companyfacts','sec_directory','ishares_holdings_csv'): raise ValueError('Unsupported source adapter')
+        if self.adapter not in ('json_rows','csv_rows','sec_companyfacts','sec_directory','ishares_holdings_csv','issuer_dividends_html','ishares_product_html','issuer_declaration_html','issuer_cash_release_html','jpm_factsheet_pdf'): raise ValueError('Unsupported source adapter')
+        if self.adapter=='jpm_factsheet_pdf':
+            if parsed.hostname!='am.jpmorgan.com' or not re.fullmatch(r'/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/FS-[A-Z0-9]+\.PDF',parsed.path) or parsed.query or self.redirects or self.source_type!='issuer' or self.tier!=1 or self.organization!='J.P. Morgan Asset Management' or set(self.metrics)-{'expense_ratio','sec_yield'}:
+                raise ValueError('Exact official JPMorgan fact-sheet scope required')
+            if len(self.instruments)!=1 or not all(all(i.get(k) for k in ('fund_name','instrument_id','share_class','currency')) for i in self.instruments.values()):raise ValueError('Reviewed PDF identity required')
+        if self.adapter in ('issuer_dividends_html','ishares_product_html','issuer_declaration_html','issuer_cash_release_html'):
+            if self.tier!=1 or self.source_type!='issuer' or not self.instruments or self.redirects:
+                raise ValueError('HTML financial adapters require exact original issuer sources')
+            for identity in self.instruments.values():
+                if not all(identity.get(k) for k in ('instrument_id','share_class','currency','fund_name')):
+                    raise ValueError('Reviewed HTML security identity required')
+            if self.adapter=='ishares_product_html' and (parsed.hostname!='www.ishares.com' or self.organization!='BlackRock / iShares' or not re.fullmatch(r'/us/products/[0-9]+/[a-z0-9-]+',parsed.path)):
+                raise ValueError('Exact official iShares product required')
         if self.adapter=='ishares_holdings_csv':
             if parsed.hostname!='www.ishares.com' or not re.fullmatch(r'/us/products/[0-9]+/[a-z0-9-]+/latest-holdings.csv',parsed.path) or parsed.query or self.redirects:
                 raise ValueError('iShares adapter requires an exact official holdings download')
@@ -188,16 +204,16 @@ class PublicRetriever:
             addresses=public_addresses(parsed.hostname,self.resolver)
             # Rate state is process-wide, covering concurrent manual sessions.
             with _RATE_LOCK:
-                delay=max(0,self.minimum_interval-(time.monotonic()-_LAST_HOST.get(parsed.hostname,0)))
+                delay=max(0,max(self.minimum_interval,spec.minimum_interval_seconds)-(time.monotonic()-_LAST_HOST.get(parsed.hostname,0)))
                 if delay>=remaining: raise TimeoutError('Public retrieval rate/deadline budget exhausted')
                 if delay: time.sleep(delay)
                 _LAST_HOST[parsed.hostname]=time.monotonic()
-            connection=self.connection_factory(parsed.hostname,addresses[0],min(self.timeout,remaining))
+            connection=self.connection_factory(parsed.hostname,addresses[0],min(self.timeout,spec.request_timeout_seconds,remaining))
             self.requests+=1
             try:
                 path=parsed.path or '/'
                 if parsed.query: path+='?'+parsed.query
-                connection.request('GET',path,headers={'User-Agent':self.user_agent if spec.source_type=='sec' else 'Portfolio Tracker public research/2.3.0','Accept':'application/json,text/csv','Accept-Encoding':'identity'})
+                connection.request('GET',path,headers={'User-Agent':self.user_agent if spec.source_type=='sec' else 'Portfolio Tracker public research/2.3.0','Accept':'application/json,text/csv,text/html,application/pdf','Accept-Encoding':'identity'})
                 response=connection.getresponse()
                 if response.status in (301,302,303,307,308):
                     target=urljoin(target,response.getheader('Location',''))
@@ -205,7 +221,8 @@ class PublicRetriever:
                     continue
                 if response.status!=200: raise ValueError('Public source unavailable: HTTP '+str(response.status))
                 content_type=response.getheader('Content-Type','').split(';')[0].strip().lower()
-                if content_type not in (('text/csv','application/csv','text/plain') if spec.adapter=='ishares_holdings_csv' else ('application/json','text/csv','application/csv')): raise ValueError('Unsupported source content type')
+                types=('application/pdf',) if spec.adapter=='jpm_factsheet_pdf' else ('text/html',) if spec.adapter in ('issuer_dividends_html','ishares_product_html','issuer_declaration_html','issuer_cash_release_html') else ('text/csv','application/csv','text/plain') if spec.adapter=='ishares_holdings_csv' else ('application/json','text/csv','application/csv')
+                if content_type not in types: raise ValueError('Unsupported source content type')
                 if response.getheader('Content-Encoding','identity').lower()!='identity': raise ValueError('Compressed source content unsupported')
                 length=response.getheader('Content-Length')
                 if length and int(length)>self.max_bytes: raise ValueError('Oversized source document')
@@ -227,6 +244,12 @@ def parse_rows(document,spec):
     JSON/CSV adapters require explicit metadata in the source itself. Identity,
     period, currency and units cannot be manufactured from local field defaults.
     """
+    if spec.adapter=='jpm_factsheet_pdf':
+        from research_pdf_formats import parse_jpm_factsheet
+        return parse_jpm_factsheet(document,spec)
+    if spec.adapter in ('issuer_dividends_html','ishares_product_html','issuer_declaration_html','issuer_cash_release_html'):
+        from research_issuer_formats import parse_issuer_html
+        return parse_issuer_html(document,spec)
     if spec.adapter=='ishares_holdings_csv':
         from research_sources import parse_ishares_holdings
         return parse_ishares_holdings(document,spec)

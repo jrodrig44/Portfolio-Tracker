@@ -148,3 +148,24 @@ def parse_ishares_holdings(document,spec):
             result.append(dict(ticker=ticker,instrument_id=identity['instrument_id'],share_class=identity['share_class'],metric=metric,value=str(value),unit='percent',currency=identity['currency'],period_start=asof,period_end=asof,effective_date=asof,publication_date='',publication_date_basis='issuer_holdings_as_of',measurement='point_in_time',distribution_kind='not_applicable',adjustment='not_applicable',subject_id=subject,dataset_complete=False,exposure_structure='long_only'))
     if not result: raise ValueError('iShares source has no supported disclosed allocation measurements')
     return result
+
+
+def ishares_coverage_diagnostic(document,spec):
+    """Explain residuals without relaxing the existing long-only/ISIN gates."""
+    import csv,io
+    from collections import Counter
+    from research_evidence import decimal_value
+    rows=list(csv.reader(io.StringIO(document['body'].decode('utf-8-sig'))))
+    index=next(i for i,r in enumerate(rows[:30]) if {'Name','Sector','Asset Class','Weight (%)'}<=set(r))
+    header=rows[index];counts=Counter();weights={}
+    for values in rows[index+1:]:
+        if len(values)!=len(header):continue
+        r=dict(zip(header,values))
+        if r['Asset Class'] not in ('Equity','Fixed Income') or r['Sector']=='Cash and/or Derivatives':reason='cash_derivatives_or_unsupported_instrument'
+        elif not re.fullmatch(r'[A-Z]{2}[A-Z0-9]{9}[0-9]',r.get('ISIN','')):reason='missing_supported_identifier'
+        else:reason='identified_long_only'
+        counts[reason]+=1
+        weights[reason]=weights.get(reason,Decimal(0))+decimal_value(r['Weight (%)'])
+    return dict(row_counts=dict(counts),disclosed_weight_percent={k:str(v) for k,v in weights.items()},
+        identifier_column_present='ISIN' in header,complete=False,
+        limitation='Original adapter does not assert completeness, even if rounded eligible weights sum to 100%. Cash/derivatives and unidentified instruments remain unresolved; IEFA aggregate weights do not establish individual ownership.')

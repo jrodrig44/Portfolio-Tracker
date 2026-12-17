@@ -7,9 +7,10 @@ separate future metric. Decimal limits bound arithmetic without losing precision
 from dataclasses import dataclass
 from decimal import Decimal
 
-# 5A.2 adds an authenticated issuer-disclosure date basis; numerical domains
-# remain unchanged while current eligibility has a distinct audit version.
-VALIDATION_VERSION = '5A.2'
+# 5B.1 retains the numerical domains and adds explicit distribution status,
+# record dates and authenticated issuer financial disclosures. Historical
+# payments still expire by source review, while retaining their original dates.
+VALIDATION_VERSION = '5B.1'
 # Comparison decisions have their own version; metric domains are unchanged.
 COMPARISON_POLICY_VERSION = '5A.2'
 ALL_SECURITIES = ('stock','reit','equity_etf','option_income_etf','bond_fund')
@@ -65,6 +66,7 @@ POLICIES = {
  'strategy': FinancialPolicy(('point_in_time',),securities=FUNDS),
  'credit_quality': FinancialPolicy(('point_in_time',),securities=('bond_fund',)),
  'dividend_frequency': FinancialPolicy(('point_in_time',),**{k:v for k,v in AMOUNT.items() if k in ('distributions','adjustments')}),
+ 'distribution_status': FinancialPolicy(('point_in_time',)),
 }
 
 def validate_domain(metric, value):

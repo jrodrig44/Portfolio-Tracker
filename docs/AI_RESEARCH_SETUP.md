@@ -1,4 +1,26 @@
-# Public financial research setup — Phase 5A.2
+# Public financial research setup — Phase 5B.1
+
+## Current isolated diagnostics
+
+Keep `PORTFOLIO_PUBLIC_RESEARCH_ENABLED` disabled. No SEC setup is needed or requested. Do not point these commands at a portfolio database. They use only reviewed public source mappings and temporary evidence sidecars, without paid AI calls.
+
+`RESEARCH_SOURCES.example.json` preserves the three previous iShares entries and adds new adapters **disabled**. `RESEARCH_SOURCES_PHASE5B1.example.json` enables the twelve reviewed sources solely for an explicit diagnostic command; it does not activate the application. Neither example is the user's private runtime file. Do not replace private runtime settings automatically.
+
+With the project Python environment active:
+
+```powershell
+python research_diagnostic.py --config docs/RESEARCH_SOURCES_PHASE5B1.example.json
+python research_diagnostic.py --config docs/RESEARCH_SOURCES_PHASE5B1.example.json --live-metrics
+python -m tests.live_phase5b1 --live
+python -m tests.benchmark_phase5b1
+python tests/run_isolated_regression.py
+```
+
+The first command is offline. The next two deliberately retrieve only public identifiers; the reference trial uses synthetic admission holdings and never accesses private portfolio data. Regression/benchmark runs use mocked HTTP/providers. The Windows lifecycle regression needs process-inspection permissions; the default sandbox may deny `Get-CimInstance`. Do not weaken that test to conceal a permission failure.
+
+Source policies set ten-second intervals for Home Depot, Apple Hospitality and JPMorgan; other sources retain a one-second minimum. Exact official redirects are not followed unless reviewed. The Realty Income issuer page explicitly delegates its dividend tool to `otp.tools.investis.com`; only the reviewed client path is approved. Its source timeout is fifteen seconds and transient failures remain visible. Never work around SCHD's HTTP 403 or SDIV's HTTP 429. New holdings require reviewed issuer identity/path mappings, not portfolio-specific conditionals or model-generated URLs. The format adapters support other reviewed securities using the same layouts.
+
+No new environment variables, schema migration, dependency or provider/model change is required. Earlier SEC configuration details below are retained for a future explicit activation; SEC remains skipped by instruction now.
 
 Version 2.3.0 remains under development. Production research stays disabled. These diagnostics are manual, read-only, public-only and independent of the paid AI provider. SEC live testing is deferred by request; its adapter remains implemented.
 

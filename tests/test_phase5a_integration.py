@@ -16,18 +16,21 @@ from nicegui_app.services.integrated_ai import execute_manual_analysis
 class ResearchIntegrationTests(unittest.TestCase):
     """Research cannot change any Phase 1–4 calculation or execution boundary."""
     def setUp(self):
+        # Collection and history views must share the explicit fixture clock.
+        for target in ('research_evidence.utc_now','financial_research.utc_now'):
+            clock=patch(target,return_value=NOW);clock.start();self.addCleanup(clock.stop)
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.path=Path(self.temp.name)/'portfolio.db';self.service=AIAnalysisSnapshotService(self.path)
         self.snapshot,self.metrics=synthetic_portfolio();self.source=source()
         self.transport=FakeRetriever({'https://issuer.example/'+t+'.json':{'records':[row(ticker=t)]} for t in ('AA','BB')})
         self.collector=ResearchCollector(ResearchStore(Path(self.temp.name)/'public.sqlite'),[self.source],retriever=self.transport,enabled=True,now_factory=lambda:NOW)
-        self.calls=[];self.stages=[];self.fail=False;self.bad_claim=False
+        self.calls=[];self.stages=[];self.provider_fail=False;self.bad_claim=False
 
     def factory(self,**configuration):
         """Provider receives compact facts and cannot independently browse."""
         def chat_with_ai(model,prompt):
             self.calls.append(prompt)
-            if self.fail: raise TimeoutError('Synthetic provider unavailable')
+            if self.provider_fail: raise TimeoutError('Synthetic provider unavailable')
             suffix=prompt.split('Return ONLY JSON matching this template.')[1]
             result=json.JSONDecoder().raw_decode(suffix[suffix.index('{'):])[0]
             result['portfolio_analysis']['summary']='Existing Analysis retained'
@@ -76,7 +79,7 @@ class ResearchIntegrationTests(unittest.TestCase):
 
     def test_provider_failure_preserves_previous_success_and_research(self):
         self.run_manual();original=self.service.load().metadata
-        self.fail=True;failed=self.run_manual()
+        self.provider_fail=True;failed=self.run_manual()
         self.assertTrue(failed.error_message);self.assertEqual(self.service.load().metadata['snapshot_id'],original['snapshot_id'])
         self.assertEqual(self.service.load().metadata['research'],original['research'])
 

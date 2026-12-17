@@ -25,6 +25,12 @@ from financial_research import ResearchCollector,plan_requests,configured_collec
 class EvidenceTests(unittest.TestCase):
     """Every verified financial fact must establish identity, units and time."""
     def setUp(self):
+        # Match the explicit fixture retrieval clock; real-time expiry remains
+        # covered by the dedicated NOW + timedelta tests below.
+        clock=patch('research_evidence.utc_now',return_value=NOW)
+        clock.start();self.addCleanup(clock.stop)
+        view_clock=patch('financial_research.utc_now',return_value=NOW)
+        view_clock.start();self.addCleanup(view_clock.stop)
         self.request=ResearchRequest('AA','stock','ISIN:TEST-AA','Common','USD')
         from research_policy import METRICS
         self.source=source(metrics=tuple(METRICS))

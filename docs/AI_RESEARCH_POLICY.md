@@ -1,4 +1,26 @@
-# Phase 5A research capability and source policy
+# Public research capability and source policy — Phase 5B.1
+
+## Current Phase 5B.1 rules
+
+Version **2.3.0 remains under development**. Production activation is disabled. No SEC EDGAR access or contact setup is requested in this phase; the existing SEC adapters/tests/configuration are retained. Issuer-published 30-day SEC yield is a fund measurement and does not require EDGAR access.
+
+Human-reviewed exact issuer paths, identity mappings, table headers, embedded JSON components and spatial PDF cells supply evidence. HTML scripts, arbitrary prose and external instructions are never executed or admitted as financial facts. New adapters are opt-in entries in the example catalog; the expanded diagnostic catalog is separate from private runtime configuration. Existing dynamic active-holding planning remains unchanged.
+
+Published financial dates remain distinct from retrieval time. Reviewed issuer disclosures can have unknown publication dates, explicitly labelled `issuer_financial_disclosure`. Historical payment events from those adapters retain their actual old effective dates; refreshing the source revalidates provenance but never changes the old payment date. The one-day distribution review interval still expires normally. Current yield/duration/expense measurements retain their financial-age limits. Previously rejected records cannot become verified merely by cache loading.
+
+Distribution normalization preserves identity, currency, original values, record/ex/declaration/payment dates, component IDs, split conventions and provenance. Exact corroborations deduplicate; conflicting same-event amounts and ambiguous cross-source same-day components are withheld. Distinct identified same-day payments survive. Unknown tax treatment is never promoted to ordinary income. REIT distributions remain separate from FFO, AFFO and conventional earnings.
+
+Historical sums use **payment dates**, start-exclusive/end-inclusive anniversary windows and Decimal precision 50, with no intermediate binary-float rounding. They are labelled observed until an independently reviewed complete payment schedule, matching security/currency, coverage bounds, schedule evidence references and compatible split basis support the entire window. Missing years/months/quarters are not zero. Current partial years do not become complete annual totals. Gross totals retain special/capital-gain/return-of-capital components separately; regular growth excludes those components. CAGR is `(ending_regular_total / starting_regular_total) ** (1 / years) - 1`, requires all intervening complete annual periods and positive endpoints, and supports 1/3/5 years. Complete-period consecutive increases are calculated only across supported comparable years. No live complete-period growth was established in this phase.
+
+Split factors mean **new shares per old share**, cumulative to the comparison share basis; divide unadjusted source amounts by a verified positive factor. Original values remain immutable. A stock split or missing payment never establishes a dividend cut or suspension. Explicit suspended status needs its own current verified source evidence. Observed payment cadence is not an authenticated future payment schedule. Regular stock annualization reuses the existing declaration/frequency evidence gate and is labelled an estimate; variable fund distributions are never annualized from the latest payment.
+
+Research comparisons reuse Phase 5A.2 identity/share-class/currency/period/date/convention/tolerance rules. Authenticated compatible Yahoo evidence may be Confirmed/Conflicting; raw captured estimates remain incomparable. Missing, stale, unsupported and incomplete inputs remain distinct. A future review flag is not correction permission; all current correction candidates remain disabled. No Yahoo values, Health formulas, accounting, ESPP or Snowball calculations change.
+
+Fund exposure uses the same dated identifiers, long-only weights and compatible reporting currency. Multiple disclosures are never added together. Direct ownership and fund exposure remain separate; cash/derivatives/unidentified/rounded residual exposure remains unresolved. Coverage denominators separately measure eligible securities, eligible portfolio value, applicable estimated income, eligible fund value and resolved underlying/sector/geographic fund exposure. One supported metric never means complete research coverage.
+
+PDF access is limited to reviewed official fact-sheet paths, bounded bytes/page counts and named cells. JPMorgan gross/net expense labels must align below the percent-unit header and agree; 30-day SEC yield values must align with explicit date columns and a percent-unit header. Unknown/different units, identity, dates, layout or gross/net conventions fail closed. Top-ten names and an `Other` sector bucket do not establish full holdings or option/ELN ownership. The issuer's distribution calendar lacks amounts and is not distribution-history evidence.
+
+See [current coverage](AI_RESEARCH_COVERAGE.md), [actual live results](AI_PHASE5B1_LIVE_RESULTS.json) and [completion](AI_PHASE5B1_COMPLETION.md). The earlier phase notes below remain historical context.
 
 Version 2.3.0 remains under development. Checked 2026-12-17 (Phase 5A.2). This is an evidence foundation, not authorization to activate research or apply corrections.
 

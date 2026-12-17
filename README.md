@@ -4,6 +4,8 @@ Dividend Portfolio Tracker is a self-contained local NiceGUI application for man
 
 ## v2.3.0 — under development
 
+Phase 5B.1 expands research-only issuer adapters and local distribution-history analysis. Nine of eleven public reference securities returned validated live financial records; complete income histories, split-dependent growth and production calculation integration remain gated. Production research stays disabled. See the [completion report](docs/AI_PHASE5B1_COMPLETION.md), [current coverage](docs/AI_RESEARCH_COVERAGE.md) and [isolated diagnostic setup](docs/AI_RESEARCH_SETUP.md).
+
 Phase 5A adds an opt-in public-source evidence foundation to the existing manual assessment. It remains disabled by default; verified evidence, missing coverage, stale sources and conflicts are distinct from financial validation and Health scores. No researched correction is applied. Native provider search remains disabled, and no live credits were used for validation. See [completion and validation](docs/AI_PHASE5A_COMPLETION.md) and [capabilities, source policy and activation prerequisites](docs/AI_RESEARCH_POLICY.md). Earlier phase descriptions below describe their original scope.
 
 The global **Run AI Analysis** button sits beside **Refresh Data** and runs one consolidated assessment only on a deliberate click. Refreshing data, changing holdings, navigating tabs and restarting do not request integrated AI. Existing Supplemental Research retains its separate configuration.

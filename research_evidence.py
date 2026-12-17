@@ -83,6 +83,8 @@ class Evidence:
     payment_date: str = ''
     exposure_structure: str = 'long_only'
     publication_date_basis: str = ''
+    record_date: str = ''
+    split_factor: str = ''
 
     def to_dict(self):
         """Persist primitive values; preserve original reported value and units."""
@@ -147,7 +149,7 @@ def verify_row(row,request,source,url,fingerprint,now=None,overrides=None):
     dates={}
     for key in ('period_start','period_end','effective_date','publication_date'):
         raw=str(row.get(key,'') or '')
-        if key=='publication_date' and not raw and source.adapter=='ishares_holdings_csv' and metric in ('holding_weight','sector_weight','geographic_weight') and row.get('publication_date_basis')=='issuer_holdings_as_of':
+        if key=='publication_date' and not raw and ((source.adapter=='ishares_holdings_csv' and metric in ('holding_weight','sector_weight','geographic_weight') and row.get('publication_date_basis')=='issuer_holdings_as_of') or (source.adapter in ('issuer_dividends_html','ishares_product_html','issuer_declaration_html','issuer_cash_release_html','jpm_factsheet_pdf') and row.get('publication_date_basis')=='issuer_financial_disclosure')):
             dates[key]='';continue # Retain unknown publication; authenticate the disclosed holdings date.
         try:
             parsed=date.fromisoformat(raw)
@@ -158,12 +160,14 @@ def verify_row(row,request,source,url,fingerprint,now=None,overrides=None):
     if dates['period_start'] and dates['period_end'] and dates['period_start']>dates['period_end']:
         fail('Reversed financial period','Unsupported')
     events={}
-    for key in ('declaration_date','ex_dividend_date','payment_date'):
+    for key in ('declaration_date','ex_dividend_date','record_date','payment_date'):
         raw=row.get(key,'')
         if raw:
             try: events[key]=date.fromisoformat(raw)
             except (ValueError,TypeError): fail('Invalid '+key,'Unsupported')
     if events.get('declaration_date',now.date())>now.date(): fail('Future declaration','Unsupported')
+    if row.get('split_factor') and decimal_value(row['split_factor'])<=0:fail('Invalid split factor','Unsupported')
+    if events.get('record_date') and events.get('payment_date') and events['record_date']>events['payment_date']: fail('Record date after payment','Unsupported')
     if any(a in events and b in events and events[a]>events[b] for a,b in (('declaration_date','ex_dividend_date'),('ex_dividend_date','payment_date'),('declaration_date','payment_date'))): fail('Contradictory distribution dates','Unsupported')
     if measurement in ('historical','paid') and any(d>now.date() for d in events.values()): fail('Future event is not historical income','Unsupported')
     if metric in ('price_return','total_return','volatility','dividend_growth') and dates['period_start'] and dates['period_end'] and dates['period_start']>=dates['period_end']: fail('Historical measurement requires a nonempty interval','Unsupported')
@@ -176,7 +180,8 @@ def verify_row(row,request,source,url,fingerprint,now=None,overrides=None):
     if metric in ('holding_weight','sector_weight','geographic_weight') and measurement!='point_in_time': fail('Weight is not point-in-time','Unsupported')
     if source.tier==3 and status=='Verified': status='Partially verified';reasons.append('Tier 3 is context only')
     review=now+review_interval(metric,overrides)
-    if dates.get('effective_date') and (now.date()-date.fromisoformat(dates['effective_date'])).days>METRICS[metric].effective_days:
+    historical_payment=(source.adapter in ('issuer_dividends_html','ishares_product_html','issuer_declaration_html','issuer_cash_release_html','jpm_factsheet_pdf') and metric=='distribution_per_share' and bool(events.get('payment_date')))
+    if not historical_payment and dates.get('effective_date') and (now.date()-date.fromisoformat(dates['effective_date'])).days>METRICS[metric].effective_days:
         if status in ('Verified','Partially verified'): status='Stale';reasons.append('Financial effective date is old despite recent retrieval')
     # IDs include source identity and period/value, preserving revisions rather
     # than overwriting an older report's source association.
@@ -187,7 +192,7 @@ def verify_row(row,request,source,url,fingerprint,now=None,overrides=None):
         dates['publication_date'],dates['effective_date'],now.isoformat(),review.isoformat(),
         source.adapter+':'+source.source_id+':'+policy_id+'; exact identity, units and financial-period checks',
         status,fingerprint,f'{metric}={original} {unit}; period={dates["period_start"]}/{dates["period_end"]}',
-        str(row.get('subject_id','')),row.get('dataset_complete') is True,'; '.join(reasons),request.security_type,VALIDATION_VERSION,*(str(row.get(k,'') or '') for k in ('declaration_date','ex_dividend_date','payment_date')),str(row.get('exposure_structure','long_only')),str(row.get('publication_date_basis','')))
+        str(row.get('subject_id','')),row.get('dataset_complete') is True,'; '.join(reasons),request.security_type,VALIDATION_VERSION,*(str(row.get(k,'') or '') for k in ('declaration_date','ex_dividend_date','payment_date')),str(row.get('exposure_structure','long_only')),str(row.get('publication_date_basis','')),str(row.get('record_date','')),str(row.get('split_factor','')))
 
 
 def current_evidence(evidence,now=None):
@@ -206,6 +211,7 @@ def current_evidence(evidence,now=None):
         if evidence.unit=='category':
             if evidence.value not in CATEGORIES[evidence.metric]: raise ValueError('Invalid category')
         else: validate_domain(evidence.metric,decimal_value(evidence.value))
+        if evidence.split_factor and decimal_value(evidence.split_factor)<=0:raise ValueError('Invalid split factor')
         if evidence.measurement not in policy.measurements: raise ValueError('Incompatible metric measurement')
         if not evidence.security_type or evidence.security_type not in policy.securities: raise ValueError('Missing/unsupported security type in historical evidence')
         if evidence.distribution_kind not in policy.distributions or evidence.adjustment not in policy.adjustments: raise ValueError('Invalid financial convention')
@@ -215,6 +221,8 @@ def current_evidence(evidence,now=None):
         if (evidence.source_tier not in (1,2) and not (evidence.source_tier==3 and evidence.status=='Partially verified' and evidence.source_type=='publication')) or not evidence.content_fingerprint or not evidence.verification_method or not evidence.source_url.startswith('https://') or not evidence.source_organization: raise ValueError('Insufficient source provenance')
         if evidence.unit in ('currency','currency_per_share') and not re.fullmatch('[A-Z]{3}',evidence.currency): raise ValueError('Missing currency')
         disclosure_only=(evidence.metric in ('holding_weight','sector_weight','geographic_weight') and evidence.publication_date_basis=='issuer_holdings_as_of' and evidence.verification_method.startswith('ishares_holdings_csv:') and evidence.source_organization=='BlackRock / iShares' and evidence.source_url.startswith('https://www.ishares.com/us/products/'))
+        issuer_disclosure=(evidence.publication_date_basis=='issuer_financial_disclosure' and evidence.verification_method.startswith(('issuer_dividends_html:','ishares_product_html:','issuer_declaration_html:','issuer_cash_release_html:','jpm_factsheet_pdf:')) and evidence.source_type=='issuer' and evidence.source_tier==1)
+        disclosure_only=disclosure_only or issuer_disclosure
         dates=[date.fromisoformat(getattr(evidence,k)) if getattr(evidence,k) else None for k in ('period_start','period_end','publication_date','effective_date')]
         if any(dates[i] is None for i in (0,1,3)) or (dates[2] is None and not disclosure_only): raise ValueError('Missing financial date')
         if evidence.metric in ('price_return','total_return','volatility','dividend_growth') and dates[0]>=dates[1]: raise ValueError('Historical measurement requires a nonempty interval')
@@ -222,12 +230,16 @@ def current_evidence(evidence,now=None):
         if any(d>now.date() for d in dates if d is not None) or dates[0]>dates[1]: raise ValueError('Invalid financial dates')
         events=[date.fromisoformat(getattr(evidence,k)) if getattr(evidence,k) else None for k in ('declaration_date','ex_dividend_date','payment_date')]
         if events[0] and events[0]>now.date(): raise ValueError('Future declaration')
+        if evidence.record_date:
+            record=date.fromisoformat(evidence.record_date)
+            if events[2] and record>events[2]: raise ValueError('Record date after payment')
         present=[d for d in events if d]
         if present!=sorted(present) or (evidence.measurement in ('historical','paid') and any(d>now.date() for d in present)): raise ValueError('Contradictory distribution dates')
         if evidence.metric=='holding_weight' and not re.fullmatch(r'[A-Z0-9][A-Z0-9:._/\-]{0,63}',evidence.subject_id): raise ValueError('Missing/invalid underlying identifier')
         retrieved=datetime.fromisoformat(evidence.retrieved_at);review=datetime.fromisoformat(evidence.review_at)
         if retrieved>now or review<=retrieved or (review-retrieved).days>90: raise ValueError('Invalid retrieval/review interval')
-        if review<=now or (now.date()-dates[3]).days>METRICS[evidence.metric].effective_days:
+        historical_payment=issuer_disclosure and evidence.metric=='distribution_per_share' and bool(evidence.payment_date)
+        if review<=now or (not historical_payment and (now.date()-dates[3]).days>METRICS[evidence.metric].effective_days):
             return replace(evidence,status='Stale',reason='Research review or financial effective interval expired')
     except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation) as exc:
         return replace(evidence,status='Unsupported',reason='Current policy '+VALIDATION_VERSION+': '+str(exc))

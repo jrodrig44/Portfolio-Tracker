@@ -354,7 +354,10 @@ def current_bundle(bundle,now=None):
     elif not facts and bundle.get('outcome')=='Research disabled': outcome='Research disabled'
     elif bundle.get('failures'): outcome='Some sources unavailable'
     else: outcome='Research unavailable'
+    from distribution_history import summarize_history
+    history=summarize_history([f for f in facts if (f.payment_date and f.unit=='currency_per_share') or f.metric in ('distribution_status','dividend_frequency')],now=now)
     return {**bundle,'facts':[f.to_dict() for f in facts],'coverage':coverage,'comparisons':comparisons,
+            'distribution_history':history,
             'correction_candidates':[], 'overlap':verified_overlap(facts,now),'outcome':outcome,
             'reason':'Current evidence and comparison policies applied; historical decisions retained only in the original audit record',
             'warnings':warnings,'conflict_count':len(conflicts),'recomputed_comparison_count':len(comparisons)-len(missing),
@@ -387,6 +390,8 @@ def compact_research(bundle,now=None):
             key=(fact['ticker'],fact['effective_date'],sid)
             entry=datasets.setdefault(key,dict(ticker=key[0],effective_date=key[1],source_id=sid,count=0,complete=True))
             entry['count']+=1;entry['complete'] &= fact['dataset_complete'];continue
+        if fact.get('payment_date') and fact['metric'] in ('dividend_per_share','distribution_per_share','return_of_capital') and fact['status']=='Verified':
+            continue # Payment history is summarized locally; all conflicts survive below.
         # Freshness is checked locally; full retrieval/review timestamps remain
         # in immutable evidence. Only financial dates are necessary in the AI
         # comparison contract, avoiding one context per cache retrieval time.
@@ -419,6 +424,8 @@ def compact_research(bundle,now=None):
         overlap=dict(verified_shared_count=len(bundle.get('overlap',{}).get('shared',[])),
             effective_dates=sorted({r['effective_date'] for r in bundle.get('overlap',{}).get('shared',[])}),
             limitation='Full security identifiers/weights remain local; partial holdings never prove zero overlap.'),conflicts=conflicts,
+        distribution_history=[{k:r.get(k) for k in ('ticker','security_id','currency','date_basis','trailing_twelve_month','previous_twelve_month','growth_percent','observed_frequency','evidence_count','suspension','forward_annualized_estimate','limitation')} for r in bundle['distribution_history']['summaries']],
+        distribution_conflicts=bundle['distribution_history']['conflicts'],
         coverage=list(coverage.values()),external_requests=bundle.get('external_requests',0),paid_research_requests=0)
 
 

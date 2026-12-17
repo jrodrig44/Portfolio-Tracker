@@ -1,4 +1,76 @@
-# Public holding research coverage — Phase 5A.2
+# Public holding research coverage — Phase 5B.1
+
+Checked 2026-12-17, version **2.3.0 under development**. These eleven symbols are public test references, not a hardcoded production portfolio. Production research remains disabled. **Nine of eleven** have at least one financially validated live issuer metric across the recorded trials. An HTTP success, simulated fixture or literature link is not included in that count. [Per-source results](AI_PHASE5B1_LIVE_RESULTS.json) and the separate [multi-source reference run](AI_PHASE5B1_REFERENCE_RUN.json) distinguish successful trials from transient source failures.
+
+Status: **Live** = fetched, parsed and financially validated by the application; **observed** = partial payment history, not certified complete; **unsupported** = no reviewed extraction for that metric; **blocked** = source transport/access response. Conventional earnings, REIT FFO and AFFO are distinct unsupported issuer-release measurements here; the preserved SEC implementation is deferred, not required for issuer research.
+
+## Identity and source matrix
+
+Official issuer/product/IR sources identify the following securities and listings. This is an issuer listing review, not an exchange status feed or assurance of uninterrupted trading. The referenced current pages, exact CUSIPs and share classes are reviewed catalog data, not inferred from ticker text.
+
+| Symbol | Current issuer/security identity and classification | Listing | Official source and adapter | Live result |
+|---|---|---|---|---|
+| HD | The Home Depot, Inc.; common stock | NYSE | [Dividend history](https://ir.homedepot.com/stock-information/dividend-history); issuer table | 159 history rows + latest declaration/frequency = 161 verified records |
+| NVDA | NVIDIA Corporation; common stock | Nasdaq | [Official Q3 FY2027 release](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/default.aspx); exact declaration grammar | 3 records: declared DPS, distribution amount, explicit quarterly frequency |
+| JEPI | JPMorgan Equity Premium Income ETF; option-income equity ETF; J.P. Morgan Asset Management | NYSE Arca | [Product](https://am.jpmorgan.com/us/en/asset-management/adv/products/jpmorgan-equity-premium-income-etf-46641q332), [official fact sheet](https://am.jpmorgan.com/content/dam/jpm-am-aem/americas/us/en/literature/fact-sheet/etfs/FS-JEPI.PDF); spatial PDF adapter | 2 records: annual expense ratio and 30-day SEC yield, as of 2026-11-30 |
+| SCHD | Schwab U.S. Dividend Equity ETF; equity ETF; Schwab Asset Management | NYSE Arca | [Product](https://www.schwabassetmanagement.com/products/schd) | Blocked: HTTP 403; no bypass |
+| SDIV | Global X SuperDividend ETF; international equity ETF; Global X Management Company | NYSE Arca | [Product](https://www.globalxetfs.com/funds/sdiv) | Blocked: HTTP 429; no bypass |
+| IEFA | iShares Core MSCI EAFE ETF; equity ETF; BlackRock / iShares | Cboe BZX | [Product](https://www.ishares.com/us/products/244049/ishares-core-msci-eafe-etf), existing CSV + embedded JSON | 32 allocation aggregates; 29 historical payments verified; one future payment withheld from historical income |
+| O | Realty Income Corporation; common REIT stock | NYSE | [Issuer dividend page](https://www.realtyincome.com/investors/stock-information/dividend-payment-information) explicitly embeds [reviewed Investis tool](https://otp.tools.investis.com/clients/us/realty_income_corporation1/dvc/default.aspx?culture=en-US); issuer table | 387 declared/history records; transient direct-transport timeouts also recorded |
+| GOOD | Gladstone Commercial Corporation; common REIT stock | Nasdaq | [Issuer release](https://www.gladstonecommercial.com/investors/news-events/press-releases/detail/561/gladstone-commercial-corporation-announces-monthly-cash); named common-stock table | 3 July–September 2026 declarations; senior-common/preferred tables excluded |
+| APLE | Apple Hospitality REIT, Inc.; common REIT stock | NYSE | [Issuer history](https://ir.applehospitalityreit.com/stock-information/dividend-history/default.aspx); current-company accordion tables | 123 source-row components, scoped to payments since the 2015 reverse split; separate same-date rows retained |
+| AGG | iShares Core U.S. Aggregate Bond ETF; bond ETF; BlackRock / iShares | NYSE Arca | [Product](https://www.ishares.com/us/products/239458/ishares-core-total-us-bond-market-etf), existing CSV + embedded JSON | 13,463 identified holding weights; 278 payments + duration/maturity/SEC yield = 281 product records |
+| TFLO | iShares Treasury Floating Rate Bond ETF; Treasury floating-rate bond ETF; BlackRock / iShares | NYSE Arca | [Product](https://www.ishares.com/us/products/260652/ishares-treasury-floating-rate-bond-etf), existing CSV + embedded JSON | 8 identified weights; 154 payments + duration/maturity/SEC yield = 157 product records |
+
+O's previously announced expected 2027-01-01 UPREIT/holding-company reorganization remains a future identity-review trigger. No completed entity change is inferred and no ownership records are changed. See the issuer announcement linked in the archived review below.
+
+## Income and historical financial coverage
+
+“Paid” uses the official history's listed payment date through the as-of date; this does not verify a brokerage cash settlement. All reported historical totals remain **observed/incomplete** unless independently authenticated full-period schedules and split evidence establish completeness. Missing history never means a suspension. Tax treatment, special/ordinary classification and REIT coverage are not inferred from a cash amount.
+
+| Symbol | Latest declaration / listed payment evidence | History / frequency | Growth / annualized income | Statements, earnings, operating cash flow | FFO / AFFO / coverage |
+|---|---|---|---|---|---|
+| HD | Live declaration and payment-date history | 159 observed rows; explicit quarterly | Complete-period growth withheld; regular declaration estimate 9.32 USD/share/year, not guaranteed | Issuer reports available; extraction unsupported; SEC deferred | Not applicable |
+| NVDA | Live declared 0.25 USD/share, record 2026-12-02, payable 2026-12-23; not yet paid | One declaration, not verified paid history; explicit quarterly | Growth/TTM incomplete; regular declaration estimate 1.00 USD/share/year | Earnings release available; financial table extraction unsupported; SEC deferred | Not applicable |
+| JEPI | Unsupported amount history | Calendar inspected, no per-share amounts; monthly objective reviewed manually | No verified distribution TTM/growth/annualization | Fund reports available; unsupported extraction | Not applicable |
+| SCHD | Blocked | Blocked; split-sensitive history unsupported | Withheld, including 2024 split adjustments | Unsupported | Not applicable |
+| SDIV | Blocked | Blocked; monthly objective reviewed manually | Withheld; variable payments/currency/tax composition unresolved | Unsupported | Not applicable |
+| IEFA | Live historical listed payments; upcoming 2026-12-18 excluded | 29 observed records; cadence described as observed, not guaranteed | Observed TTM only; complete-period growth/annualization withheld | Unsupported | Not applicable |
+| O | Live declarations and listed payment history, including future declared payment | 387 observed records; monthly observed cadence | Complete-period growth/annualization withheld | Issuer supplements available; extraction unsupported; SEC deferred | FFO/AFFO conventions and comparable periods not parsed; no safety inference |
+| GOOD | Live older common declarations; no claim these are the latest current payment | 3 observed monthly declarations; QuoteMedia history shell unsupported | Complete TTM/growth/annualization withheld | Official releases/reports available; extraction unsupported; SEC deferred | Unsupported; preferred/senior-common payments not mixed |
+| APLE | Live current-company listed payments | 123 observed row components; monthly recent cadence | Withheld across incomplete schedules/split basis; no inferred suspension in the 2020 gap | Official reports available; extraction unsupported; SEC deferred | Unsupported; conventional earnings not used as sole REIT safety indicator |
+| AGG | Live listed fund payments | 278 observed records; monthly cadence; December schedule can differ from calendar-month counting | Observed TTM only; variable payment annualization/growth withheld | Unsupported | Not applicable |
+| TFLO | Live listed fund payments | 154 observed records; monthly cadence | Observed TTM only; variable payment annualization/growth withheld | Unsupported | Not applicable |
+
+## Exposure, characteristics and missing evidence
+
+| Symbol | Sector / geography | Underlying holdings and overlap | Characteristics / remaining limitations |
+|---|---|---|---|
+| HD / NVDA | No new financially validated issuer sector extraction | Direct stocks; no fund holdings applicable; direct/fund overlap helper is simulated with authenticated identifiers | Full historical splits, growth, statements and dividend coverage unsupported |
+| JEPI | Manual strategy review confirms option-income approach; numeric sector extraction unsupported | Top-ten names lack authenticated security IDs; no full look-through, ELN/option attribution or verified overlap | Live expense ratio 0.350 percentage points (gross/net equal) and 30-day SEC yield; neither proves dividend stability, tax composition or guaranteed income |
+| SCHD | Official allocations accessible to browser review; adapter retrieval blocked | No verified current holdings/overlap | Expense/strategy/index methodology/history not parsed; source 403 and split conventions prevent additional live coverage |
+| SDIV | Official international strategy reviewed; numeric allocations blocked | No verified current holdings/overlap | Source 429; tax classifications, FX effects and expense/history extraction unresolved |
+| IEFA | 32 live sector/geographic aggregates of disclosed equities | ISIN column absent; 2,594 equity rows cannot establish individual ownership/overlap | Source's rounded equity weights sum to 98.25%; 34 excluded cash/derivative rows sum to 0.43%; incomplete and unnormalized |
+| O / GOOD / APLE | Official property descriptions available; numeric property-sector/occupancy extraction unsupported | No fund holdings applicable | FFO/AFFO definitions, occupancy, property type, payout coverage and comparable periods remain unparsed |
+| AGG | Bond sector/credit/government/corporate/MBS decomposition not promoted to equity sectors | 13,463 identified long-only weights; 24 rows lack supported identifiers; 12 cash/derivative/unsupported rows excluded; no verified shared security found with TFLO in reference trial | Live effective duration, weighted maturity and issuer SEC yield. Identified rounded weights 80.80%, excluded 0.98%, missing-ID 0.02%; residual includes rounding/unsupported exposure; no renormalization |
+| TFLO | Treasury/floating-rate identity reviewed; no fabricated complete Treasury percentage | 8 identified long-only weights sum to 99.75%; 2 cash/derivative rows 0.25%; partial | Live effective duration, weighted maturity and issuer SEC yield. Complete maturity/credit/exposure breakdown unsupported |
+
+No positive security-level overlap was established among the actual live datasets. This is **not evidence of zero overlap**. The research-only direct/indirect combination and coverage-denominator helpers are tested with synthetic values; no user portfolio values were accessed and no personal value/income coverage percentages are claimed.
+
+## Current coverage counts and readiness
+
+- At least one verified live metric: **9/11** — HD, NVDA, JEPI, IEFA, O, GOOD, APLE, AGG, TFLO.
+- Verified cash distribution records/declarations: **8/11** — the preceding list excluding JEPI. **Seven** have already-dated history records; NVIDIA's single upcoming declaration is not paid history. None has certified complete long-term history.
+- Verified identified fund holdings: **2 funds** — AGG and TFLO, both incomplete.
+- Verified fund sector/geographic exposure: **IEFA only**, partial aggregates.
+- No verified live metric: **SCHD and SDIV**. JEPI amount history remains unsupported despite its verified expense/yield.
+- Independently comparable metric types: declared DPS, distribution-per-share/event dates/frequency where supported, dated holding/sector/geographic weights, duration, maturity, expense ratio and 30-day SEC yield. A raw Yahoo estimate is not sufficient to establish compatible measurement metadata; no live Yahoo discrepancy was certified.
+- SEC EDGAR remains deliberately deferred. No contact/configuration is requested now. Future production activation and any new issuer mapping require a separate reviewed decision; source access blocks are not missing user credentials.
+- Narrow source facts are available for future controlled review. Complete historical income, reliable long-term growth, REIT payout safety, full option-income exposure and automatic calculation changes are **not ready**. Phase 5B.2/5C are not implemented.
+
+## Archived Phase 5A.2 snapshot
+
+The following is the earlier phase's historical matrix, retained for audit. Its three-security counts and implementation gaps describe that prior snapshot, not current Phase 5B.1 coverage.
 
 Checked 2026-12-17 using official issuer pages and the isolated application diagnostic. These are public ticker examples; no production portfolio database was read. The application's `plan_requests` still discovers active holdings dynamically; this document/source catalog does not hardcode portfolio membership into business logic.
 
