@@ -26,6 +26,10 @@ def json_change_summary(audit):
         f"Tracker Health: {audit['health_overall']['original']:.1f} → {audit['health_overall']['effective']:.1f}. Tracker-generated, not an objective investment rating."]
     for d in audit['decisions']:
         lines.append(f"- {d['ticker']} / {d['field']}: {d['original_value']} → {d['effective_value']}. {d['reason']}. Effective source: {d['effective_source']}. Research reference: {', '.join(d['source_organizations'])}; research effective {d.get('research_effective_date',d['effective_date'])}.")
+        event=d.get('dividend_event')
+        if event:
+            income=event.get('income_change',{})
+            lines.append(f"  Dividend status: {event['status']} ({event['verification_status']}); effective {event['status_effective_date'] or 'unresolved'}. {event['explanation']}. Recurring income difference {income.get('difference',0):+.2f}; comparable dividend change {d.get('comparable_change_percent') or 'undefined'}%. Pending payments: {len(event['pending_payments'])}, kept separate from recurring income; historical paid records: {len(event['historical_paid'])}. Historical declarations without receipt confirmation are not received income.")
     return '\n'.join(lines)
 
 
@@ -181,7 +185,8 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
                 service.publish_financial(publication)
                 return state
             state.integrated_result['financial_state']=publication
-            state.result_markdown+='\n\n## Research-backed financial changes\n'+json_change_summary(publication['audit'])
+            if '## Research-backed financial changes' not in state.result_markdown:
+                state.result_markdown+='\n\n## Research-backed financial changes\n'+json_change_summary(publication['audit'])
         if state.error_message: return state
         stage('Saving validated analysis')
         state.integrated_result['request_duration_seconds']=round(time.monotonic()-started,3)

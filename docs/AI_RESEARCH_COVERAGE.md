@@ -1,5 +1,9 @@
 # Public holding research coverage — Phase 5B.1
 
+## Phase 5B.3 update
+
+Phase 5B.3 establishes simulated event-selection/financial validation, not new live adapter coverage. Reviewed synthetic JSON supports explicit event fields; live HTML/PDF sources below are not newly certified for suspensions, cancellations, corrections or reinstatements. Missing event extraction is unresolved, never an inference from absent dividends. See [event policy](AI_DIVIDEND_EVENT_POLICY.md) and [completion](AI_PHASE5B3_COMPLETION.md).
+
 ## Phase 5B.2 update
 
 Phase 5B.2 adds simulated calculation validation, not new live-source verification. The Phase 5B.1 live coverage below remains the measured baseline. Eligible missing annual income/classifications/sector weights may supplement calculations under the disabled flag; compatible dated regular declarations require typed original metadata. Other researched metrics remain supplemental, unsupported combinations remain unavailable, and undated Yahoo disagreements stay review only. See [source precedence](AI_FINANCIAL_SOURCE_PRECEDENCE.md) and [completion](AI_PHASE5B2_COMPLETION.md).

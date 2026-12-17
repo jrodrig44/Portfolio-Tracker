@@ -6,6 +6,8 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- Phase 5B.3: fixed newer-suspension precedence over old declarations; added deterministic program events, linked cancellations/corrections, separate pending/paid income, expired-suspension safeguards and independent chronological validation. Preserved captured event summaries in saved reports and validated tied income leaders. Production research/adjustments stay disabled. See `docs/AI_PHASE5B3_COMPLETION.md`.
+
 - Phase 5B.2: historical cutoff protection, immutable original/effective snapshots, strict source precedence, independent validation, shared Analysis/Insights/Health publication and local sale/expiry fallback. Both production flags remain disabled; undated Yahoo disagreements stay review only. See `docs/AI_PHASE5B2_COMPLETION.md`.
 
 - Phase 5B.1: reviewed issuer HTML/embedded JSON and spatial PDF adapters, normalized distribution events, research-only historical arithmetic, conservative Yahoo comparisons, denominator-specific coverage and identifier-based local exposure. Nine reference securities verified live; partial fund safeguards retained. SEC access, production activation and researched calculation corrections remain disabled. See `docs/AI_PHASE5B1_COMPLETION.md`.

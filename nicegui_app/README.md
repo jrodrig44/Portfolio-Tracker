@@ -1,6 +1,6 @@
 # Portfolio Tracker NiceGUI Production UI
 
-Phase 5B.2 adds an optional validated financial overlay and source/change summaries across Analysis, Insights and Health. One global manual AI control remains. Local sales, refresh and expiry revalidate cached evidence without AI or HTTP. Original inputs and personal records are preserved. Production research and adjustments default to disabled. See [completion and limitations](../docs/AI_PHASE5B2_COMPLETION.md).
+Phase 5B.3 adds chronological dividend-event resolution and separate recurring, pending and historical income. Analysis, Insights and Health share the validated effective snapshot; local sales, reversals and expiry never trigger AI or HTTP. Expired suspension verification remains visibly unresolved and cannot silently restore old income. Production flags remain disabled. See [completion](../docs/AI_PHASE5B3_COMPLETION.md) and [event policy](../docs/AI_DIVIDEND_EVENT_POLICY.md).
 
 Phase 5A adds disabled-by-default public-source research to the same global manual AI action. Its progress and saved status distinguish verified, partial, missing, stale and conflicting evidence. The existing read-only session refresh never retrieves sources. Desktop/mobile, exports, sales/reversals and restart checks used simulated public sources and a mocked assessment; no live credits were consumed. Portfolio values and Health formulas remain unchanged. See [Phase 5A completion](../docs/AI_PHASE5A_COMPLETION.md) and [source policy/configuration](../docs/AI_RESEARCH_POLICY.md).
 

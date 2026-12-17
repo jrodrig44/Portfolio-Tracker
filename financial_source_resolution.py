@@ -1,7 +1,8 @@
 """Central deterministic source authority; no AI, network, DB or raw-cache writes.
 
-Only approved issuer evidence can fill gaps or supersede a dated compatible
-Yahoo measurement. Unknown conventions and all explicit user values stay put.
+Approved issuer evidence can fill gaps or supersede compatible dated estimates.
+Confirmed dividend-program transitions additionally block obsolete recurring
+income; unknown conventions and all explicit user overrides stay protected.
 """
 import copy
 import json
@@ -13,7 +14,7 @@ from research_evidence import Evidence,current_evidence,decimal_value,utc_now
 from research_temporal import available_facts
 from portfolio_derived import finite_float,reliable_per_share_dividend
 
-POLICY='5B.2'
+POLICY='5B.3'
 MISSING={'','unknown','unclassified','none','nan','other'}
 
 
@@ -103,24 +104,49 @@ def resolve_sources(holdings,metrics, research,bindings,*,fund_weights=None,yaho
                 difference=str(Decimal(str(new))-Decimal(str(old))) if isinstance(new,(int,float)) and isinstance(old,(int,float)) else None,
                 policy_version=POLICY))
             if actual:row[field]=new
-        declarations=[f for f in own if f.metric in ('dividend_per_share','distribution_per_share') and f.measurement=='declared' and f.distribution_kind in ('ordinary','reit_distribution') and f.security_type in ('stock','reit') and f.declaration_date]
-        if declarations:
-            latest_date=max(f.declaration_date for f in declarations)
-            newest=[f for f in declarations if f.declaration_date==latest_date]
-            distinct={(f.instrument_id,f.share_class,f.currency,f.value,f.adjustment) for f in newest}
-            f=newest[0];frequencies=[g for g in own if g.metric=='dividend_frequency' and (g.instrument_id,g.share_class,g.currency,g.effective_date,g.adjustment,g.distribution_kind)==(f.instrument_id,f.share_class,f.currency,f.effective_date,f.adjustment,f.distribution_kind)]
-            frequencies_values={g.value for g in frequencies};factor={'monthly':12,'quarterly':4,'semiannual':2,'annual':1}.get(next(iter(frequencies_values),'') if len(frequencies_values)==1 else '')
+        # Program events must be resolved before selecting an amount. The 5B.2
+        # declaration-only path ignored newer suspensions and payment withdrawals.
+        from dividend_event_resolution import resolve_dividend_events
+        event_facts=[]
+        for raw in research.get('facts',[]):
+            try:f=Evidence(**raw)
+            except (ValueError,TypeError):continue
+            if f.ticker==ticker and f.metric in ('dividend_per_share','distribution_per_share','distribution_status','dividend_frequency') and official_binding_matches(f,bindings):event_facts.append(f)
+        events=resolve_dividend_events(event_facts,now=now,as_of=as_of)
+        if event_facts:
             old=finite_float(base.get('effective_annual_div_per_share'))
             if reliable_per_share_dividend(row) is None and not (finite_float(base.get('dividend_yield_pct')) or 0)>0 and old==0:old=None
-            support=newest+frequencies
-            if len(distinct)==1 and factor and f.adjustment in ('unadjusted','split_adjusted'):
-                annual=float(decimal_value(f.value)*factor)
-                manual=finite_float(row.get('annual_div_per_share'))
-                compatible=[y for y in yahoo if y.ticker==ticker and y.source_organization=='Yahoo Finance' and y.source_type=='financial_data' and y.source_tier==2 and y.metric=='annual_dividend_per_share' and y.measurement=='forward_annualized' and y.distribution_kind==f.distribution_kind and y.adjustment==f.adjustment and (y.instrument_id,y.share_class,y.currency)==(f.instrument_id,f.share_class,f.currency) and y.period_start==y.period_end and old is not None and decimal_value(y.value)==Decimal(str(old))]
-                newer=bool(compatible and f.publication_date and all(f.declaration_date>y.effective_date and f.publication_date>y.effective_date for y in compatible))
-                if manual is not None:decision('effective_annual_div_per_share',manual,annual,support,'Explicit user override protected',original_source='User override')
-                else:decision('effective_annual_div_per_share',old,annual,support,'Missing forward income supplemented' if old is None else 'Newer compatible official declaration' if newer else 'Current or undated Yahoo estimate retained; no demonstrated superseding event',old is None or newer,original_date=max((y.effective_date for y in compatible),default=''))
-            else:decision('effective_annual_div_per_share',old,None,support,'Ambiguous declaration, frequency or split convention; review only')
+            selected_value=events['recurring_annual'] if events['recurring_annual'] is not None else events['calculation_guard']
+            annual=float(selected_value) if selected_value is not None else None
+            refs=set(events['selected_evidence_ids']);support=sorted((f for f in event_facts if f.evidence_id in refs),key=lambda f:f.evidence_id)
+            declaration=events['latest_declaration']
+            f=Evidence(**declaration) if declaration else None
+            compatible=[y for y in yahoo if f and y.ticker==ticker and y.source_organization=='Yahoo Finance' and y.source_type=='financial_data' and y.source_tier==2 and y.metric=='annual_dividend_per_share' and y.measurement=='forward_annualized' and y.distribution_kind==f.distribution_kind and y.adjustment==f.adjustment and (y.instrument_id,y.share_class,y.currency)==(f.instrument_id,f.share_class,f.currency) and y.period_start==y.period_end and old is not None and decimal_value(y.value)==Decimal(str(old))]
+            newer=bool(f and compatible and f.publication_date and all(f.declaration_date>y.effective_date and f.publication_date>y.effective_date for y in compatible))
+            # A confirmed current program suspension has direct authority over
+            # old estimates even when Yahoo supplies no compatible typed date.
+            authoritative=events['status'] in ('Suspended','Stale / unresolved','Reinstated') or events['calculation_guard'] is not None or bool(f and annual==0)
+            manual=finite_float(row.get('annual_div_per_share'))
+            if manual is not None:
+                decision('effective_annual_div_per_share',manual,annual,support,'Explicit user override protected; issuer discrepancy requires review' if annual is not None and manual!=annual else 'Explicit user override protected',original_source='User override')
+            else:
+                apply=annual is not None and (old is None or newer or authoritative)
+                reason=events['explanation'] if authoritative or annual is None else 'Missing forward income supplemented' if old is None else 'Newer compatible official declaration' if newer else 'Current or undated Yahoo estimate retained; no demonstrated superseding event'
+                decision('effective_annual_div_per_share',old,annual,support,reason,apply,original_date=max((y.effective_date for y in compatible),default=''))
+            record=audit[-1];record['dividend_event']=events
+            record['verification_status']=events['verification_status']
+            record['effective_date']=events['status_effective_date'] if record['applied'] else record['original_effective_date']
+            if events['status']=='Stale / unresolved':
+                record['source_freshness']='Expired verification; last confirmed suspension barrier, current status unresolved'
+                if record['applied']:record['effective_source']='Last confirmed suspension safeguard (current status unresolved)'
+            if events['calculation_guard'] is not None and record['applied']:record['effective_source']='Unresolved recurring income safeguard; amount unknown'
+            # Percent change requires a comparable current-share basis. A reviewed
+            # split factor denotes new shares per old share; it never edits holdings.
+            comparison_old=Decimal(str(old)) if old is not None else None
+            if f and f.split_factor and comparison_old is not None:comparison_old/=decimal_value(f.split_factor)
+            record['comparable_change_percent']=str((Decimal(str(annual))/comparison_old-1)*100) if annual is not None and comparison_old and (compatible or authoritative) else None
+            if compatible and annual is not None and events['status'] in ('Active','Increased','Reduced') and comparison_old is not None:
+                events['status']='Increased' if Decimal(str(annual))>comparison_old else 'Reduced' if Decimal(str(annual))<comparison_old else 'Active'
         for metric,field in (('sector','sector'),('asset_class','asset_type')):
             claims=[f for f in own if f.metric==metric]
             if not claims:continue

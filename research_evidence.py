@@ -85,6 +85,12 @@ class Evidence:
     publication_date_basis: str = ''
     record_date: str = ''
     split_factor: str = ''
+    event_type: str = ''
+    event_scope: str = ''
+    event_id: str = ''
+    supersedes_event_id: str = ''
+    announcement_date: str = ''
+    event_verified_at: str = ''
 
     def to_dict(self):
         """Persist primitive values; preserve original reported value and units."""
@@ -153,7 +159,8 @@ def verify_row(row,request,source,url,fingerprint,now=None,overrides=None):
             dates[key]='';continue # Retain unknown publication; authenticate the disclosed holdings date.
         try:
             parsed=date.fromisoformat(raw)
-            if parsed>now.date(): raise ValueError()
+            from research_event_schema import permits_future_effective
+            if parsed>now.date() and not (key in ('effective_date','period_start','period_end') and permits_future_effective(row)): raise ValueError()
             dates[key]=raw
         except ValueError:
             dates[key]='';fail('Missing/invalid '+key,'Partially verified')
@@ -185,6 +192,10 @@ def verify_row(row,request,source,url,fingerprint,now=None,overrides=None):
         if status in ('Verified','Partially verified'): status='Stale';reasons.append('Financial effective date is old despite recent retrieval')
     # IDs include source identity and period/value, preserving revisions rather
     # than overwriting an older report's source association.
+    from research_event_schema import validate_event_fields
+    try:validate_event_fields(row)
+    except ValueError as exc:fail(str(exc),'Unsupported')
+    if row.get('announcement_date') and row['announcement_date']>now.date().isoformat():fail('Future announcement','Unsupported')
     policy_id=source.fingerprint()
     identity_hash=hashlib.sha256(json.dumps([url,request.ticker,row,fingerprint,policy_id,now.isoformat()],sort_keys=True,default=str).encode()).hexdigest()
     return Evidence('ext:'+identity_hash[:24],request.ticker,identity,share,metric,normalized,original,expected,str(row.get('original_unit',unit)),currency,
@@ -192,7 +203,7 @@ def verify_row(row,request,source,url,fingerprint,now=None,overrides=None):
         dates['publication_date'],dates['effective_date'],now.isoformat(),review.isoformat(),
         source.adapter+':'+source.source_id+':'+policy_id+'; exact identity, units and financial-period checks',
         status,fingerprint,f'{metric}={original} {unit}; period={dates["period_start"]}/{dates["period_end"]}',
-        str(row.get('subject_id','')),row.get('dataset_complete') is True,'; '.join(reasons),request.security_type,VALIDATION_VERSION,*(str(row.get(k,'') or '') for k in ('declaration_date','ex_dividend_date','payment_date')),str(row.get('exposure_structure','long_only')),str(row.get('publication_date_basis','')),str(row.get('record_date','')),str(row.get('split_factor','')))
+        str(row.get('subject_id','')),row.get('dataset_complete') is True,'; '.join(reasons),request.security_type,VALIDATION_VERSION,*(str(row.get(k,'') or '') for k in ('declaration_date','ex_dividend_date','payment_date')),str(row.get('exposure_structure','long_only')),str(row.get('publication_date_basis','')),str(row.get('record_date','')),str(row.get('split_factor','')),*(str(row.get(k,'') or '') for k in ('event_type','event_scope','event_id','supersedes_event_id','announcement_date')),now.isoformat() if metric=='distribution_status' and status=='Verified' else '')
 
 
 def current_evidence(evidence,now=None):
@@ -227,7 +238,10 @@ def current_evidence(evidence,now=None):
         if any(dates[i] is None for i in (0,1,3)) or (dates[2] is None and not disclosure_only): raise ValueError('Missing financial date')
         if evidence.metric in ('price_return','total_return','volatility','dividend_growth') and dates[0]>=dates[1]: raise ValueError('Historical measurement requires a nonempty interval')
         if evidence.unit=='currency' and dates[1]>dates[2]: raise ValueError('Statement published before reporting period ended')
-        if any(d>now.date() for d in dates if d is not None) or dates[0]>dates[1]: raise ValueError('Invalid financial dates')
+        from research_event_schema import validate_event_fields,permits_future_effective
+        validate_event_fields(evidence)
+        if evidence.announcement_date and date.fromisoformat(evidence.announcement_date)>now.date():raise ValueError('Future announcement')
+        if any(d>now.date() for i,d in enumerate(dates) if d is not None and not (i in (0,1,3) and permits_future_effective(evidence))) or dates[0]>dates[1]: raise ValueError('Invalid financial dates')
         events=[date.fromisoformat(getattr(evidence,k)) if getattr(evidence,k) else None for k in ('declaration_date','ex_dividend_date','payment_date')]
         if events[0] and events[0]>now.date(): raise ValueError('Future declaration')
         if evidence.record_date:
@@ -242,7 +256,10 @@ def current_evidence(evidence,now=None):
         if retrieved>now or review<=retrieved or (review-retrieved).days>90: raise ValueError('Invalid retrieval/review interval')
         historical_payment=issuer_disclosure and evidence.metric=='distribution_per_share' and bool(evidence.payment_date)
         if review<=now or (not historical_payment and (now.date()-dates[3]).days>METRICS[evidence.metric].effective_days):
-            return replace(evidence,status='Stale',reason='Research review or financial effective interval expired')
+            # Preserve occurrence verification through subsequent stale cache/run
+            # views. This is capture-time provenance, never a renewed review date.
+            stamp=evidence.event_verified_at or (evidence.retrieved_at if evidence.status=='Verified' and evidence.metric=='distribution_status' else '')
+            return replace(evidence,status='Stale',reason='Research review or financial effective interval expired',event_verified_at=stamp)
     except (ValueError,KeyError,TypeError,AttributeError,InvalidOperation) as exc:
         return replace(evidence,status='Unsupported',reason='Current policy '+VALIDATION_VERSION+': '+str(exc))
     return evidence

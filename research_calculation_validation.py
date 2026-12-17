@@ -1,5 +1,7 @@
 """Independent acceptance of source decisions and published change arithmetic."""
 from decimal import Decimal
+from datetime import datetime
+from dataclasses import replace
 from research_evidence import Evidence,decimal_value
 from research_temporal import available_facts
 
@@ -17,12 +19,20 @@ def validate_resolution(original,effective,audit,research,yahoo_facts,now,bindin
     def check(name,condition):
         status='PASS' if condition else 'FAIL';counts[status]+=1
         if not condition:findings.append(dict(metric=name,status=status))
+    # Expired status is not current verification. Only an originally verified,
+    # still semantically valid suspension may support the unresolved zero barrier.
+    for raw in research.get('facts',[]):
+        f=Evidence(**raw)
+        from research_evidence import current_evidence
+        if (f.status=='Verified' or f.status=='Stale' and f.event_verified_at==f.retrieved_at) and f.metric=='distribution_status' and f.value=='suspended' and f.effective_date<=(as_of or now.date()).isoformat() and all(v<=(as_of or now.date()).isoformat() for v in (f.publication_date,f.announcement_date,f.declaration_date) if v) and current_evidence(f,now).status=='Stale' and current_evidence(replace(f,status='Verified'),datetime.fromisoformat(f.retrieved_at)).status=='Verified':evidence[f.evidence_id]=f
     for d in audit['decisions']:
         if not d['applied']:continue
         key=d['ticker']+':'+d['field'];refs=[evidence.get(ref) for ref in d['evidence_ids']]
         check(key+':authority',bool(refs) and all(f is not None and f.source_type=='issuer' and f.source_tier==1 and f.ticker==d['ticker'] for f in refs))
         check(key+':target',d['field'] in ('effective_annual_div_per_share','sector','asset_type','fund_sector_weights'))
         if not all(refs):continue
+        from financial_source_resolution import official_binding_matches
+        check(key+':reviewed_binding',all(official_binding_matches(f,bindings or {}) for f in refs))
         check(key+':identity',len({(f.instrument_id,f.share_class,f.currency) for f in refs})==1)
         if d['field']=='effective_annual_div_per_share':
             check(key+':override',sources[d['ticker']].get('annual_div_per_share') is None)
@@ -35,8 +45,12 @@ def validate_resolution(original,effective,audit,research,yahoo_facts,now,bindin
                     count={'monthly':12,'quarterly':4,'semiannual':2,'annual':1}.get(frequency.value)
                     check(key+':annualization',count is not None and abs(decimal_value(f.value)*count-Decimal(str(d['effective_value'])))<Decimal('.00000001'))
                     check(key+':frequency_basis',(frequency.effective_date,frequency.adjustment,frequency.distribution_kind)==(f.effective_date,f.adjustment,f.distribution_kind))
+            event=d.get('dividend_event',{})
+            suspension=event.get('event_type') in ('suspension','unresolved_after_suspension')
+            if suspension:
+                valid=any(f.metric=='distribution_status' and f.value=='suspended' for f in refs) and Decimal(str(d['effective_value']))==0
             check(key+':required_records',valid)
-            if d['category']=='B':
+            if d['category']=='B' and not (suspension or event.get('status')=='Reinstated' or Decimal(str(d['effective_value']))==0):
                 candidates=[y for y in available_facts(yahoo_facts,as_of=as_of,now=now) if y.ticker==d['ticker'] and y.metric=='annual_dividend_per_share' and y.measurement=='forward_annualized' and y.source_organization=='Yahoo Finance' and y.source_tier==2]
                 check(key+':superseding',bool(candidates) and all(any(y.instrument_id==f.instrument_id and y.share_class==f.share_class and y.currency==f.currency and y.adjustment==f.adjustment and y.distribution_kind==f.distribution_kind and y.effective_date<f.declaration_date and f.publication_date and y.effective_date<f.publication_date for y in candidates) for f in payments))
         elif d['field'] in ('sector','asset_type'):
@@ -51,6 +65,8 @@ def validate_resolution(original,effective,audit,research,yahoo_facts,now,bindin
             observed=effective.payload['validation_context']['fund_weights'].get(d['ticker'])
             check(key+':disclosed_weights',expected==observed and len(expected)==len(refs) and sum(Decimal(f.value) for f in refs)<=1)
             check(key+':summary_weights',expected=={k:float(v) for k,v in d['effective_value'].items()})
+    from dividend_event_validation import validate_dividend_choices
+    validate_dividend_choices(original,effective,audit,research,bindings,now,as_of or now.date(),check)
     for field in ('shares','amount_invested','current_price','annual_div_per_share','regular_biweekly_contribution','espp_biweekly_contribution','special_contribution'):
         left={r['ticker']:r.get(field) for r in original.inputs};right={r['ticker']:r.get(field) for r in effective.inputs}
         check('protected:'+field,left==right)
@@ -83,4 +99,4 @@ def validate_resolution(original,effective,audit,research,yahoo_facts,now,bindin
         refs=[evidence.get(ref) for ref in record['evidence_ids']]
         expected=sum((Decimal(str(positions[record['ticker']]['market_value']))*Decimal(f.value) for f in refs if f and f.ticker==record['ticker'] and f.metric=='geographic_weight' and f.effective_date==record['disclosure_date']),Decimal(0))
         check('geographic_disclosed_value',abs(expected-Decimal(record['resolved_value']))<Decimal('.000001'))
-    return dict(verified=counts['FAIL']==0,findings=findings,summary=counts,policy_version='5B.2')
+    return dict(verified=counts['FAIL']==0,findings=findings,summary=counts,policy_version='5B.3')

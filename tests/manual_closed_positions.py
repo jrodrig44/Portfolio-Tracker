@@ -17,6 +17,7 @@ import sqlite3
 import sys
 import tempfile
 import webbrowser
+import uuid
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
@@ -116,11 +117,13 @@ def main() -> None:
     parser.add_argument('--health-integration',action='store_true',help='Use controlled Phase 4 Health interpretations and isolated calculation faults')
     parser.add_argument('--research-foundation',action='store_true',help='Use isolated Phase 5A simulated public-source collection')
     parser.add_argument('--research-adjustments',action='store_true',help='Use isolated Phase 5B.2 financial source/AI fixtures')
+    parser.add_argument('--dividend-events',action='store_true',help='Use isolated Phase 5B.3 dividend-event scenarios')
     parser.add_argument('--stop',action='store_true',help='Request graceful shutdown of the marked --root session')
     parser.add_argument('--port',type=int,default=0)
     parser.add_argument('--open-browser',action='store_true')
     parser.add_argument('--state-file',type=Path,help='Write URL/root for the Windows test launcher')
     args=parser.parse_args()
+    if args.dividend_events:args.research_adjustments=True
     if args.research_adjustments:args.mock_integrated_ai=True
     if args.stop:
         if args.root is None or args.reset:
@@ -236,11 +239,41 @@ def main() -> None:
         import research_evidence,financial_research,research_temporal,financial_source_resolution,research_calculations
         for module in (research_evidence,financial_research,research_temporal,financial_source_resolution,research_calculations):module.utc_now=calculation_now
         today=real_now().date();declared=(today-timedelta(days=1)).isoformat();prior=(today-timedelta(days=2)).isoformat()
-        spec=source('browser-calculations','issuer.example',metrics=('dividend_per_share','dividend_frequency','sector'),tickers=('AA',))
+        spec=source('browser-calculations','issuer.example',metrics=('dividend_per_share','dividend_frequency','sector','distribution_status'),tickers=('AA',))
         common=dict(period_start=declared,period_end=declared,effective_date=declared,publication_date=declared,declaration_date=declared,payment_date=(today+timedelta(days=30)).isoformat())
         records=[row('AA','dividend_per_share','1.10',measurement='declared',**common),row('AA','dividend_frequency','quarterly',unit='category',measurement='point_in_time',**common),row('AA','sector','Technology',unit='category',measurement='point_in_time',distribution_kind='not_applicable',adjustment='not_applicable',**common)]
         transport=FakeRetriever({'https://issuer.example/AA.json':{'records':records}})
         research_collector=ResearchCollector(ResearchStore(root/'financial_research.sqlite'),[spec],retriever=transport,enabled=True,now_factory=calculation_now)
+        event_file=root/'dividend-event-scenario.json'
+        def install_event_scenario(scenario):
+            """Reviewed synthetic records only; replace the fixture evidence store,
+            never accounting records or real runtime research configuration."""
+            nonlocal research_collector
+            old=(today-timedelta(days=6)).isoformat();new=(today-timedelta(days=1)).isoformat()
+            base=dict(period_start=old,period_end=old,effective_date=old,publication_date=old,declaration_date=old,payment_date=(today+timedelta(days=10)).isoformat(),event_id='old-payment',subject_id='old-payment')
+            def amount(value,day,**extra):
+                fields={**base,'period_start':day,'period_end':day,'effective_date':day,'publication_date':day,'declaration_date':day,**extra}
+                return [row('AA','dividend_per_share',value,measurement='declared',**fields),row('AA','dividend_frequency','quarterly',unit='category',measurement='point_in_time',**{k:v for k,v in fields.items() if k not in ('event_type','supersedes_event_id','event_scope')})]
+            def state(value,day):
+                return row('AA','distribution_status',value,unit='category',measurement='point_in_time',distribution_kind='not_applicable',adjustment='not_applicable',period_start=day,period_end=day,effective_date=day,publication_date=day,declaration_date=day,event_scope='recurring_program')
+            chosen=amount('1.10',old)
+            if scenario in ('suspension','pending','paid'):chosen.append(state('suspended',(today-timedelta(days=3)).isoformat()))
+            if scenario=='paid':
+                receipt=(today-timedelta(days=2)).isoformat()
+                chosen.append(row('AA','dividend_per_share','1.10',measurement='paid',**{**base,'payment_date':receipt,'event_id':'received','subject_id':'received'}))
+            elif scenario=='reduction':chosen=amount('.75',new,event_type='reduction',event_id='new')
+            elif scenario=='increase':chosen=amount('1.10',new,event_type='increase',event_id='new')
+            elif scenario=='reinstatement':chosen=[state('suspended',old),state('reinstated',(today-timedelta(days=2)).isoformat())]+amount('.60',new,event_id='resumed')
+            elif scenario=='special':chosen=amount('1',new)+[row('AA','dividend_per_share','5',measurement='declared',distribution_kind='special',**{**base,'event_id':'special','subject_id':'special'})]
+            elif scenario not in ('suspension','pending','paid'):raise ValueError('Unknown dividend event fixture')
+            transport.records['https://issuer.example/AA.json']={'records':chosen}
+            # A new reviewed synthetic policy forces revalidation of changed
+            # fixtures while retaining the standard sidecar path used by saved
+            # report eligibility. No extra ledger/schema is introduced.
+            scoped=replace(spec,source_id='browser-events-'+uuid.uuid4().hex)
+            research_collector=ResearchCollector(ResearchStore(root/'financial_research.sqlite'),[scoped],retriever=transport,enabled=True,now_factory=calculation_now)
+            event_file.write_text(json.dumps({'scenario':scenario}))
+        if args.dividend_events:install_event_scenario(json.loads(event_file.read_text())['scenario'] if event_file.exists() else 'suspension')
         yahoo_spec=replace(spec,organization='Yahoo Finance',tier=2,source_type='financial_data',metrics=('annual_dividend_per_share',))
         q=ResearchRequest('AA','stock','ISIN:TEST-AA','Common')
         calculation_yahoo=[verify_row(row('AA','annual_dividend_per_share','4',period_start=prior,period_end=prior,effective_date=prior,publication_date=prior),q,yahoo_spec,yahoo_spec.url_for(q),'synthetic-yahoo',real_now())]
@@ -261,6 +294,10 @@ def main() -> None:
             elif scenario=='override':
                 with closing(sqlite3.connect(portfolio)) as connection:
                     connection.execute("UPDATE holdings SET annual_div_per_share=5 WHERE ticker='AA'");connection.commit()
+            elif scenario=='clear-override':
+                with closing(sqlite3.connect(portfolio)) as connection:
+                    connection.execute("UPDATE holdings SET annual_div_per_share=NULL WHERE ticker='AA'");connection.commit()
+            elif scenario.startswith('event-') and args.dividend_events:install_event_scenario(scenario.removeprefix('event-'))
             else:raise ValueError('Unknown calculation scenario')
             return dict(scenario=scenario)
     if args.research_foundation:

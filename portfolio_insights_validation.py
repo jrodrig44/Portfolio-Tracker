@@ -94,7 +94,11 @@ def validate_insights(payload, rows, value, income, coverage, check, tolerances,
         ('allocation_diversification', 'largest_holding_by_value', ranked[0][0] if ranked and value else 'N/A', known_values),
         ('yield_income', 'largest_income_contributor', earners[0][0] if earners else 'N/A', known_income)):
         if rows:
-            record(section, field + '_match', int(concentration.get(field) == expected), 1 if complete else None)
+            # Suspension can expose a tie among the remaining income leaders.
+            # Every independently reconstructed maximum is a valid contributor;
+            # pandas' ordering of tied rows is not a financial discrepancy.
+            supported={r[0] for r in earners if r[3]==earners[0][3]} if field=='largest_income_contributor' and earners else {expected}
+            record(section, field + '_match', int(concentration.get(field) in supported), 1 if complete else None)
     yields = [(r[0], pct(r[3], r[1])) for r in rows]
     positive = sorted(((ticker, y) for ticker, y in yields if y is not None and y > 0), key=lambda r: r[1])
     yield_data = actual.get('yield', {})

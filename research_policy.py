@@ -90,7 +90,9 @@ CATEGORIES={
     'strategy':{'equity_index','active_equity','covered_call','option_income','government_bond','corporate_bond','mixed_bond'},
     'credit_quality':{'AAA','AA','A','BBB','BB','B','CCC','mixed','unrated'},
     'dividend_frequency':{'monthly','quarterly','semiannual','annual','irregular','none'},
-    'distribution_status':{'active','suspended'},
+    # Payment cancellations/withdrawals require explicit scope and target linkage
+    # in research_event_schema; they cannot masquerade as program suspensions.
+    'distribution_status':{'active','suspended','reinstated','resumed','canceled','withdrawn','unknown'},
 }
 PROFILES={
     'stock':('asset_class','sector','dividend_per_share','annual_dividend_per_share','dividend_frequency','dividend_growth','issuer_revenue','issuer_net_income','payout_ratio'),

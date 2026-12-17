@@ -1,5 +1,9 @@
 # Public research capability and source policy — Phase 5B.1
 
+## Phase 5B.3 update
+
+Phase 5B.3 adds controlled dividend-event metadata, chronological program resolution and independent validation. [Dividend event policy](AI_DIVIDEND_EVENT_POLICY.md) governs suspension, resumption, linked payment corrections, future actions and expiry. AI cannot establish an event. Both production flags remain disabled; no SEC setup or paid AI is needed. Prior generic expiry fallback does not silently restore income behind a confirmed authenticated suspension.
+
 ## Phase 5B.2 update
 
 The optional Phase 5B.2 calculation overlay is governed by [financial source precedence](AI_FINANCIAL_SOURCE_PRECEDENCE.md), superseding earlier research-only restrictions solely for its enumerated eligible targets. Raw Yahoo and personal inputs remain immutable. Historical availability gates every derived research consumer. Both production flags remain disabled; all source security restrictions continue.

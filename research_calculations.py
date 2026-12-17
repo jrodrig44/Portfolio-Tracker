@@ -82,6 +82,17 @@ def build_adjusted(holdings,metrics,research,bindings,analysis_type='Review',mod
     introduced=[f for f in failures if json.dumps(f,sort_keys=True,default=str) not in baseline_failures]
     if introduced:raise AdjustmentValidationError(dict(kind='adjusted_calculation',findings=introduced,validation=validation['summary']))
     before=original.payload;after=effective.payload
+    # Every event explanation uses the same current beneficial ownership as the
+    # portfolio engines. Sales/reversals cannot resurrect captured share counts.
+    before_rows={r['ticker']:r for r in before['holdings']}
+    after_rows={r['ticker']:r for r in after['holdings']}
+    source_decisions=resolution.audit
+    for d in source_decisions:
+        event=d.get('dividend_event')
+        if event is not None:
+            left=before_rows.get(d['ticker'],{}).get('annual_income',0)
+            right=after_rows.get(d['ticker'],{}).get('annual_income',0)
+            event['income_change']=dict(original=left,effective=right,difference=right-left)
     changes={key:dict(original=before['totals'][key],effective=after['totals'][key],difference=after['totals'][key]-before['totals'][key]) for key in ('annual_income','monthly_income','weighted_yield_pct')}
     scores={k:dict(original=before['health_score']['subscores'][k],effective=v,difference=v-before['health_score']['subscores'][k]) for k,v in after['health_score']['subscores'].items()}
     from research_analytics import look_through
@@ -112,7 +123,7 @@ def build_adjusted(holdings,metrics,research,bindings,analysis_type='Review',mod
         total=after['totals']['portfolio_value'];r['combined_portfolio_percent']=float(Decimal(r['combined_value'])/Decimal(str(total))*100) if total else 0
     from financial_research import current_bundle
     reviewed=current_bundle(research,now,as_of=as_of)
-    audit=dict(policy_version=POLICY,assessment_at=now.isoformat(),knowledge_as_of=as_of.isoformat(),decisions=resolution.audit,changes=changes,
+    audit=dict(policy_version=POLICY,assessment_at=now.isoformat(),knowledge_as_of=as_of.isoformat(),decisions=source_decisions,changes=changes,
         supplemental_metrics=[{k:f[k] for k in ('ticker','metric','value','unit','measurement','effective_date','source_organization','source_url','evidence_id')} for f in reviewed.get('facts',[]) if f['status']=='Verified' and f['metric'] not in ('holding_weight','sector_weight','geographic_weight','distribution_per_share','dividend_per_share','dividend_frequency')],
         source_status_counts={status:sum(f['status']==status for f in reviewed.get('facts',[])) for status in ('Verified','Stale','Unsupported','Conflicting','Partially verified')},
         coverage=reviewed.get('coverage',[]),distribution_history=reviewed.get('distribution_history',{}),

@@ -7,10 +7,10 @@ separate future metric. Decimal limits bound arithmetic without losing precision
 from dataclasses import dataclass
 from decimal import Decimal
 
-# 5B.1 retains the numerical domains and adds explicit distribution status,
-# record dates and authenticated issuer financial disclosures. Historical
-# payments still expire by source review, while retaining their original dates.
-VALIDATION_VERSION = '5B.2'
+# 5B.3 retains numerical domains and extends controlled dividend event semantics.
+# Capture-time occurrence support and current retrieval eligibility are separate;
+# historical payments/status dates are never refreshed into new financial events.
+VALIDATION_VERSION = '5B.3'
 # Comparison decisions have their own version; metric domains are unchanged.
 COMPARISON_POLICY_VERSION = '5A.2'
 ALL_SECURITIES = ('stock','reit','equity_etf','option_income_etf','bond_fund')

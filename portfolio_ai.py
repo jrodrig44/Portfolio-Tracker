@@ -372,7 +372,17 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             if snapshot.payload.get('research_adjustments'):
                 from portfolio_analysis_evidence import AnalysisEvidence
                 adjusted=snapshot.payload['research_adjustments']
-                registry['research:calculation']=AnalysisEvidence('research:calculation',None,'Validated local effective financial snapshot',data={k:adjusted[k] for k in ('changes','health_overall','health_components','decisions','limitations')},quantitative=False)
+                compact={k:adjusted[k] for k in ('changes','health_overall','health_components','limitations')}
+                compact['decisions']=[]
+                for decision in adjusted['decisions']:
+                    record=dict(decision);event=record.get('dividend_event')
+                    if event:
+                        # Full history/payment documents stay local. Every security
+                        # discrepancy survives as a compact calculated status summary.
+                        record['dividend_event']={k:event[k] for k in ('status','recurring_annual','selected_evidence_ids','status_effective_date','event_type','verification_status','explanation','limitations','income_change')}
+                        record['dividend_event'].update(pending_payment_count=len(event['pending_payments']),historical_paid_count=len(event['historical_paid']),payment_conflicts=event['payment_conflicts'])
+                    compact['decisions'].append(record)
+                registry['research:calculation']=AnalysisEvidence('research:calculation',None,'Validated local effective financial snapshot',data=compact,quantitative=False)
             from portfolio_insights_evidence import add_insights_evidence, INSIGHTS_INSTRUCTIONS
             add_insights_evidence(registry,validation,snapshot)
             from portfolio_health_evidence import add_health_evidence, HEALTH_INSTRUCTIONS
@@ -458,7 +468,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 diagnostics['paid_research_requests']=0
             state.integrated_result['estimated_output_tokens']=math.ceil(len(content)/4)
             state.integrated_result['market_data_timestamp']=payload.get('market_data_timestamp')
-            content = render_report(structured, validation,research=state.integrated_result.get('research'))
+            content = render_report(structured, validation,research=state.integrated_result.get('research'),financial_audit=snapshot.payload.get('research_adjustments') if snapshot else None)
         else:
             from portfolio_ai_response import safe_text
             content = safe_text(content)

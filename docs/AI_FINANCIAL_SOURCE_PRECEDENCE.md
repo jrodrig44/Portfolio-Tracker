@@ -1,5 +1,9 @@
 # Financial source precedence — Phase 5B.2
 
+## Phase 5B.3 update
+
+Phase 5B.3 refines dividend selection: [event precedence](AI_DIVIDEND_EVENT_POLICY.md) is evaluated before any forward amount. Applicable verified suspension/explicit zero and confirmed post-suspension resumption have direct program authority; ordinary undated Yahoo disagreements remain review only. Expired authenticated suspensions retain an explicit unresolved barrier instead of the earlier generic positive-source fallback. Manual overrides remain authoritative. All other protections below continue.
+
 Version 2.3.0 remains under development. Both public research and calculation adjustments default to disabled. This policy governs an optional calculation overlay; personal records and raw Yahoo fields remain the original inputs.
 
 | Priority / decision | Eligibility and behavior |

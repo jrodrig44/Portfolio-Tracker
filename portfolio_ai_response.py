@@ -129,7 +129,7 @@ def validate_response(content,snapshot_id,tickers,evidence=None):
     return data
 
 
-def render_report(result,validation,research=None):
+def render_report(result,validation,research=None,financial_audit=None):
     """Display immutable deterministic discrepancies alongside provider commentary."""
     if result.get('insights_boundary_version')!='3A':
         # Defense in depth for direct legacy report/export callers. Without a
@@ -186,11 +186,16 @@ def render_report(result,validation,research=None):
         for section,error in result.get('health_validation_errors',{}).items(): lines.append('- '+section+': '+error)
     if research and research.get('research_boundary_version')=='5A':
         from financial_research import summary_text
-        lines.extend(['\n## Public-source research',summary_text(research),
-            'Research run: '+safe_text(str(research.get('run_id','unavailable')))+'. Source evidence remains associated with its original snapshot; no correction was applied.'])
+        research_text=summary_text(research)
+        if financial_audit:research_text=research_text.replace('Evidence only; portfolio values and Health scores are unchanged.','Captured financial event selection is shown separately below; current source eligibility may differ.')
+        lines.extend(['\n## Public-source research',research_text,
+            'Research run: '+safe_text(str(research.get('run_id','unavailable')))+('. Original evidence and validated effective calculations remain associated with this captured assessment.' if financial_audit else '. Source evidence remains associated with its original snapshot; no correction was applied.')])
         for source_url in research.get('sources',[]):
             if isinstance(source_url,str): lines.append('- Captured source: `'+safe_text(source_url).replace('`','')+'`')
     if research and research.get('application_managed_retrieval'):
-        lines.append('\nProvider web search was disabled. Application-managed source evidence is supplemental; no portfolio calculations or Health formulas were changed.')
+        lines.append('\nProvider web search was disabled. Eligible evidence was evaluated by local financial policy; Health formulas are unchanged.' if financial_audit else '\nProvider web search was disabled. Application-managed source evidence is supplemental; no portfolio calculations or Health formulas were changed.')
     else: lines.append('\nNo live external research was performed. Supplied Yahoo and cached research are context only.')
+    if financial_audit:
+        from nicegui_app.services.integrated_ai import json_change_summary
+        lines.extend(['\n## Research-backed financial changes','Captured assessment event selection; current calculations revalidate independently.',json_change_summary(financial_audit)])
     return '\n\n'.join(lines)

@@ -384,6 +384,11 @@ def render_financial_changes(audit) -> None:
     source_label='Research supplemented' if any(d['applied'] for d in audit['decisions']) else 'Existing sources retained'
     ui.label(f"{source_label} · annual income change {currency(changes['annual_income']['difference'])} · yield change {changes['weighted_yield_pct']['difference']:+.2f} points · Health change {audit['health_overall']['difference']:+.1f}").classes('text-sm break-words')
     with ui.expansion('Financial sources and research changes').classes('w-full'):
+        events=[dict(ticker=d['ticker'],status=d['dividend_event']['status'],verification=d['dividend_event']['verification_status'],effective_date=d['dividend_event']['status_effective_date'],explanation=d['dividend_event']['explanation'],income_difference=d['dividend_event'].get('income_change',{}).get('difference'),comparable_change_percent=d.get('comparable_change_percent')) for d in audit['decisions'] if d.get('dividend_event')]
+        if events:
+            records_table(events,'Dividend program status and recurring income')
+            pending=[dict(ticker=d['ticker'],**r) for d in audit['decisions'] for r in d.get('dividend_event',{}).get('pending_payments',[])]
+            records_table(pending,'Previously declared pending payments: separate from recurring and received income')
         records_table(audit['decisions'],'Original and effective financial inputs')
         records_table([dict(component=k,**v) for k,v in audit['health_components'].items()],'Independently calculated Health changes')
         records_table(audit.get('exposure',{}).get('datasets',[]),'Underlying coverage and residuals')

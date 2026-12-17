@@ -1,0 +1,306 @@
+{
+  "policy_version": "5B.3",
+  "baseline_commit": "1538c9058ed43ddf83fc464350c1b681b297a7b7",
+  "phase5b2_benchmark": "AI_PHASE5B2_BENCHMARK.json",
+  "comparison": "Same current builder original/effective comparison; archived Phase 5B.2 timings are a reference, not an identical-run control.",
+  "scenarios": [
+    {
+      "scenario": "eleven_security_reference",
+      "holdings": 11,
+      "evidence_records": 3,
+      "financial_event_resolution_seconds": 0.00019,
+      "independent_event_validation_seconds": 0.014538,
+      "overall_calculation_seconds": 0.637356,
+      "timing_note": "Overall calculation includes source and financial validation; separately measured independent revalidation is not added again.",
+      "original": {
+        "ai_input_characters": 26253,
+        "estimated_input_tokens": 6564,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "effective": {
+        "ai_input_characters": 30193,
+        "estimated_input_tokens": 7549,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "external_retrieval_count": 0,
+      "paid_ai_request_count": 0,
+      "event_conflicts_retained": 0,
+      "independent_validation": {
+        "PASS": 50,
+        "FAIL": 0
+      },
+      "peak_memory_bytes": null
+    },
+    {
+      "scenario": "large_dividend_history",
+      "holdings": 11,
+      "evidence_records": 5003,
+      "financial_event_resolution_seconds": 0.213948,
+      "independent_event_validation_seconds": 0.820685,
+      "overall_calculation_seconds": 4.702643,
+      "timing_note": "Overall calculation includes source and financial validation; separately measured independent revalidation is not added again.",
+      "original": {
+        "ai_input_characters": 27320,
+        "estimated_input_tokens": 6830,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "effective": {
+        "ai_input_characters": 31263,
+        "estimated_input_tokens": 7816,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "external_retrieval_count": 0,
+      "paid_ai_request_count": 0,
+      "event_conflicts_retained": 0,
+      "independent_validation": {
+        "PASS": 5050,
+        "FAIL": 0
+      },
+      "peak_memory_bytes": null
+    },
+    {
+      "scenario": "conflicting_events",
+      "holdings": 11,
+      "evidence_records": 4,
+      "financial_event_resolution_seconds": 0.000156,
+      "independent_event_validation_seconds": 0.014696,
+      "overall_calculation_seconds": 0.443975,
+      "timing_note": "Overall calculation includes source and financial validation; separately measured independent revalidation is not added again.",
+      "original": {
+        "ai_input_characters": 26304,
+        "estimated_input_tokens": 6576,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "effective": {
+        "ai_input_characters": 29101,
+        "estimated_input_tokens": 7276,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "external_retrieval_count": 0,
+      "paid_ai_request_count": 0,
+      "event_conflicts_retained": 1,
+      "independent_validation": {
+        "PASS": 42,
+        "FAIL": 0
+      },
+      "peak_memory_bytes": null
+    },
+    {
+      "scenario": "multiple_suspensions_reinstatements",
+      "holdings": 11,
+      "evidence_records": 12,
+      "financial_event_resolution_seconds": 0.000242,
+      "independent_event_validation_seconds": 0.019502,
+      "overall_calculation_seconds": 0.47712,
+      "timing_note": "Overall calculation includes source and financial validation; separately measured independent revalidation is not added again.",
+      "original": {
+        "ai_input_characters": 26846,
+        "estimated_input_tokens": 6712,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "effective": {
+        "ai_input_characters": 31231,
+        "estimated_input_tokens": 7808,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "external_retrieval_count": 0,
+      "paid_ai_request_count": 0,
+      "event_conflicts_retained": 0,
+      "independent_validation": {
+        "PASS": 80,
+        "FAIL": 0
+      },
+      "peak_memory_bytes": null
+    },
+    {
+      "scenario": "fully_cached",
+      "holdings": 11,
+      "evidence_records": 3,
+      "financial_event_resolution_seconds": 0.000147,
+      "independent_event_validation_seconds": 0.014763,
+      "overall_calculation_seconds": 0.464873,
+      "timing_note": "Overall calculation includes source and financial validation; separately measured independent revalidation is not added again.",
+      "original": {
+        "ai_input_characters": 26253,
+        "estimated_input_tokens": 6564,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "effective": {
+        "ai_input_characters": 30193,
+        "estimated_input_tokens": 7549,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "external_retrieval_count": 0,
+      "paid_ai_request_count": 0,
+      "event_conflicts_retained": 0,
+      "independent_validation": {
+        "PASS": 50,
+        "FAIL": 0
+      },
+      "peak_memory_bytes": null
+    },
+    {
+      "scenario": "expired_evidence",
+      "holdings": 11,
+      "evidence_records": 3,
+      "financial_event_resolution_seconds": 0.000191,
+      "independent_event_validation_seconds": 0.013985,
+      "overall_calculation_seconds": 0.451738,
+      "timing_note": "Overall calculation includes source and financial validation; separately measured independent revalidation is not added again.",
+      "original": {
+        "ai_input_characters": 26253,
+        "estimated_input_tokens": 6564,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "effective": {
+        "ai_input_characters": 30322,
+        "estimated_input_tokens": 7581,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "external_retrieval_count": 0,
+      "paid_ai_request_count": 0,
+      "event_conflicts_retained": 0,
+      "independent_validation": {
+        "PASS": 49,
+        "FAIL": 0
+      },
+      "peak_memory_bytes": null
+    },
+    {
+      "scenario": "larger_reference_portfolio",
+      "holdings": 110,
+      "evidence_records": 3,
+      "financial_event_resolution_seconds": 0.000134,
+      "independent_event_validation_seconds": 0.072875,
+      "overall_calculation_seconds": 0.772005,
+      "timing_note": "Overall calculation includes source and financial validation; separately measured independent revalidation is not added again.",
+      "original": {
+        "ai_input_characters": 31778,
+        "estimated_input_tokens": 7945,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "effective": {
+        "ai_input_characters": 51114,
+        "estimated_input_tokens": 12779,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 0,
+        "preparation_refused": false,
+        "error": null
+      },
+      "external_retrieval_count": 0,
+      "paid_ai_request_count": 0,
+      "event_conflicts_retained": 0,
+      "independent_validation": {
+        "PASS": 50,
+        "FAIL": 0
+      },
+      "peak_memory_bytes": null
+    },
+    {
+      "scenario": "financial_failures",
+      "holdings": 11,
+      "evidence_records": 3,
+      "financial_event_resolution_seconds": 0.00014,
+      "independent_event_validation_seconds": 0.014149,
+      "overall_calculation_seconds": 0.480237,
+      "timing_note": "Overall calculation includes source and financial validation; separately measured independent revalidation is not added again.",
+      "original": {
+        "ai_input_characters": 27978,
+        "estimated_input_tokens": 6995,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 9,
+        "preparation_refused": false,
+        "error": null
+      },
+      "effective": {
+        "ai_input_characters": 31351,
+        "estimated_input_tokens": 7838,
+        "estimated_output_tokens": 234,
+        "mocked_ai_request_count": 1,
+        "paid_ai_request_count": 0,
+        "financial_failures_retained": 9,
+        "preparation_refused": false,
+        "error": null
+      },
+      "external_retrieval_count": 0,
+      "paid_ai_request_count": 0,
+      "event_conflicts_retained": 0,
+      "independent_validation": {
+        "PASS": 50,
+        "FAIL": 0
+      },
+      "peak_memory_bytes": null
+    }
+  ],
+  "paid_ai_requests": 0,
+  "limitation": "All evidence is simulated/preloaded; no live source or provider latency. Tokens are estimates. Peak memory unavailable."
+}

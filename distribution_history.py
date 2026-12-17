@@ -13,6 +13,7 @@ CLASSIFICATIONS={'ordinary':'ordinary_dividend','special':'special_dividend',
     'capital_gain':'capital_gain_distribution','return_of_capital':'return_of_capital_distribution',
     'reit_distribution':'reit_distribution','variable_distribution':'fund_distribution',
     'unspecified':'unknown'}
+NONRECURRING={'special_dividend','one_time_distribution','capital_gain_distribution','return_of_capital_distribution','unknown'}
 
 
 @dataclass(frozen=True)
@@ -37,6 +38,7 @@ class Payment:
     verification_status: str
     event_id: str
     original_value: str
+    measurement: str = 'historical'
 
 
 def normalize_payments(evidence,now=None):
@@ -56,7 +58,10 @@ def normalize_payments(evidence,now=None):
             ('bond_fund_distribution' if fact.security_type=='bond_fund' else 'etf_distribution' if fact.security_type in ('equity_etf','option_income_etf') else CLASSIFICATIONS[fact.distribution_kind]) if fact.distribution_kind=='variable_distribution' else CLASSIFICATIONS[fact.distribution_kind],fact.declaration_date,fact.ex_dividend_date,
             fact.record_date,fact.payment_date,fact.adjustment,fact.split_factor,
             fact.source_organization,fact.source_url,fact.effective_date,fact.retrieved_at,
-            fact.evidence_id,fact.status,fact.subject_id,fact.original_value)
+            fact.evidence_id,fact.status,fact.subject_id,fact.original_value,fact.measurement)
+        if fact.event_type=='one_time':
+            from dataclasses import replace
+            p=replace(p,classification='one_time_distribution')
         key=(p.security_id,p.share_class,p.currency,p.payment_date,p.classification,p.event_id,p.adjustment)
         if key in seen:
             old=seen[key]
@@ -88,11 +93,17 @@ def summarize_history(evidence,*,as_of=None,now=None,schedule=None,split_reviewe
     """
     now=now or utc_now();as_of=as_of or now.date()
     if as_of>now.date():raise ValueError('Future income aggregation is unsupported')
-    evidence=list(evidence)
+    evidence=list(evidence);original_events=list(evidence)
     from research_temporal import available_facts
     # Apply before every derived consumer: declarations, frequency, suspension,
     # growth, received income and annualization must share one knowledge cutoff.
     evidence=available_facts(evidence,as_of,now)
+    from dividend_event_resolution import payment_ledger,resolve_dividend_events
+    # Explicit linked cancellations/corrections affect the payment ledger, not
+    # the entire recurring program. Mere settlement dates never prove receipt.
+    retained,_=payment_ledger(evidence,as_of.isoformat())
+    retained_ids={f.evidence_id for f in retained}
+    evidence=[f for f in evidence if f.metric not in ('dividend_per_share','distribution_per_share') or f.evidence_id in retained_ids]
     normalized=normalize_payments(evidence,now);payments=normalized['payments']
     statuses=[current_evidence(f,now) for f in evidence if f.metric=='distribution_status']
     groups=defaultdict(list)
@@ -101,11 +112,11 @@ def summarize_history(evidence,*,as_of=None,now=None,schedule=None,split_reviewe
     with localcontext() as ctx:
         ctx.prec=50
         for identity,rows in groups.items():
-            paid=sorted((p for p in rows if date.fromisoformat(p.payment_date)<=as_of),key=lambda p:(p.payment_date,p.event_id))
+            paid=sorted((p for p in rows if p.measurement in ('historical','paid') and date.fromisoformat(p.payment_date)<=as_of),key=lambda p:(p.payment_date,p.event_id))
             def window(start,end):
                 selected=[p for p in paid if start<date.fromisoformat(p.payment_date)<=end]
                 expected=set((schedule or {}).get('payment_dates',[]))
-                disclosed={p.payment_date for p in selected if p.classification!='special_dividend'}
+                disclosed={p.payment_date for p in selected if p.classification not in NONRECURRING}
                 wanted={d for d in expected if start<date.fromisoformat(d)<=end}
                 complete=bool(schedule and schedule.get('security_id')==identity[1] and schedule.get('currency')==identity[3] and schedule.get('evidence_ids') and split_reviewed and
                     date.fromisoformat(schedule['coverage_start'])<=start+timedelta(days=1) and
@@ -118,7 +129,7 @@ def summarize_history(evidence,*,as_of=None,now=None,schedule=None,split_reviewe
                 totals={kind:str(sum((amount(p) for p in selected if p.classification==kind),Decimal(0))) for kind in {p.classification for p in selected}}
                 return dict(start_exclusive=start.isoformat(),end_inclusive=end.isoformat(),observed_total=str(total),
                     complete_total=str(total) if complete and compatible else None,complete=complete and compatible,
-                    regular_total=str(sum((amount(p) for p in selected if p.classification not in ('special_dividend','capital_gain_distribution','return_of_capital_distribution')),Decimal(0))) if complete and compatible else None,
+                    regular_total=str(sum((amount(p) for p in selected if p.classification not in NONRECURRING),Decimal(0))) if complete and compatible else None,
                     payment_count=len(selected),classification_totals=totals)
             ttm=window(_anniversary(as_of),as_of);previous=window(_anniversary(as_of,2),_anniversary(as_of))
             annual={str(y):window(date(y-1,12,31),date(y,12,31)) for y in sorted({date.fromisoformat(p.payment_date).year for p in paid}) if y<as_of.year}
@@ -129,11 +140,11 @@ def summarize_history(evidence,*,as_of=None,now=None,schedule=None,split_reviewe
                 if not all(x.get('complete') for x in series):growth[str(years)]=None;continue
                 a=decimal_value(series[0]['regular_total']);b=decimal_value(series[-1]['regular_total'])
                 growth[str(years)]=str(((b/a)**(Decimal(1)/years)-1)*100) if a>0 and b>0 else None
-            ordinary=[decimal_value(p.amount) for p in paid if p.classification!='special_dividend']
+            ordinary=[decimal_value(p.amount) for p in paid if p.classification not in NONRECURRING]
             change=None
             if split_reviewed and len(ordinary)>1 and len({p.adjustment for p in paid})==1 and all(p.adjustment=='split_adjusted' for p in paid):
                 change='increase' if ordinary[-1]>ordinary[-2] else 'reduction' if ordinary[-1]<ordinary[-2] else 'unchanged'
-            dates=sorted({date.fromisoformat(p.payment_date) for p in paid if p.classification!='special_dividend'})
+            dates=sorted({date.fromisoformat(p.payment_date) for p in paid if p.classification not in NONRECURRING})
             gaps=[(b-a).days for a,b in zip(dates,dates[1:])]
             median=sorted(gaps)[len(gaps)//2] if gaps else None
             cadence='monthly' if median and 25<=median<=35 else 'quarterly' if median and 75<=median<=105 else 'annual' if median and 350<=median<=380 else 'irregular' if gaps else 'unknown'
@@ -153,7 +164,9 @@ def summarize_history(evidence,*,as_of=None,now=None,schedule=None,split_reviewe
                 for frequency in frequencies:
                     try:annualized=annualize_declaration(latest,frequency,latest.security_type,now);break
                     except ValueError:continue
-            summaries.append(dict(ticker=identity[0],security_id=identity[1],share_class=identity[2],currency=identity[3],
+            event_view=resolve_dividend_events([f for f in original_events if (f.ticker,f.instrument_id,f.share_class,f.currency)==identity[:4]],now=now,as_of=as_of)
+            annualized=dict(metric='annual_dividend_per_share',value=event_view['recurring_annual'],measurement='forward_annualized',evidence_ids=event_view['selected_evidence_ids'],limitation=event_view['explanation']) if event_view['recurring_annual'] is not None else None
+            summaries.append(dict(ticker=identity[0],security_id=identity[1],share_class=identity[2],currency=identity[3],dividend_event=event_view,
                 adjustment=identity[4],date_basis='payment_date',latest_paid=asdict(paid[-1]) if paid else None,
                 latest_declared=asdict(max((p for p in rows if p.declaration_date),key=lambda p:p.declaration_date)) if any(p.declaration_date for p in rows) else None,
                 trailing_twelve_month=ttm,previous_twelve_month=previous,annual=annual,growth_percent=growth,

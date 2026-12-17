@@ -131,4 +131,6 @@ dist/
 /tmp/jepi-*.json
 /validation/phase5b1-browser/
 /validation/phase5b2-browser/
+/validation/phase5b3-browser/
+/tmp/phase5b3*
 /tmp/phase5b2*
