@@ -106,6 +106,7 @@ def install_isolation(root: Path) -> None:
 
 
 def main() -> None:
+    """Run credential-free fixtures with consistent simulated research time."""
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,help='Resume the printed synthetic root')
     parser.add_argument('--reset',action='store_true',help='Reset only the marked synthetic session')
@@ -222,6 +223,11 @@ def main() -> None:
         from financial_research import ResearchCollector
         clock_file=root/'research-fixture-clock.json'
         clock=json.loads(clock_file.read_text()) if clock_file.exists() else {'days':0}
+        # All financial consumers must observe the same simulated clock;
+        # advancing only retrieval would create impossible future timestamps.
+        import financial_research, research_evidence
+        financial_research.utc_now=lambda:utc_now()+timedelta(days=clock['days'])
+        research_evidence.utc_now=financial_research.utc_now
         source_case={'case':'success'}
         spec=source('browser-research','issuer.example',metrics=tuple(sorted(set().union(*map(set,PROFILES.values())))),tickers=('JEPI','SCHD'))
         documents={'https://issuer.example/'+t+'.json':{'records':profile_rows(t,k)} for t,k in [('JEPI','option_income_etf'),('SCHD','equity_etf')]}

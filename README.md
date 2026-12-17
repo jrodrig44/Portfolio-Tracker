@@ -487,3 +487,5 @@ The [Phase 1H release report](PHASE_1H_RELEASE_READINESS.md) distinguishes brows
 automated regression and inspection evidence. Optional Playwright automation is
 in `tests/browser_closed_positions.py`; Playwright/Chromium are test-only tools,
 not additions to production requirements.
+
+Phase 5A.1 (v2.3.0 under development) adds versioned financial domains, metric-specific conventions and current evidence revalidation. Source disagreements alone cannot authorize application corrections. Research stays disabled; no portfolio or Health formula changes. See [completion and metric reference](docs/AI_PHASE5A1_COMPLETION.md).

@@ -121,10 +121,20 @@ class LifecycleCoordinatorTests(unittest.TestCase):
         worker.join(1)
 
     def test_request_watcher_drains_before_callback(self) -> None:
+        """Observe completed acknowledgment before asserting the file exists."""
         coordinator = LifecycleCoordinator()
         callback = threading.Event()
         release = threading.Event()
         entered = threading.Event()
+        acknowledged = threading.Event()
+        original_touch = Path.touch
+
+        def observe_touch(path, *args, **kwargs):
+            """Signal only after the watcher has actually written its marker."""
+            result = original_touch(path, *args, **kwargs)
+            if path.name == "stop.waiting": acknowledged.set()
+            return result
+
         with tempfile.TemporaryDirectory() as directory:
             request = Path(directory) / "stop.request"
             waiting = Path(directory) / "stop.waiting"
@@ -141,11 +151,10 @@ class LifecycleCoordinatorTests(unittest.TestCase):
                 "os.environ",
                 {"NICEGUI_SHUTDOWN_REQUEST_FILE": str(request), "NICEGUI_SHUTDOWN_WAIT_FILE": str(waiting)},
             ):
-                start_shutdown_request_watcher(callback.set)
-                request.touch()
-                deadline = time.monotonic() + 1
-                while not coordinator.is_shutting_down and time.monotonic() < deadline:
-                    time.sleep(0.01)
+                with patch.object(Path, "touch", observe_touch):
+                    start_shutdown_request_watcher(callback.set)
+                    request.touch()
+                    self.assertTrue(acknowledged.wait(1))
                 self.assertTrue(coordinator.is_shutting_down)
                 self.assertTrue(waiting.is_file())
                 self.assertFalse(callback.is_set())

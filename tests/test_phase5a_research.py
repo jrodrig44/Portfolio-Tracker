@@ -30,7 +30,11 @@ class EvidenceTests(unittest.TestCase):
         self.source=source(metrics=tuple(METRICS))
 
     def fact(self,**changes):
-        return verify_row(row(**changes),self.request,self.source,'https://issuer.example/AA.json','synthetic-fingerprint',NOW)
+        """Use financially compatible security and convention fixtures."""
+        # Fund allocation fixtures must identify an actual fund under the new policy.
+        request=replace(self.request,security_type='equity_etf') if changes.get('metric') in ('holding_weight','sector_weight','geographic_weight') else self.request
+        changes={**({'distribution_kind':'not_applicable','adjustment':'not_applicable'} if changes.get('metric') in ('holding_weight','sector_weight','geographic_weight') else {}),**changes}
+        return verify_row(row(**changes),request,self.source,'https://issuer.example/AA.json','synthetic-fingerprint',NOW)
 
     def test_valid_original_source(self):
         fact=self.fact();self.assertEqual(fact.status,'Verified');self.assertEqual(fact.value,'4.20')
@@ -67,7 +71,7 @@ class EvidenceTests(unittest.TestCase):
     def test_comparable_conflict(self):
         result=compare(self.fact(),self.fact(value='4.00'))
         self.assertEqual(result['status'],'Conflicting');self.assertEqual(result['difference'],'0.20')
-        self.assertTrue(result['correction_candidate'])
+        self.assertFalse(result['correction_candidate']);self.assertEqual(result['disagreement_type'],'source_to_source')
 
     def test_currency_period_class_and_conventions_must_match(self):
         original=self.fact()
@@ -332,7 +336,7 @@ class CollectorTests(unittest.TestCase):
         self.collector.sources+=(second,)
         for t in ('AA','BB'): self.transport.records['https://other.example/'+t+'.json']={'records':[row(ticker=t,value='4.00')]}
         original=self.snapshot.payload_json;bundle=self.collector.collect(self.snapshot)
-        self.assertEqual(bundle['outcome'],'Conflicting information detected');self.assertEqual(len(bundle['correction_candidates']),2)
+        self.assertEqual(bundle['outcome'],'Conflicting information detected');self.assertEqual(len(bundle['correction_candidates']),0);self.assertEqual(len([c for c in bundle['comparisons'] if c['status']=='Conflicting']),2)
         self.assertEqual(self.snapshot.payload_json,original)
 
     def test_yahoo_annual_estimate_convention_missing_not_false_correction(self):

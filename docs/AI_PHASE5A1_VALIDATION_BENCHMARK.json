@@ -1,0 +1,88 @@
+{
+  "baseline": "d9061267d98c2c8b4def54e097b133918cf5f967",
+  "reproductions": [
+    {
+      "input": {
+        "value": "-4.20"
+      },
+      "original_status": "Verified",
+      "original_candidate": true,
+      "corrected_status": "Rejected"
+    },
+    {
+      "input": {
+        "metric": "volatility",
+        "value": "-10",
+        "unit": "percentage_points",
+        "measurement": "historical"
+      },
+      "original_status": "Verified",
+      "original_candidate": true,
+      "corrected_status": "Rejected"
+    },
+    {
+      "input": {
+        "measurement": "historical_growth"
+      },
+      "original_status": "Verified",
+      "original_candidate": true,
+      "corrected_status": "Unsupported"
+    }
+  ],
+  "validation_benchmark": [
+    {
+      "policy": "5A",
+      "records": 2000,
+      "seconds": 0.25414,
+      "accepted": 2000,
+      "rejected": 0,
+      "external_requests": 0,
+      "paid_requests": 0
+    },
+    {
+      "policy": "5A.1",
+      "records": 2000,
+      "seconds": 0.169509,
+      "accepted": 500,
+      "rejected": 1500,
+      "external_requests": 0,
+      "paid_requests": 0
+    }
+  ],
+  "additional_scenarios": [
+    {
+      "scenario": "invalid_evidence",
+      "input_chars": 21339,
+      "estimated_input_tokens": 5335,
+      "estimated_response_tokens": 1748,
+      "simulated_paid_assessment_requests": 1,
+      "paid_research_requests": 0,
+      "live_paid_requests": 0,
+      "financial_failures": 0,
+      "retained_failures": 0,
+      "validation_seconds": 0.094,
+      "external_retrievals": 2,
+      "valid_evidence_retained": 1,
+      "invalid_evidence_rejected": 1,
+      "source_failure_events": 2,
+      "correction_candidates": 0
+    },
+    {
+      "scenario": "conflicting_evidence",
+      "input_chars": 23344,
+      "estimated_input_tokens": 5836,
+      "estimated_response_tokens": 1748,
+      "simulated_paid_assessment_requests": 1,
+      "paid_research_requests": 0,
+      "live_paid_requests": 0,
+      "financial_failures": 0,
+      "retained_failures": 0,
+      "validation_seconds": 0.14,
+      "external_retrievals": 4,
+      "valid_evidence_retained": 4,
+      "invalid_evidence_rejected": 0,
+      "source_failure_events": 0,
+      "correction_candidates": 0
+    }
+  ]
+}

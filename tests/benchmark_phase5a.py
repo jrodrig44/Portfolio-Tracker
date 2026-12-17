@@ -117,7 +117,11 @@ def benchmark():
                 if stage=='partially_expired':
                     collector.now_factory=lambda:NOW+timedelta(days=2)
                     bundle=collector.collect(snapshot)
-                measured=measure(ai,response,snapshot,payload,validation,bundle)
+                # Keep downstream current-eligibility checks on the same
+                # simulated clock as collection, including expired scenarios.
+                from unittest.mock import patch
+                with patch('research_evidence.utc_now',collector.now_factory), patch('financial_research.utc_now',collector.now_factory):
+                    measured=measure(ai,response,snapshot,payload,validation,bundle)
                 measurements.append(dict(stage=stage,**measured,external_retrievals=bundle['external_requests'],
                     simulated_cache_warmup_retrievals=warmup,cache_hits=bundle['cache_hits'],outcome=bundle['outcome'],
                     public_processing_seconds=bundle['elapsed_seconds'],estimated_research_credit_cost=None,

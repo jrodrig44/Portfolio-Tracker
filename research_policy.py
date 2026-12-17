@@ -77,9 +77,9 @@ METRICS={
     'credit_quality':MetricPolicy('category',7,395),
     'dividend_frequency':MetricPolicy('category',1,395),
 }
-MEASUREMENTS={'declared','historical','forward_annualized','trailing_twelve_month',
+MEASUREMENTS={'paid','sec_30_day','declared','historical','forward_annualized','trailing_twelve_month',
               'point_in_time','annual','quarterly','historical_growth'}
-DISTRIBUTIONS={'ordinary','special','capital_gain','return_of_capital','reit_distribution',
+DISTRIBUTIONS={'reinvested','ordinary','special','capital_gain','return_of_capital','reit_distribution',
                'variable_distribution','unspecified','not_applicable'}
 ADJUSTMENTS={'split_adjusted','unadjusted','not_applicable'}
 CATEGORIES={

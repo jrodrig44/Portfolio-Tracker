@@ -57,6 +57,8 @@ def profile_rows(ticker,security_type):
             changes.update(measurement='historical',distribution_kind='return_of_capital' if metric=='return_of_capital' else 'reit_distribution' if security_type=='reit' else 'variable_distribution',adjustment='unadjusted')
         if metric in ('issuer_revenue','issuer_net_income','operating_cash_flow','ffo','affo','payout_ratio'):
             changes.update(measurement='quarterly',period_start='2026-07-01',period_end='2026-09-30',effective_date='2026-09-30',publication_date='2026-11-01')
+        if metric=='sec_yield': changes.update(measurement='sec_30_day')
+        if metric=='dividend_frequency': changes.update(distribution_kind='ordinary',adjustment='unadjusted')
         if metric=='dividend_growth': changes.update(measurement='historical_growth',period_start='2025-12-01',adjustment='split_adjusted',distribution_kind='ordinary')
         if metric=='holding_weight':
             result.extend(row(ticker,metric,'.5',subject_id=identity,dataset_complete=True,**changes) for identity in ('ISIN:PUBLIC-A','ISIN:PUBLIC-B'))

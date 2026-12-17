@@ -375,11 +375,14 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             add_health_evidence(registry,validation,snapshot)
             # Phase 5A evidence cannot authorize numerical/classification/return
             # overrides in the Phase 1–4 contracts. Phase 5B remains separate.
+            # Hold one current eligibility timestamp throughout this assessment.
+            from research_evidence import utc_now
+            research_evaluation_time=utc_now()
             if research and research.get('application_managed_retrieval'):
                 from financial_research import compact_research
                 from portfolio_analysis_evidence import AnalysisEvidence
                 registry['research:collection']=AnalysisEvidence('research:collection',None,
-                    'Application-managed public evidence; Phase 5A only',data=compact_research(research),quantitative=False)
+                    'Application-managed public evidence; Phase 5A only',data=compact_research(research,now=research_evaluation_time),quantitative=False)
             disclosure='Provider web search is disabled. Use only supplied public evidence; Phase 5A does not authorize corrections or new score assumptions.' if research and research.get('application_managed_retrieval') else 'No live research was performed.'
             request["model_prompt"] += "\nReturn ONLY JSON matching this template. No executable content or generated sources. "+disclosure+" Preserve deterministic failures.\n" + json.dumps(response_template(snapshot.snapshot_id))
             from portfolio_validation import compact_validation_report
@@ -440,7 +443,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             if research is not None:
                 from financial_research import research_summary
                 from research_policy import provider_capabilities
-                state.integrated_result['research']=research_summary(research)
+                state.integrated_result['research']=research_summary(research,now=research_evaluation_time)
                 state.integrated_result['research_capabilities']['application_managed_retrieval']=bool(research.get('application_managed_retrieval'))
                 state.integrated_result['research_capabilities']['live_research_performed']=bool(research.get('external_requests') and not research.get('simulated'))
                 state.integrated_result['provider_capabilities']=provider_capabilities(model,credentials_present=bool(os.environ.get('ONEMIN_AI_API_KEY')))

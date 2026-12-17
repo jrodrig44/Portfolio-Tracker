@@ -14,7 +14,7 @@ import os
 import time
 import uuid
 from research_policy import PROFILES,provider_capabilities,METRICS,review_interval
-from research_evidence import ResearchRequest,verify_row,compare,verified_overlap,utc_now
+from research_evidence import ResearchRequest,Evidence,current_evidence,verify_row,compare,verified_overlap,utc_now
 from research_retrieval import PublicRetriever,parse_rows
 from research_sources import read_source_configuration,SEC_DIRECTORY,SEC_FACTS,parse_directory,parse_sec_facts
 from research_store import ResearchStore
@@ -135,7 +135,7 @@ class ResearchCollector:
             # verification decision. Shortening review policy also takes effect
             # without rewriting the captured historical evidence.
             relevant=[replace(f,status='Stale',reason='Source policy changed or current review interval expired')
-                if (spec.fingerprint() not in f.verification_method or datetime.fromisoformat(f.retrieved_at)+review_interval(f.metric,self.review_days)<=now)
+                if f.status in ('Verified','Partially verified','Stale') and (spec.fingerprint() not in f.verification_method or datetime.fromisoformat(f.retrieved_at)+review_interval(f.metric,self.review_days)<=now)
                 else f for f in relevant]
             if spec.adapter=='sec_companyfacts' and directory_stale:
                 # An expired ticker/CIK link may have changed. Retain old facts
@@ -189,7 +189,7 @@ class ResearchCollector:
         for fact in facts: groups.setdefault((fact.ticker,fact.metric,fact.subject_id),[]).append(fact)
         for group in groups.values():
             for left,right in combinations(group,2):
-                if left.source_url!=right.source_url: comparisons.append(compare(left,right))
+                if left.source_url!=right.source_url: comparisons.append(compare(left,right,now))
         # Yahoo/application estimates lacking period/share-class conventions
         # are explicitly incomparable, never fabricated correction candidates.
         for request in requests:
@@ -213,7 +213,7 @@ class ResearchCollector:
         outcome='Conflicting information detected' if conflicts else 'Research completed' if complete else 'Research partially completed' if verified_facts else 'Some sources unavailable' if bundle['failures'] else 'Research unavailable'
         if verified_facts and not conflicts and not seen_urls and bundle['cache_hits']: outcome='Verified cached evidence used'
         bundle.update(outcome=outcome,facts=[f.to_dict() for f in facts],comparisons=comparisons,
-            correction_candidates=[c for c in conflicts if c['correction_candidate']],overlap=verified_overlap(facts),
+            correction_candidates=[c for c in conflicts if c['correction_candidate']],overlap=verified_overlap(facts,now),
             external_requests=self.retriever.requests,elapsed_seconds=round(time.monotonic()-started,3),
             simulated=bool(getattr(self.retriever,'simulated',False)))
         self.store.save_run(bundle)
@@ -238,12 +238,16 @@ def _validate_weight_sets(facts):
     result=list(facts);groups={}
     for i,fact in enumerate(facts):
         if fact.metric in ('holding_weight','sector_weight','geographic_weight'):
-            groups.setdefault((fact.ticker,fact.metric,fact.effective_date),[]).append(i)
+            groups.setdefault((fact.ticker,fact.instrument_id,fact.share_class,fact.metric,fact.effective_date,fact.period_start,fact.period_end,fact.source_url),[]).append(i)
     for indices in groups.values():
-        rows=[facts[i] for i in indices];total=sum((decimal_value(f.value) for f in rows),Decimal(0))
+        rows=[facts[i] for i in indices]
+        try: total=sum((decimal_value(f.value) for f in rows),Decimal(0))
+        except ValueError:
+            for i in indices: result[i]=replace(facts[i],status='Unsupported',dataset_complete=False,reason='Invalid holdings amount')
+            continue
         subjects=[f.subject_id for f in rows]
-        invalid=total>Decimal('1.0001') or (rows[0].metric=='holding_weight' and len(set(subjects))!=len(subjects))
-        complete=not invalid and total>=Decimal('.9999') and all(f.dataset_complete for f in rows)
+        invalid=total>Decimal('1.00000001') or (rows[0].metric=='holding_weight' and len(set(subjects))!=len(subjects))
+        complete=not invalid and abs(total-1)<=Decimal('.00000001') and all(f.dataset_complete for f in rows)
         for i in indices:
             result[i]=replace(facts[i],dataset_complete=complete,status='Unsupported' if invalid else facts[i].status,
                 reason='Duplicate/excess reported weights' if invalid else facts[i].reason)
@@ -265,13 +269,25 @@ def configured_collector(db_path):
         retriever=retriever,sec_enabled=sec,enabled=True,review_days=overrides)
 
 
-def compact_research(bundle):
+def current_bundle(bundle,now=None):
+    """Revalidate a detached current-use view; preserve captured report history."""
+    now=now or utc_now()
+    facts=[current_evidence(Evidence(**f),now).to_dict() for f in bundle.get('facts',[])]
+    eligible={f['evidence_id'] for f in facts if f['status'] in ('Verified','Conflicting')}
+    coverage=[{**r,'verified':sorted({f['metric'] for f in facts if f['ticker']==r['ticker'] and f['status']=='Verified'}),'missing':sorted(set(PROFILES.get(r['security_type'],()))-{f['metric'] for f in facts if f['ticker']==r['ticker'] and f['status']=='Verified'})} for r in bundle.get('coverage',[])]
+    return {**bundle,'facts':facts,'coverage':coverage,'comparisons':[c for c in bundle.get('comparisons',[]) if c.get('left') in eligible and c.get('right') in eligible],
+            'correction_candidates':[], 'overlap':verified_overlap([Evidence(**f) for f in facts],now)}
+
+
+def compact_research(bundle,now=None):
     """Send controlled facts/source IDs once; never full documents or instructions.
 
     Security-level datasets stay local; transmit counts/complete-as-of metadata
     and verified overlaps instead of copying hundreds of holdings into the AI.
     All confirmed compatible conflicts remain in the request, without truncation.
     """
+    # One assessment timestamp can be shared with summary construction.
+    bundle=current_bundle(bundle,now)
     sources={};facts=[];datasets={};conventions={};securities={};units={};identities={};disputed=[]
     for fact in bundle.get('facts',[]):
         if fact.get('status') not in ('Verified','Conflicting'): continue
@@ -323,11 +339,13 @@ def verify_reference(url,evidence_id,bundle):
     This never fetches a model-generated URL. Unknown references remain unverified
     even when the URL looks official or another service reports HTTP success.
     """
+    bundle=current_bundle(bundle)
     return any(f.get('source_url')==url and f.get('evidence_id')==evidence_id and f.get('status')=='Verified' for f in bundle.get('facts',[]))
 
 
-def research_summary(bundle):
+def research_summary(bundle,now=None):
     """Persist a compact original run association, not another full source archive."""
+    bundle=current_bundle(bundle,now)
     facts=bundle.get('facts',[])
     return {k:bundle.get(k) for k in ('research_boundary_version','run_id','snapshot_id','captured_at','outcome','reason',
         'external_requests','cache_hits','paid_research_requests','provider_web_search','elapsed_seconds','simulated',
@@ -351,7 +369,7 @@ def summary_text(summary):
     verified=counts.get('Verified',0);calls=summary.get('external_requests',0)
     if type(verified) is not int or type(calls) is not int: return 'Public-source research: status unavailable.'
     simulation=' Simulated sources.' if summary.get('simulated') else ''
-    details=''.join(f" {counts[k]} {k.lower()};" for k in ('Stale','Conflicting','Missing') if type(counts.get(k)) is int and counts[k]>0)
+    details=''.join(f" {counts[k]} {k.lower()};" for k in ('Stale','Conflicting','Missing','Unsupported') if type(counts.get(k)) is int and counts[k]>0)
     failures=summary.get('failures')
     if isinstance(failures,list) and failures: details+=f' {len(failures)} sources unavailable;'
-    return f'Public-source research: {outcome}. {verified} verified facts;{details} {calls} external retrievals; 0 paid research requests.{simulation}{age} Evidence only; portfolio values and Health scores are unchanged.'
+    return f'Public-source research: {outcome}. {verified} '+('captured verified facts;' if age else 'verified facts;')+f'{details} {calls} external retrievals; 0 paid research requests.{simulation}{age} Evidence only; portfolio values and Health scores are unchanged.'
