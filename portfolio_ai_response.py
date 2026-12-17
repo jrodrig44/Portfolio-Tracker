@@ -9,7 +9,7 @@ import math
 import re
 from portfolio_analysis_evidence import ANALYSIS_METRICS
 
-SCHEMA_VERSION='1.3'
+SCHEMA_VERSION='1.4'
 ANALYSIS_INSTRUCTIONS = (
     'Populate the five portfolio_analysis sections using supplied evidence only. '
     'analysis_findings entries: finding_id, section, metric (optional), ticker (optional), '
@@ -20,13 +20,14 @@ ANALYSIS_INSTRUCTIONS = (
     'source URLs or future portfolio values. No evidence means qualitative limitations only. '
     'For income distinguish REIT FFO/AFFO, variable option distributions, bond income and stock '
     'cash-flow coverage. Commentary is not mathematical verification. Do not enhance excluded '
-    'Concentration/ESPP, Contribution Allocation, Yahoo context or Health sections.'
+    'Concentration/ESPP, Contribution Allocation or Yahoo context. '
+    'Use the separate controlled contract for Health findings.'
 )
 ANALYSIS_INSTRUCTIONS+=' Allowed metric identifiers: '+', '.join(sorted(ANALYSIS_METRICS))+'. Omit metric if none applies.'
 SECTIONS={
     'portfolio_analysis':{'summary','allocation_economic_exposure','direct_sector','income_quality','projections_milestones'},
     'portfolio_insights':{'allocation_diversification','yield_income','fund_lookthrough'},
-    'portfolio_health':{'overall','diversification','concentration','income_stability','dividend_growth_potential','total_return_potential','risk','data_quality','strongest_areas','weakest_areas','alerts'},
+    'portfolio_health':{'overall','diversification','concentration','income_stability','dividend_growth_potential','total_return_potential','risk','data_quality','strongest_areas','weakest_areas','alerts','improvement_observations'},
 }
 LISTS=('research_findings','discrepancies','supporting_sources','data_limitations','recommendations')
 MAX_RESPONSE_BYTES=200_000
@@ -37,9 +38,10 @@ def response_template(snapshot_id):
     template=dict(schema_version=SCHEMA_VERSION,snapshot_id=snapshot_id,comprehensive_assessment='Markdown text',
         calculation_review='Explain local findings without changing their statuses.',
         **{key:{section:'' for section in sorted(values)} for key,values in SECTIONS.items()},
-        research_findings=[],discrepancies=[],supporting_sources=[],data_limitations=[],recommendations=[],analysis_findings=[],insights_findings=[])
+        research_findings=[],discrepancies=[],supporting_sources=[],data_limitations=[],recommendations=[],analysis_findings=[],insights_findings=[],health_findings=[])
     # New Insights content is a list of controlled limitation IDs, never prose.
     template['portfolio_insights']={section:[] for section in sorted(SECTIONS['portfolio_insights'])}
+    template['portfolio_health']={section:[] for section in sorted(SECTIONS['portfolio_health'])}
     return template
 
 
@@ -62,7 +64,14 @@ def validate_response(content,snapshot_id,tickers,evidence=None):
     template=response_template(snapshot_id)
     if isinstance(data,dict):
         data.setdefault('portfolio_insights',{})
+        data.setdefault('portfolio_health',{})
         if data.get('schema_version')==SCHEMA_VERSION: data.setdefault('insights_findings',[])
+        if data.get('schema_version')==SCHEMA_VERSION: data.setdefault('health_findings',[])
+        # Older persisted/provider schemas remain readable without manufacturing
+        # Health claims. Empty additions from adapted templates are harmless.
+        if data.get('schema_version') in ('1.0','1.1','1.2','1.3'):
+            template.pop('health_findings')
+            if data.get('health_findings')==[]: data.pop('health_findings')
     # Read older schema 1.0 responses without manufacturing Phase 2 fields.
     # Existing saved records remain readable and no SQLite migration is needed.
     if isinstance(data,dict) and data.get('schema_version')=='1.0':
@@ -73,7 +82,7 @@ def validate_response(content,snapshot_id,tickers,evidence=None):
         # Empty optional additions carry no claims and remain harmless.
         if data.get('insights_findings')==[]: data.pop('insights_findings')
     if not isinstance(data,dict) or set(data)!=set(template): raise ValueError('Unexpected or missing response fields')
-    if data['schema_version'] not in ('1.0','1.1','1.2',SCHEMA_VERSION) or data['snapshot_id']!=snapshot_id: raise ValueError('Response snapshot/schema mismatch')
+    if data['schema_version'] not in ('1.0','1.1','1.2','1.3',SCHEMA_VERSION) or data['snapshot_id']!=snapshot_id: raise ValueError('Response snapshot/schema mismatch')
     if data['schema_version']!='1.0':
         from portfolio_analysis_evidence import validate_analysis_finding
         if not isinstance(data['analysis_findings'],list) or len(data['analysis_findings'])>100: raise ValueError('Invalid Analysis findings')
@@ -83,7 +92,7 @@ def validate_response(content,snapshot_id,tickers,evidence=None):
     for key in ('comprehensive_assessment','calculation_review'): data[key]=safe_text(data[key])
     if not data['comprehensive_assessment'].strip(): raise ValueError('Missing assessment')
     for key,sections in SECTIONS.items():
-        if key=='portfolio_insights': continue
+        if key in ('portfolio_insights','portfolio_health'): continue
         if not isinstance(data[key],dict) or set(data[key])-sections: raise ValueError('Unsupported section')
         data[key]={name:safe_text(value) for name,value in data[key].items()}
     for key in LISTS:
@@ -93,6 +102,10 @@ def validate_response(content,snapshot_id,tickers,evidence=None):
     if data['supporting_sources']: raise ValueError('No retrieved sources available to validate citations')
     for key in ('data_limitations','recommendations'):
         data[key]=[safe_text(value) for value in data[key]]
+    # Optional Health content is isolated before validating generic legacy rows,
+    # so malformed tagged Health claims cannot discard accepted sibling tabs.
+    from portfolio_health_evidence import clean_health
+    clean_health(data,evidence or {},safe_text)
     allowed={'finding_id','ticker','section','observation','supporting_evidence','source','source_timestamp','confidence','limitations','proposed_interpretation','score','percentage'}
     sections=set().union(*SECTIONS.values())|set(SECTIONS)|{'portfolio','calculations'}
     for key in ('research_findings','discrepancies'):
@@ -149,5 +162,27 @@ def render_report(result,validation):
             lines.extend('  '+LIMITATIONS[k] for k in finding.get('limitations',[]) if k in LIMITATIONS)
     for section,error in result.get('insights_validation_errors',{}).items():
         lines.append('- '+section+': '+error)
+    basis=validation.get('health_basis')
+    if isinstance(basis,dict):
+        # Model prioritization cannot erase confirmed local alerts in exports.
+        # These are captured deterministic findings, not AI-selected prose.
+        lines.extend(['\n## Portfolio Health verification',
+            'Tracker-generated and not an objective investment rating.',
+            'Independently calculated overall score: '+str(basis.get('overall'))+'/100. Missing evidence remains unverified.'])
+        lines.extend('- '+alert for alert in basis.get('alerts',[]))
+    # Historical/direct callers cannot turn legacy Health prose into approved
+    # report content. Saved display/export callers revalidate original evidence.
+    if result.get('health_boundary_version')=='4':
+        from portfolio_health_evidence import SECTIONS as HEALTH_SECTIONS, LIMITATIONS as HEALTH_LIMITATIONS
+        for section in HEALTH_SECTIONS:
+            rows=[r for r in result.get('health_findings',[]) if r['section']==section]
+            text=result.get('portfolio_health',{}).get(section)
+            if rows or text:
+                lines.append('\n## Health: '+section.replace('_',' ').title())
+                if text: lines.append(text)
+                for row in rows:
+                    lines.append('- '+row['observation'])
+                    lines.extend(HEALTH_LIMITATIONS[k] for k in row['limitations'])
+        for section,error in result.get('health_validation_errors',{}).items(): lines.append('- '+section+': '+error)
     lines.append('\nNo live external research was performed. Supplied Yahoo and cached research are context only.')
     return '\n\n'.join(lines)

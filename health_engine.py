@@ -6,6 +6,8 @@ from typing import Any
 import pandas as pd
 
 from income_quality_engine import compute_income_quality
+from health_ranking import rank_components
+from health_policy import ALERT_THRESHOLDS
 
 
 OPTION_INCOME_ETFS = {"JEPI", "QYLD", "RYLD", "XYLD"}
@@ -84,7 +86,12 @@ def compute_portfolio_health(
     espp_context: dict[str, Any],
     data_quality: dict[str, Any],
 ) -> dict[str, Any]:
-    """Return full health score package."""
+    """Return tracker heuristics, not an objective investment rating.
+
+    Components clamp to 0..100 and round to 2dp before the weighted overall
+    (15/20/15/10/10/20/10 percent) rounds to 1dp. Higher Risk means fewer
+    modeled risk penalties. See docs/AI_PHASE4_COMPLETION.md for formula audit.
+    """
     normalized = _normalize_df(df)
     if normalized.empty:
         return {
@@ -212,13 +219,13 @@ def compute_portfolio_health(
         + subscores["data_quality"] * 0.10
     )
 
-    sorted_desc = sorted(subscores.items(), key=lambda item: item[1], reverse=True)
-    sorted_asc = sorted(subscores.items(), key=lambda item: item[1])
-    strongest_areas = [_format_area_name(name) for name, _ in sorted_desc[:3]]
-    weakest_areas = [_format_area_name(name) for name, _ in sorted_asc[:3]]
+    # Explicit canonical tie policy survives sorted JSON persistence/restarts.
+    strongest_keys, weakest_keys = rank_components(subscores)
+    strongest_areas = [_format_area_name(name) for name in strongest_keys]
+    weakest_areas = [_format_area_name(name) for name in weakest_keys]
 
     alerts: list[str] = []
-    if largest_holding_weight_pct > 40.0:
+    if largest_holding_weight_pct > ALERT_THRESHOLDS['concentration_pct']:
         alerts.append(f"Concentration alert: {largest_holding} is {largest_holding_weight_pct:.1f}% of portfolio.")
 
     employer_stock = False
@@ -229,13 +236,13 @@ def compute_portfolio_health(
     if employer_stock:
         alerts.append("Employer stock concentration should be evaluated separately due to ESPP participation.")
 
-    if bool(normalized["dividend_yield_pct"].gt(10.0).any()):
+    if bool(normalized["dividend_yield_pct"].gt(ALERT_THRESHOLDS['high_yield_pct']).any()):
         alerts.append("High-yield alert: one or more holdings exceed 10% yield.")
 
     unresolved_value = _to_float(exposure.get("unresolved_exposure", {}).get("unresolved_fund_exposure", 0.0)) if isinstance(exposure, dict) else 0.0
     fund_total_value = _to_float(exposure.get("unresolved_exposure", {}).get("fund_total_value", 0.0)) if isinstance(exposure, dict) else 0.0
     unresolved_ratio = unresolved_value / fund_total_value if fund_total_value > 0 else 0.0
-    if unresolved_ratio > 0.05:
+    if unresolved_ratio > ALERT_THRESHOLDS['unresolved_fund_ratio']:
         alerts.append("Unresolved sector exposure alert.")
     for alert in income_quality.get("alerts", []) if isinstance(income_quality, dict) else []:
         if alert not in alerts:

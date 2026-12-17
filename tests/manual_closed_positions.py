@@ -111,6 +111,7 @@ def main() -> None:
     parser.add_argument('--mock-integrated-ai',action='store_true',help='Use a deterministic fake provider for integrated AI browser tests')
     parser.add_argument('--sector-validation',action='store_true',help='Use isolated AA/BB/FUND sector validation fixtures and output fault controls')
     parser.add_argument('--insights-corrections',action='store_true',help='Use structured Phase 3A interpretations and fabricated rejection fixtures')
+    parser.add_argument('--health-integration',action='store_true',help='Use controlled Phase 4 Health interpretations and isolated calculation faults')
     parser.add_argument('--stop',action='store_true',help='Request graceful shutdown of the marked --root session')
     parser.add_argument('--port',type=int,default=0)
     parser.add_argument('--open-browser',action='store_true')
@@ -206,6 +207,24 @@ def main() -> None:
             sector_scenario['case']=scenario
             return sector_scenario
     ai_requests={'count':0,'fail_next':False,'invalid_next':False}
+    if args.health_integration:
+        # Test-only output fault injection: source records and financial DBs are
+        # never changed by this switch. Both UI and AI capture use this boundary.
+        import nicegui_app.services.integrated_ai as integrated
+        original_export=integrated.build_export_payload
+        health_scenario={'case':'correct'}
+        def health_export(*a,**kw):
+            """Corrupt one calculated output on explicitly marked fixtures only."""
+            result=original_export(*a,**kw)
+            if health_scenario['case']=='wrong': result['health_score']['overall_score']+=5
+            return result
+        integrated.build_export_payload=health_export
+        @app.post('/test-mode/health-scenario/{scenario}')
+        def set_health_scenario(scenario:str):
+            """Bounded output faults for actual-browser discrepancy assertions."""
+            if scenario not in ('correct','wrong'): raise ValueError('Unknown Health test case')
+            health_scenario['case']=scenario
+            return health_scenario
     if args.mock_integrated_ai:
         from nicegui_app.services.integrated_ai import execute_manual_analysis
         from portfolio_ai_response import response_template
@@ -237,7 +256,7 @@ def main() -> None:
                     allocation_diversification='Synthetic Insights allocation: classifications retain unresolved exposure.',
                     yield_income='Synthetic Insights income: missing distribution history limits interpretation.',
                     fund_lookthrough='Synthetic Insights fund coverage: security-level holdings evidence is unavailable.')
-                if args.insights_corrections:
+                if args.insights_corrections or args.health_integration:
                     # Read exactly the captured, compact evidence sent to the
                     # fake provider. No test-only financial facts are invented.
                     from portfolio_insights_interpretations import CATALOG
@@ -262,6 +281,24 @@ def main() -> None:
                         interpretation_type='dividend_cut',evidence_ids=['verified:insights:yield_income'],
                         metrics=['annual_income'],severity='observation',limitations=[]))
                     response['portfolio_insights']['yield_income']='Data is incomplete. JEPI has cut its dividend.'
+                if args.health_integration:
+                    # The same one fake request selects source-backed choices
+                    # for all three tabs. The empty Insights list deliberately
+                    # reproduces the Phase 3A completeness correction.
+                    response['portfolio_insights']={s:[] for s in response['portfolio_insights']}
+                    response['insights_findings']=[r for r in response['insights_findings'] if r['finding_id']!='fabricated-cut']
+                    from portfolio_health_evidence import CATALOG as HEALTH_CATALOG
+                    data=manifest['verified:health']['data']
+                    response['health_findings']=[]
+                    for kind,subjects in data['supported'].items():
+                        rule=HEALTH_CATALOG[kind]
+                        for subject in subjects:
+                            response['health_findings'].append(dict(finding_id=kind+subject,section=rule.section,
+                                interpretation_type=kind,evidence_ids=['verified:health'],metrics=list(rule.metrics),
+                                subject=subject,severity=rule.severity,limitations=list(rule.limitations)))
+                    response['health_findings'].append(dict(finding_id='fabricated-health',section='alerts',
+                        interpretation_type='dividend_cut_prediction',subject='JEPI',evidence_ids=['verified:health'],
+                        metrics=['score'],severity='observation',limitations=[]))
                 if 'analysis_findings' in response:
                     response['analysis_findings']=[dict(finding_id='synthetic-summary',section='summary',metric='portfolio_value',
                         observation='Unsupported AI estimate $99,999 is not an authoritative portfolio value.',severity='warning',

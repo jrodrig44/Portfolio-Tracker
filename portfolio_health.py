@@ -6,10 +6,14 @@ import pandas as pd
 
 from health_engine import compute_portfolio_health
 from portfolio_analysis import build_analysis, contribution_context
+from health_policy import ALERT_THRESHOLDS
 
 DISCLAIMER = "Tracker-generated and not an objective investment rating."
 METHODOLOGY = {
     "version": "2.0",
+    # Preserve established thresholds as captured policy inputs for dynamic
+    # explanation and verification; these do not change any score formula.
+    "alert_thresholds": dict(ALERT_THRESHOLDS),
     "weights": {"diversification": 15, "concentration": 20, "income_stability": 15, "dividend_growth_potential": 10, "total_return": 10, "risk": 20, "data_quality": 10},
     "data_quality_definition": "Data quality penalizes unresolved sector classification, missing dividend data, and unresolved fund look-through exposure.",
     "dividend_growth_potential_definition": "Dividend growth potential rewards growth-oriented holdings (SCHD, HD, NVDA) and penalizes lower-growth holdings (SDIV, GOOD).",

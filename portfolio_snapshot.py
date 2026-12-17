@@ -79,6 +79,10 @@ def capture_snapshot(holdings, payload, configuration):
     fingerprint = hashlib.sha256(canonical(fingerprint_data(stable)).encode()).hexdigest()
     material = json.loads(canonical(stable))
     for row in material['inputs']: row.pop('current_price',None)
+    # A quote-yield field can change with price alone. Full fingerprint retains
+    # it; the existing material/market-movement distinction remains intact.
+    for row in material.get('validation_context',{}).get('health_inputs',{}).values():
+        row.pop('dividend_yield_pct',None)
     for key in ('research','external_context'):
         material[key]=material_research_context(material[key])
     material_fingerprint = hashlib.sha256(canonical(fingerprint_data(material)).encode()).hexdigest()

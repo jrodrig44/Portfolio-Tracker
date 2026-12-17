@@ -527,6 +527,7 @@ async def index() -> None:
     # section controls, expansion state and Yahoo content are never rebuilt.
     analysis_ai = dict(dirty=True,containers={},summary=None,package=None,hd_context=None,revision=None)
     insights_ai = dict(dirty=True,containers={},hd_context=None,revision=None)
+    health_ai = dict(revision=None,enrichment_revision=None)
 
     def open_shared_sale_dialog(initial_identity: str | None = None) -> None:
         """Open the one sale dialog used by Holdings and Transactions.
@@ -2105,6 +2106,9 @@ async def index() -> None:
                         render_snapshot()
                         analysis_ai['dirty']=True
                         insights_ai['dirty']=True
+                        if ui_state.selected_navigation=='Portfolio Health':
+                            loaded['Portfolio Health']=False
+                            await render_health()
                         if ui_state.selected_navigation=='Portfolio Insights':
                             await refresh_insights_intelligence()
                         if ui_state.selected_navigation=='Portfolio Analysis':
@@ -2229,33 +2233,70 @@ async def index() -> None:
         await refresh_insights_intelligence()
 
     async def render_health() -> None:
-        if loaded["Portfolio Health"]:
+        """Share current captured Health with local checks and original saved AI.
+
+        The global manual trigger remains the only execution path. Rebuilding
+        this view on saved revisions or input invalidation performs local reads.
+        """
+        if (loaded["Portfolio Health"] and health_ai['revision']==saved_analysis_revision()
+                and health_ai['enrichment_revision']==id(yahoo_export_state.package)):
             return
         area = areas["Portfolio Health"]
+        area.clear()
         with area:
             ui.spinner(size="lg")
             ui.label("Calculating tracker health…")
         try:
+            from nicegui_app.services.health_intelligence import build_health_intelligence
             hd_context = await run.io_bound(load_hd_historical_integration_context, metrics)
-            package = await run.io_bound(
-                health_package,
-                metrics,
-                hd_historical_context=hd_context,
-            )
+            saved=snapshot_service.load()
+            metadata=saved.metadata if saved else None
+            research=research_service.successful_export_rows([str(r.get('ticker','')) for r in holdings])
+            weights,external=yahoo_export_state.export_inputs(metrics,research)
+            captured=await run.io_bound(prepare_snapshot,holdings,metrics,
+                saved.analysis_type if saved else 'Comprehensive Portfolio Review',saved.model if saved else 'not-requested','',
+                history=history,portfolio_db_path=coordinator.portfolio_path,fund_weights=weights,external_context=external,
+                hd_historical_context=hd_context,analysis_configuration=(metadata or {}).get('analysis_configuration'))
+            package=captured.payload['health_score']
+            intelligence=await run.io_bound(build_health_intelligence,captured,metadata)
             area.clear()
             with area:
                 ui.label("Portfolio Health").classes("text-2xl font-semibold")
                 ui.label(str(package.get("disclaimer", "Tracker-generated and not an objective investment rating."))).classes("w-full rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100 break-words")
                 metric_cards([("Overall health score", format_score(package.get("health_score"), out_of_100=True)), ("Largest holding", str(package.get("largest_holding", "N/A"))), ("Largest holding weight", percent(package.get("largest_holding_weight", 0.0)))])
+                render_section_intelligence(intelligence,'overall',records_table)
                 records_table([{"component": key, "score": value} for key, value in package.get("subscores", {}).items()], "Component scores")
+                with ui.expansion('Component explanations and score drivers').classes('w-full'):
+                    from health_ranking import COMPONENTS
+                    for component in COMPONENTS:
+                        with ui.expansion(component.replace('_',' ').title()).classes('w-full'):
+                            render_section_intelligence(intelligence,component,records_table)
                 records_table(package.get("strongest_areas", []), "Strongest areas")
                 records_table(package.get("weakest_areas", []), "Weakest areas")
+                if not package.get('strongest_areas') and package.get('subscores'):
+                    ui.label('No distinct relative strongest or weakest areas: scores are equal or unavailable.').classes('text-sm')
+                with ui.expansion('Relative ranking explanations').classes('w-full'):
+                    render_section_intelligence(intelligence,'strongest_areas',records_table)
+                    render_section_intelligence(intelligence,'weakest_areas',records_table)
                 ui.label("Alerts").classes("text-lg font-semibold")
                 for alert in package.get("alerts", []) or ["No health alerts."]:
-                    ui.label(f"• {alert}")
-                for note in package.get("notes", []):
-                    ui.label(f"• {note}")
-                ui.label(str(package.get("data_quality_explanation", ""))).classes("text-gray-600 dark:text-gray-300")
+                    ui.label(f"• {alert}").classes('break-words')
+                with ui.expansion('Alert evidence and source disclosures').classes('w-full'):
+                    render_section_intelligence(intelligence,'alerts',records_table)
+                    for note in package.get("notes", []): ui.label(f"• {note}").classes('break-words')
+                    for key in ('data_quality_explanation','income_stability_explanation','risk_explanation'):
+                        ui.label(str(package.get(key, ""))).classes('text-sm break-words')
+                    records_table([dict(metric=k,value=v) for k,v in package.get('data_quality',{}).items()],'Data completeness')
+                with ui.expansion('Improvement observations and evidence limitations').classes('w-full'):
+                    render_section_intelligence(intelligence,'improvement_observations',records_table)
+                with ui.expansion('Scoring formula reference').classes('w-full'):
+                    ui.label('Components clamp to 0–100 and round to two decimals before the weighted sum rounds to one decimal. Higher Risk means fewer modeled risk penalties.').classes('text-sm break-words')
+                    ui.label('Canonical ties: Diversification, Concentration, Income Stability, Dividend Growth Potential, Total Return Potential, Risk, Data Quality. Tied cutoff selections avoid overlap when equivalent alternatives exist; all-equal scores have no relative labels.').classes('text-sm break-words')
+                    records_table([dict(component=k,weight_pct=v) for k,v in package.get('health_score_methodology',{}).get('weights',{}).items()])
+            health_ai['revision']=(metadata or {}).get('snapshot_id',saved.completed_at_utc) if saved else None
+            # Demand-loaded fund information can change Health even when stored
+            # holdings and the last successful AI revision remain identical.
+            health_ai['enrichment_revision']=id(yahoo_export_state.package)
         except Exception as exc:
             area.clear()
             with area:
@@ -2473,6 +2514,8 @@ async def index() -> None:
         if loaded['Portfolio Insights'] and insights_ai['revision']!=saved_analysis_revision():
             insights_ai['dirty']=True
             if ui_state.selected_navigation=='Portfolio Insights': await refresh_insights_intelligence()
+        if loaded['Portfolio Health'] and health_ai['revision']!=saved_analysis_revision():
+            if ui_state.selected_navigation=='Portfolio Health': await render_health()
         if not result.portfolio_changed and not result.history_changed and not result.metrics_changed:
             return
         if result.portfolio_changed:

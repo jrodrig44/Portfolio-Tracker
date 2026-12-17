@@ -6,6 +6,11 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- Phase 4: integrated every Portfolio Health section into the existing single global manual AI request using schema 1.4, shared snapshot-bound evidence and controlled local explanations. No live research, additional buttons, automatic execution, provider changes or financial-record writes were introduced.
+- Independently reconstruct all seven Health components, established weighted overall score, summary leaders, methodology weights, rankings, alerts, disclosures and data-quality inputs. Separate mathematical accuracy, data coverage, tracker scores and AI freshness; preserve original evidence and legacy-safe read/export behavior.
+- Corrected the Phase 3A empty-limitations false warning after accepted interpretations and the Health tie discrepancy caused by canonical versus alphabetized score-key order. Rankings use two-decimal scores, canonical ties and equivalent non-overlapping cutoff selections; all-equal scores have no relative labels. Scoring formulas, weights and display precision are unchanged.
+- Added synthetic Health calculation/evidence/storage regressions, actual Chromium desktop/mobile/edit/sale/reversal/export checks and offline Phase 3A comparisons. Formula audit, limitations and verification outcomes are documented in docs/AI_PHASE4_COMPLETION.md. Historical Phase 3/3A exclusions below describe those earlier phases.
+
 - Phase 3A: closed the Insights uncertainty-language bypass; free prose no longer becomes accepted financial interpretation or limitation merely by containing missing/incomplete/unavailable keywords.
 - Added a controlled catalog of evidence-backed relationships with local financial comparisons, severity/coverage gates and readable deterministic explanations. The existing single manual request uses schema 1.3; valid Analysis and sibling findings survive optional Insights rejection.
 - Revalidate saved Insights on read and export, preserve original snapshot/history rows, retain verified legacy numeric facts separately from interpretations, and hide technical references behind expandable details. Added fabricated-claim regressions, synthetic browser/export checks and Phase 3 benchmark comparisons in docs/AI_PHASE3A_COMPLETION.md. Health scoring and its ranking tie defect remain unchanged.
@@ -35,7 +40,7 @@ historical release dates or tags are implied.
 - Added backward-compatible metadata and result history with verified SQLite migration backup; preserved legacy reports and the last success after failures.
 - Added synthetic mocked-provider regressions and isolated default-database regression execution. No live AI request or production database migration is part of validation.
 - Documented provider search/schema limitations, data ownership, formulas, tolerances, privacy, freshness, credit safeguards and future integration boundaries in docs/AI_PHASE1_ARCHITECTURE.md.
-- Full Health research integration remains planned for a subsequent phase. Existing Yahoo, transactions, contributions and Snowball methodology are retained.
+- Live external research remains planned for a subsequent phase. Existing Yahoo, transactions, contributions and Snowball methodology are retained.
 
 ## 2.2.0
 

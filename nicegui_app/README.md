@@ -1,5 +1,7 @@
 # Portfolio Tracker NiceGUI Production UI
 
+Version **2.3.0 remains under development**. Phase 4 integrates Portfolio Health into the same global manual AI request used by Analysis and Insights. Current Health cards/tables/alerts remain deterministic; expandable details separate independently reconstructed calculations, source/data limitations and saved AI freshness. The seven components retain their existing formulas and 15/20/15/10/10/20/10 percent overall weights. Higher Risk means fewer modeled risk penalties; no score is an objective investment rating. Ties use canonical component order at two decimals, avoid equivalent strongest/weakest overlap, and omit relative labels when all eligible scores are equal. See the [Health formula audit, supported interpretation catalog, tests and limitations](../docs/AI_PHASE4_COMPLETION.md).
+
 NiceGUI is the production Portfolio Tracker interface. Normal Windows startup is:
 
 ```text
@@ -159,7 +161,7 @@ Use the global **Run AI Analysis** beside **Refresh Data** from any tab. The too
 
 Each manual run captures resolved data, validates it locally, reuses compact 1min.AI context, validates structured JSON and saves only a successful report. Prior reports remain available after failures and become outdated after material portfolio changes. Normal price movement is tracked separately. No live research or financial overrides occur in Phase 1.
 
-See the [Phase 1 architecture and operating notes](../docs/AI_PHASE1_ARCHITECTURE.md) for provider limitations, status meanings, formulas/tolerances, privacy, SQLite migration/recovery, credit protection and synthetic testing commands. Insights and Health research presenters remain later-phase work.
+See the [Phase 1 architecture and operating notes](../docs/AI_PHASE1_ARCHITECTURE.md) for provider limitations, status meanings, formulas/tolerances, privacy, SQLite migration/recovery, credit protection and synthetic testing commands. Phases 3/3A add Insights and Phase 4 adds Health; live research remains disabled.
 ## Phase 1A corrective validation (v2.3.0 under development)
 
 HD history no longer disables portfolio validation. Current reconciled Merrill plus Equate shares establish beneficial exposure; custody holding details retain custody weights and basis. Unknown external basis limits complete gains independently of market value, income and concentration. Explicit annual zero dividends remain zero, including suspensions; missing inputs fall back to effective/distribution information.
@@ -188,7 +190,7 @@ The existing allocation/diversification, yield/income and fund completeness expa
 
 Python compares beneficial market values, annual/monthly income, weighted and extreme yields, largest holding and income concentration, category unions and fund residuals independently of AI. Source precedence remains explicit manual annual distribution (including zero), then resolved effective distribution, then estimates. Missing source distributions remain unknown even when a display preparation fills zero. Calculation failures show application/independent values, differences and tolerances. Coverage is distinct from calculation status and from Current/Market movement/Outdated/Unknown assessment age.
 
-Fund information coverage displays eligible fund count, eligible fund value and whole-portfolio value separately from resolved underlying exposure. Cached weights require source provenance, current receipt timestamps and explicit fraction/percent units. Incomplete weights retain residuals; sector weights cannot establish security ownership or overlap. Dividend history, growth and sustainability remain limited by supplied evidence. New Insights numbers require exact verified evidence; unsupported optional content is withheld while valid Analysis survives. Private files, credentials and notes stay excluded from captured context. Live research remains disabled, no database schema migration is required, and Health integration remains deferred. See [Phase 3 verification, benchmarks and limitations](../docs/AI_PHASE3_COMPLETION.md).
+Fund information coverage displays eligible fund count, eligible fund value and whole-portfolio value separately from resolved underlying exposure. Cached weights require source provenance, current receipt timestamps and explicit fraction/percent units. Incomplete weights retain residuals; sector weights cannot establish security ownership or overlap. Dividend history, growth and sustainability remain limited by supplied evidence. New Insights numbers require exact verified evidence; unsupported optional content is withheld while valid Analysis survives. Private files, credentials and notes stay excluded from captured context. Live research remains disabled and no database schema migration is required. See [Phase 3 verification, benchmarks and limitations](../docs/AI_PHASE3_COMPLETION.md) and the Phase 4 Health report linked above.
 
 ## Phase 3A: evidence-backed Insights interpretations
 

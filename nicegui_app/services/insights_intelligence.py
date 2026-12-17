@@ -17,7 +17,7 @@ def build_insights_intelligence(snapshot, saved_metadata=None):
     from portfolio_insights_evidence import revalidate_saved_insights
     saved = revalidate_saved_insights(saved_metadata)
     structured = saved.get('structured_result') or {}
-    if structured.get('schema_version') not in ('1.2','1.3'):
+    if structured.get('schema_version') not in ('1.2','1.3','1.4'):
         # Pre-Phase-3 strings were not checked against the Insights evidence
         # contract. Keep their full report readable without promoting them to
         # accepted inline findings or associating them with current evidence.

@@ -371,6 +371,8 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             registry=evidence_registry(snapshot.payload)
             from portfolio_insights_evidence import add_insights_evidence, INSIGHTS_INSTRUCTIONS
             add_insights_evidence(registry,validation,snapshot)
+            from portfolio_health_evidence import add_health_evidence, HEALTH_INSTRUCTIONS
+            add_health_evidence(registry,validation,snapshot)
             request["model_prompt"] += "\nReturn ONLY JSON matching this template. No executable content or generated sources. No live research was performed. Preserve deterministic failures.\n" + json.dumps(response_template(snapshot.snapshot_id))
             from portfolio_validation import compact_validation_report
             review_findings=[f for f in validation["findings"] if f["status"] != "PASS"]
@@ -389,6 +391,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             request['model_prompt']+='\nAnalysis contract: '+ANALYSIS_INSTRUCTIONS+'\nCaptured evidence manifest: '+evidence_json
             diagnostics['analysis_contract_chars']=len(ANALYSIS_INSTRUCTIONS)
             request['model_prompt']+='\nInsights contract: '+INSIGHTS_INSTRUCTIONS
+            request['model_prompt']+='\nHealth contract: '+HEALTH_INSTRUCTIONS
             diagnostics['analysis_evidence_chars']=len(evidence_json)
             diagnostics["request_chars"]=len(request["model_prompt"])
             diagnostics["estimated_request_tokens"]=math.ceil(diagnostics["request_chars"]/4)

@@ -11,6 +11,24 @@ from portfolio_insights_interpretations import CATALOG, LIMITATIONS, candidates,
 SECTIONS=('allocation_diversification','yield_income','fund_lookthrough')
 
 
+def exact_limitation_ids(text, aliases):
+    """Recover saved local limitation phrases without authorizing other prose.
+
+    A response list is rendered into joined wording before persistence. On read,
+    accept only a complete sequence of currently applicable exact phrases; any
+    unmatched suffix/prefix, separator or duplicate still fails the boundary.
+    """
+    remaining=text;ids=[]
+    while remaining:
+        options=[phrase for phrase in aliases if remaining==phrase or remaining.startswith(phrase+' ')]
+        if not options: raise ValueError('Unrestricted commentary')
+        phrase=max(options,key=len)
+        ids.append(aliases[phrase])
+        remaining=remaining[len(phrase):]
+        if remaining: remaining=remaining[1:]
+    return ids
+
+
 def add_insights_evidence(registry, validation, snapshot=None):
     """Group verified facts and locally supported relationships per section.
 
@@ -66,7 +84,6 @@ def clean_insights(data, registry, safe_text, tickers=()):
             value=raw.get(section,[])
             if value in ('',None): continue
             if value==[]:
-                errors[section]='Empty optional Insights content; no interpretation supplied.'
                 continue
             evidence=source(section)
             # Exact historical wording is recognized only as a single approved
@@ -75,8 +92,7 @@ def clean_insights(data, registry, safe_text, tickers=()):
             if 'incomplete_fund_coverage' in evidence.get('limitations',[]):
                 aliases['Classification evidence remains limited.']='incomplete_fund_coverage'
             if isinstance(value,str):
-                if value not in aliases: raise ValueError('Unrestricted commentary')
-                value=[aliases[value]]
+                value=exact_limitation_ids(value,aliases)
             texts[section]=' '.join(LIMITATIONS[k] for k in limitation_ids(value,evidence))
         except (ValueError,TypeError): errors[section]='Unsupported Insights commentary withheld; current local checks remain available.'
     identities=set();relations=set()
@@ -135,6 +151,12 @@ def clean_insights(data, registry, safe_text, tickers=()):
             accepted.append(dict(finding_id=identity,section=section,interpretation_type=kind,evidence_ids=row['evidence_ids'],
                 metrics=metrics,severity=rule.severity,subject=subject,limitations=limits,observation=observation,kind='supported_interpretation'))
         except (ValueError,TypeError,KeyError,OverflowError): errors[section]='Unsupported Insights finding withheld; valid Analysis results retained.'
+    # Completeness is a section-level decision after all findings have passed
+    # the evidence boundary. An empty optional limitation list is valid content
+    # alongside an interpretation, and must not hide genuine rejection errors.
+    for section in SECTIONS:
+        if not texts[section] and not any(r['section']==section for r in accepted) and section not in errors:
+            errors[section]='Empty optional Insights content; no interpretation supplied.'
     data['portfolio_insights']=texts
     data['insights_findings']=accepted
     data['insights_validation_errors']=errors
@@ -166,6 +188,9 @@ def revalidate_saved_insights(metadata):
                      'Unsupported Insights subsection withheld.'}
     prior={k:v for k,v in prior.items() if k in SECTIONS and isinstance(v,str) and v in approved_errors} if isinstance(prior,dict) else {}
     clean_insights(structured,registry,safe_text)
+    # Old persisted false missing-content warnings are not financial failures.
+    # Recompute only those warnings; retain legitimate historical rejections.
+    prior={k:v for k,v in prior.items() if v!='Empty optional Insights content; no interpretation supplied.'}
     structured['insights_validation_errors']={**prior,**structured['insights_validation_errors']}
     return saved
 
@@ -178,7 +203,8 @@ def safe_saved_report(markdown, metadata):
     blocks are withheld; the original bytes stay in SQLite for historical audit.
     """
     import re
-    saved=revalidate_saved_insights(metadata)
+    from portfolio_health_evidence import revalidate_saved_health
+    saved=revalidate_saved_health(revalidate_saved_insights(metadata))
     structured=saved.get('structured_result')
     if isinstance(structured,dict) and ('portfolio_insights' in structured or 'insights_findings' in structured):
         from portfolio_ai_response import render_report
@@ -193,6 +219,7 @@ def safe_saved_report(markdown, metadata):
         for text in old.values() if isinstance(old,dict) else ():
             if isinstance(text,str) and text.strip(): markdown=markdown.replace(text,'[Legacy Insights commentary withheld pending evidence validation.]')
     markdown=re.sub(r'(?ms)^## Insights:.*?(?=^## |\Z)','[Legacy Insights section withheld pending evidence validation.]\n',markdown)
+    markdown=re.sub(r'(?ms)^## Health:.*?(?=^## |\Z)','[Legacy Health section withheld pending evidence validation.]\n',markdown)
     return markdown,saved
 
 
@@ -204,5 +231,5 @@ INSIGHTS_INSTRUCTIONS=(
     ';'.join(k+':'+','.join(r.metrics)+('/limitation' if r.severity=='limitation' else '') for k,r in CATALOG.items())+
     '. Severity observation unless catalog says limitation. Limitations use only IDs in that evidence record. '
     'Do not supply observations, calculations, dividend history, safety, ownership, overlap or future-performance claims. '
-    'Local code renders validated explanations. No live research; Health excluded.'
+    'Local code renders validated explanations. No live research.'
 )

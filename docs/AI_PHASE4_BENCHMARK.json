@@ -1,0 +1,74 @@
+[
+  {
+    "scenario": "normal",
+    "holdings": 11,
+    "baseline_commit": "e0ee722",
+    "phase3a": {
+      "input_chars": 18928,
+      "estimated_input_tokens": 4732,
+      "estimated_response_tokens": 453,
+      "failures": 0,
+      "retained_failures": 0,
+      "manual_requests": 1,
+      "live_requests": 0
+    },
+    "phase4": {
+      "input_chars": 24041,
+      "estimated_input_tokens": 6011,
+      "estimated_response_tokens": 2118,
+      "failures": 0,
+      "retained_failures": 0,
+      "manual_requests": 1,
+      "live_requests": 0
+    },
+    "input_change_pct": 27.01
+  },
+  {
+    "scenario": "larger",
+    "holdings": 110,
+    "baseline_commit": "e0ee722",
+    "phase3a": {
+      "input_chars": 24405,
+      "estimated_input_tokens": 6102,
+      "estimated_response_tokens": 453,
+      "failures": 0,
+      "retained_failures": 0,
+      "manual_requests": 1,
+      "live_requests": 0
+    },
+    "phase4": {
+      "input_chars": 30220,
+      "estimated_input_tokens": 7555,
+      "estimated_response_tokens": 2119,
+      "failures": 0,
+      "retained_failures": 0,
+      "manual_requests": 1,
+      "live_requests": 0
+    },
+    "input_change_pct": 23.83
+  },
+  {
+    "scenario": "failure_heavy",
+    "holdings": 110,
+    "baseline_commit": "e0ee722",
+    "phase3a": {
+      "input_chars": 41091,
+      "estimated_input_tokens": 10273,
+      "estimated_response_tokens": 295,
+      "failures": 113,
+      "retained_failures": 113,
+      "manual_requests": 1,
+      "live_requests": 0
+    },
+    "phase4": {
+      "input_chars": 46892,
+      "estimated_input_tokens": 11723,
+      "estimated_response_tokens": 1818,
+      "failures": 113,
+      "retained_failures": 113,
+      "manual_requests": 1,
+      "live_requests": 0
+    },
+    "input_change_pct": 14.12
+  }
+]

@@ -225,18 +225,9 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
     from portfolio_category_validation import validate_classification_namespaces
     sources={r.get('ticker'):r for r in inputs}
     coverage=validate_classification_namespaces(check,rows,sources,payload,v,income,tolerances,hd_complete)
-    health=payload.get('health_score',{}); scores=health.get('subscores',{})
-    weights={'diversification':15,'concentration':20,'income_stability':15,'dividend_growth_potential':10,'total_return_potential':10,'risk':20,'data_quality':10}
-    # The engine exports total_return_potential; older presentation metadata
-    # calls the same component total_return. Preserve engine ranking labels.
-    if 'total_return_potential' not in scores and 'total_return' in scores:
-        scores=dict(scores,total_return_potential=scores['total_return'])
-        scores.pop('total_return')
-    for name in weights:
-        s=number(scores.get(name))
-        check('health',name,s,min(Decimal(100),max(Decimal(0),s)) if s is not None else None,tolerance=tolerances.score)
-    weighted=sum(number(scores[k])*w/100 for k,w in weights.items()) if all(number(scores.get(k)) is not None for k in weights) else None
-    check('health','overall_score',health.get('overall_score'),weighted,tolerance=tolerances.score)
+    # Phase 4 independently reconstructs components, not merely their range.
+    from portfolio_health_validation import validate_health
+    health_basis=validate_health(inputs,payload,rows,check,hd_complete)
     assumptions=payload.get('export_assumptions',{}); contribution=number(assumptions.get('projection_biweekly')); rate=number(assumptions.get('projection_return_pct'))
     if rate is not None: rate=(rate/100 if rate>1 else rate)/26
     for years in (10,20):
@@ -263,15 +254,6 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
         years=max(Decimal(0),(target-snow_income)/growth) if target is not None and snow_income is not None and growth else None
         check('snowball',f'{index}.target',milestone.get('target_annual_income'),target)
         check('snowball',f'{index}.years',milestone.get('years_to_reach'),years,tolerance=tolerances.percentage)
-    # Ranking and alert checks use recorded components but independent ordering.
-    if all(number(scores.get(k)) is not None for k in weights):
-        for name,reverse in [('strongest',True),('weakest',False)]:
-            expected_names=[key.replace('_',' ').title() for key in sorted(scores,key=lambda key:number(scores[key]),reverse=reverse)[:3]]
-            actual_names=['Total Return Potential' if label=='Total Return' else label for label in health.get(name,[])]
-            check('health',name+'_ranking',int(actual_names==expected_names),1)
-    if top and v:
-        concentration=top[1]/v*100>40
-        check('health','concentration_alert',int(any('Concentration alert:' in str(a) for a in health.get('alerts',[]))),int(concentration))
     # Validate exposure namespaces separately. Direct sectors are a subset;
     # unresolved fund amounts account for missing coverage rather than an error.
     exposure=payload.get('exposure',{})
@@ -327,4 +309,4 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
     # interpretation builder. They are not application outputs or AI inputs.
     basis=[dict(ticker=r[0],market_value=float(r[1]) if r[1] is not None else None,
                 annual_income=float(r[3]) if r[3] is not None else None) for r in rows]
-    return {'findings':findings,'summary':{s:sum(f['status']==s for f in findings) for s in ('PASS','WARNING','FAIL','UNVERIFIABLE','NOT_APPLICABLE')},'coverage':coverage,'insights_basis':basis}
+    return {'findings':findings,'summary':{s:sum(f['status']==s for f in findings) for s in ('PASS','WARNING','FAIL','UNVERIFIABLE','NOT_APPLICABLE')},'coverage':coverage,'insights_basis':basis,'health_basis':health_basis}

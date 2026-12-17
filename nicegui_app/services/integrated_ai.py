@@ -34,9 +34,28 @@ def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options
         options['hd_historical_context']=load_hd_historical_integration_context(metrics)
     payload=build_export_payload(holdings,metrics,**options)
     custody=options.get('hd_historical_context',{}).get('reconciliation',{}).get('current_custody') or {}
+    from portfolio_analysis import contribution_context
+    # Reuse the approved employer classification policy, including existing
+    # ESPP treatment, without embedding a ticker assumption in new AI rules.
+    employer_tickers={r['ticker'] for r in contribution_context(metrics).get('employer_stock_rows',[])}
     payload['validation_context']={'fund_weights':options.get('fund_weights',{}),
+        # Optional scoring flags are allowlisted, never whole metric rows.
+        'health_inputs':{str(r.get('ticker')):{k:r[k] for k in ('dividend_yield_pct','dividend_trend_negative','dividend_trend_pct','dividend_trend','volatility','employer_stock') if k in r and r[k] is not None and str(r[k])!='nan'} for r in metrics.to_dict(orient='records')},
         'hd_custody':{k:custody.get(k) for k in ('combined_beneficial_shares','equate_shares','merrill_shares','reconciliation_complete')},
         'equate_cost_basis':options.get('hd_historical_context',{}).get('open_position',{}).get('equate_cost_basis')}
+    for ticker in employer_tickers:
+        payload['validation_context']['health_inputs'].setdefault(ticker,{})['employer_stock']=True
+    from portfolio_derived import finite_float
+    for row in metrics.to_dict(orient='records'):
+        flags=payload['validation_context']['health_inputs'][str(row.get('ticker'))]
+        # Preserve source-column precedence even for missing flags: the existing
+        # income heuristic uses bool(value), including bool(NaN)==True, before
+        # considering a numeric/text trend. This is audited behavior, not proof
+        # of a negative historical trend or a change to that scoring policy.
+        if 'dividend_trend_negative' in row:
+            flags['dividend_trend_negative']=bool(row['dividend_trend_negative'])
+        if 'dividend_trend_pct' in row:
+            flags['dividend_trend_pct']=finite_float(row['dividend_trend_pct']) or 0.0
     payload['transaction_evidence']=load_transaction_evidence(options.get('portfolio_db_path'))
     clean=[]
     for row in payload['holdings']:
