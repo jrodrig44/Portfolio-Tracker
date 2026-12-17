@@ -1,0 +1,14 @@
+{
+  "sec_enabled": false,
+  "sources": [],
+  "review_days": {
+    "dividend_per_share": 1,
+    "distribution_per_share": 1,
+    "holding_weight": 7,
+    "sector_weight": 7,
+    "asset_class": 30,
+    "strategy": 30,
+    "issuer_revenue": 7,
+    "dividend_growth": 7
+  }
+}

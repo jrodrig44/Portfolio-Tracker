@@ -1067,6 +1067,17 @@ async def index() -> None:
             # Adjacent, wrapping toolbar actions stay accessible on every tab.
             global_ai_button = ui.button("Run AI Analysis", icon="auto_awesome").classes("min-h-11 w-full sm:w-auto")
             ai_progress_label = ui.label("").classes("w-full text-sm break-words")
+            research_status_label = ui.label("").classes("w-full text-xs text-gray-600 dark:text-gray-300 break-words")
+            def refresh_research_status() -> None:
+                """Read persisted source status only; never retrieve on a UI timer."""
+                from financial_research import summary_text
+                try:
+                    saved_research=snapshot_service.load()
+                    metadata=(saved_research.metadata or {}) if saved_research else {}
+                    research_status_label.set_text(summary_text(metadata.get('research')))
+                except Exception:
+                    research_status_label.set_text('Public-source research: saved status unavailable; portfolio calculations remain available.')
+            refresh_research_status()
         with ui.tab_panels(value=ui_state.selected_navigation).classes("w-full") as section_panels:
             areas: dict[str, Any] = {}
             for name in NAVIGATION_AREAS:
@@ -2124,6 +2135,7 @@ async def index() -> None:
                     request_active["value"] = False
                     progress_timer.deactivate()
                     ai_progress_label.set_text(state.error_message or "AI Analysis completed. View the report in AI Analysis.")
+                    refresh_research_status()
                     global_ai_button.enable()
                     global_ai_button.props(remove="loading")
             def clear_analysis() -> None:
@@ -2505,6 +2517,9 @@ async def index() -> None:
         )
         if result is None or not client_is_alive(page_client, lifecycle):
             return
+        # Propagate research status/history from another manual session using
+        # the existing read-only timer; cache expiry never launches research.
+        refresh_research_status()
         # Another browser session may complete a manual analysis without any
         # holdings change. The existing read-only timer propagates its saved
         # revision, refreshing only approved visible child containers.

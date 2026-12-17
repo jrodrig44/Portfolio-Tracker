@@ -80,6 +80,7 @@ def install_isolation(root: Path) -> None:
     import project_environment
     project_environment.initialize_project_environment=lambda *args,**kwargs: project_environment.EnvironmentInitialization(False,False)
     os.environ.pop('ONEMIN_AI_API_KEY',None)
+    os.environ['PORTFOLIO_PUBLIC_RESEARCH_ENABLED']='false'
     os.environ['NICEGUI_STORAGE_PATH']=str(root/'ui-storage')
     os.environ['NICEGUI_SHUTDOWN_REQUEST_FILE']=str(root/'stop.request')
     os.environ['NICEGUI_SHUTDOWN_WAIT_FILE']=str(root/'stop.waiting')
@@ -112,6 +113,7 @@ def main() -> None:
     parser.add_argument('--sector-validation',action='store_true',help='Use isolated AA/BB/FUND sector validation fixtures and output fault controls')
     parser.add_argument('--insights-corrections',action='store_true',help='Use structured Phase 3A interpretations and fabricated rejection fixtures')
     parser.add_argument('--health-integration',action='store_true',help='Use controlled Phase 4 Health interpretations and isolated calculation faults')
+    parser.add_argument('--research-foundation',action='store_true',help='Use isolated Phase 5A simulated public-source collection')
     parser.add_argument('--stop',action='store_true',help='Request graceful shutdown of the marked --root session')
     parser.add_argument('--port',type=int,default=0)
     parser.add_argument('--open-browser',action='store_true')
@@ -207,6 +209,57 @@ def main() -> None:
             sector_scenario['case']=scenario
             return sector_scenario
     ai_requests={'count':0,'fail_next':False,'invalid_next':False}
+    research_collector=None
+    if args.research_foundation:
+        # Explicit fixture injection only: no real public network/provider is
+        # enabled and source/portfolio databases remain inside the marked root.
+        from dataclasses import replace
+        from datetime import timedelta
+        from tests.phase5a_fixtures import source,profile_rows,FakeRetriever
+        from research_policy import PROFILES
+        from research_evidence import utc_now
+        from research_store import ResearchStore
+        from financial_research import ResearchCollector
+        clock_file=root/'research-fixture-clock.json'
+        clock=json.loads(clock_file.read_text()) if clock_file.exists() else {'days':0}
+        source_case={'case':'success'}
+        spec=source('browser-research','issuer.example',metrics=tuple(sorted(set().union(*map(set,PROFILES.values())))),tickers=('JEPI','SCHD'))
+        documents={'https://issuer.example/'+t+'.json':{'records':profile_rows(t,k)} for t,k in [('JEPI','option_income_etf'),('SCHD','equity_etf')]}
+        transport=FakeRetriever(documents)
+        research_collector=ResearchCollector(ResearchStore(root/'financial_research.sqlite'),[spec],retriever=transport,enabled=True,
+            now_factory=lambda:utc_now()+timedelta(days=clock['days']))
+        original_fetch=transport.fetch
+        def fixture_fetch(spec,url):
+            """Delay mocked public work enough to observe existing progress UI."""
+            import time
+            time.sleep(.2)
+            if source_case['case']=='failed' or (source_case['case']=='partial' and 'SCHD' in url):
+                transport.requests+=1
+                raise TimeoutError('Simulated public-source failure')
+            return original_fetch(spec,url)
+        transport.fetch=fixture_fetch
+        @app.post('/test-mode/research-scenario/{scenario}')
+        def research_scenario(scenario:str):
+            """Bounded public fixture changes cannot edit financial records."""
+            if scenario not in ('success','partial','failed','conflict'): raise ValueError('Unknown simulated research case')
+            source_case['case']=scenario
+            if scenario in ('partial','failed'):
+                clock['days']+=2;clock_file.write_text(json.dumps(clock))
+            if scenario=='conflict':
+                other=replace(spec,source_id='other-issuer',organization='Synthetic second source',url_template='https://other.example/{ticker}.json')
+                research_collector.sources=(spec,other)
+                import copy
+                for ticker in ('JEPI','SCHD'):
+                    records=copy.deepcopy(documents['https://issuer.example/'+ticker+'.json'])
+                    for row in records['records']:
+                        if row['metric']=='expense_ratio': row['value']='.25'
+                    transport.records['https://other.example/'+ticker+'.json']=records
+            return {'case':scenario}
+        @app.get('/test-mode/research-status.json')
+        def research_status():
+            """Expose synthetic counters and safe saved evidence summary only."""
+            saved=AIAnalysisSnapshotService(portfolio).load()
+            return {'public_requests':transport.requests,'research':(saved.metadata or {}).get('research') if saved else None}
     if args.health_integration:
         # Test-only output fault injection: source records and financial DBs are
         # never changed by this switch. Both UI and AI capture use this boundary.
@@ -313,6 +366,7 @@ def main() -> None:
         def fake_analysis(*args,**kwargs):
             kwargs['client_factory']=fake_factory
             kwargs['hd_historical_context']={}
+            if research_collector is not None: kwargs['research_collector']=research_collector
             return execute_manual_analysis(*args,**kwargs)
         application.execute_manual_analysis=fake_analysis
 

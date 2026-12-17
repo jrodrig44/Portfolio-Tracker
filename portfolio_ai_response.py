@@ -129,7 +129,7 @@ def validate_response(content,snapshot_id,tickers,evidence=None):
     return data
 
 
-def render_report(result,validation):
+def render_report(result,validation,research=None):
     """Display immutable deterministic discrepancies alongside provider commentary."""
     if result.get('insights_boundary_version')!='3A':
         # Defense in depth for direct legacy report/export callers. Without a
@@ -184,5 +184,13 @@ def render_report(result,validation):
                     lines.append('- '+row['observation'])
                     lines.extend(HEALTH_LIMITATIONS[k] for k in row['limitations'])
         for section,error in result.get('health_validation_errors',{}).items(): lines.append('- '+section+': '+error)
-    lines.append('\nNo live external research was performed. Supplied Yahoo and cached research are context only.')
+    if research and research.get('research_boundary_version')=='5A':
+        from financial_research import summary_text
+        lines.extend(['\n## Public-source research',summary_text(research),
+            'Research run: '+safe_text(str(research.get('run_id','unavailable')))+'. Source evidence remains associated with its original snapshot; no correction was applied.'])
+        for source_url in research.get('sources',[]):
+            if isinstance(source_url,str): lines.append('- Captured source: `'+safe_text(source_url).replace('`','')+'`')
+    if research and research.get('application_managed_retrieval'):
+        lines.append('\nProvider web search was disabled. Application-managed source evidence is supplemental; no portfolio calculations or Health formulas were changed.')
+    else: lines.append('\nNo live external research was performed. Supplied Yahoo and cached research are context only.')
     return '\n\n'.join(lines)

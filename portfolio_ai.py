@@ -352,7 +352,7 @@ def _safe_error(exc: Exception) -> tuple[str, str]:
     return "Unexpected error while running AI Analysis.", "No additional provider diagnostics were available."
 
 
-def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None) -> AIAnalysisState:
+def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None, research: dict | None = None) -> AIAnalysisState:
     """Run one explicitly requested analysis with duplicate-click protection."""
     state = state or AIAnalysisState()
     if state.busy: return state
@@ -373,7 +373,15 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             add_insights_evidence(registry,validation,snapshot)
             from portfolio_health_evidence import add_health_evidence, HEALTH_INSTRUCTIONS
             add_health_evidence(registry,validation,snapshot)
-            request["model_prompt"] += "\nReturn ONLY JSON matching this template. No executable content or generated sources. No live research was performed. Preserve deterministic failures.\n" + json.dumps(response_template(snapshot.snapshot_id))
+            # Phase 5A evidence cannot authorize numerical/classification/return
+            # overrides in the Phase 1–4 contracts. Phase 5B remains separate.
+            if research and research.get('application_managed_retrieval'):
+                from financial_research import compact_research
+                from portfolio_analysis_evidence import AnalysisEvidence
+                registry['research:collection']=AnalysisEvidence('research:collection',None,
+                    'Application-managed public evidence; Phase 5A only',data=compact_research(research),quantitative=False)
+            disclosure='Provider web search is disabled. Use only supplied public evidence; Phase 5A does not authorize corrections or new score assumptions.' if research and research.get('application_managed_retrieval') else 'No live research was performed.'
+            request["model_prompt"] += "\nReturn ONLY JSON matching this template. No executable content or generated sources. "+disclosure+" Preserve deterministic failures.\n" + json.dumps(response_template(snapshot.snapshot_id))
             from portfolio_validation import compact_validation_report
             review_findings=[f for f in validation["findings"] if f["status"] != "PASS"]
             previous_review={"summary":validation["summary"],"findings":review_findings[:150],
@@ -407,6 +415,9 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         client = client_factory(api_key=os.environ.get("ONEMIN_AI_API_KEY"), base_url=str(os.environ.get("ONEMIN_AI_BASE_URL", "")).strip().rstrip("/") or ONEMIN_AI_DEFAULT_BASE_URL, timeout_seconds=timeout, connect_timeout_seconds=ONEMIN_AI_DEFAULT_CONNECT_TIMEOUT_SECONDS)
         state.last_stage = "requesting"
         log_event(_LOGGER, "ai_provider_request", "One manual provider request started")
+        # Count provider attempts separately from public HTTP requests and paid
+        # research operations. A count is not a claim about charged credits.
+        diagnostics['provider_ai_requests']=1
         response = client.chat_with_ai(model=str(model or "").strip(), prompt=request["model_prompt"])
         content = getattr(response, "content", "")
         if not isinstance(content, str) or not content.strip(): raise OneMinAIResponseError("1min.AI returned an empty analysis result.")
@@ -426,9 +437,19 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 validation=validation, structured_result=structured, completion_status="success",
                 credit_usage=None, context_diagnostics=diagnostics, analysis_configuration=json.loads(snapshot.configuration_json),
                 analysis_evidence=manifest)
+            if research is not None:
+                from financial_research import research_summary
+                from research_policy import provider_capabilities
+                state.integrated_result['research']=research_summary(research)
+                state.integrated_result['research_capabilities']['application_managed_retrieval']=bool(research.get('application_managed_retrieval'))
+                state.integrated_result['research_capabilities']['live_research_performed']=bool(research.get('external_requests') and not research.get('simulated'))
+                state.integrated_result['provider_capabilities']=provider_capabilities(model,credentials_present=bool(os.environ.get('ONEMIN_AI_API_KEY')))
+                diagnostics['external_retrievals']=research.get('external_requests',0)
+                diagnostics['research_cache_hits']=research.get('cache_hits',0)
+                diagnostics['paid_research_requests']=0
             state.integrated_result['estimated_output_tokens']=math.ceil(len(content)/4)
             state.integrated_result['market_data_timestamp']=payload.get('market_data_timestamp')
-            content = render_report(structured, validation)
+            content = render_report(structured, validation,research=state.integrated_result.get('research'))
         else:
             from portfolio_ai_response import safe_text
             content = safe_text(content)

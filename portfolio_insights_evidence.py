@@ -210,7 +210,7 @@ def safe_saved_report(markdown, metadata):
         from portfolio_ai_response import render_report
         required=('comprehensive_assessment','calculation_review','research_findings','discrepancies','data_limitations','recommendations')
         if all(k in structured for k in required) and isinstance(saved.get('validation'),dict):
-            try: return render_report(structured,saved['validation']),saved
+            try: return render_report(structured,saved['validation'],research=saved.get('research')),saved
             except (ValueError,TypeError,KeyError): pass
         # Exact known untrusted strings must also disappear from old ad-hoc
         # report formats, including copies outside a tagged Insights block.

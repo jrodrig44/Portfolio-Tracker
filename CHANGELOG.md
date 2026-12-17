@@ -6,6 +6,8 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- Phase 5A: added opt-in application-managed public research, approved JSON/CSV/SEC adapters, Decimal verification, dated provenance, immutable sidecar history, cache review policies and review-only conflicts. Research joins the existing single manual assessment; native provider search remains disabled. No live credits, source activation, financial corrections or Health formula changes. See docs/AI_PHASE5A_COMPLETION.md and docs/AI_RESEARCH_POLICY.md for capabilities, simulations and limitations.
+
 - Phase 4: integrated every Portfolio Health section into the existing single global manual AI request using schema 1.4, shared snapshot-bound evidence and controlled local explanations. No live research, additional buttons, automatic execution, provider changes or financial-record writes were introduced.
 - Independently reconstruct all seven Health components, established weighted overall score, summary leaders, methodology weights, rankings, alerts, disclosures and data-quality inputs. Separate mathematical accuracy, data coverage, tracker scores and AI freshness; preserve original evidence and legacy-safe read/export behavior.
 - Corrected the Phase 3A empty-limitations false warning after accepted interpretations and the Health tie discrepancy caused by canonical versus alphabetized score-key order. Rankings use two-decimal scores, canonical ties and equivalent non-overlapping cutoff selections; all-equal scores have no relative labels. Scoring formulas, weights and display precision are unchanged.

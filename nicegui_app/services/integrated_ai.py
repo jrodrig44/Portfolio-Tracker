@@ -89,7 +89,7 @@ def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options
     return capture_snapshot(sources,payload,configuration or {'analysis_type':analysis_type,'model':model,'instructions':instructions})
 
 
-def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,service,state=None,client_factory=None,progress=None,**options):
+def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,service,state=None,client_factory=None,progress=None,research_collector=None,**options):
     """Run one admitted request with no retries; atomically save only success.
 
     Caller must be an explicit UI click. Existing lifecycle critical-operation
@@ -111,12 +111,24 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         stage('Preparing portfolio data')
         snapshot=prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options)
         correlation_id=snapshot.snapshot_id
+        # Source collection is owned by this explicit global click/admission,
+        # never prepare_snapshot, refresh, tab rendering or Supplemental Research.
+        from financial_research import configured_collector,disabled_bundle
+        stage('Checking cached financial evidence')
+        try:
+            collector=research_collector if research_collector is not None else configured_collector(service.db_path)
+            research=collector.collect(snapshot,stage) if collector else disabled_bundle(snapshot)
+        except Exception:
+            # Configuration/cache/retrieval failure cannot suppress ordinary
+            # deterministic validation or erase the previous successful report.
+            research=disabled_bundle(snapshot,'Research unavailable','Source collection unavailable; assessment uses existing portfolio data.')
+        stage(research['outcome']+'; preparing assessment with existing portfolio data')
         stage('Validating financial calculations')
         validation=validate_financials(snapshot.inputs,snapshot.payload)
         log_event(_LOGGER,'ai_financial_validation','Local validation completed',snapshot_id=snapshot.snapshot_id,**validation['summary'])
         stage('Building AI context and requesting analysis')
         kwargs={'client_factory':client_factory} if client_factory else {}
-        run_ai_analysis(snapshot.payload,analysis_type,model,instructions,state=state,snapshot=snapshot,validation=validation,**kwargs)
+        run_ai_analysis(snapshot.payload,analysis_type,model,instructions,state=state,snapshot=snapshot,validation=validation,research=research,**kwargs)
         if state.error_message: return state
         stage('Saving validated analysis')
         state.integrated_result['request_duration_seconds']=round(time.monotonic()-started,3)

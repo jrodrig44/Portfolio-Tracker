@@ -4,6 +4,8 @@ Dividend Portfolio Tracker is a self-contained local NiceGUI application for man
 
 ## v2.3.0 — under development
 
+Phase 5A adds an opt-in public-source evidence foundation to the existing manual assessment. It remains disabled by default; verified evidence, missing coverage, stale sources and conflicts are distinct from financial validation and Health scores. No researched correction is applied. Native provider search remains disabled, and no live credits were used for validation. See [completion and validation](docs/AI_PHASE5A_COMPLETION.md) and [capabilities, source policy and activation prerequisites](docs/AI_RESEARCH_POLICY.md). Earlier phase descriptions below describe their original scope.
+
 The global **Run AI Analysis** button sits beside **Refresh Data** and runs one consolidated assessment only on a deliberate click. Refreshing data, changing holdings, navigating tabs and restarting do not request integrated AI. Existing Supplemental Research retains its separate configuration.
 
 Phase 1 adds an immutable financial snapshot, independent local Decimal validation, strict structured response validation, saved result history and portfolio freshness checks. Yahoo and deterministic Python calculations retain ownership of financial data. Live research is disabled; cached Yahoo/research context is distinguished from verified retrieval. Failed attempts preserve the last successful report and never retry automatically.

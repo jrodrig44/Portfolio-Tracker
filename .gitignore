@@ -106,6 +106,8 @@ dist/
 /validation/phase3-browser/
 /validation/phase3a-browser/
 /validation/phase4-browser/
+/validation/phase5a-browser/
+/data/research_sources.local.json
 /tmp/phase1a-tools/
 
 # Private financial databases and migration backups
