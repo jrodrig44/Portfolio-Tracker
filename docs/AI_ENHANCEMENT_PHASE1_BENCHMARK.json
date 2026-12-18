@@ -1,0 +1,236 @@
+{
+  "note": "Synthetic mocked runs only. Tokens are character estimates, not credits. Timing excludes real provider/network latency.",
+  "results": [
+    {
+      "scenario": "eleven_holdings",
+      "holdings": 11,
+      "provider_attempts": 1,
+      "paid_requests": 0,
+      "local_mock_seconds": 0.117,
+      "rejected": false,
+      "diagnostics": {
+        "before_chars": 24837,
+        "before_tokens": 6210,
+        "after_chars": 16687,
+        "after_tokens": 4172,
+        "reduction_pct": 32.8,
+        "included_sections": [
+          "holding_details",
+          "profile",
+          "portfolio_fundamentals",
+          "dividend_intelligence",
+          "portfolio_history",
+          "espp",
+          "income_and_exposure",
+          "existing_projections",
+          "existing_snowball"
+        ],
+        "excluded_sections": [],
+        "holdings_supplied": 11,
+        "holdings_included": 11,
+        "validation_before_chars": 80048,
+        "validation_after_chars": 31144,
+        "response_template_chars": 934,
+        "analysis_contract_chars": 1331,
+        "analysis_evidence_chars": 3928,
+        "request_chars": 58230,
+        "estimated_request_tokens": 14558,
+        "provider_ai_requests": 1
+      }
+    },
+    {
+      "scenario": "forty_holdings",
+      "holdings": 40,
+      "provider_attempts": 1,
+      "paid_requests": 0,
+      "local_mock_seconds": 0.117,
+      "rejected": false,
+      "diagnostics": {
+        "before_chars": 47747,
+        "before_tokens": 11937,
+        "after_chars": 36394,
+        "after_tokens": 9099,
+        "reduction_pct": 23.8,
+        "included_sections": [
+          "holding_details",
+          "profile",
+          "portfolio_fundamentals",
+          "dividend_intelligence",
+          "portfolio_history",
+          "espp",
+          "income_and_exposure",
+          "existing_projections",
+          "existing_snowball"
+        ],
+        "excluded_sections": [
+          {
+            "section": "income_allocation_by_holding",
+            "reason": "Legacy display summary bounded; additional available detail retained in enrichment where supported",
+            "records": 26
+          }
+        ],
+        "holdings_supplied": 40,
+        "holdings_included": 40,
+        "validation_before_chars": 70197,
+        "validation_after_chars": 51515,
+        "response_template_chars": 934,
+        "analysis_contract_chars": 1331,
+        "analysis_evidence_chars": 3923,
+        "request_chars": 93492,
+        "estimated_request_tokens": 23373,
+        "provider_ai_requests": 1
+      }
+    },
+    {
+      "scenario": "large_history",
+      "holdings": 11,
+      "provider_attempts": 1,
+      "paid_requests": 0,
+      "local_mock_seconds": 6.468,
+      "rejected": false,
+      "diagnostics": {
+        "before_chars": 130678,
+        "before_tokens": 32670,
+        "after_chars": 16921,
+        "after_tokens": 4231,
+        "reduction_pct": 87.1,
+        "included_sections": [
+          "holding_details",
+          "profile",
+          "portfolio_fundamentals",
+          "dividend_intelligence",
+          "portfolio_history",
+          "espp",
+          "income_and_exposure",
+          "existing_projections",
+          "existing_snowball"
+        ],
+        "excluded_sections": [],
+        "holdings_supplied": 11,
+        "holdings_included": 11,
+        "validation_before_chars": 80048,
+        "validation_after_chars": 31144,
+        "response_template_chars": 934,
+        "analysis_contract_chars": 1331,
+        "analysis_evidence_chars": 3928,
+        "request_chars": 58476,
+        "estimated_request_tokens": 14619,
+        "provider_ai_requests": 1
+      }
+    },
+    {
+      "scenario": "research_heavy",
+      "holdings": 40,
+      "provider_attempts": 1,
+      "paid_requests": 0,
+      "local_mock_seconds": 0.148,
+      "rejected": false,
+      "diagnostics": {
+        "before_chars": 111776,
+        "before_tokens": 27944,
+        "after_chars": 46204,
+        "after_tokens": 11551,
+        "reduction_pct": 58.7,
+        "included_sections": [
+          "holding_details",
+          "profile",
+          "portfolio_fundamentals",
+          "dividend_intelligence",
+          "portfolio_history",
+          "espp",
+          "income_and_exposure",
+          "existing_projections",
+          "existing_snowball",
+          "cached_research"
+        ],
+        "excluded_sections": [
+          {
+            "section": "income_allocation_by_holding",
+            "reason": "Legacy display summary bounded; additional available detail retained in enrichment where supported",
+            "records": 26
+          },
+          {
+            "section": "supplemental_yahoo_financial_data",
+            "reason": "Legacy display summary bounded; additional available detail retained in enrichment where supported",
+            "records": 40
+          },
+          {
+            "section": "cached_research",
+            "reason": "Optional record detail reduced to fit context budget",
+            "records": 32
+          }
+        ],
+        "holdings_supplied": 40,
+        "holdings_included": 40,
+        "validation_before_chars": 70197,
+        "validation_after_chars": 51515,
+        "response_template_chars": 934,
+        "analysis_contract_chars": 1331,
+        "analysis_evidence_chars": 3923,
+        "request_chars": 103302,
+        "estimated_request_tokens": 25826,
+        "provider_ai_requests": 1
+      }
+    },
+    {
+      "scenario": "critical_oversize",
+      "holdings": 600,
+      "provider_attempts": 0,
+      "paid_requests": 0,
+      "local_mock_seconds": 0.749,
+      "rejected": true,
+      "diagnostics": {
+        "before_chars": 839257,
+        "before_tokens": 209815,
+        "after_chars": 756468,
+        "after_tokens": 189117,
+        "reduction_pct": 9.9,
+        "included_sections": [
+          "holding_details",
+          "profile",
+          "portfolio_fundamentals"
+        ],
+        "excluded_sections": [
+          {
+            "section": "income_allocation_by_holding",
+            "reason": "Legacy display summary bounded; additional available detail retained in enrichment where supported",
+            "records": 586
+          },
+          {
+            "section": "dividend_intelligence",
+            "reason": "Optional section omitted to fit context budget"
+          },
+          {
+            "section": "portfolio_history",
+            "reason": "Optional section omitted to fit context budget"
+          },
+          {
+            "section": "espp",
+            "reason": "Optional section omitted to fit context budget"
+          },
+          {
+            "section": "income_and_exposure",
+            "reason": "Optional section omitted to fit context budget"
+          },
+          {
+            "section": "existing_projections",
+            "reason": "Optional section omitted to fit context budget"
+          },
+          {
+            "section": "existing_snowball",
+            "reason": "Optional section omitted to fit context budget"
+          }
+        ],
+        "holdings_supplied": 600,
+        "holdings_included": 600,
+        "validation_before_chars": 65719,
+        "validation_after_chars": 487699,
+        "response_template_chars": 934,
+        "analysis_contract_chars": 1331,
+        "analysis_evidence_chars": 3928,
+        "request_chars": 1157979,
+        "estimated_request_tokens": 289495
+      }
+    }
+  ]
+}

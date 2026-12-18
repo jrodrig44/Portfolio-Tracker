@@ -4,6 +4,8 @@ Dividend Portfolio Tracker is a self-contained local NiceGUI application for man
 
 ## v2.3.0 — under development
 
+Enhanced AI analysis Phase 1 adds allowlisted report context to the existing manual request: every holding, supplied profile, cached Yahoo fundamentals and commentary, dividend seasonality, nominal history, documented ESPP economics, and existing Snowball/projection outputs. Optional reductions and unavailable data are disclosed; private identifiers are filtered. Provider/model, calculation rules and response contracts remain unchanged. See the [audit](docs/AI_ENHANCEMENT_PHASE1_AUDIT.md) and [Phase 1 results and limitations](docs/AI_ENHANCEMENT_PHASE1_COMPLETION.md). Later enhancement phases await review.
+
 Controlled live validation now distinguishes Merrill-only HD quantities from legacy holdings that already record reconciled combined beneficial ownership. Snapshots and JSON exports preserve the quantity scope; independent valuation checks both custodians without double-counting or changing holdings/basis. Missing or inconsistent reconciliation still withholds validation. Fund look-through remains unresolved until valid sector evidence is supplied; a first AI assessment is not itself a coverage guarantee.
 
 Phase 5B.3 resolves dividend program events before selecting recurring income, preserving pending/paid history, explicit overrides and immutable original inputs. Production research and adjustments remain disabled. See the [completion report](docs/AI_PHASE5B3_COMPLETION.md) and [dividend event policy](docs/AI_DIVIDEND_EVENT_POLICY.md).

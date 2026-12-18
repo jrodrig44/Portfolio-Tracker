@@ -175,6 +175,10 @@ class PortfolioResearchService:
             exported.append({
                 "ticker": ticker,
                 "source_type": "persisted_supplemental_research",
+                # Export current eligibility without enrolling or refreshing work.
+                "status": display['status'],
+                "enrolled": display['enrolled'],
+                "next_due_at": row.get('next_due_at'),
                 "last_success_at": display["last_success_at"],
                 "research_summary": markdown,
             })

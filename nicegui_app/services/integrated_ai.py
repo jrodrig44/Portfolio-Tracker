@@ -80,6 +80,10 @@ def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options
         if 'dividend_trend_pct' in row:
             flags['dividend_trend_pct']=finite_float(row['dividend_trend_pct']) or 0.0
     payload['transaction_evidence']=load_transaction_evidence(options.get('portfolio_db_path'))
+    # Capture allowed report facts before stripping history and statement context.
+    # This sidecar is data only and cannot authorize financial corrections.
+    from portfolio_ai_enrichment import build_enrichment
+    payload['ai_context_enrichment']=build_enrichment(payload)
     clean=[]
     for row in payload['holdings']:
         clean.append({k:row[k] for k in (*INPUT_FIELDS,*DERIVED) if k in row})

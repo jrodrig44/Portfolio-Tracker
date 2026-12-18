@@ -96,7 +96,7 @@ def _records(records: Any, fields: list[str], limit: int, sort_by: str | None = 
 
 
 def _supplemental(records: Any, priority: list[str], limit: int) -> list[dict[str, Any]]:
-    by_ticker = {str(row.get("ticker", "")).strip().upper(): row for row in records if isinstance(row, dict) and str(row.get("ticker", "")).strip()} if isinstance(records, list) else {}
+    by_ticker = {str(row.get("ticker", "")).strip().upper(): row for row in records if isinstance(row, dict) and row.get("source_type")!="persisted_supplemental_research" and str(row.get("ticker", "")).strip()} if isinstance(records, list) else {}
     order = list(dict.fromkeys([*(ticker for ticker in priority if ticker in by_ticker), *by_ticker]))
     output = []
     for ticker in order[:limit]:
@@ -269,8 +269,12 @@ def compact_ai_context(payload: dict[str, Any], analysis_type: str, custom_quest
         if any(word in question for word in ("contribution", "espp", "biweekly", "outlook", "projection")): limits["holdings"] = 20
     snapshot = full.get("portfolio_snapshot", {}); health = full.get("portfolio_health", {}); context = health.get("context_summary", {}) if isinstance(health, dict) else {}
     contribution = full.get("contribution_context", {}); source_summary = contribution.get("summary", {}) if isinstance(contribution, dict) else {}
-    holding_fields = ["ticker", "shares", "current_price", "market_value", "portfolio_weight_pct", "cost_basis", "unrealized_gain", "annual_income", "portfolio_yield_pct", "dividend_yield_pct", "income_quality_classification", "option_income", "income_type", "notes", "regular_biweekly_contribution", "espp_biweekly_contribution", "special_contribution", "total_contribution", "sector", "asset_type", "employer_stock", "espp_enabled", "espp_acquired_shares"]
-    holdings = _records(full.get("calculated_metrics", []), holding_fields, limits["holdings"], "market_value")
+    holding_fields = ["ticker", "shares", "current_price", "market_value", "portfolio_weight_pct", "cost_basis", "unrealized_gain", "annual_income", "portfolio_yield_pct", "dividend_yield_pct", "income_quality_classification", "option_income", "income_type", "regular_biweekly_contribution", "espp_biweekly_contribution", "special_contribution", "total_contribution", "sector", "asset_type", "employer_stock", "espp_enabled", "espp_acquired_shares"]
+    # Every supplied holding is critical, including small positions. The final
+    # request guard refuses oversized critical context rather than omitting it.
+    source_holdings=full.get("calculated_metrics", [])
+    holding_count=len(source_holdings) if isinstance(source_holdings,list) else 0
+    holdings = _records(source_holdings, holding_fields, holding_count, "market_value")
     supplemental = _supplemental(full.get("supplemental_yahoo_financial_data", []), [str(row.get("ticker", "")).strip().upper() for row in holdings], limits["supplemental"])
     history_summary = portfolio_history_summary if portfolio_history_summary is not None else full.get("portfolio_history_summary", {})
     seasonality = dividend_seasonality_summary if dividend_seasonality_summary is not None else full.get("dividend_seasonality_summary", {})
@@ -313,7 +317,22 @@ def compact_ai_context(payload: dict[str, Any], analysis_type: str, custom_quest
             summary["concentration_direction"] = "increase employer-stock concentration" if weight > current else "dilute employer-stock concentration" if weight < current else "neutral"
         else: summary["concentration_direction"] = "indeterminate"
     else: summary["concentration_direction"] = "indeterminate"
-    return _strip(result)
+    from portfolio_ai_enrichment import enrichment_for,fit_enrichment,sanitize_context
+    enrichment=enrichment_for(payload)
+    for key in ('asset_allocation','direct_sector_exposure','look_through_sector_exposure','historical_context','income_allocation_by_holding','supplemental_yahoo_financial_data'):
+        supplied=full.get(key,[]);kept=result.get(key,[])
+        if isinstance(supplied,list) and isinstance(kept,list) and len(supplied)>len(kept):
+            enrichment['metadata']['omitted'].append(dict(section=key,reason='Legacy display summary bounded; additional available detail retained in enrichment where supported',records=len(supplied)-len(kept)))
+    enrichment['metadata']['holdings_supplied']=holding_count
+    enrichment['metadata']['holdings_included']=len(holdings)
+    result['context_enrichment']=fit_enrichment(enrichment)
+    # The report helper retains a full custody record. AI requests need only
+    # the reconciled quantities/status, never its statement/event attachments.
+    if isinstance(result.get('hd_historical_context'),dict):
+        custody=result['hd_historical_context'].get('current_custody')
+        if isinstance(custody,dict):
+            result['hd_historical_context']['current_custody']=_pick(custody,['merrill_shares','equate_shares','combined_beneficial_shares','reconciliation_complete','as_of_date'])
+    return sanitize_context(_strip(result))
 
 
 def build_ai_request(payload: dict[str, Any], analysis_type: str, custom_question: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -321,7 +340,13 @@ def build_ai_request(payload: dict[str, Any], analysis_type: str, custom_questio
     before = json.dumps(payload, default=str, separators=(",", ":"), allow_nan=False)
     after = json.dumps(compact, default=str, separators=(",", ":"), allow_nan=False)
     diagnostics = {"before_chars": len(before), "before_tokens": math.ceil(len(before) / 4), "after_chars": len(after), "after_tokens": math.ceil(len(after) / 4), "reduction_pct": round((len(before) - len(after)) / len(before) * 100, 1) if before else 0.0}
-    messages = build_ai_analysis_messages(compact, analysis_type, custom_question)
+    from portfolio_ai_enrichment import redact_text
+    metadata=compact.get('context_enrichment',{}).get('metadata',{})
+    diagnostics['included_sections']=metadata.get('included_sections',[])
+    diagnostics['excluded_sections']=[{k:v for k,v in row.items() if k in ('section','reason','records')} for row in metadata.get('omitted',[])]
+    diagnostics['holdings_supplied']=metadata.get('holdings_supplied',0)
+    diagnostics['holdings_included']=metadata.get('holdings_included',0)
+    messages = build_ai_analysis_messages(compact, analysis_type, redact_text(custom_question))
     return {"model_prompt": messages_to_prompt(messages), "context": compact}, diagnostics
 
 
@@ -365,6 +390,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
     state.busy = True; state.last_attempt_at = datetime.now().isoformat(timespec="seconds"); state.last_stage = "preparing"; state.error_message = ""; state.error_detail = ""
     try:
         request, diagnostics = build_ai_request(payload, analysis_type, custom_question); state.context_diagnostics = diagnostics
+        initial_prompt=request["model_prompt"]
         if snapshot is not None:
             from portfolio_ai_response import response_template, ANALYSIS_INSTRUCTIONS
             from portfolio_analysis_evidence import evidence_registry
@@ -423,11 +449,29 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             diagnostics["request_chars"]=len(request["model_prompt"])
             diagnostics["estimated_request_tokens"]=math.ceil(diagnostics["request_chars"]/4)
             if diagnostics["request_chars"] > 120_000:
+                from portfolio_ai_enrichment import fit_enrichment,redact_text
+                supplement=request['context'].get('context_enrichment')
+                if supplement:
+                    original_size=len(json.dumps(supplement,separators=(',',':')))
+                    budget=max(0,original_size-(diagnostics['request_chars']-120_000)-1024)
+                    request['context']['context_enrichment']=fit_enrichment(supplement,budget)
+                    suffix=request['model_prompt'][len(initial_prompt):]
+                    request['model_prompt']=messages_to_prompt(build_ai_analysis_messages(request['context'],analysis_type,redact_text(custom_question)))+suffix
+                    metadata=request['context']['context_enrichment']['metadata']
+                    diagnostics['included_sections']=metadata.get('included_sections',[])
+                    diagnostics['excluded_sections']=metadata.get('omitted',[])
+                    diagnostics['after_chars']=len(json.dumps(request['context'],separators=(',',':')))
+                    diagnostics['after_tokens']=math.ceil(diagnostics['after_chars']/4)
+                    diagnostics['reduction_pct']=round((diagnostics['before_chars']-diagnostics['after_chars'])/diagnostics['before_chars']*100,1) if diagnostics['before_chars'] else 0
+            if len(request['model_prompt']) > 120_000:
                 raise OneMinAIResponseError("Prepared context exceeds the local request budget; no request sent.")
         # Measure the complete assembled provider prompt, including instructions,
         # template and local evidence. Tokens are estimates, never credit claims.
+        from portfolio_ai_enrichment import redact_text
+        request['model_prompt']=redact_text(request['model_prompt'])
         diagnostics['request_chars']=len(request['model_prompt'])
         diagnostics['estimated_request_tokens']=math.ceil(diagnostics['request_chars']/4)
+        if diagnostics['request_chars']>120_000:raise OneMinAIResponseError("Prepared context exceeds the local request budget; no request sent.")
         log_event(_LOGGER, "ai_context_prepared", "Compact AI context prepared", **diagnostics)
         timeout = _finite(os.environ.get("ONEMIN_AI_TIMEOUT_SECONDS"), ONEMIN_AI_TIMEOUT_SECONDS)
         if timeout <= 0: timeout = ONEMIN_AI_TIMEOUT_SECONDS

@@ -34,11 +34,13 @@ class NiceGUIPhase2EResearchTests(unittest.TestCase):
         }]
         shared = MagicMock()
         service = PortfolioResearchService(self.db_path, shared)
-        with patch("portfolio_research.get_research_rows", return_value=rows):
+        with patch("portfolio_research.get_research_rows", return_value=rows), patch('portfolio_research.research_display_row',side_effect=lambda row:research_display_row(row,self.now)):
             exported = service.successful_export_rows(["O"])
         self.assertEqual(exported[0]["ticker"], "O")
         self.assertIn("Safe fact", exported[0]["research_summary"])
-        self.assertEqual(set(exported[0]), {"ticker", "source_type", "last_success_at", "research_summary"})
+        self.assertEqual(set(exported[0]), {"ticker", "source_type", "last_success_at", "research_summary", "status", "enrolled", "next_due_at"})
+        self.assertTrue(exported[0]['enrolled'])
+        self.assertEqual(exported[0]['status'],'Current')
         shared.research_ticker.assert_not_called()
 
     def setUp(self) -> None:

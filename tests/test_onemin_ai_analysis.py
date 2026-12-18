@@ -313,7 +313,9 @@ class PromptConversionTests(unittest.TestCase):
         self.assertIn("12.00%", prompt)
         self.assertIn("2025-01-10", prompt)
         self.assertIn("not investment return", prompt)
-        self.assertNotIn("portfolio_history", prompt)
+        # Raw history remains excluded; enrichment may name it as unavailable.
+        self.assertNotIn("portfolio_history", compact)
+        self.assertNotIn('"history_date"', prompt)
         self.assertIn("highest month(s) Mar", prompt)
 
     def test_history_summary_uses_actual_unsorted_points_without_interpolation(self) -> None:
@@ -451,8 +453,18 @@ class PromptConversionTests(unittest.TestCase):
                 compact = app._compact_analysis_context(full, analysis_type, "", history, seasonality)
                 compact_chars = len(json.dumps(compact, separators=(",", ":"), default=str))
                 prompt = messages_to_prompt(build_ai_analysis_messages(compact, analysis_type, ""))
-                self.assertLess(compact_chars, 8500)
-                self.assertLess(len(prompt), 9750)
+                # Preserve the prior optimization bounds for the old context.
+                # Phase 1 intentionally adds a separately bounded supplement.
+                legacy = dict(compact)
+                enrichment = legacy.pop('context_enrichment')
+                self.assertLess(len(json.dumps(legacy,separators=(',',':'),default=str)),8500)
+                legacy_prompt=messages_to_prompt(build_ai_analysis_messages(legacy,analysis_type,''))
+                self.assertLess(len(legacy_prompt),9750)
+                enrichment_chars=len(json.dumps(enrichment,separators=(',',':')))
+                self.assertLessEqual(enrichment_chars,24000)
+                self.assertLess(compact_chars,8500+24000+32)
+                self.assertLess(len(prompt),len(legacy_prompt)+enrichment_chars+200)
+                self.assertEqual({r['ticker'] for r in compact['calculated_metrics']},{r['ticker'] for r in full['calculated_metrics']})
 
     def test_currency_output_is_safe_for_streamlit_markdown(self) -> None:
         formatted = format_ai_analysis_markdown("Income is $1,234.56, not `$2,600`, and not $380$.")
