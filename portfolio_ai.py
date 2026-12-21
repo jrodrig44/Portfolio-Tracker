@@ -498,6 +498,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 application_version=__import__('application_metadata').APPLICATION_VERSION,
                 research_capabilities={"live_research_performed":False,"web_search_enabled":False},
                 validation=validation, structured_result=structured, completion_status="success",
+                investor_profile=snapshot.payload.get('investor_profile', {}),
                 credit_usage=None, context_diagnostics=diagnostics, analysis_configuration=json.loads(snapshot.configuration_json),
                 analysis_evidence=manifest)
             if research is not None:

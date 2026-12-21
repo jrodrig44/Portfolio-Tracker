@@ -3922,14 +3922,8 @@ def _build_ai_export_payload(
         "verified": False,
     }
 
-    investor_profile = {
-        "portfolio_strategy": "Dividend growth and income",
-        "primary_goal": "Build long-term wealth while increasing dividend income",
-        "risk_tolerance": "Moderate",
-        "investment_horizon_years": 20,
-        "contribution_frequency": "Biweekly",
-        "contribution_amount": biweekly_contribution,
-    }
+    from investor_profile import export_profile
+    investor_profile = export_profile(DEFAULT_DB_PATH)
 
     recommendation_context = {
         "decision_objective": "Recommend whether to increase, maintain, or reduce contributions and how to allocate new capital across holdings.",
@@ -4940,14 +4934,8 @@ def _resolve_shared_export_enrichment(
 
     history_map = _resolved_historical_context(tickers) if tickers else {}
     historical_rows = [dict(history_map[ticker]) for ticker in tickers if history_map.get(ticker)]
-    investor_profile = {
-        "portfolio_strategy": "Dividend growth and income",
-        "primary_goal": "Build long-term wealth while increasing dividend income",
-        "risk_tolerance": "Moderate",
-        "investment_horizon_years": 20,
-        "contribution_frequency": "Biweekly",
-        "contribution_amount": biweekly_contribution,
-    }
+    from investor_profile import export_profile
+    investor_profile = export_profile(DEFAULT_DB_PATH)
     recommendation_constraints = {
         "avoid_forced_selling": True,
         "prefer_new_contributions_for_rebalancing": True,
@@ -5770,6 +5758,16 @@ def _render_hd_historical_analysis_context(hd_historical_context: dict[str, Any]
 def _render_analysis_tab(metrics: pd.DataFrame, mobile_mode: bool = False, hd_historical_context: dict[str, Any] | None = None) -> None:
     st.subheader("Portfolio Analysis")
 
+    from investor_profile import InvestorProfileService, contribution_options
+    configured = contribution_options(InvestorProfileService(DEFAULT_DB_PATH).load())
+    for option, key in (('projection_biweekly', 'analysis_biweekly_contribution'),
+                        ('espp_biweekly', 'analysis_espp_contrib_biweekly'),
+                        ('espp_discount', 'analysis_espp_discount')):
+        if option in configured:
+            st.session_state[key] = float(configured[option])
+    if configured:
+        st.caption('Saved investor contribution assumptions are managed in NiceGUI → Investor Profile.')
+
     with st.expander("Assumptions", expanded=False):
         biweekly_contribution = st.number_input(
             "Bi-Weekly Contribution",
@@ -5778,6 +5776,7 @@ def _render_analysis_tab(metrics: pd.DataFrame, mobile_mode: bool = False, hd_hi
             value=280.0,
             format="%.2f",
             key="analysis_biweekly_contribution",
+            disabled="projection_biweekly" in configured,
         )
         projection_return_pct = st.number_input(
             "Projection Return % (annual)",
@@ -5795,6 +5794,7 @@ def _render_analysis_tab(metrics: pd.DataFrame, mobile_mode: bool = False, hd_hi
             value=float(ESPP_CONTRIB_BIWEEKLY),
             format="%.2f",
             key="analysis_espp_contrib_biweekly",
+            disabled="espp_biweekly" in configured,
         )
         st.selectbox(
             "ESPP Purchase Frequency",
@@ -5805,11 +5805,12 @@ def _render_analysis_tab(metrics: pd.DataFrame, mobile_mode: bool = False, hd_hi
         st.number_input(
             "ESPP Discount (decimal)",
             min_value=0.0,
-            max_value=0.5,
+            max_value=1.0,
             step=0.01,
             value=float(ESPP_DISCOUNT),
             format="%.2f",
             key="analysis_espp_discount",
+            disabled="espp_discount" in configured,
         )
 
     biweekly_contribution = st.session_state.get("analysis_biweekly_contribution", 280.0)

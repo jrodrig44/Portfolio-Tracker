@@ -24,10 +24,26 @@ def redact_text(value):
     admitted by the schemas below in the first place.
     """
     text=str(value)
-    patterns=[r'(?i)\b(?:api[-_ ]?key|authorization|password|secret|access[_ -]?token)\s*[:=]\s*(?:bearer\s+)?[^\s,;"<>]+',r'(?i)\bbearer\s+[A-Za-z0-9._\-]+',
+    # Recognize the entire filename before allowing spaces to terminate a path.
+    # File URI first prevents leaving its scheme or drive prefix behind. Quoted
+    # paths end at their quote; prose paths end at a filename or hard delimiter.
+    start = r'(?:file:///?(?:[A-Z]:)?[/\\]|\b[A-Z]:[/\\]|\\\\|/(?:Users|home|tmp|var|etc|mnt|private)/)'
+    body = r'[^\r\n"<>|;]*?'
+    end = r'(?:\.[A-Za-z][A-Za-z0-9]{0,11})(?=$|[\s"<>|;,)}\]])'
+    text = re.sub(start + body + end, '[private detail removed]', text, flags=re.I)
+    # Explicitly delimited directory paths can contain spaces too.
+    text = re.sub(r'(["\x27])(' + start + r'[^\r\n"\x27<>|]+)\1',
+                  lambda m: m[1] + '[private detail removed]' + m[1], text, flags=re.I)
+    text = re.sub(r"(?i)\b(?:api[-_ ]?key|authorization|password|secret|access[_ -]?token|username|credential)[\"']?\s*[:=]\s*([\"'])(?:(?!\1).)*?\1",
+                  '[private detail removed]', text)
+    text = re.sub(r'(?i)\b(https?://)[^\s/@:]+:[^\s/@]+@',
+                  r'\1[private detail removed]@', text)
+    text = re.sub(r"(?i)\b(?:document[_ -]+(?:id|identifier)|statement[_ -]+(?:id|identifier)|transaction[_ -]+(?:id|identifier)|account[_ -]+(?:number|no\.?|id)|acct|ssn)[\"']?\s*[#:=]\s*[\"']?[A-Z0-9_*\-]{3,}",
+                  '[private detail removed]', text)
+    patterns=[r'(?i)\b(?:api[-_ ]?key|authorization|password|secret|access[_ -]?token)\s*[:=]\s*(?:bearer\s+)?[^\s,;"<>]+',r'(?i)\b(?:document|statement|transaction)[_ -]+(?:id|identifier)\s*[#:=]\s*[A-Z0-9_.\-]{3,}',r'(?i)\b(?:api[-_ ]?key|authorization|password|secret|access[_ -]?token|username|credential)\b[\"\']?\s*[:=]\s*[\"\']?[^\s,;\"<>]+',r'(?i)\bbearer\s+[A-Za-z0-9._\-]+',
         r'(?i)\b(?:account[_ -]+(?:number|no\.?|id)|acct|ssn|social security(?: number)?)\s*[#:=]?\s*[A-Z0-9*\-]{5,}',
         r'(?i)\baccount\s*[#:=]?\s*(?=[A-Z0-9*\-]*[0-9*])[A-Z0-9*\-]{5,}',
-        r'\b\d{3}-\d{2}-\d{4}\b',r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b',
+        r'\b\d{3}[- ]\d{2}[- ]\d{4}\b',r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b',
         r'\bsk-[A-Za-z0-9_\-]{12,}\b',r'(?i)\b[A-Z]:[\\/][^\s"<>|]+',r'\\\\[^\s"<>|]+',
         r'(?i)(?:file://[^\s"<>]+|/(?:Users|home|tmp|var|etc|mnt|private)/[^\s"<>]+)']
     for pattern in patterns:text=re.sub(pattern,'[private detail removed]',text)
@@ -133,7 +149,7 @@ def build_enrichment(payload,now=None):
     canonical='portfolio_snapshot' not in payload
     holdings=payload.get('holdings',[]) if canonical else payload.get('calculated_metrics',[])
     profile=_mapping(payload.get('investor_profile')) or _mapping(external.get('investor_profile'))
-    supplied=pick(profile,['portfolio_strategy','primary_goal','risk_tolerance','investment_horizon_years','contribution_frequency','contribution_amount'])
+    supplied=pick(profile,['portfolio_strategy','primary_goal','risk_tolerance','investment_horizon_years','contribution_frequency','contribution_amount','regular_biweekly_contribution','espp_biweekly_contribution','espp_discount_pct','employer_stock_ticker'])
     details=records(holdings,['ticker','company_name','company','name','average_cost','avg_cost','unrealized_gain_pct','yield_on_cost_pct','monthly_income','effective_annual_div_per_share','estimated_annual_distribution_per_share','dividend_frequency','income_allocation_pct'])
     totals=_mapping(payload.get('totals')) if canonical else _mapping(payload.get('portfolio_snapshot'))
     supplemental=payload.get('supplemental_investment_intelligence',external.get('supplemental_investment_intelligence',[])) if canonical else payload.get('supplemental_yahoo_financial_data',[])
@@ -157,7 +173,7 @@ def build_enrichment(payload,now=None):
     history=_history(payload)
     sections=dict(
         holding_details=details,
-        profile=dict(supplied=supplied,missing=[key for key in ('primary_goal','risk_tolerance','investment_horizon_years') if key not in supplied]),
+        profile=dict(supplied=supplied,unavailable_configuration_fields=[key for key in ('primary_goal','risk_tolerance','investment_horizon_years','regular_biweekly_contribution','espp_biweekly_contribution','espp_discount_pct','employer_stock_ticker') if key not in supplied],missing=[key for key in ('primary_goal','risk_tolerance','investment_horizon_years') if key not in supplied]),
         portfolio_fundamentals=dict(**pick(totals,['monthly_income','yield_on_cost_pct','securities_market_value','securities_income_yield_pct']),transaction_summary=pick(payload.get('transaction_summary'),['realized_gains_ytd','realized_losses_ytd','net_realized_ytd','lifetime_realized','lifetime_cash_withdrawals','external_withdrawals','transaction_count']),holding_weight_unit=payload.get('holding_weight_unit','fraction' if canonical else 'unspecified'),interpretation='Existing supplied calculations only; realized and unrealized amounts are separate.'),
         holding_intelligence=intelligence,
         dividend_intelligence=dict(metadata=records(payload.get('dividend_data_metadata',external.get('yahoo_metadata',[])),['ticker','source','data_type','retrieved_at','fetched_at','as_of_date','dividend_rate','trailing_annual_dividend_rate','payout_ratio','ex_dividend_date','five_year_avg_dividend_yield_pct','dividend_frequency']),monthly_income=monthly,seasonality=pick(seasonality,['chart_available','coverage_pct','uncovered_annual_income']),limitation='Variable/trailing distributions and SEC yield are not recurring dividend promises.'),

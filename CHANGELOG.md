@@ -6,6 +6,8 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- AI enhancement Phase 1A: added persistent, validated Investor Profile settings in NiceGUI, shared Streamlit/report/AI context, synchronized existing ESPP fields and profile-aware assessment freshness. Strengthened spaced Windows/UNC/Linux/file URI path filtering, quoted credentials and embedded private identifiers; preserved final outbound prompt sanitation, manual-only AI and previous successful reports. No personal defaults, deployment or live credits. See [completion report](docs/AI_ENHANCEMENT_PHASE1A_COMPLETION.md).
+
 - Enhanced AI analysis Phase 1: audit existing integration, retain every supplied holding, capture allowlisted report history/ESPP/dividend/fundamental/Snowball/projection context before compaction, serialize it through both shared front-end paths, distinguish cached commentary eligibility from Yahoo facts, and disclose optional reductions. Filter embedded identifiers and custody attachments. Preserve manual single-request execution, provider/model, independent evidence contracts and financial formulas. Add offline context/privacy/request-budget regression coverage and synthetic benchmarks; later enhancement phases await review.
 
 - Phase 5C live-test correction: preserve explicit HD holding quantity scope in immutable snapshots and exports. Independently validate already-combined holdings against complete Merrill/Equate reconciliation instead of treating them as Merrill-only. Keep original quantities, basis, prices and Health formulas unchanged; retain rejection of missing, inconsistent or forged reconciliation.

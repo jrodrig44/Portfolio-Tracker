@@ -549,11 +549,62 @@ async def index() -> None:
     yahoo_export_state = YahooExportEnrichmentState()
     loaded = {name: False for name in NAVIGATION_AREAS}
     ai_context_stale = {"value": False}
+    from investor_profile import InvestorProfileService
+    profile_service = InvestorProfileService(coordinator.portfolio_path)
+    profile_revision = {"value": profile_service.load()}
     # Only approved child containers refresh after AI completion. Excluded
     # section controls, expansion state and Yahoo content are never rebuilt.
     analysis_ai = dict(dirty=True,containers={},summary=None,package=None,hd_context=None,revision=None)
     insights_ai = dict(dirty=True,containers={},hd_context=None,revision=None)
     health_ai = dict(revision=None,enrichment_revision=None)
+
+    def open_investor_profile() -> None:
+        from investor_profile import InvestorProfileService, ProfileDraft, FIELDS, validate_profile
+        service = InvestorProfileService(coordinator.portfolio_path)
+        try:
+            editor = ProfileDraft(service)
+            draft = editor.values
+        except Exception:
+            ui.notify('Investor profile could not be loaded.', type='negative')
+            return
+        with ui.dialog() as dialog, ui.card().classes('w-full max-w-xl max-h-[90vh] overflow-y-auto'):
+            ui.label('Investor Profile').classes('text-xl font-semibold')
+            ui.label('Blank fields remain unavailable. Saving preserves the previous assessment; run AI manually to update it.').classes('text-sm text-gray-500')
+            controls = {}
+            with ui.column().classes('w-full gap-3'):
+                controls['primary_goal'] = ui.input('Investment objective', value=draft['primary_goal']).classes('w-full').props('maxlength=200')
+                controls['risk_tolerance'] = ui.select(['Conservative', 'Moderate', 'Aggressive'], label='Risk tolerance', value=draft['risk_tolerance']).classes('w-full').props('clearable')
+                for field, label, maximum in (
+                    ('investment_horizon_years', 'Investment horizon (years)', 100),
+                    ('regular_biweekly_contribution', 'Regular biweekly contribution ($)', 1000000),
+                    ('espp_biweekly_contribution', 'ESPP biweekly contribution ($)', 1000000),
+                    ('espp_discount_pct', 'ESPP discount (%)', 100)):
+                    controls[field] = ui.number(label, value=draft[field], min=1 if field=='investment_horizon_years' else 0, max=maximum).classes('w-full')
+                controls['employer_stock_ticker'] = ui.input('Employer stock ticker', value=draft['employer_stock_ticker']).classes('w-full')
+            ui.label('Regular contributions set the projection and Snowball budget. Per-holding allocations remain editable in Holdings. ESPP stays separate.').classes('text-sm text-gray-500')
+            async def save_profile():
+                try:
+                    values = validate_profile({key: controls[key].value for key in FIELDS})
+                except ValueError as exc:
+                    ui.notify(str(exc), type='warning')
+                    return
+                save_button.disable()
+                try:
+                    await critical_io('investor_profile_save', editor.save, values)
+                except Exception:
+                    ui.notify('Investor profile could not be saved.', type='negative')
+                    save_button.enable()
+                    return
+                dialog.close()
+                profile_revision['value'] = profile_service.load()
+                ai_context_stale['value'] = True
+                analysis_ai['dirty'] = True
+                await invalidate_sections(('Portfolio Analysis', 'Portfolio Insights', 'Portfolio Health', 'AI Analysis'), 'Investor profile changed; previous AI assessment may be outdated. Run AI manually to update it.')
+                ui.notify('Investor profile saved. Previous AI assessment may be outdated.', type='positive')
+            with ui.row().classes('w-full flex-wrap justify-end'):
+                ui.button('Cancel', on_click=dialog.close).props('flat').classes('min-h-11')
+                save_button = ui.button('Save', on_click=save_profile).classes('min-h-11')
+        dialog.open()
 
     def open_shared_sale_dialog(initial_identity: str | None = None) -> None:
         """Open the one sale dialog used by Holdings and Transactions.
@@ -1083,6 +1134,7 @@ async def index() -> None:
                 for name in PRIMARY_NAVIGATION_AREAS
             }
         secondary_active_label = ui.label("").classes(f"{HEADER_FOREGROUND} hidden lg:block text-xs rounded bg-white/20 px-2 py-1")
+        ui.button(icon="person", on_click=open_investor_profile).props("flat round color=white aria-label=\"Investor Profile\"").classes(HEADER_ICON_CONTROL).tooltip("Investor Profile")
         system_button = ui.button(icon="settings").props("flat round color=white aria-label='System status and settings'").classes(HEADER_ICON_CONTROL)
         system_button.tooltip("System status and settings")
     with ui.column().classes("w-full max-w-screen-2xl mx-auto p-2 sm:p-4 gap-4"):
@@ -1279,7 +1331,7 @@ async def index() -> None:
             ui.label("Read-only exports").classes("text-lg font-semibold mt-3")
             async def download_export(filename: str) -> None:
                 try:
-                    export_kwargs: dict[str, Any] = {"history": history}
+                    export_kwargs: dict[str, Any] = {"history": history, "portfolio_db_path": coordinator.portfolio_path}
                     if filename != "holdings.csv":
                         tickers = [str(row.get("ticker") or "") for row in holdings]
                         research_rows = await run.io_bound(research_service.successful_export_rows, tickers)
@@ -2601,6 +2653,13 @@ async def index() -> None:
         )
         if result is None or not client_is_alive(page_client, lifecycle):
             return
+        # Read-only propagation of profile edits from another browser session.
+        current_profile = await run.io_bound(profile_service.load)
+        if current_profile != profile_revision['value']:
+            profile_revision['value'] = current_profile
+            ai_context_stale['value'] = True
+            analysis_ai['dirty'] = True
+            await invalidate_sections(('Portfolio Analysis', 'Portfolio Insights', 'Portfolio Health', 'AI Analysis'), 'Investor profile changed; previous AI assessment may be outdated. Run AI manually to update it.')
         # Propagate research status/history from another manual session using
         # the existing read-only timer; cache expiry never launches research.
         refresh_research_status()

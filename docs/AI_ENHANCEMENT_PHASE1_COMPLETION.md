@@ -1,5 +1,7 @@
 # Enhanced AI analysis — Phase 1
 
+Follow-up: [Phase 1A](AI_ENHANCEMENT_PHASE1A_COMPLETION.md) adds persistent profile settings and strengthens privacy filtering. The results and limitations below describe the original Phase 1 baseline.
+
 Version 2.3.0 remains under development. Phase 1 implements audit and context enrichment only. The [ten-finding audit](AI_ENHANCEMENT_PHASE1_AUDIT.md) was completed and reported before implementation. Phase 2 and the later response/UI redesign are deferred for review.
 
 ## Result

@@ -144,7 +144,7 @@ class NiceGuiPhase1FExportTests(unittest.TestCase):
         self.assertEqual(payload["historical_security_context"][0]["return_pct"], 25)
         self.assertEqual(payload["dividend_data_metadata"]["source"], "Yahoo Finance")
         self.assertEqual(payload["dividend_seasonality"], {})
-        self.assertEqual(payload["investor_profile"]["risk_tolerance"], "Moderate")
+        self.assertIsNone(payload["investor_profile"]["risk_tolerance"])
         self.assertTrue(payload["recommendation_constraints"]["avoid_forced_selling"])
         self.assertNotIn("External Yahoo enrichment was not supplied", package["portfolio_export.md"])
         weights_loader.assert_called_once_with(("FUND",))

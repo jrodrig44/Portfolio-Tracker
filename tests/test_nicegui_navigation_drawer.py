@@ -30,8 +30,9 @@ class NavigationDrawerTests(unittest.TestCase):
         self.assertIn("focus-visible:ring", HEADER_PRIMARY_TAB)
         self.assertIn("HEADER_FOREGROUND", header)
         self.assertIn("HEADER_PRIMARY_TAB", header)
-        self.assertEqual(header.count("HEADER_ICON_CONTROL"), 2)
-        self.assertGreaterEqual(header.count("color=white"), 2)
+        self.assertEqual(header.count("HEADER_ICON_CONTROL"), 3)
+        self.assertGreaterEqual(header.count("color=white"), 3)
+        self.assertIn("Investor Profile", header)
         self.assertIn("active-color=white", header)
         self.assertIn("indicator-color=accent", header)
 

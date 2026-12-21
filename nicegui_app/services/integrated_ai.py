@@ -142,7 +142,13 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         if publication_guard is None:
             publication_guard=lambda:input_revision(admitted_holdings,admitted_metrics)==admitted_revision
         holdings=copy.deepcopy(holdings);metrics=metrics.copy(deep=True)
+        from investor_profile import InvestorProfileService
+        profile_service = InvestorProfileService(options.get('portfolio_db_path') or service.db_path)
+        captured_profile = profile_service.load()
         snapshot=prepare_snapshot(holdings,metrics,analysis_type,model,instructions,apply_research=False,**options)
+        portfolio_guard = publication_guard
+        publication_guard = lambda: portfolio_guard() and all(
+            captured_profile.get(key) == value for key, value in profile_service.load().items())
         correlation_id=snapshot.snapshot_id
         # Source collection is owned by this explicit global click/admission,
         # never prepare_snapshot, refresh, tab rendering or Supplemental Research.
@@ -201,6 +207,8 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         state.context_diagnostics['estimated_output_tokens']=state.integrated_result.get('estimated_output_tokens')
         state.context_diagnostics['selected_model']=model
         state.context_diagnostics['actual_provider_credits']=None
+        if not publication_guard():
+            raise ValueError('Portfolio configuration changed during assessment')
         save_successful_analysis_snapshot(service,state)
         stage('Completed')
     except Exception as exc:

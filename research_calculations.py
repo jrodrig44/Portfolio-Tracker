@@ -179,6 +179,12 @@ def approved_package(kind,holdings,metrics,db_path,**options):
     from portfolio_analysis import build_analysis
     from portfolio_insights import build_portfolio_insights
     engine=build_analysis if kind=='analysis' else build_portfolio_insights
+    from investor_profile import InvestorProfileService
+    profile=InvestorProfileService(db_path).load()
+    from investor_profile import apply_contribution_profile
+    metrics=apply_contribution_profile(metrics,profile)
+    if kind=='analysis' and profile.get('regular_biweekly_contribution') is not None:
+        options={**options,'projection_biweekly':profile['regular_biweekly_contribution']}
     baseline=engine(metrics,**options)
     view=current_adjusted(holdings,metrics,db_path,**options)
     if not view:
