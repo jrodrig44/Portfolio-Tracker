@@ -6697,7 +6697,7 @@ def _render_supplemental_research(holdings: pd.DataFrame, metrics: pd.DataFrame)
         st.markdown(selected_rows[0]["research_markdown"])
 
 
-def _run_onemin_ai_analysis(holdings: pd.DataFrame, metrics: pd.DataFrame) -> None:
+def _run_onemin_ai_analysis(holdings: pd.DataFrame, metrics: pd.DataFrame, *, enhanced: bool = False) -> None:
     selected_model = str(st.session_state["ai_analysis_model"])
     selected_type = str(st.session_state["ai_analysis_type"])
     custom_question = str(st.session_state["ai_analysis_custom_question"])
@@ -6708,6 +6708,33 @@ def _run_onemin_ai_analysis(holdings: pd.DataFrame, metrics: pd.DataFrame) -> No
     st.session_state.pop("ai_analysis_error_detail", None)
 
     try:
+        if enhanced:
+            from portfolio_ai import run_ai_analysis, AIAnalysisState
+            from portfolio_snapshot import capture_snapshot, stored_holding_revision
+            from portfolio_validation import validate_financials
+            from investor_profile import InvestorProfileService
+            source_revision=stored_holding_revision(DEFAULT_DB_PATH)
+            profile_service=InvestorProfileService(DEFAULT_DB_PATH)
+            profile_revision=profile_service.load()
+            weights,external=_resolve_shared_export_enrichment(metrics)
+            from portfolio_export import build_export_payload
+            payload=build_export_payload(holdings.to_dict(orient='records'),metrics,
+                history=load_performance_history(STATEMENT_HISTORY_DB_PATH),fund_weights=weights,external_context=external,
+                hd_historical_context=load_hd_historical_integration_context(metrics),portfolio_db_path=DEFAULT_DB_PATH)
+            snapshot=capture_snapshot(holdings.to_dict(orient='records'),payload,dict(analysis_type=selected_type,model=selected_model,instructions=custom_question))
+            previous=(st.session_state.get('ai_analysis_integrated_result') or {}).get('enhanced_evidence')
+            with st.spinner('Analyzing portfolio through 1min.AI...'):
+                state=run_ai_analysis(payload,selected_type,selected_model,custom_question,snapshot=snapshot,
+                    validation=validate_financials(snapshot.inputs,snapshot.payload),client_factory=OneMinAIClient,enhanced=True,previous_assessment=previous)
+            st.session_state['ai_analysis_context_diagnostics']=state.context_diagnostics
+            if state.error_message: raise OneMinAIResponseError(state.error_message)
+            if stored_holding_revision(DEFAULT_DB_PATH)!=source_revision or profile_service.load()!=profile_revision:
+                raise OneMinAIResponseError('Portfolio configuration changed during analysis; prior report preserved.')
+            for key,value in dict(ai_analysis_result_markdown=state.result_markdown,ai_analysis_result_model=state.result_model,
+                ai_analysis_result_type=state.result_type,ai_analysis_generated_at=state.generated_at,
+                ai_analysis_response_diagnostic=state.response_diagnostic,ai_analysis_integrated_result=state.integrated_result,
+                ai_analysis_last_stage='success').items(): st.session_state[key]=value
+            return
         analysis_payload, context_stats = _build_ai_analysis_payload_with_diagnostics(
             holdings,
             metrics,
@@ -6829,6 +6856,7 @@ def _render_ai_analysis_tab(holdings: pd.DataFrame, metrics: pd.DataFrame, mobil
         disabled=analyze_disabled,
         on_click=_run_onemin_ai_analysis,
         args=(holdings.copy(deep=True), metrics.copy(deep=True)),
+        kwargs={'enhanced':True},
     )
     clear_clicked = clear_col.button("Clear Displayed Analysis")
 

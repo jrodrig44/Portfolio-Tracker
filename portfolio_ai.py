@@ -335,8 +335,10 @@ def compact_ai_context(payload: dict[str, Any], analysis_type: str, custom_quest
     return sanitize_context(_strip(result))
 
 
-def build_ai_request(payload: dict[str, Any], analysis_type: str, custom_question: str) -> tuple[dict[str, Any], dict[str, Any]]:
+def build_ai_request(payload: dict[str, Any], analysis_type: str, custom_question: str, *, enhanced_bundle=None) -> tuple[dict[str, Any], dict[str, Any]]:
     compact = compact_ai_context(payload, analysis_type, custom_question)
+    if enhanced_bundle is not None:
+        compact['enhanced_context']=enhanced_bundle['request_data']
     before = json.dumps(payload, default=str, separators=(",", ":"), allow_nan=False)
     after = json.dumps(compact, default=str, separators=(",", ":"), allow_nan=False)
     diagnostics = {"before_chars": len(before), "before_tokens": math.ceil(len(before) / 4), "after_chars": len(after), "after_tokens": math.ceil(len(after) / 4), "reduction_pct": round((len(before) - len(after)) / len(before) * 100, 1) if before else 0.0}
@@ -347,6 +349,13 @@ def build_ai_request(payload: dict[str, Any], analysis_type: str, custom_questio
     diagnostics['holdings_supplied']=metadata.get('holdings_supplied',0)
     diagnostics['holdings_included']=metadata.get('holdings_included',0)
     messages = build_ai_analysis_messages(compact, analysis_type, redact_text(custom_question))
+    diagnostics['system_prompt_chars']=len(messages[0]['content'])
+    if enhanced_bundle is not None:
+        diagnostics['after_chars']=len(messages[1]['content'])
+        diagnostics['after_tokens']=math.ceil(diagnostics['after_chars']/4)
+        diagnostics['estimated_output_chars']=15000+850*len(enhanced_bundle['inventory'])
+        diagnostics['enhanced_holding_count']=len(enhanced_bundle['inventory'])
+        diagnostics['enhanced_omissions']=[{k:v for k,v in row.items() if k!='scenario'} for row in enhanced_bundle['request_data']['omissions']]
     return {"model_prompt": messages_to_prompt(messages), "context": compact}, diagnostics
 
 
@@ -377,7 +386,7 @@ def _safe_error(exc: Exception) -> tuple[str, str]:
     return "Unexpected error while running AI Analysis.", "No additional provider diagnostics were available."
 
 
-def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None, research: dict | None = None) -> AIAnalysisState:
+def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None, research: dict | None = None, enhanced: bool = False, previous_assessment: dict | None = None) -> AIAnalysisState:
     """Run one explicitly requested analysis with duplicate-click protection."""
     state = state or AIAnalysisState()
     if state.busy: return state
@@ -389,6 +398,13 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         return state
     state.busy = True; state.last_attempt_at = datetime.now().isoformat(timespec="seconds"); state.last_stage = "preparing"; state.error_message = ""; state.error_detail = ""
     try:
+        if enhanced and snapshot is None:
+            from portfolio_snapshot import capture_snapshot
+            from portfolio_validation import validate_financials
+            if 'holdings' not in payload or 'totals' not in payload: raise OneMinAIResponseError('Enhanced analysis requires a canonical financial snapshot.')
+            snapshot=capture_snapshot(payload['holdings'],payload,{'analysis_type':analysis_type,'model':model,'instructions':custom_question})
+            validation=validate_financials(snapshot.inputs,snapshot.payload)
+        enhanced_bundle=None
         request, diagnostics = build_ai_request(payload, analysis_type, custom_question); state.context_diagnostics = diagnostics
         initial_prompt=request["model_prompt"]
         if snapshot is not None:
@@ -426,7 +442,15 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             disclosure='Provider web search is disabled. Use only supplied public evidence; Phase 5A does not authorize corrections or new score assumptions.' if research and research.get('application_managed_retrieval') else 'No live research was performed.'
             if snapshot.payload.get('research_adjustments'):
                 disclosure='Provider web search is disabled. Python has already validated source resolution and effective financial inputs. Interpret the effective snapshot; never supply new financial values, overrides or score formulas.'
-            request["model_prompt"] += "\nReturn ONLY JSON matching this template. No executable content or generated sources. "+disclosure+" Preserve deterministic failures.\n" + json.dumps(response_template(snapshot.snapshot_id))
+            if enhanced:
+                from portfolio_enhanced_ai import build_bundle, CONTRACT_INSTRUCTIONS
+                enhanced_bundle=build_bundle(snapshot.payload,snapshot.snapshot_id,registry,previous=previous_assessment,enrichment=request['context'].get('context_enrichment'),source_inputs=snapshot.inputs)
+                request, diagnostics=build_ai_request(payload,analysis_type,custom_question,enhanced_bundle=enhanced_bundle)
+                state.context_diagnostics=diagnostics
+                initial_prompt=request['model_prompt']
+                if diagnostics['estimated_output_chars']>200_000:
+                    raise OneMinAIResponseError('Estimated complete holding coverage exceeds the local response budget; no request sent.')
+            request["model_prompt"] += "\nReturn ONLY JSON matching this template. No executable content or generated sources. "+disclosure+" Preserve deterministic failures.\n" + json.dumps(response_template(snapshot.snapshot_id,enhanced=enhanced))
             from portfolio_validation import compact_validation_report
             review_findings=[f for f in validation["findings"] if f["status"] != "PASS"]
             previous_review={"summary":validation["summary"],"findings":review_findings[:150],
@@ -434,7 +458,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             compact_review=json.dumps(compact_validation_report(validation),allow_nan=False,separators=(',',':'))
             diagnostics['validation_before_chars']=len(json.dumps(previous_review,allow_nan=False))
             diagnostics['validation_after_chars']=len(compact_review)
-            diagnostics['response_template_chars']=len(json.dumps(response_template(snapshot.snapshot_id)))
+            diagnostics['response_template_chars']=len(json.dumps(response_template(snapshot.snapshot_id,enhanced=enhanced)))
             request["model_prompt"] += "\nLocal validation findings:\n" + compact_review
             # IDs are minted from captured sources; models may reference them,
             # never create authoritative sources or access records through IDs.
@@ -445,6 +469,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             diagnostics['analysis_contract_chars']=len(ANALYSIS_INSTRUCTIONS)
             request['model_prompt']+='\nInsights contract: '+INSIGHTS_INSTRUCTIONS
             request['model_prompt']+='\nHealth contract: '+HEALTH_INSTRUCTIONS
+            if enhanced: request['model_prompt']+='\nEnhanced interpretation contract: '+CONTRACT_INSTRUCTIONS
             diagnostics['analysis_evidence_chars']=len(evidence_json)
             diagnostics["request_chars"]=len(request["model_prompt"])
             diagnostics["estimated_request_tokens"]=math.ceil(diagnostics["request_chars"]/4)
@@ -463,6 +488,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                     diagnostics['after_chars']=len(json.dumps(request['context'],separators=(',',':')))
                     diagnostics['after_tokens']=math.ceil(diagnostics['after_chars']/4)
                     diagnostics['reduction_pct']=round((diagnostics['before_chars']-diagnostics['after_chars'])/diagnostics['before_chars']*100,1) if diagnostics['before_chars'] else 0
+            diagnostics['request_chars']=len(request['model_prompt'])
             if len(request['model_prompt']) > 120_000:
                 raise OneMinAIResponseError("Prepared context exceeds the local request budget; no request sent.")
         # Measure the complete assembled provider prompt, including instructions,
@@ -482,16 +508,24 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         # research operations. A count is not a claim about charged credits.
         diagnostics['provider_ai_requests']=1
         response = client.chat_with_ai(model=str(model or "").strip(), prompt=request["model_prompt"])
+        from onemin_ai_client import response_truncated
+        if response_truncated(getattr(response,'raw_response',{})) or response_truncated(getattr(response,'response_diagnostic',{})):
+            raise OneMinAIResponseError('Provider indicated truncated output; previous successful assessment preserved.')
         content = getattr(response, "content", "")
         if not isinstance(content, str) or not content.strip(): raise OneMinAIResponseError("1min.AI returned an empty analysis result.")
         if snapshot is not None:
             from portfolio_ai_response import validate_response, render_report
             try:
-                structured = validate_response(content, snapshot.snapshot_id, {r.get("ticker") for r in snapshot.inputs},registry)
+                structured = validate_response(content, snapshot.snapshot_id, {r.get("ticker") for r in snapshot.inputs},registry,enhanced_bundle=enhanced_bundle,require_enhanced=enhanced,metrics=diagnostics)
             except (ValueError,TypeError,KeyError) as exc:
                 # Treat schema/evidence rejection as an invalid response, not a
                 # generic crash. The saved success remains untouched.
-                raise OneMinAIResponseError('Structured analysis failed local validation; prior successful report preserved.') from exc
+                section=getattr(exc,'section',None) or 'response_contract'
+                from portfolio_enhanced_ai import SECTIONS as ENHANCED_SECTIONS
+                if section not in (*ENHANCED_SECTIONS,'response_contract'): section='response_contract'
+                diagnostics['response_validation_failure']={'section':section,'error_type':type(exc).__name__}
+                raise OneMinAIResponseError('Structured analysis failed local validation in '+section+'; prior successful report preserved.') from exc
+            enhanced_source=structured.pop('enhanced_source',None)
             state.integrated_result = dict(schema_version=structured['schema_version'], snapshot_id=snapshot.snapshot_id,
                 fingerprint=snapshot.fingerprint, material_fingerprint=snapshot.material_fingerprint,
                 generated_at=snapshot.generated_at, provider="1min.AI", model=str(getattr(response,"model",model) or model),
@@ -501,6 +535,10 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 investor_profile=snapshot.payload.get('investor_profile', {}),
                 credit_usage=None, context_diagnostics=diagnostics, analysis_configuration=json.loads(snapshot.configuration_json),
                 analysis_evidence=manifest)
+            if enhanced:
+                state.integrated_result.update(assessment_contract='enhanced-v2',enhanced_source=enhanced_source,enhanced_evidence=enhanced_bundle)
+                diagnostics['enhanced_coverage']=structured['enhanced_assessment']['coverage']
+            else: state.integrated_result['assessment_contract']='legacy'
             if research is not None:
                 from financial_research import research_summary
                 from research_policy import provider_capabilities
@@ -514,6 +552,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             state.integrated_result['estimated_output_tokens']=math.ceil(len(content)/4)
             state.integrated_result['market_data_timestamp']=payload.get('market_data_timestamp')
             content = render_report(structured, validation,research=state.integrated_result.get('research'),financial_audit=snapshot.payload.get('research_adjustments') if snapshot else None)
+            structured.pop('enhanced_bundle',None)
         else:
             from portfolio_ai_response import safe_text
             content = safe_text(content)

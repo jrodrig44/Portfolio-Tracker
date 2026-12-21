@@ -190,6 +190,7 @@ def _parse_success_response(response_data: object, requested_model: str, http_st
             "1min.AI returned a JSON value instead of an object.",
             diagnostic={"http_status": http_status, "response_type": type(response_data).__name__},
         )
+    if response_truncated(response_data): raise OneMinAIResponseError('Provider indicated truncated output; no complete analysis available.')
     top_level_keys = sorted(str(key) for key in response_data.keys())
     ai_record = response_data.get("aiRecord")
     if not isinstance(ai_record, dict):
@@ -334,3 +335,16 @@ def _sanitize_provider_validation_details(value: object, api_key: str | None) ->
             }
         )
     return sanitized
+
+
+def response_truncated(value, depth=0):
+    """Inspect provider control metadata only; never execute or parse model text."""
+    if depth>6: return False
+    if isinstance(value,list): return any(response_truncated(v,depth+1) for v in value[:1000])
+    if not isinstance(value,dict): return False
+    for key,item in list(value.items())[:1000]:
+        normalized=str(key).lower().replace('_','')
+        if normalized in ('truncated','istruncated') and item is True: return True
+        if normalized in ('finishreason','stopreason') and str(item).lower() in ('length','max_tokens','max_output_tokens','token_limit','incomplete','max_completion_tokens'): return True
+        if isinstance(item,(dict,list)) and response_truncated(item,depth+1): return True
+    return False

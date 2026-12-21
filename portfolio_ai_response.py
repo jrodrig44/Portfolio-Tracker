@@ -33,7 +33,7 @@ LISTS=('research_findings','discrepancies','supporting_sources','data_limitation
 MAX_RESPONSE_BYTES=200_000
 
 
-def response_template(snapshot_id):
+def response_template(snapshot_id, *, enhanced=False):
     """Return the consolidated schema contract used in the existing chat prompt."""
     template=dict(schema_version=SCHEMA_VERSION,snapshot_id=snapshot_id,comprehensive_assessment='Markdown text',
         calculation_review='Explain local findings without changing their statuses.',
@@ -42,6 +42,9 @@ def response_template(snapshot_id):
     # New Insights content is a list of controlled limitation IDs, never prose.
     template['portfolio_insights']={section:[] for section in sorted(SECTIONS['portfolio_insights'])}
     template['portfolio_health']={section:[] for section in sorted(SECTIONS['portfolio_health'])}
+    if enhanced:
+        from portfolio_enhanced_ai import VERSION, template as enhanced_template
+        template.update(schema_version=VERSION,comprehensive_assessment='',calculation_review='',enhanced_assessment=enhanced_template(snapshot_id))
     return template
 
 
@@ -55,12 +58,34 @@ def safe_text(value):
     return html.escape(value,quote=False)
 
 
-def validate_response(content,snapshot_id,tickers,evidence=None):
+def validate_response(content,snapshot_id,tickers,evidence=None,*,enhanced_bundle=None,require_enhanced=False,metrics=None):
     """Reject malformed, incomplete, misassociated or out-of-scope provider JSON."""
     if not isinstance(content,str) or len(content.encode())>MAX_RESPONSE_BYTES: raise ValueError('Response size exceeded')
+    import time
+    started=time.perf_counter()
     text=content.strip()
     if text.startswith('```json') and text.endswith('```'): text=text[7:-3].strip()
-    data=json.loads(text,parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite value')))
+    def pairs(items):
+        result={}
+        for key,value in items:
+            if key in result: raise ValueError('Duplicate JSON property')
+            result[key]=value
+        return result
+    data=json.loads(text,object_pairs_hook=pairs,parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite value')))
+    parsed=time.perf_counter()
+    if metrics is not None: metrics['response_parsing_seconds']=parsed-started
+    enhanced_raw=None
+    if isinstance(data,dict) and data.get('schema_version')=='2.0':
+        if enhanced_bundle is None or enhanced_bundle.get('snapshot_id')!=snapshot_id or 'enhanced_assessment' not in data: raise ValueError('Missing captured enhanced evidence')
+        enhanced_raw=data.pop('enhanced_assessment')
+        if data.get('comprehensive_assessment') or data.get('calculation_review') or any(data.get(k) for k in LISTS):
+            raise ValueError('Enhanced narrative must use the structured sections')
+        if any(data.get('portfolio_analysis',{}).values()): raise ValueError('Unbound legacy Analysis prose in enhanced response')
+        data['schema_version']=SCHEMA_VERSION
+        data['comprehensive_assessment']='Enhanced portfolio assessment'
+        data['calculation_review']='Application financial validation remains authoritative.'
+    elif require_enhanced:
+        raise ValueError('Requested enhanced response was incomplete or legacy')
     template=response_template(snapshot_id)
     if isinstance(data,dict):
         data.setdefault('portfolio_insights',{})
@@ -126,6 +151,13 @@ def validate_response(content,snapshot_id,tickers,evidence=None):
         data[key]=cleaned
     from portfolio_insights_evidence import clean_insights
     clean_insights(data,evidence or {},safe_text,tickers)
+    if enhanced_raw is not None:
+        from portfolio_enhanced_ai import validate_enhanced
+        data.update(schema_version='2.0',enhanced_assessment=validate_enhanced(enhanced_raw,enhanced_bundle),
+                    enhanced_bundle=enhanced_bundle,enhanced_boundary_version='2.0',enhanced_source=enhanced_raw)
+    if metrics is not None:
+        metrics['response_validation_seconds']=time.perf_counter()-parsed
+        metrics['response_bytes']=len(content.encode())
     return data
 
 
@@ -136,7 +168,12 @@ def render_report(result,validation,research=None,financial_audit=None):
         # local evidence-bound pass, no stored Insights prose is report-ready.
         result={**result,'portfolio_insights':{},'insights_findings':[],
                 'insights_validation_errors':{'portfolio_insights':'Legacy Insights commentary withheld pending evidence validation.'}}
-    lines=[result['comprehensive_assessment'],'\n## Financial calculation verification',result['calculation_review'],
+    if result.get('enhanced_boundary_version')=='2.0' and result.get('enhanced_assessment'):
+        from portfolio_enhanced_ai import render_enhanced
+        introduction=render_enhanced(result['enhanced_assessment'],result['enhanced_bundle'])
+    else:
+        introduction=result.get('enhanced_validation_error') or result['comprehensive_assessment']
+    lines=[introduction,'\n## Financial calculation verification',result['calculation_review'],
         'Local validator: '+', '.join(f'{key}: {value}' for key,value in validation['summary'].items()),
         '\nAI commentary cannot override the local findings.']
     for f in validation['findings']:

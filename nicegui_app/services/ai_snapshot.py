@@ -155,7 +155,7 @@ class AIAnalysisSnapshotService:
             self.migrate_integrated()
         with closing(self._connect()) as connection:
             with connection:
-                if metadata and metadata.get('financial_state'):
+                if metadata:
                     connection.execute('BEGIN IMMEDIATE')
                     guard=getattr(self,'publication_guard',None)
                     if guard and not guard():raise ValueError('Portfolio changed before atomic publication')

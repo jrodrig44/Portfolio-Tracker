@@ -2219,7 +2219,7 @@ async def index() -> None:
                     fund_weights, external_context = yahoo_export_state.export_inputs(captured_metrics, research_rows)
                     await critical_io("integrated_ai_analysis", execute_manual_analysis,
                         captured_holdings, captured_metrics, analysis_type.value, model.value, instructions.value or "",
-                        service=snapshot_service, state=state, history=captured_history,
+                        service=snapshot_service, state=state, history=captured_history, enhanced=True,
                         publication_guard=lambda:input_revision(holdings,metrics)==captured_revision,
                         progress=lambda name: progress_state.update(stage=name),
                         portfolio_db_path=coordinator.portfolio_path,

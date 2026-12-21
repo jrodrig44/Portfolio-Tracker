@@ -1,0 +1,489 @@
+{
+  "note": "Entirely fictional inputs and mocked response; not a live assessment.",
+  "fictional_input_summary": {
+    "snapshot_id": "44da9dea7c8140b398fbd87507671f6f",
+    "profile": {
+      "primary_goal": "Fictional dividend growth objective",
+      "risk_tolerance": "Moderate",
+      "investment_horizon_years": 13,
+      "regular_biweekly_contribution": 120,
+      "espp_biweekly_contribution": 50,
+      "espp_discount_pct": 10,
+      "employer_stock_ticker": "EMP"
+    },
+    "portfolio_value": 3000,
+    "annual_income": 120,
+    "holdings": [
+      {
+        "ticker": "EMP",
+        "name": "Fictional employer",
+        "asset_class": "Stock",
+        "confidence_ceiling": "MODERATE",
+        "evidence_id": "holding:EMP",
+        "dividend_event_status": "Unavailable",
+        "shares": 10.0,
+        "current_price": 100.0,
+        "market_value": 1000.0,
+        "cost_basis": 800.0,
+        "annual_income": 40.0,
+        "monthly_income": 3.3333333333333335,
+        "allocation_pct": 33.33333333333333,
+        "yield_pct": 4.0,
+        "unrealized_gain": 200.0,
+        "high_confidence_evidence": []
+      },
+      {
+        "ticker": "SYN01",
+        "name": "Fictional investment B",
+        "asset_class": "Stock",
+        "confidence_ceiling": "MODERATE",
+        "evidence_id": "holding:SYN01",
+        "dividend_event_status": "Unavailable",
+        "shares": 10.0,
+        "current_price": 100.0,
+        "market_value": 1000.0,
+        "cost_basis": 800.0,
+        "annual_income": 40.0,
+        "monthly_income": 3.3333333333333335,
+        "allocation_pct": 33.33333333333333,
+        "yield_pct": 4.0,
+        "unrealized_gain": 200.0,
+        "high_confidence_evidence": []
+      },
+      {
+        "ticker": "SYN02",
+        "name": "Fictional investment C",
+        "asset_class": "Stock",
+        "confidence_ceiling": "MODERATE",
+        "evidence_id": "holding:SYN02",
+        "dividend_event_status": "Unavailable",
+        "shares": 10.0,
+        "current_price": 100.0,
+        "market_value": 1000.0,
+        "cost_basis": 800.0,
+        "annual_income": 40.0,
+        "monthly_income": 3.3333333333333335,
+        "allocation_pct": 33.33333333333333,
+        "yield_pct": 4.0,
+        "unrealized_gain": 200.0,
+        "high_confidence_evidence": []
+      }
+    ]
+  },
+  "response": {
+    "schema_version": "2.0",
+    "snapshot_id": "44da9dea7c8140b398fbd87507671f6f",
+    "comprehensive_assessment": "",
+    "calculation_review": "",
+    "portfolio_analysis": {
+      "allocation_economic_exposure": "",
+      "direct_sector": "",
+      "income_quality": "",
+      "projections_milestones": "",
+      "summary": ""
+    },
+    "portfolio_insights": {
+      "allocation_diversification": [],
+      "fund_lookthrough": [],
+      "yield_income": []
+    },
+    "portfolio_health": {
+      "alerts": [],
+      "concentration": [],
+      "data_quality": [],
+      "diversification": [],
+      "dividend_growth_potential": [],
+      "improvement_observations": [],
+      "income_stability": [],
+      "overall": [],
+      "risk": [],
+      "strongest_areas": [],
+      "total_return_potential": [],
+      "weakest_areas": []
+    },
+    "research_findings": [],
+    "discrepancies": [],
+    "supporting_sources": [],
+    "data_limitations": [],
+    "recommendations": [],
+    "analysis_findings": [],
+    "insights_findings": [],
+    "health_findings": [],
+    "enhanced_assessment": {
+      "sections": {
+        "executive_summary": {
+          "status": "PARTIAL",
+          "summary": "The supplied portfolio supports a contribution-led review, subject to issuer evidence and current-source checks.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [
+            {
+              "evidence_id": "app:portfolio",
+              "field": "portfolio_value"
+            }
+          ],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ],
+          "strengths": [
+            "A separate regular investment budget is configured.",
+            "All supplied holdings remain available for review.",
+            "Local scenario calculations make assumptions explicit."
+          ],
+          "concerns": [
+            "Issuer cash-flow evidence needs verification.",
+            "Indirect company overlap remains uncertain.",
+            "Hypothetical growth cannot establish future reliability."
+          ]
+        },
+        "portfolio_health": {
+          "status": "PARTIAL",
+          "summary": "Use the official component scores to distinguish concentration concerns from missing evidence; the scores are tracker heuristics.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "individual_holdings": {
+          "status": "PARTIAL",
+          "summary": "Every supplied holding is reviewed below with application-owned facts and separate interpretations.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "asset_specific_analysis": {
+          "status": "PARTIAL",
+          "summary": "Apply issuer cash-flow criteria to stocks and holdings, expenses and distribution methodology to funds; unsupported metrics remain unavailable.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "dividend_sustainability": {
+          "status": "PARTIAL",
+          "summary": "Current income is an annualized estimate. Verify coverage and event status before treating it as dependable.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "diversification_exposure": {
+          "status": "PARTIAL",
+          "summary": "Review direct weights separately from unverified indirect company overlap; missing fund data does not establish zero overlap.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "employer_espp": {
+          "status": "PARTIAL",
+          "summary": "Separate discounted payroll participation from the decision to retain accumulated employer shares. Tax and plan details require verification.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "historical_performance": {
+          "status": "PARTIAL",
+          "summary": "Nominal account-value changes include deposits; contribution-adjusted returns and benchmarks are not established by this history.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "stress_testing": {
+          "status": "PARTIAL",
+          "summary": "Price shocks and income reductions are independent hypotheses. Unsupported rate sensitivity remains unavailable, rather than a complete estimate.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "long_term_projections": {
+          "status": "PARTIAL",
+          "summary": "Compare the supplied scenario assumptions, contribution streams, reinvestment and real purchasing power; projected outcomes are not guaranteed.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "snowball_milestones": {
+          "status": "PARTIAL",
+          "summary": "The linear Snowball model and compounded income milestones answer different questions; unavailable crossing dates remain unavailable.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "contribution_optimization": {
+          "status": "PARTIAL",
+          "summary": "Keep the discretionary budget separate from employer payroll and condition any allocation on source-quality checks.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "investment_opportunities": {
+          "status": "PARTIAL",
+          "summary": "Prioritize existing positions and verified issuer research before adding unsupported securities.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "prioritized_action_plan": {
+          "status": "PARTIAL",
+          "summary": "Verify source inputs first, then review issuer coverage, fund overlap, concentration and assumptions over the stated review periods.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        },
+        "data_quality_limitations": {
+          "status": "PARTIAL",
+          "summary": "Application arithmetic, cached financial information, hypothetical scenarios and AI interpretations have different evidential status.",
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": [],
+          "limitations": [
+            "Source freshness, issuer fundamentals or indirect coverage remain incomplete."
+          ]
+        }
+      },
+      "holdings": [
+        {
+          "ticker": "EMP",
+          "action": "MONITOR",
+          "confidence": "LOW",
+          "evidence_ids": [
+            "holding:EMP"
+          ],
+          "notes": {
+            "purpose": "Review its role using the supplied classification.",
+            "fundamentals": "Issuer financial coverage needs verification.",
+            "dividend_sustainability": "Confirm issuer coverage and current dividend events.",
+            "dividend_growth": "Verified dividend-growth history is incomplete.",
+            "valuation": "No unsupported valuation target is inferred.",
+            "risk": "Monitor concentration and source-quality uncertainty.",
+            "alignment": "Check compatibility with the saved income objective.",
+            "action_reason": "Verify issuer evidence before changing exposure."
+          },
+          "strengths": [
+            "Its current portfolio contribution is locally visible."
+          ],
+          "weaknesses": [
+            "Fundamental support needs further verification."
+          ],
+          "limitations": [
+            "Issuer fundamentals and quote freshness are not independently established."
+          ]
+        },
+        {
+          "ticker": "SYN01",
+          "action": "MONITOR",
+          "confidence": "LOW",
+          "evidence_ids": [
+            "holding:SYN01"
+          ],
+          "notes": {
+            "purpose": "Review its role using the supplied classification.",
+            "fundamentals": "Issuer financial coverage needs verification.",
+            "dividend_sustainability": "Confirm issuer coverage and current dividend events.",
+            "dividend_growth": "Verified dividend-growth history is incomplete.",
+            "valuation": "No unsupported valuation target is inferred.",
+            "risk": "Monitor concentration and source-quality uncertainty.",
+            "alignment": "Check compatibility with the saved income objective.",
+            "action_reason": "Verify issuer evidence before changing exposure."
+          },
+          "strengths": [
+            "Its current portfolio contribution is locally visible."
+          ],
+          "weaknesses": [
+            "Fundamental support needs further verification."
+          ],
+          "limitations": [
+            "Issuer fundamentals and quote freshness are not independently established."
+          ]
+        },
+        {
+          "ticker": "SYN02",
+          "action": "MONITOR",
+          "confidence": "LOW",
+          "evidence_ids": [
+            "holding:SYN02"
+          ],
+          "notes": {
+            "purpose": "Review its role using the supplied classification.",
+            "fundamentals": "Issuer financial coverage needs verification.",
+            "dividend_sustainability": "Confirm issuer coverage and current dividend events.",
+            "dividend_growth": "Verified dividend-growth history is incomplete.",
+            "valuation": "No unsupported valuation target is inferred.",
+            "risk": "Monitor concentration and source-quality uncertainty.",
+            "alignment": "Check compatibility with the saved income objective.",
+            "action_reason": "Verify issuer evidence before changing exposure."
+          },
+          "strengths": [
+            "Its current portfolio contribution is locally visible."
+          ],
+          "weaknesses": [
+            "Fundamental support needs further verification."
+          ],
+          "limitations": [
+            "Issuer fundamentals and quote freshness are not independently established."
+          ]
+        }
+      ],
+      "allocations": {
+        "primary": {
+          "status": "PROPOSED",
+          "mode": "dollars",
+          "explanation": "Subject any discretionary purchase to issuer and market-source verification.",
+          "entries": [
+            {
+              "ticker": "SYN01",
+              "amount": 120,
+              "reason": "Keep discretionary purchases separate from employer payroll, subject to source checks.",
+              "expected_benefit": "Maintain a distinct nonemployer contribution stream.",
+              "risks": "Issuer quality and valuation remain uncertain.",
+              "evidence_ids": [
+                "holding:SYN01"
+              ]
+            }
+          ]
+        },
+        "alternatives": []
+      },
+      "actions": [
+        {
+          "id": "action_a",
+          "group": "IMMEDIATE",
+          "consideration": "Verify captured financial inputs.",
+          "reasoning": "Source validity precedes allocation decisions.",
+          "expected_benefit": "Improve the evidence available for future decisions.",
+          "downside": "Research can delay a discretionary change.",
+          "priority": "HIGH",
+          "dependencies": [
+            "Obtain sufficiently current verified inputs."
+          ],
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": []
+        },
+        {
+          "id": "action_b",
+          "group": "NEXT_30_DAYS",
+          "consideration": "Review issuer cash-flow coverage.",
+          "reasoning": "Assess dividend durability with source evidence.",
+          "expected_benefit": "Improve the evidence available for future decisions.",
+          "downside": "Research can delay a discretionary change.",
+          "priority": "MONITOR",
+          "dependencies": [
+            "Obtain sufficiently current verified inputs."
+          ],
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": []
+        },
+        {
+          "id": "action_c",
+          "group": "NEXT_90_DAYS",
+          "consideration": "Inspect verified fund holdings.",
+          "reasoning": "Do not infer overlap from missing disclosures.",
+          "expected_benefit": "Improve the evidence available for future decisions.",
+          "downside": "Research can delay a discretionary change.",
+          "priority": "MONITOR",
+          "dependencies": [
+            "Obtain sufficiently current verified inputs."
+          ],
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": []
+        },
+        {
+          "id": "action_d",
+          "group": "NEXT_12_MONTHS",
+          "consideration": "Review contribution concentration.",
+          "reasoning": "Keep payroll and discretionary streams separate.",
+          "expected_benefit": "Improve the evidence available for future decisions.",
+          "downside": "Research can delay a discretionary change.",
+          "priority": "MONITOR",
+          "dependencies": [
+            "Obtain sufficiently current verified inputs."
+          ],
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": []
+        },
+        {
+          "id": "action_e",
+          "group": "LONG_TERM",
+          "consideration": "Revisit scenario assumptions.",
+          "reasoning": "Long-term hypotheses require periodic review.",
+          "expected_benefit": "Improve the evidence available for future decisions.",
+          "downside": "Research can delay a discretionary change.",
+          "priority": "MONITOR",
+          "dependencies": [
+            "Obtain sufficiently current verified inputs."
+          ],
+          "evidence_ids": [
+            "app:portfolio"
+          ],
+          "numerical_references": []
+        }
+      ],
+      "first_action_id": "action_a",
+      "research_candidates": [],
+      "methodologies": [
+        "LINEAR_SNOWBALL",
+        "COMPOUNDED"
+      ],
+      "completion": true
+    }
+  }
+}

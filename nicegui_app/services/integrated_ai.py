@@ -116,7 +116,7 @@ def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options
     return capture_snapshot(sources,payload,configuration or {'analysis_type':analysis_type,'model':model,'instructions':instructions})
 
 
-def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,service,state=None,client_factory=None,progress=None,research_collector=None,adjustments=None,publication_guard=None,yahoo_facts=(),**options):
+def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,service,state=None,client_factory=None,progress=None,research_collector=None,adjustments=None,publication_guard=None,yahoo_facts=(),enhanced=False,**options):
     """Run one admitted request with no retries; atomically save only success.
 
     Caller must be an explicit UI click. Existing lifecycle critical-operation
@@ -128,6 +128,7 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         state.error_message='AI Analysis is already running in another session.'
         log_event(_LOGGER,'ai_duplicate_prevented','Concurrent manual submission refused')
         return state
+    successful={k:copy.deepcopy(getattr(state,k)) for k in ('result_markdown','integrated_result','result_model','result_type','generated_at')}
     started=time.monotonic()
     correlation_id=""
     def stage(name):
@@ -145,9 +146,11 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         from investor_profile import InvestorProfileService
         profile_service = InvestorProfileService(options.get('portfolio_db_path') or service.db_path)
         captured_profile = profile_service.load()
+        from portfolio_snapshot import stored_holding_revision
+        source_revision=stored_holding_revision(service.db_path)
         snapshot=prepare_snapshot(holdings,metrics,analysis_type,model,instructions,apply_research=False,**options)
         portfolio_guard = publication_guard
-        publication_guard = lambda: portfolio_guard() and all(
+        publication_guard = lambda: portfolio_guard() and stored_holding_revision(service.db_path)==source_revision and all(
             captured_profile.get(key) == value for key, value in profile_service.load().items())
         correlation_id=snapshot.snapshot_id
         # Source collection is owned by this explicit global click/admission,
@@ -177,7 +180,9 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         log_event(_LOGGER,'ai_financial_validation','Local validation completed',snapshot_id=snapshot.snapshot_id,**validation['summary'])
         stage('Building AI context and requesting analysis')
         kwargs={'client_factory':client_factory} if client_factory else {}
-        run_ai_analysis(snapshot.payload,analysis_type,model,instructions,state=state,snapshot=snapshot,validation=validation,research=research,**kwargs)
+        previous=service.load() if enhanced else None
+        previous_evidence=(previous.metadata or {}).get('enhanced_evidence') if previous else None
+        run_ai_analysis(snapshot.payload,analysis_type,model,instructions,state=state,snapshot=snapshot,validation=validation,research=research,enhanced=enhanced,previous_assessment=previous_evidence,**kwargs)
         if financial_view:
             # A late result never publishes over holdings/Yahoo/override edits.
             # The UI supplies a current-input guard; callers may add stronger
@@ -209,9 +214,11 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         state.context_diagnostics['actual_provider_credits']=None
         if not publication_guard():
             raise ValueError('Portfolio configuration changed during assessment')
+        service.publication_guard=publication_guard
         save_successful_analysis_snapshot(service,state)
         stage('Completed')
     except Exception as exc:
+        for key,value in successful.items(): setattr(state,key,value)
         state.error_message='AI Analysis could not be completed and saved.'
         from research_calculations import AdjustmentValidationError
         if isinstance(exc,AdjustmentValidationError):

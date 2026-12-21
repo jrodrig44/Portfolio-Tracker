@@ -206,7 +206,8 @@ def safe_saved_report(markdown, metadata):
     from portfolio_health_evidence import revalidate_saved_health
     # Current research is a detached sidecar-backed view; the captured research
     # summary remains available unchanged for historical audit/export.
-    saved=revalidate_saved_health(revalidate_saved_insights(metadata))
+    from portfolio_enhanced_ai import revalidate_saved
+    saved=revalidate_saved(revalidate_saved_health(revalidate_saved_insights(metadata)))
     structured=saved.get('structured_result')
     if isinstance(structured,dict) and ('portfolio_insights' in structured or 'insights_findings' in structured):
         from portfolio_ai_response import render_report

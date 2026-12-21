@@ -21,7 +21,7 @@ _ANALYSIS_TYPE_GUIDANCE: dict[str, str] = {
     "Diversification and Concentration": "Focus on holding, sector, asset-type, and income concentration, including look-through exposure and employer-stock concentration.",
     "Risk Analysis": "Focus on concentration, downside risks, income stability, data limitations, and portfolio-specific risk factors.",
     "Contribution Allocation Review": "Focus on how new contributions and ESPP contributions are allocated, and whether the allocation supports the long-term objective.",
-    "Long-Term Outlook": "Focus on long-term compounding, projected portfolio growth, income trajectory, and whether the current structure fits a 20-year horizon.",
+    "Long-Term Outlook": "Focus on long-term compounding, projected portfolio growth, income trajectory, and whether the current structure fits the configured investor horizon.",
     "Custom Question": "Answer the user's custom question directly, while still mentioning closely related material risks and data limitations.",
 }
 
@@ -32,7 +32,7 @@ def build_ai_analysis_messages(
     custom_question: str,
 ) -> list[dict[str, str]]:
     return [
-        {"role": "system", "content": _build_system_prompt()},
+        {"role": "system", "content": _build_system_prompt(enhanced=bool(portfolio_payload.get("enhanced_context")))},
         {"role": "user", "content": _build_user_prompt(portfolio_payload, analysis_type, custom_question)},
     ]
 
@@ -45,7 +45,10 @@ def build_ai_analysis_markdown(
     return _build_user_prompt(portfolio_payload, analysis_type, custom_question)
 
 
-def _build_system_prompt() -> str:
+def _build_system_prompt(enhanced=False) -> str:
+    if enhanced:
+        from portfolio_enhanced_ai import SYSTEM_PROMPT
+        return SYSTEM_PROMPT
     return "\n".join(
         [
             "You are analyzing a local portfolio tracker for informational use only.",
@@ -64,6 +67,9 @@ def _build_system_prompt() -> str:
 
 
 def _build_user_prompt(portfolio_payload: dict[str, Any], analysis_type: str, custom_question: str) -> str:
+    if portfolio_payload.get('enhanced_context'):
+        from portfolio_enhanced_ai import user_prompt
+        return user_prompt(portfolio_payload,analysis_type,custom_question)
     heading = str(analysis_type or "Comprehensive Portfolio Review").strip()
     if heading not in AI_ANALYSIS_TYPES:
         heading = "Comprehensive Portfolio Review"
