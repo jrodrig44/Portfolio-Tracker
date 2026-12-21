@@ -1,0 +1,170 @@
+{
+  "note": "Synthetic data and mocked transport only; no live credits. Character estimates are not provider credits.",
+  "phase1_historical_complete_prompt_chars": {
+    "eleven_holdings": 58230,
+    "forty_holdings": 93492,
+    "large_history_2000": 58476
+  },
+  "results": [
+    {
+      "scenario": "eleven_holdings",
+      "holdings": 11,
+      "history_rows": 3,
+      "calculation_seconds": 0.048416,
+      "complete_report_seconds": 0.261548,
+      "optimized_context_chars": 27734,
+      "phase1_same_fixture_context_chars": 15994,
+      "text_prompt_chars": 27924,
+      "phase1_same_fixture_text_prompt_chars": 16184,
+      "complete_assembled_prompt_chars": 46228,
+      "phase1_same_fixture_complete_prompt_chars": 34488,
+      "holdings_retained": 11,
+      "phase2_summary_included": true,
+      "omissions": [],
+      "mock_provider_attempts": 1,
+      "phase1_mock_attempts": 1,
+      "paid_requests": 0,
+      "locally_rejected": false
+    },
+    {
+      "scenario": "forty_holdings",
+      "holdings": 40,
+      "history_rows": 3,
+      "calculation_seconds": 0.050789,
+      "complete_report_seconds": 0.273956,
+      "optimized_context_chars": 46413,
+      "phase1_same_fixture_context_chars": 35749,
+      "text_prompt_chars": 41836,
+      "phase1_same_fixture_text_prompt_chars": 31172,
+      "complete_assembled_prompt_chars": 70367,
+      "phase1_same_fixture_complete_prompt_chars": 59703,
+      "holdings_retained": 40,
+      "phase2_summary_included": true,
+      "omissions": [
+        {
+          "section": "income_allocation_by_holding",
+          "reason": "Legacy display summary bounded; additional available detail retained in enrichment where supported",
+          "records": 26
+        },
+        {
+          "section": "portfolio_history",
+          "reason": "Optional section omitted to fit context budget"
+        },
+        {
+          "section": "income_and_exposure",
+          "reason": "Optional section omitted to fit context budget"
+        }
+      ],
+      "mock_provider_attempts": 1,
+      "phase1_mock_attempts": 1,
+      "paid_requests": 0,
+      "locally_rejected": false
+    },
+    {
+      "scenario": "hundred_holdings",
+      "holdings": 100,
+      "history_rows": 3,
+      "calculation_seconds": 0.057904,
+      "complete_report_seconds": 0.328211,
+      "optimized_context_chars": 74776,
+      "phase1_same_fixture_context_chars": 75946,
+      "text_prompt_chars": 59699,
+      "phase1_same_fixture_text_prompt_chars": 60869,
+      "complete_assembled_prompt_chars": 110399,
+      "phase1_same_fixture_complete_prompt_chars": 111569,
+      "holdings_retained": 100,
+      "phase2_summary_included": false,
+      "omissions": [
+        {
+          "section": "income_allocation_by_holding",
+          "reason": "Legacy display summary bounded; additional available detail retained in enrichment where supported",
+          "records": 86
+        },
+        {
+          "section": "portfolio_history",
+          "reason": "Optional section omitted to fit context budget"
+        },
+        {
+          "section": "income_and_exposure",
+          "reason": "Optional section omitted to fit context budget"
+        },
+        {
+          "section": "existing_projections",
+          "reason": "Optional section omitted to fit context budget"
+        },
+        {
+          "section": "existing_snowball",
+          "reason": "Optional section omitted to fit context budget"
+        },
+        {
+          "section": "deterministic_financials",
+          "reason": "Optional section omitted to fit context budget"
+        }
+      ],
+      "mock_provider_attempts": 1,
+      "phase1_mock_attempts": 1,
+      "paid_requests": 0,
+      "locally_rejected": false
+    },
+    {
+      "scenario": "large_history",
+      "holdings": 11,
+      "history_rows": 5000,
+      "calculation_seconds": 0.047343,
+      "complete_report_seconds": 6.13715,
+      "optimized_context_chars": 27966,
+      "phase1_same_fixture_context_chars": 16226,
+      "text_prompt_chars": 28168,
+      "phase1_same_fixture_text_prompt_chars": 16428,
+      "complete_assembled_prompt_chars": 46472,
+      "phase1_same_fixture_complete_prompt_chars": 34732,
+      "holdings_retained": 11,
+      "phase2_summary_included": true,
+      "omissions": [],
+      "mock_provider_attempts": 1,
+      "phase1_mock_attempts": 1,
+      "paid_requests": 0,
+      "locally_rejected": false
+    },
+    {
+      "scenario": "missing_information",
+      "holdings": 11,
+      "history_rows": 3,
+      "calculation_seconds": 0.003379,
+      "complete_report_seconds": 0.204509,
+      "optimized_context_chars": 23286,
+      "phase1_same_fixture_context_chars": 15676,
+      "text_prompt_chars": 23673,
+      "phase1_same_fixture_text_prompt_chars": 16063,
+      "complete_assembled_prompt_chars": 47152,
+      "phase1_same_fixture_complete_prompt_chars": 39542,
+      "holdings_retained": 11,
+      "phase2_summary_included": true,
+      "omissions": [],
+      "mock_provider_attempts": 1,
+      "phase1_mock_attempts": 1,
+      "paid_requests": 0,
+      "locally_rejected": false
+    },
+    {
+      "scenario": "incomplete_lookthrough",
+      "holdings": 11,
+      "history_rows": 3,
+      "calculation_seconds": 0.048966,
+      "complete_report_seconds": 0.249176,
+      "optimized_context_chars": 28326,
+      "phase1_same_fixture_context_chars": 16143,
+      "text_prompt_chars": 28491,
+      "phase1_same_fixture_text_prompt_chars": 16308,
+      "complete_assembled_prompt_chars": 48259,
+      "phase1_same_fixture_complete_prompt_chars": 36076,
+      "holdings_retained": 11,
+      "phase2_summary_included": true,
+      "omissions": [],
+      "mock_provider_attempts": 1,
+      "phase1_mock_attempts": 1,
+      "paid_requests": 0,
+      "locally_rejected": false
+    }
+  ]
+}

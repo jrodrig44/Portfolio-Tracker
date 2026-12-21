@@ -13,7 +13,7 @@ from datetime import datetime,timezone
 DEFAULT_ENRICHMENT_CHARS=24_000
 PRIORITY={'holding_details':0,'profile':0,'portfolio_fundamentals':0,
     'holding_intelligence':1,'dividend_intelligence':1,'portfolio_history':1,'espp':1,
-    'income_and_exposure':1,'existing_projections':1,'existing_snowball':1,'cached_research':2}
+    'income_and_exposure':1,'existing_projections':1,'existing_snowball':1,'deterministic_financials':1,'cached_research':2}
 
 
 def redact_text(value):
@@ -186,6 +186,8 @@ def build_enrichment(payload,now=None):
         existing_projections=dict(values=pick(payload.get('projections',totals),['projected_10y_value','projected_20y_value','projection_contribution_note']),assumptions=pick(payload.get('export_assumptions'),['projection_biweekly','projection_return_pct','espp_biweekly','espp_purchase_frequency','espp_discount_pct']),limitation='Existing projection methodology only; no new horizons, stress tests, inflation or dividend compounding calculations in Phase 1.'),
         existing_snowball=dict(**pick(snowball,['annual_contribution','current_annual_income','current_monthly_income','snowball_portfolio_value','weighted_yield_pct','income_vs_contribution_pct','annual_income_growth']),next_milestone=pick(snowball.get('next_milestone'),['name','target_annual_income','amount_still_needed','estimated_months_away']),methodology='Existing linear Snowball Tracker; separate from compounded projections.'),
         cached_research=_cached_research(supplemental,now))
+    from portfolio_financial_calculations import compact_calculations
+    sections['deterministic_financials'] = compact_calculations(payload.get('financial_calculations'))
     def meaningful(value):
         if isinstance(value,dict):return any(meaningful(v) for k,v in value.items() if k not in ('interpretation','limitation','methodology','source_bounded','holding_weight_unit'))
         if isinstance(value,list):return bool(value)

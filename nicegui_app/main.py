@@ -2020,10 +2020,18 @@ async def index() -> None:
         if metrics is None:
             ui.notify("Portfolio data is still loading.", type="warning")
             return
-        render_ai()
+        await render_ai()
         await ai_controls["analyze"]()
 
-    def render_ai() -> None:
+    ai_render_lock = asyncio.Lock()
+
+    async def render_ai() -> None:
+        # Freshness preparation yields to a worker. Serialize initial rendering
+        # so simultaneous navigation/clicks cannot construct duplicate controls.
+        async with ai_render_lock:
+            await render_ai_content()
+
+    async def render_ai_content() -> None:
         """Restore report/settings without requesting AI or changing financial data."""
         if loaded["AI Analysis"]:
             return
@@ -2032,25 +2040,25 @@ async def index() -> None:
         with area:
             ui.label("AI Analysis").classes("text-2xl font-semibold")
             financial_summary_area=ui.column().classes('w-full min-w-0')
-            def render_current_financial_summary():
+            async def render_current_financial_summary():
                 from financial_source_resolution import adjustments_enabled
                 financial_summary_area.clear()
                 financial=snapshot_service.load_financial() if adjustments_enabled() else None
                 if financial:
                     from research_calculations import current_adjusted
-                    view=current_adjusted(holdings,metrics,coordinator.portfolio_path,hd_historical_context={})
+                    view=await run.io_bound(current_adjusted,holdings,metrics,coordinator.portfolio_path,hd_historical_context={})
                     with financial_summary_area:
                         render_financial_changes(view.state['audit'] if view else financial.get('audit'))
                         ui.label('AI interpretation: '+financial.get('ai_status','Unavailable')+'; saved commentary remains associated with its captured snapshot.').classes('text-sm')
             ai_controls['render_financial_summary']=render_current_financial_summary
-            render_current_financial_summary()
+            await render_current_financial_summary()
             ui.label("No request is sent until Run AI Analysis in the toolbar is clicked. Uses existing compact context and the 1min.AI provider.").classes("text-gray-500 dark:text-gray-400")
             saved = snapshot_service.load()
             current_freshness = 'unknown'
             if saved and saved.metadata and metrics is not None:
                 research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in holdings])
                 fw, external = yahoo_export_state.export_inputs(metrics, research_rows)
-                current_snapshot = prepare_snapshot(holdings, metrics, saved.analysis_type, saved.model,
+                current_snapshot = await run.io_bound(prepare_snapshot,holdings, metrics, saved.analysis_type, saved.model,
                     ai_controls.get("instructions", ""), history=history, portfolio_db_path=coordinator.portfolio_path,
                     fund_weights=fw, external_context=external, hd_historical_context=load_hd_historical_integration_context(metrics),
                     analysis_configuration=saved.metadata.get("analysis_configuration"))
@@ -2226,7 +2234,7 @@ async def index() -> None:
                         ai_controls["instructions"] = instructions.value or ""
                         current_research = research_service.successful_export_rows([str(r.get("ticker", "")) for r in holdings])
                         current_fw, current_external = yahoo_export_state.export_inputs(metrics, current_research)
-                        current_snapshot = prepare_snapshot(holdings, metrics, analysis_type.value, model.value,
+                        current_snapshot = await run.io_bound(prepare_snapshot,holdings, metrics, analysis_type.value, model.value,
                             instructions.value or "", history=history, portfolio_db_path=coordinator.portfolio_path,
                             fund_weights=current_fw, external_context=current_external,
                             analysis_configuration=state.integrated_result.get("analysis_configuration"))
@@ -2254,7 +2262,7 @@ async def index() -> None:
                     ui.notify(str(exc), type="negative", timeout=0)
                 finally:
                     request_active["value"] = False
-                    render_current_financial_summary()
+                    await render_current_financial_summary()
                     progress_timer.deactivate()
                     ai_progress_label.set_text(state.error_message or "AI Analysis completed. View the report in AI Analysis.")
                     refresh_research_status()
@@ -2603,7 +2611,7 @@ async def index() -> None:
         if name == "Holdings" and not loaded["Holdings"]: render_holdings()
         elif name == "Transactions" and not loaded["Transactions"]: render_transactions()
         elif name == "Portfolio Analysis": await render_analysis()
-        elif name == "AI Analysis": render_ai()
+        elif name == "AI Analysis": await render_ai()
         elif name == "Portfolio Insights": await render_insights()
         elif name == "Portfolio Health": await render_health()
         elif name == "History" and not loaded["History"]: render_history(history_range)

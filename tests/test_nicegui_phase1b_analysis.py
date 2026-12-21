@@ -82,7 +82,7 @@ class NiceGuiPhase1BAnalysisTests(unittest.TestCase):
     def test_portfolio_analysis_renders_snowball_summary_progress_and_next_target(self):
         """The existing analysis renderer must expose the complete shared model."""
         source = (Path(__file__).parents[1] / "nicegui_app" / "main.py").read_text(encoding="utf-8")
-        analysis_renderer = source[source.index("    async def render_analysis()") : source.index("    def render_ai()")]
+        analysis_renderer = source[source.index("    async def render_analysis()") : source.index("    async def render_ai()")]
         self.assertIn('snowball = package["snowball"]', analysis_renderer)
         self.assertIn('ui.label("Snowball Tracker")', analysis_renderer)
         self.assertIn("Snowball calculations exclude HD employer stock and ESPP activity", analysis_renderer)

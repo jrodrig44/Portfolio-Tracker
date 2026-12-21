@@ -69,6 +69,8 @@ def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, 
     insights = build_portfolio_insights(prepared_metrics, fund_weights=fund_weights, hd_historical_context=hd_context, available_cash=cash)
     # Reconcile beneficial HD from the complete custody frame first. Reports'
     # current holdings detail remains custody-only and excludes historical rows.
+    from beneficial_exposure import beneficial_metrics_frame
+    economic_metrics = beneficial_metrics_frame(prepared_metrics, hd_context)
     prepared_metrics = active_holdings_frame(prepared_metrics)
     historical = build_history_package(history or [], "ALL")
     totals = analysis.get("totals", {})
@@ -120,6 +122,9 @@ def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, 
     from beneficial_exposure import hd_holding_quantity_scope
     payload['holding_quantity_scopes']={'HD':hd_holding_quantity_scope(metrics,hd_context)} if 'ticker' in metrics and 'HD' in metrics['ticker'].values else {}
     payload['field_definitions']['holdings']='Quantities as recorded; holding_quantity_scopes identifies reconciled combined HD versus Merrill-only custody. External shares are never added twice.'
+    from portfolio_financial_calculations import build_financial_calculations
+    payload['financial_calculations'] = build_financial_calculations(holdings, economic_metrics, profile,
+        as_of=payload['snapshot_timestamp'], external=external, export_assumptions=payload['export_assumptions'])
     return _sanitize(payload)
 
 
@@ -160,6 +165,13 @@ def build_export_markdown(payload: dict[str, Any]) -> str:
         sections.extend(["", "## HD / ESPP Historical Economics", "- Coverage: Source-bounded documented HD / ESPP history.", f"- Equate custody: {_display(custody.get('equate_shares'))} shares", f"- Merrill custody: {_display(custody.get('merrill_shares'))} shares", f"- Combined beneficial ownership: {_display(custody.get('combined_beneficial_shares'))} shares", f"- Reconciliation as-of: {_display(custody.get('as_of_date'))}", f"- Documented ESPP contributions: {_money(economics.get('espp_employee_contributions'))}", f"- ESPP shares purchased: {_display(economics.get('espp_shares'))}", f"- Purchase discount benefit: {_money(economics.get('espp_purchase_discount_benefit'))}", f"- Effective documented discount: {_pct(economics.get('effective_documented_discount_pct'))}", f"- DRIP gross dividends: {_money(economics.get('drip_gross_dividends'))}; net reinvested: {_money(economics.get('drip_net_reinvested'))}; shares: {_display(economics.get('drip_shares'))}", f"- Documented cash dividends: {_money(economics.get('documented_cash_dividend_total'))}", f"- Broker-reported realized gain: {_money(realized.get('broker_reported_realized_gain'))}", f"- Reconstructed realized gain: {_money(realized.get('reconstructed_realized_gain'))}", f"- Reconstructed transferred-lot basis: {_display(realized.get('february_transfer_lot_basis'))}", f"- Basis provenance: {_display(realized.get('basis_provenance'))}", f"- Basis coverage: {_pct(coverage.get('basis_coverage_pct'))}", f"- Unknown basis shares: {_display(realized.get('remaining_unknown_basis_shares'))}", f"- Origin coverage: {_pct(coverage.get('origin_coverage_pct'))}", f"- Phase 3A status: {reconciliation.get('phase3a_status')}", f"- Historical/live difference: {_display(reconciliation.get('historical_live_difference'))} shares", f"- Lifetime total return: {summary.get('lifetime_return_status')}", "", "### HD Realized By Origin", "```json", json.dumps(hd_context.get('realized', {}).get('by_origin', []), indent=2, allow_nan=False), "```", "", "### HD Performance Availability", "```json", json.dumps(hd_context.get('performance_availability', []), indent=2, allow_nan=False), "```", "", "### HD Historical Issues", "```json", json.dumps(hd_context.get('issues', []), indent=2, allow_nan=False), "```"])
     else:
         sections.extend(["", "## HD / ESPP Historical Economics", f"- {_display((hd_context.get('summary') or {}).get('reason', 'No HD historical data imported'))}"])
+    calculations = payload.get('financial_calculations')
+    if calculations:
+        for title, key in (('Calculation Coverage and Limitations','metadata'), ('Projection Assumptions','configuration'),
+                           ('Stress Testing','stress_testing'), ('Long-Term Projections','long_term_projections'),
+                           ('Contribution Comparisons','contribution_comparisons'), ('ESPP Projections','espp_projections'),
+                           ('Dividend Income Milestones','dividend_income_milestones')):
+            sections.extend(['', '## '+title, '```json', json.dumps(calculations[key], indent=2, allow_nan=False), '```'])
     for title, content in json_sections:
         sections.extend(["", f"## {title}", "```json", json.dumps(content, indent=2, allow_nan=False), "```"])
     sections.extend(["", "## Data Limitations", *[f"- {note}" for note in payload["data_limitations"]]])

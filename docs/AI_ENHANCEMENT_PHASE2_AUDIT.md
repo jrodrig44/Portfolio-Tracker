@@ -1,0 +1,25 @@
+# AI enhancement Phase 2 calculation audit
+
+Baseline: the existing Phase 1, Phase 1A and punctuation-correction implementation; version 2.3.0 under development. This audit precedes Phase 2 implementation. Only local hypothetical calculations and their report/context integration are authorized.
+
+| Area | Existing implementation | Phase 2 decision |
+| --- | --- | --- |
+| Portfolio projections | `portfolio_analysis.future_value`, `nicegui_app/services/calculations.future_value`: 26 periods/year, end-period regular contributions, existing expected-return input; current reports expose 10/20-year values | Preserve formulas/outputs. The return input does not provide a separate dividend/capital ledger; do not add dividends to it. Add a distinctly named capital-appreciation/dividend model. |
+| Dividend projections | Current annualized income, per-share distributions, monthly seasonality and weighted yield; no independent compounded income ledger | Reuse `reliable_per_share_dividend` and current resolved prices/beneficial quantities; model dividend growth separately from price growth. |
+| Snowball | `portfolio_analysis.snowball_tracker`: linear income growth, regular biweekly ×26, HD/ESPP excluded; fixed contribution-relative milestones and completion behavior | Leave source/formula/UI intact. Supply original results separately from new absolute-income milestones. |
+| Contributions | Phase 1A `InvestorProfileService`: saved global regular budget and separate ESPP payroll/discount/employer; existing holding aliases synchronized. Holdings allocations differ from global projection budget | Consume the saved profile. Keep missing values unavailable. Reuse report ESPP purchase frequency; do not introduce private defaults or a second settings store. |
+| ESPP | Historic HD basis/custody/DRIP reconciliation; existing forward payroll context and approximately six-month purchase cadence | Reuse reconciled beneficial exposure once. Keep historical integration unchanged. Add a hypothetical payroll-cash/purchase ledger using employee contribution/(1-discount), no lookback or tax assumptions. |
+| Historical performance | `portfolio_history`: nominal account-value ranges, contributions/withdrawals not removed | Preserve historical reporting. Do not infer investment returns, dividend growth, duration, or calibrated future returns from this history. |
+| Risk/concentration | Existing market/income weights, largest/top positions, employer flag, seven-component Health engine; verified research look-through namespace separate from custody | Reuse resolved values/quantities and existing identity/evidence separation. New shock weights are hypothetical, not replacement Health scores. No ownership inference from sector weights. |
+| Inflation | No shared existing inflation input/model found | Centralize an explicitly hypothetical scenario inflation assumption; permit validated call-time overrides, never characterize it as measured inflation. |
+| Validation | `portfolio_validation` independently reconstructs existing finance with Decimal tolerances; evidence catalogs guard Analysis/Insights/Health; snapshot fingerprints and atomic publication guards preserve prior success | Preserve contracts. Test new calculations against independently specified reference values and ledger identities; new metadata distinguishes arithmetic from coverage. |
+| Reports/context | `portfolio_export` shared by NiceGUI/Streamlit; Phase 1 enrichment captures facts before history removal, preserves all holdings, optional reduction inventory and final 120,000-character guard | Add full local calculation sections and a compact numerical supplement. Keep all-holding/profile retention and privacy filters; do not expand the AI response schema. |
+| Execution | Export/manual analysis generally run in `run.io_bound`; two AI freshness calls still prepare snapshots synchronously | Move those freshness preparations to the existing worker mechanism so new calculations do not run on the NiceGUI event loop. No workers/launchers/provider changes. |
+
+## New calculations required
+
+Independent uniform market shocks (-10/-20/-35%), configured employer shock (-30%), income-only reduction (-15%), verified duration-based +/-2-point scenarios with explicit partial/insufficient coverage; three explicit capital/dividend/inflation scenarios at standard/configured horizons; regular/ESPP/DRIP comparisons and reconciliation; absolute dividend milestones; and a reusable budget/allocation validator.
+
+No reliable duration is present in the ordinary metrics schema. Duration and security-level employer fund weights require dated, verified caller-supplied cached evidence. Unsupported REIT sensitivity and missing look-through remain unavailable. No new retrieval is justified by missing inputs.
+
+The new scenario defaults will be generic hypothetical assumptions, centralized separately from the ambiguous legacy expected-return input. Existing calculations, real holdings, source records, private profile settings, production and port 8773 remain unchanged by hypothetical calculation execution.

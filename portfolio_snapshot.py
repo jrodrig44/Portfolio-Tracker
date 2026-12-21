@@ -72,6 +72,7 @@ def capture_snapshot(holdings, payload, configuration):
     stable = {'inputs':inputs,'configuration':configuration,
               'assumptions':payload.get('export_assumptions',{}),
               'investor_profile':payload.get('investor_profile',{}),
+              'financial_calculation_configuration':payload.get('financial_calculations',{}).get('configuration',{}),
               'research':payload.get('supplemental_investment_intelligence',[]),
               'validation_context':payload.get('validation_context',{}),
               'external_context':payload.get('external_context',{}),
