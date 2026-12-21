@@ -127,3 +127,19 @@ Modified:
 - **Production and the isolated application on port 8773 were not restarted, modified or deployed to.** No runtime profile/database was configured by this work. Changes remain in the development working tree.
 - **No private configuration, database, WAL, SHM, statement, environment or credential file is included in the proposed Git changes.** The existing database and private-runtime ignore rules cover the profile's storage.
 - No commit or push was made. Enhancement Phase 2 was not started. Version remains 2.3.0 under development.
+
+## Phase 1A review correction: sentence punctuation
+
+The independent review's reproduction was confirmed against the unchanged `redact_text()` before this correction:
+
+```text
+Input:  Read C:\Private Documents\Statement.pdf. HD is 40%.
+Before: Read [private detail removed] Documents\Statement.pdf. HD is 40%.
+After:  Read [private detail removed]. HD is 40%.
+```
+
+Root cause: the full-filename lookahead did not accept sentence punctuation after the extension. It therefore fell through to the whitespace-bounded fallback, leaving the remainder of a path containing spaces exposed. The focused correction accepts periods, commas, parentheses, question marks, exclamation marks and quotation marks without consuming them. A period followed by a letter/digit remains part of a filename, so multi-part extensions such as `.tar.gz` are completely redacted.
+
+Seven new regression tests cover the exact report, Windows/UNC/Linux/file URI paths across punctuation boundaries, paired quotes/parentheses, multiple paths in one sentence, multi-part filenames, preservation of financial values/tickers/ordinary prose, JSON-escaped paths and the final outbound prompt. The outbound test injects paths after normal context sanitation and captures one mocked provider call; original snapshot data remains unchanged. Before the code change, the new set reproduced 64 failing assertions/subtests. Afterward, all 56 focused Phase 1/1A/privacy tests pass.
+
+Complete isolated regression result: **1,459 tests passed** (the existing 1,452 plus seven new privacy tests). Final `git diff --check`: **passed**. No live API requests or AI credits, production/port 8773 operations, version change, Phase 2 work, commit or push are part of this correction.

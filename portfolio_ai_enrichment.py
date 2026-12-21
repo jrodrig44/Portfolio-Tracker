@@ -29,7 +29,10 @@ def redact_text(value):
     # paths end at their quote; prose paths end at a filename or hard delimiter.
     start = r'(?:file:///?(?:[A-Z]:)?[/\\]|\b[A-Z]:[/\\]|\\\\|/(?:Users|home|tmp|var|etc|mnt|private)/)'
     body = r'[^\r\n"<>|;]*?'
-    end = r'(?:\.[A-Za-z][A-Za-z0-9]{0,11})(?=$|[\s"<>|;,)}\]])'
+    # Leave sentence punctuation outside the match. A period followed by a
+    # letter/digit continues the filename (for example .tar.gz), rather than
+    # exposing its remaining extension as if it were surrounding prose.
+    end = r'''(?:\.[A-Za-z][A-Za-z0-9]{0,11})(?=$|[\s"'<>|;,!?(){}\[\]\u2018\u2019\u201c\u201d]|\.(?![A-Za-z0-9]))'''
     text = re.sub(start + body + end, '[private detail removed]', text, flags=re.I)
     # Explicitly delimited directory paths can contain spaces too.
     text = re.sub(r'(["\x27])(' + start + r'[^\r\n"\x27<>|]+)\1',
