@@ -2,9 +2,9 @@
 
 Application version: 2.3.0 (under development)
 
-Analysis generated: 2026-12-22T00:20:08.580090+00:00
+Analysis generated: 2026-12-22T01:05:04.920106+00:00
 
-Portfolio snapshot: 2026-12-22T00:20:08.580090+00:00
+Portfolio snapshot: 2026-12-22T01:05:04.920106+00:00
 
 Provider: 1min.AI; model: gpt-4o-mini
 
@@ -19,25 +19,25 @@ Financial values below belong to the selected captured assessment, not current l
 
 ## Investor Profile
 
-| Employer Stock Ticker | Espp Biweekly Contribution | Espp Discount Pct | Investment Horizon Years | Primary Goal | Regular Biweekly Contribution | Risk Tolerance |
+| Employer Stock Ticker | ESPP Biweekly Contribution | ESPP Discount | Investment Horizon | Primary Goal | Regular Biweekly Contribution | Risk Tolerance |
 | --- | --- | --- | --- | --- | --- | --- |
-| EMP | $50.00 | 10.00% | 13.00 | Fictional dividend growth objective | $120.00 | Moderate |
+| EMP | $50.00 | 10.00% | 13 years | Fictional dividend growth objective | $120.00 | Moderate |
 
 
 ## Financial Snapshot
 
 | Metric | Captured Value |
 | --- | --- |
-| Annual Income | $4,000.00 |
+| Annual Dividend Income | $4,000.00 |
 | Cost Basis | $80,000.00 |
 | Holdings Count | 100 |
-| Largest Holding Weight Pct | 1.00% |
-| Monthly Income | $333.33 |
+| Largest Holding Concentration | 1.00% |
+| Monthly Dividend Income | $333.33 |
 | Portfolio Value | $100,000.00 |
-| Securities Income Yield Pct | 4.00% |
+| Securities Income Yield (%) | 4.00% |
 | Securities Market Value | $100,000.00 |
 | Unrealized Gain | $20,000.00 |
-| Weighted Yield Pct | 4.00% |
+| Portfolio Yield | 4.00% |
 
 
 ## Executive Summary
@@ -72,11 +72,15 @@ PARTIAL: Use the official component scores to distinguish concentration concerns
 
 ### Official captured application scores
 
-| Health Score | Concentration | Data Quality | Diversification | Dividend Growth Potential | Income Stability | Risk | Total Return Potential |
+| Health Score | concentration | Data Quality | diversification | Dividend Growth Potential | Income Stability | risk | Total Return Potential |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 90.60 | 98.80 | 70.00 | 100.00 | $50.00 | $100.00 | 99.00 | 90.00 |
+| 90.6 | 98.8 | 70 | 100 | $50.00 | $100.00 | 99 | 90 |
 
-Mathematical verification: {&#x27;PASS&#x27;: 906, &#x27;WARNING&#x27;: 0, &#x27;FAIL&#x27;: 200, &#x27;UNVERIFIABLE&#x27;: 209, &#x27;NOT_APPLICABLE&#x27;: 5}
+Mathematical verification:
+
+| PASS | WARNING | FAIL | UNVERIFIABLE | Not Applicable |
+| --- | --- | --- | --- | --- |
+| 906 | 0 | 200 | 209 | 5 |
 
 Data coverage, tracker scores, AI interpretation and freshness are separate. Insufficient evidence is not a failed calculation.
 
@@ -94,7 +98,7 @@ PARTIAL: Every supplied holding is reviewed below with application-owned facts a
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -127,7 +131,7 @@ Supporting evidence: holding:EMP
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -160,7 +164,7 @@ Supporting evidence: holding:SYN01
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -193,7 +197,7 @@ Supporting evidence: holding:SYN02
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -226,7 +230,7 @@ Supporting evidence: holding:SYN03
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -259,7 +263,7 @@ Supporting evidence: holding:SYN04
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -292,7 +296,7 @@ Supporting evidence: holding:SYN05
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -325,7 +329,7 @@ Supporting evidence: holding:SYN06
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -358,7 +362,7 @@ Supporting evidence: holding:SYN07
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -391,7 +395,7 @@ Supporting evidence: holding:SYN08
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -424,7 +428,7 @@ Supporting evidence: holding:SYN09
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -457,7 +461,7 @@ Supporting evidence: holding:SYN10
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -490,7 +494,7 @@ Supporting evidence: holding:SYN11
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -523,7 +527,7 @@ Supporting evidence: holding:SYN12
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -556,7 +560,7 @@ Supporting evidence: holding:SYN13
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -589,7 +593,7 @@ Supporting evidence: holding:SYN14
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -622,7 +626,7 @@ Supporting evidence: holding:SYN15
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -655,7 +659,7 @@ Supporting evidence: holding:SYN16
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -688,7 +692,7 @@ Supporting evidence: holding:SYN17
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -721,7 +725,7 @@ Supporting evidence: holding:SYN18
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -754,7 +758,7 @@ Supporting evidence: holding:SYN19
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -787,7 +791,7 @@ Supporting evidence: holding:SYN20
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -820,7 +824,7 @@ Supporting evidence: holding:SYN21
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -853,7 +857,7 @@ Supporting evidence: holding:SYN22
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -886,7 +890,7 @@ Supporting evidence: holding:SYN23
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -919,7 +923,7 @@ Supporting evidence: holding:SYN24
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -952,7 +956,7 @@ Supporting evidence: holding:SYN25
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -985,7 +989,7 @@ Supporting evidence: holding:SYN26
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1018,7 +1022,7 @@ Supporting evidence: holding:SYN27
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1051,7 +1055,7 @@ Supporting evidence: holding:SYN28
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1084,7 +1088,7 @@ Supporting evidence: holding:SYN29
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1117,7 +1121,7 @@ Supporting evidence: holding:SYN30
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1150,7 +1154,7 @@ Supporting evidence: holding:SYN31
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1183,7 +1187,7 @@ Supporting evidence: holding:SYN32
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1216,7 +1220,7 @@ Supporting evidence: holding:SYN33
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1249,7 +1253,7 @@ Supporting evidence: holding:SYN34
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1282,7 +1286,7 @@ Supporting evidence: holding:SYN35
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1315,7 +1319,7 @@ Supporting evidence: holding:SYN36
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1348,7 +1352,7 @@ Supporting evidence: holding:SYN37
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1381,7 +1385,7 @@ Supporting evidence: holding:SYN38
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1414,7 +1418,7 @@ Supporting evidence: holding:SYN39
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1447,7 +1451,7 @@ Supporting evidence: holding:SYN40
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1480,7 +1484,7 @@ Supporting evidence: holding:SYN41
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1513,7 +1517,7 @@ Supporting evidence: holding:SYN42
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1546,7 +1550,7 @@ Supporting evidence: holding:SYN43
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1579,7 +1583,7 @@ Supporting evidence: holding:SYN44
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1612,7 +1616,7 @@ Supporting evidence: holding:SYN45
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1645,7 +1649,7 @@ Supporting evidence: holding:SYN46
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1678,7 +1682,7 @@ Supporting evidence: holding:SYN47
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1711,7 +1715,7 @@ Supporting evidence: holding:SYN48
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1744,7 +1748,7 @@ Supporting evidence: holding:SYN49
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1777,7 +1781,7 @@ Supporting evidence: holding:SYN50
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1810,7 +1814,7 @@ Supporting evidence: holding:SYN51
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1843,7 +1847,7 @@ Supporting evidence: holding:SYN52
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1876,7 +1880,7 @@ Supporting evidence: holding:SYN53
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1909,7 +1913,7 @@ Supporting evidence: holding:SYN54
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1942,7 +1946,7 @@ Supporting evidence: holding:SYN55
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -1975,7 +1979,7 @@ Supporting evidence: holding:SYN56
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2008,7 +2012,7 @@ Supporting evidence: holding:SYN57
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2041,7 +2045,7 @@ Supporting evidence: holding:SYN58
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2074,7 +2078,7 @@ Supporting evidence: holding:SYN59
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2107,7 +2111,7 @@ Supporting evidence: holding:SYN60
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2140,7 +2144,7 @@ Supporting evidence: holding:SYN61
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2173,7 +2177,7 @@ Supporting evidence: holding:SYN62
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2206,7 +2210,7 @@ Supporting evidence: holding:SYN63
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2239,7 +2243,7 @@ Supporting evidence: holding:SYN64
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2272,7 +2276,7 @@ Supporting evidence: holding:SYN65
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2305,7 +2309,7 @@ Supporting evidence: holding:SYN66
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2338,7 +2342,7 @@ Supporting evidence: holding:SYN67
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2371,7 +2375,7 @@ Supporting evidence: holding:SYN68
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2404,7 +2408,7 @@ Supporting evidence: holding:SYN69
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2437,7 +2441,7 @@ Supporting evidence: holding:SYN70
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2470,7 +2474,7 @@ Supporting evidence: holding:SYN71
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2503,7 +2507,7 @@ Supporting evidence: holding:SYN72
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2536,7 +2540,7 @@ Supporting evidence: holding:SYN73
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2569,7 +2573,7 @@ Supporting evidence: holding:SYN74
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2602,7 +2606,7 @@ Supporting evidence: holding:SYN75
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2635,7 +2639,7 @@ Supporting evidence: holding:SYN76
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2668,7 +2672,7 @@ Supporting evidence: holding:SYN77
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2701,7 +2705,7 @@ Supporting evidence: holding:SYN78
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2734,7 +2738,7 @@ Supporting evidence: holding:SYN79
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2767,7 +2771,7 @@ Supporting evidence: holding:SYN80
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2800,7 +2804,7 @@ Supporting evidence: holding:SYN81
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2833,7 +2837,7 @@ Supporting evidence: holding:SYN82
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2866,7 +2870,7 @@ Supporting evidence: holding:SYN83
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2899,7 +2903,7 @@ Supporting evidence: holding:SYN84
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2932,7 +2936,7 @@ Supporting evidence: holding:SYN85
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2965,7 +2969,7 @@ Supporting evidence: holding:SYN86
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -2998,7 +3002,7 @@ Supporting evidence: holding:SYN87
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -3031,7 +3035,7 @@ Supporting evidence: holding:SYN88
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -3064,7 +3068,7 @@ Supporting evidence: holding:SYN89
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -3097,7 +3101,7 @@ Supporting evidence: holding:SYN90
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -3130,7 +3134,7 @@ Supporting evidence: holding:SYN91
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -3163,7 +3167,7 @@ Supporting evidence: holding:SYN92
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -3196,7 +3200,7 @@ Supporting evidence: holding:SYN93
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -3229,7 +3233,7 @@ Supporting evidence: holding:SYN94
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -3262,7 +3266,7 @@ Supporting evidence: holding:SYN95
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -3295,7 +3299,7 @@ Supporting evidence: holding:SYN96
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -3328,7 +3332,7 @@ Supporting evidence: holding:SYN97
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -3361,7 +3365,7 @@ Supporting evidence: holding:SYN98
 
 AI interpretation: MONITOR; confidence LOW
 
-| Asset Class | Shares | Market Value | Cost Basis | Unrealized Gain | Allocation Pct | Annual Income | Yield Pct |
+| Asset Class | shares | Market Value | Cost Basis | Unrealized Gain | Allocation (%) | Annual Dividend Income | Dividend Yield |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Stock | 10 | $1,000.00 | $800.00 | $200.00 | 1.00% | $40.00 | 4.00% |
 
@@ -3407,11 +3411,11 @@ PARTIAL: Current income is an annualized estimate. Verify coverage and event sta
 
 - Limitations: Source freshness, issuer fundamentals or indirect coverage remain incomplete.
 
-| Annual Income | Monthly Income | Weighted Yield Pct | Yield On Cost Pct |
+| Annual Dividend Income | Monthly Dividend Income | Portfolio Yield | Yield on Cost |
 | --- | --- | --- | --- |
 | $4,000.00 | $333.33 | 4.00% | Unavailable |
 
-| Ticker | Annual Income | Yield Pct | Dividend Event Status |
+| ticker | Annual Dividend Income | Dividend Yield | Dividend Event Status |
 | --- | --- | --- | --- |
 | EMP | $40.00 | 4.00% | Unavailable |
 | SYN01 | $40.00 | 4.00% | Unavailable |
@@ -3528,78 +3532,90 @@ PARTIAL: Review direct weights separately from unverified indirect company overl
 
 ### Captured exposure
 
+
+#### Calculation detail 1
+
 **Data Completeness**
 
-| Direct Sector Classification Coverage Pct | Fund Lookthrough Coverage Pct | Overall Resolved Exposure Coverage Pct |
+| Direct Sector Classification Coverage (%) | Fund Lookthrough Coverage (%) | Overall Resolved Exposure Coverage (%) |
 | --- | --- | --- |
 | 100.00% | 100.00% | 100.00% |
 
 **Direct Sector Exposure**
 
-| Annualized Income | Market Value | Portfolio Weight Pct | Sector |
+| Annualized Income | Market Value | Portfolio Weight (%) | sector |
 | --- | --- | --- | --- |
 | $4,000.00 | $100,000.00 | 100.00% | Technology |
 
 **Look Through Exposure**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 **Unresolved Fund Exposure**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 
 ### Captured allocation
 
+
+#### Calculation detail 1
+
 **Asset Type**
 
-| Allocation Pct | Annualized Income | Asset Type | Income Allocation Pct | Market Value |
+| Allocation (%) | Annualized Income | Asset Type | Income Allocation (%) | Market Value |
 | --- | --- | --- | --- | --- |
 | 100.00% | $4,000.00 | Stock | 100.00% | $100,000.00 |
 
 **Economic Exposure**
 
-| Annualized Income | Economic Exposure Category | Market Value | Portfolio Weight Pct |
+| Annualized Income | Economic Exposure Category | Market Value | Portfolio Weight (%) |
 | --- | --- | --- | --- |
 | $4,000.00 | Equities | $100,000.00 | 100.00% |
 
 
 ### Captured concentration
 
-| Espp Concentration Flag | Guidance | Largest Holding By Value | Largest Holding Weight Pct | Largest Income Contributor | Largest Income Weight Pct |
+
+#### Calculation detail 1
+
+| ESPP Concentration Flag | guidance | Largest Holding By Value | Largest Holding Concentration | Largest Income Contributor | Largest Income Weight (%) |
 | --- | --- | --- | --- | --- | --- |
 | Yes | Employer-stock concentration detected. Apply ESPP-specific context. | EMP | 1.00% | EMP | 1.00% |
 
 **Employer Stock**
 
-| Capital Concentration Pct | Income Concentration Pct | Ticker |
+| Capital Concentration (%) | Income Concentration (%) | ticker |
 | --- | --- | --- |
 | 1.00% | 1.00% | EMP |
 
 
 ### Income And Exposure
 
-| Limitation |
+
+#### Calculation detail 1
+
+| limitation |
 | --- |
 | Disclosed partial exposure only; unresolved weights never imply zero overlap or full coverage. |
 
 **Company Exposure**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 **Economic Exposure**
 
-| Economic Exposure Category | Market Value | Portfolio Weight Pct |
+| Economic Exposure Category | Market Value | Portfolio Weight (%) |
 | --- | --- | --- |
 | Equities | $100,000.00 | 100.00% |
 
-**Geography**
+**geography**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 **Income By Asset Type**
 
-| Annualized Income | Asset Type | Income Allocation Pct |
+| Annualized Income | Asset Type | Income Allocation (%) |
 | --- | --- | --- |
 | $4,000.00 | Stock | 100.00% |
 
@@ -3615,13 +3631,19 @@ PARTIAL: Separate discounted payroll participation from the decision to retain a
 
 ### Captured contributions
 
-| Combined Recurring Annual | Combined Recurring Biweekly | Espp Annual | Espp Biweekly | Regular Annual | Regular Biweekly | Special Contribution |
+
+#### Calculation detail 1
+
+| Combined Recurring Annual | Combined Recurring Biweekly | ESPP Annual | ESPP Biweekly | Regular Annual | Regular Biweekly | Special Contribution |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1,300.00 | 50.00 | 1,300.00 | 50.00 | 0.00 | 0.00 | $0.00 |
+| 1,300 | 50 | 1,300 | 50 | 0 | 0 | $0.00 |
 
 **Distribution By Holding**
 
-| Contribution Type | Employer Stock | Espp Biweekly Contribution | Espp Discount Pct | Espp Enabled | Regular Biweekly Contribution | Special Contribution | Ticker |
+
+#### Calculation detail 2
+
+| Contribution Type | Employer Stock | ESPP Biweekly Contribution | ESPP Discount | ESPP Enabled | Regular Biweekly Contribution | Special Contribution | ticker |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | regular | Yes | $50.00 | 10.00% | Yes | $0.00 | $0.00 | EMP |
 | regular | No | $0.00 | 0.00% | No | $0.00 | $0.00 | SYN01 |
@@ -3829,15 +3851,15 @@ PARTIAL: Separate discounted payroll participation from the decision to retain a
 
 **Employer Stock Context**
 
-| Capital Concentration Pct | Income Concentration Pct | Ticker |
+| Capital Concentration (%) | Income Concentration (%) | ticker |
 | --- | --- | --- |
 | 1.00% | 1.00% | EMP |
 
-**Espp Context**
+**ESPP Context**
 
-| Biweekly Contribution | Discount Pct | Purchase Frequency |
+| Biweekly Contribution | Discount (%) | Purchase Frequency |
 | --- | --- | --- |
-| $50.00 | 10.00% | 6_months |
+| $50.00 | 10.00% | Every 6 Months |
 
 Espp: unavailable in this captured assessment; missing coverage is not zero.
 
@@ -3853,37 +3875,40 @@ PARTIAL: Nominal account-value changes include deposits; contribution-adjusted r
 
 ### Portfolio History
 
-| Interpretation |
+
+#### Calculation detail 1
+
+| interpretation |
 | --- |
 | Nominal account-value changes include contributions and withdrawals; not investment returns. |
 
 **Account Value Ranges**
 
+
+#### Calculation detail 2
+
 **1M**
+
+
+#### Calculation detail 3
 
 | Absolute Change | Ending Date | Ending Portfolio Value | Percentage Change | Point Count | Starting Date | Starting Portfolio Value |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2.00 | 2026-11-30 | $1,002.00 | 0.20% | 3 | 2026-11-28 | $1,000.00 |
+| 2 | 2026-11-30 | $1,002.00 | 0.20% | 3 | 2026-11-28 | $1,000.00 |
 
 **1Y**
 
-| Absolute Change | Ending Date | Ending Portfolio Value | Percentage Change | Point Count | Starting Date | Starting Portfolio Value |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2.00 | 2026-11-30 | $1,002.00 | 0.20% | 3 | 2026-11-28 | $1,000.00 |
+See calculation detail 3 above (identical captured values and methodology).
 
 **3M**
 
-| Absolute Change | Ending Date | Ending Portfolio Value | Percentage Change | Point Count | Starting Date | Starting Portfolio Value |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2.00 | 2026-11-30 | $1,002.00 | 0.20% | 3 | 2026-11-28 | $1,000.00 |
+See calculation detail 3 above (identical captured values and methodology).
 
-**All**
+**ALL**
 
-| Absolute Change | Ending Date | Ending Portfolio Value | Percentage Change | Point Count | Starting Date | Starting Portfolio Value |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2.00 | 2026-11-30 | $1,002.00 | 0.20% | 3 | 2026-11-28 | $1,000.00 |
+See calculation detail 3 above (identical captured values and methodology).
 
-**Unavailable**
+**unavailable**
 
 Cash-flow-adjusted returns
 
@@ -3904,25 +3929,15 @@ PARTIAL: Price shocks and income reductions are independent hypotheses. Unsuppor
 
 All cases are independent hypothetical scenarios; not predictions.
 
-| Id | Status | Coverage Pct | Original Portfolio Value | Projected Portfolio Value | Value Change | Value Change Pct | Projected Annual Income |
+| Scenario / Period | status | Original Portfolio Value | Projected Portfolio Value | Value Change | Value Change (%) | Monthly Income Impact | Recovery Required (%) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| stress:bear_market | Calculated | 100.00% | $100,000.00 | $80,000.00 | $-20,000.00 | -20.00% | $4,000.00 |
-| stress:dividend_reduction | Calculated | 100.00% | $100,000.00 | $100,000.00 | $0.00 | 0.00% | $3,400.00 |
-| stress:employer_decline | Calculated | 100.00% | $100,000.00 | $99,700.00 | $-300.00 | -0.30% | $4,000.00 |
-| stress:market_correction | Calculated | 100.00% | $100,000.00 | $90,000.00 | $-10,000.00 | -10.00% | $4,000.00 |
-| stress:rates_decrease | Insufficient data | 0.00% | $100,000.00 | Unavailable | Unavailable | Unavailable | $4,000.00 |
-| stress:rates_increase | Insufficient data | 0.00% | $100,000.00 | Unavailable | Unavailable | Unavailable | $4,000.00 |
-| stress:severe_decline | Calculated | 100.00% | $100,000.00 | $65,000.00 | $-35,000.00 | -35.00% | $4,000.00 |
-
-| Id | Monthly Income Impact | Recovery Required Pct | Employer Allocation Before Pct | Employer Allocation After Pct |
-| --- | --- | --- | --- | --- |
-| stress:bear_market | $0.00 | 25.00% | 1.00% | 1.00% |
-| stress:dividend_reduction | $-50.00 | 0.00% | 1.00% | 1.00% |
-| stress:employer_decline | $0.00 | 0.30% | 1.00% | 0.70% |
-| stress:market_correction | $0.00 | 11.11% | 1.00% | 1.00% |
-| stress:rates_decrease | $0.00 | Unavailable | 1.00% | Unavailable |
-| stress:rates_increase | $0.00 | Unavailable | 1.00% | Unavailable |
-| stress:severe_decline | $0.00 | 53.85% | 1.00% | 1.00% |
+| Bear Market | Calculated | $100,000.00 | $80,000.00 | -$20,000.00 | -20.00% | $0.00 | 25.00% |
+| Dividend Income Reduction | Calculated | $100,000.00 | $100,000.00 | $0.00 | 0.00% | -$50.00 | 0.00% |
+| Employer Stock Decline | Calculated | $100,000.00 | $99,700.00 | -$300.00 | -0.30% | $0.00 | 0.30% |
+| Market Correction | Calculated | $100,000.00 | $90,000.00 | -$10,000.00 | -10.00% | $0.00 | 11.11% |
+| Rates Decrease | Insufficient data | $100,000.00 | Unavailable | Unavailable | Unavailable | $0.00 | Unavailable |
+| Rates Increase | Insufficient data | $100,000.00 | Unavailable | Unavailable | Unavailable | $0.00 | Unavailable |
+| Severe Market Decline | Calculated | $100,000.00 | $65,000.00 | -$35,000.00 | -35.00% | $0.00 | 53.85% |
 
 Evidence references: app:portfolio
 
@@ -3935,215 +3950,174 @@ PARTIAL: Compare the supplied scenario assumptions, contribution streams, reinve
 
 Hypothetical nominal and inflation-adjusted values are distinct; no guaranteed return.
 
-| Id | Status | Years | Ending Portfolio Value | Annual Dividend Income | Monthly Dividend Income | Total Regular Contributions | Total Espp Employee Contributions |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| projection:Conservative:1 | Calculated | 1 | $110,815.08 | $4,389.15 | $365.76 | $3,120.00 | $1,300.00 |
-| projection:Conservative:3 | Calculated | 3 | $134,325.93 | $5,216.55 | $434.71 | $9,360.00 | $3,900.00 |
-| projection:Conservative:5 | Calculated | 5 | $160,543.07 | $6,113.04 | $509.42 | $15,600.00 | $6,500.00 |
-| projection:Conservative:10 | Calculated | 10 | $239,645.96 | $8,686.45 | $723.87 | $31,200.00 | $13,000.00 |
-| projection:Conservative:13 | Calculated | 13 | $297,869.97 | $10,482.44 | $873.54 | $40,560.00 | $16,900.00 |
-| projection:Conservative:15 | Calculated | 15 | $341,849.50 | $11,795.41 | $982.95 | $46,800.00 | $19,500.00 |
-| projection:Conservative:20 | Calculated | 20 | $472,581.15 | $15,522.46 | $1,293.54 | $62,400.00 | $26,000.00 |
-| projection:Moderate:1 | Calculated | 1 | $112,934.38 | $4,473.94 | $372.83 | $3,120.00 | $1,300.00 |
-| projection:Moderate:3 | Calculated | 3 | $141,922.70 | $5,514.72 | $459.56 | $9,360.00 | $3,900.00 |
-| projection:Moderate:5 | Calculated | 5 | $175,577.83 | $6,691.89 | $557.66 | $15,600.00 | $6,500.00 |
-| projection:Moderate:10 | Calculated | 10 | $284,829.84 | $10,343.90 | $861.99 | $31,200.00 | $13,000.00 |
-| projection:Moderate:13 | Calculated | 13 | $371,928.23 | $13,121.08 | $1,093.42 | $40,560.00 | $16,900.00 |
-| projection:Moderate:15 | Calculated | 15 | $441,140.59 | $15,264.95 | $1,272.08 | $46,800.00 | $19,500.00 |
-| projection:Moderate:20 | Calculated | 20 | $662,723.35 | $21,850.93 | $1,820.91 | $62,400.00 | $26,000.00 |
-| projection:Optimistic:1 | Calculated | 1 | $115,053.42 | $4,558.72 | $379.89 | $3,120.00 | $1,300.00 |
-| projection:Optimistic:3 | Calculated | 3 | $149,808.86 | $5,824.35 | $485.36 | $9,360.00 | $3,900.00 |
-| projection:Optimistic:5 | Calculated | 5 | $191,771.36 | $7,315.78 | $609.65 | $15,600.00 | $6,500.00 |
-| projection:Optimistic:10 | Calculated | 10 | $338,108.56 | $12,301.29 | $1,025.11 | $31,200.00 | $13,000.00 |
-| projection:Optimistic:13 | Calculated | 13 | $464,083.63 | $16,411.22 | $1,367.60 | $40,560.00 | $16,900.00 |
-| projection:Optimistic:15 | Calculated | 15 | $569,201.87 | $19,750.49 | $1,645.87 | $46,800.00 | $19,500.00 |
-| projection:Optimistic:20 | Calculated | 20 | $930,967.45 | $30,807.98 | $2,567.33 | $62,400.00 | $26,000.00 |
-
-| Id | Estimated Espp Discount Benefit | Estimated Investment Appreciation | Total Dividends Generated | Total Dividends Reinvested | Total Dividends Retained As Cash | Total Dividends Withdrawn | Inflation Adjusted Portfolio Value |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| projection:Conservative:1 | $144.44 | $2,076.46 | $4,174.17 | $4,174.17 | $0.00 | $0.00 | $108,112.27 |
-| projection:Conservative:3 | $433.33 | $6,902.12 | $13,730.48 | $13,730.48 | $0.00 | $0.00 | $124,734.98 |
-| projection:Conservative:5 | $722.22 | $12,711.06 | $25,009.79 | $25,009.79 | $0.00 | $0.00 | $141,896.68 |
-| projection:Conservative:10 | $1,444.44 | $32,296.93 | $61,704.59 | $61,704.59 | $0.00 | $0.00 | $187,211.04 |
-| projection:Conservative:13 | $1,877.78 | $48,183.67 | $90,348.52 | $90,348.52 | $0.00 | $0.00 | $216,080.95 |
-| projection:Conservative:15 | $2,166.67 | $60,812.32 | $112,570.51 | $112,570.51 | $0.00 | $0.00 | $236,035.30 |
-| projection:Conservative:20 | $2,888.89 | $100,804.26 | $180,488.00 | $180,488.00 | $0.00 | $0.00 | $288,402.54 |
-| projection:Moderate:1 | $144.44 | $4,152.91 | $4,217.03 | $4,217.03 | $0.00 | $0.00 | $110,179.89 |
-| projection:Moderate:3 | $433.33 | $14,079.80 | $14,149.56 | $14,149.56 | $0.00 | $0.00 | $131,789.33 |
-| projection:Moderate:5 | $722.22 | $26,457.77 | $26,297.84 | $26,297.84 | $0.00 | $0.00 | $155,185.22 |
-| projection:Moderate:10 | $1,444.44 | $70,840.53 | $68,344.87 | $68,344.87 | $0.00 | $0.00 | $222,508.62 |
-| projection:Moderate:13 | $1,877.78 | $109,220.61 | $103,369.84 | $103,369.84 | $0.00 | $0.00 | $269,804.32 |
-| projection:Moderate:15 | $2,166.67 | $140,992.07 | $131,681.84 | $131,681.84 | $0.00 | $0.00 | $304,592.38 |
-| projection:Moderate:20 | $2,888.89 | $247,830.55 | $223,603.91 | $223,603.91 | $0.00 | $0.00 | $404,440.81 |
-| projection:Optimistic:1 | $144.44 | $6,229.36 | $4,259.62 | $4,259.62 | $0.00 | $0.00 | $112,247.24 |
-| projection:Optimistic:3 | $433.33 | $21,538.45 | $14,577.08 | $14,577.08 | $0.00 | $0.00 | $139,112.42 |
-| projection:Optimistic:5 | $722.22 | $41,302.19 | $27,646.94 | $27,646.94 | $0.00 | $0.00 | $169,497.94 |
-| projection:Optimistic:10 | $1,444.44 | $116,680.44 | $75,783.67 | $75,783.67 | $0.00 | $0.00 | $264,129.87 |
-| projection:Optimistic:13 | $1,877.78 | $186,173.99 | $118,571.86 | $118,571.86 | $0.00 | $0.00 | $336,655.72 |
-| projection:Optimistic:15 | $2,166.67 | $246,109.61 | $154,625.59 | $154,625.59 | $0.00 | $0.00 | $393,014.29 |
-| projection:Optimistic:20 | $2,888.89 | $460,492.37 | $279,186.19 | $279,186.19 | $0.00 | $0.00 | $568,142.38 |
-
-| Id | Inflation Adjusted Annual Income | Employer Stock Concentration Pct |
-| --- | --- | --- |
-| projection:Conservative:1 | $4,282.09 | 2.28% |
-| projection:Conservative:3 | $4,844.09 | 4.37% |
-| projection:Conservative:5 | $5,403.04 | 5.98% |
-| projection:Conservative:10 | $6,785.84 | 8.76% |
-| projection:Conservative:13 | $7,604.17 | 9.89% |
-| projection:Conservative:15 | $8,144.32 | 10.49% |
-| projection:Conservative:20 | $9,472.90 | 11.64% |
-| projection:Moderate:1 | $4,364.82 | 2.26% |
-| projection:Moderate:3 | $5,120.97 | 4.27% |
-| projection:Moderate:5 | $5,914.66 | 5.77% |
-| projection:Moderate:10 | $8,080.64 | 8.24% |
-| projection:Moderate:13 | $9,518.30 | 9.19% |
-| projection:Moderate:15 | $10,539.92 | 9.68% |
-| projection:Moderate:20 | $13,334.99 | 10.57% |
-| projection:Optimistic:1 | $4,447.53 | 2.25% |
-| projection:Optimistic:3 | $5,408.49 | 4.17% |
-| projection:Optimistic:5 | $6,466.09 | 5.58% |
-| projection:Optimistic:10 | $9,609.74 | 7.77% |
-| projection:Optimistic:13 | $11,905.03 | 8.56% |
-| projection:Optimistic:15 | $13,637.03 | 8.96% |
-| projection:Optimistic:20 | $18,801.21 | 9.64% |
+| Scenario / Period | status | Ending Portfolio Value | Annual Dividend Income | Monthly Dividend Income | Inflation Adjusted Portfolio Value |
+| --- | --- | --- | --- | --- | --- |
+| Conservative / 1 year | Calculated | $110,815.08 | $4,389.15 | $365.76 | $108,112.27 |
+| Conservative / 3 years | Calculated | $134,325.93 | $5,216.55 | $434.71 | $124,734.98 |
+| Conservative / 5 years | Calculated | $160,543.07 | $6,113.04 | $509.42 | $141,896.68 |
+| Conservative / 10 years | Calculated | $239,645.96 | $8,686.45 | $723.87 | $187,211.04 |
+| Conservative / 13 years | Calculated | $297,869.97 | $10,482.44 | $873.54 | $216,080.95 |
+| Conservative / 15 years | Calculated | $341,849.50 | $11,795.41 | $982.95 | $236,035.30 |
+| Conservative / 20 years | Calculated | $472,581.15 | $15,522.46 | $1,293.54 | $288,402.54 |
+| Moderate / 1 year | Calculated | $112,934.38 | $4,473.94 | $372.83 | $110,179.89 |
+| Moderate / 3 years | Calculated | $141,922.70 | $5,514.72 | $459.56 | $131,789.33 |
+| Moderate / 5 years | Calculated | $175,577.83 | $6,691.89 | $557.66 | $155,185.22 |
+| Moderate / 10 years | Calculated | $284,829.84 | $10,343.90 | $861.99 | $222,508.62 |
+| Moderate / 13 years | Calculated | $371,928.23 | $13,121.08 | $1,093.42 | $269,804.32 |
+| Moderate / 15 years | Calculated | $441,140.59 | $15,264.95 | $1,272.08 | $304,592.38 |
+| Moderate / 20 years | Calculated | $662,723.35 | $21,850.93 | $1,820.91 | $404,440.81 |
+| Optimistic / 1 year | Calculated | $115,053.42 | $4,558.72 | $379.89 | $112,247.24 |
+| Optimistic / 3 years | Calculated | $149,808.86 | $5,824.35 | $485.36 | $139,112.42 |
+| Optimistic / 5 years | Calculated | $191,771.36 | $7,315.78 | $609.65 | $169,497.94 |
+| Optimistic / 10 years | Calculated | $338,108.56 | $12,301.29 | $1,025.11 | $264,129.87 |
+| Optimistic / 13 years | Calculated | $464,083.63 | $16,411.22 | $1,367.60 | $336,655.72 |
+| Optimistic / 15 years | Calculated | $569,201.87 | $19,750.49 | $1,645.87 | $393,014.29 |
+| Optimistic / 20 years | Calculated | $930,967.45 | $30,807.98 | $2,567.33 | $568,142.38 |
 
 
 ### Contribution and reinvestment comparisons
 
-| Id | Status | Years | Ending Portfolio Value | Annual Dividend Income | Total Regular Contributions | Total Espp Employee Contributions | Estimated Espp Discount Benefit |
+| Scenario / Period | status | years | Ending Portfolio Value | Annual Dividend Income | Total Regular Contributions | Total ESPP Employee Contributions | Estimated ESPP Discount Benefit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| comparison:Conservative:combined_reinvested:1 | Calculated | 1 | $110,815.08 | $4,389.15 | $3,120.00 | $1,300.00 | $144.44 |
-| comparison:Conservative:combined_reinvested:10 | Calculated | 10 | $239,645.96 | $8,686.45 | $31,200.00 | $13,000.00 | $1,444.44 |
-| comparison:Conservative:combined_reinvested:13 | Calculated | 13 | $297,869.97 | $10,482.44 | $40,560.00 | $16,900.00 | $1,877.78 |
-| comparison:Conservative:combined_reinvested:20 | Calculated | 20 | $472,581.15 | $15,522.46 | $62,400.00 | $26,000.00 | $2,888.89 |
-| comparison:Conservative:combined_without_reinvestment:1 | Calculated | 1 | $110,696.68 | $4,222.26 | $3,120.00 | $1,300.00 | $144.44 |
-| comparison:Conservative:combined_without_reinvestment:10 | Calculated | 10 | $223,315.00 | $6,244.81 | $31,200.00 | $13,000.00 | $1,444.44 |
-| comparison:Conservative:combined_without_reinvestment:13 | Calculated | 13 | $267,661.61 | $6,929.62 | $40,560.00 | $16,900.00 | $1,877.78 |
-| comparison:Conservative:combined_without_reinvestment:20 | Calculated | 20 | $385,226.33 | $8,553.12 | $62,400.00 | $26,000.00 | $2,888.89 |
-| comparison:Conservative:no_additional_contributions:1 | Calculated | 1 | $106,020.74 | $4,040.00 | $0.00 | $0.00 | $0.00 |
-| comparison:Conservative:no_additional_contributions:10 | Calculated | 10 | $163,965.24 | $4,418.49 | $0.00 | $0.00 | $0.00 |
-| comparison:Conservative:no_additional_contributions:13 | Calculated | 13 | $184,884.33 | $4,552.37 | $0.00 | $0.00 | $0.00 |
-| comparison:Conservative:no_additional_contributions:20 | Calculated | 20 | $237,127.34 | $4,880.76 | $0.00 | $0.00 | $0.00 |
-| comparison:Conservative:regular_and_espp:1 | Calculated | 1 | $110,696.68 | $4,222.26 | $3,120.00 | $1,300.00 | $144.44 |
-| comparison:Conservative:regular_and_espp:10 | Calculated | 10 | $223,315.00 | $6,244.81 | $31,200.00 | $13,000.00 | $1,444.44 |
-| comparison:Conservative:regular_and_espp:13 | Calculated | 13 | $267,661.61 | $6,929.62 | $40,560.00 | $16,900.00 | $1,877.78 |
-| comparison:Conservative:regular_and_espp:20 | Calculated | 20 | $385,226.33 | $8,553.12 | $62,400.00 | $26,000.00 | $2,888.89 |
-| comparison:Conservative:regular_only:1 | Calculated | 1 | $109,230.64 | $4,164.76 | $3,120.00 | $0.00 | $0.00 |
-| comparison:Conservative:regular_only:10 | Calculated | 10 | $204,678.83 | $5,668.67 | $31,200.00 | $0.00 | $0.00 |
-| comparison:Conservative:regular_only:13 | Calculated | 13 | $241,659.23 | $6,179.67 | $40,560.00 | $0.00 | $0.00 |
-| comparison:Conservative:regular_only:20 | Calculated | 20 | $338,671.30 | $7,394.61 | $62,400.00 | $0.00 | $0.00 |
-| comparison:Moderate:combined_reinvested:1 | Calculated | 1 | $112,934.38 | $4,473.94 | $3,120.00 | $1,300.00 | $144.44 |
-| comparison:Moderate:combined_reinvested:10 | Calculated | 10 | $284,829.84 | $10,343.90 | $31,200.00 | $13,000.00 | $1,444.44 |
-| comparison:Moderate:combined_reinvested:13 | Calculated | 13 | $371,928.23 | $13,121.08 | $40,560.00 | $16,900.00 | $1,877.78 |
-| comparison:Moderate:combined_reinvested:20 | Calculated | 20 | $662,723.35 | $21,850.93 | $62,400.00 | $26,000.00 | $2,888.89 |
-| comparison:Moderate:combined_without_reinvestment:1 | Calculated | 1 | $112,775.26 | $4,303.75 | $3,120.00 | $1,300.00 | $144.44 |
-| comparison:Moderate:combined_without_reinvestment:10 | Calculated | 10 | $259,878.66 | $7,398.05 | $31,200.00 | $13,000.00 | $1,444.44 |
-| comparison:Moderate:combined_without_reinvestment:13 | Calculated | 13 | $323,729.00 | $8,594.85 | $40,560.00 | $16,900.00 | $1,877.78 |
-| comparison:Moderate:combined_without_reinvestment:20 | Calculated | 20 | $508,239.49 | $11,778.49 | $62,400.00 | $26,000.00 | $2,888.89 |
-| comparison:Moderate:no_additional_contributions:1 | Calculated | 1 | $108,062.01 | $4,120.00 | $0.00 | $0.00 | $0.00 |
-| comparison:Moderate:no_additional_contributions:10 | Calculated | 10 | $194,590.85 | $5,375.67 | $0.00 | $0.00 | $0.00 |
-| comparison:Moderate:no_additional_contributions:13 | Calculated | 13 | $229,947.01 | $5,874.13 | $0.00 | $0.00 | $0.00 |
-| comparison:Moderate:no_additional_contributions:20 | Calculated | 20 | $328,260.11 | $7,224.44 | $0.00 | $0.00 | $0.00 |
-| comparison:Moderate:regular_and_espp:1 | Calculated | 1 | $112,775.26 | $4,303.75 | $3,120.00 | $1,300.00 | $144.44 |
-| comparison:Moderate:regular_and_espp:10 | Calculated | 10 | $259,878.66 | $7,398.05 | $31,200.00 | $13,000.00 | $1,444.44 |
-| comparison:Moderate:regular_and_espp:13 | Calculated | 13 | $323,729.00 | $8,594.85 | $40,560.00 | $16,900.00 | $1,877.78 |
-| comparison:Moderate:regular_and_espp:20 | Calculated | 20 | $508,239.49 | $11,778.49 | $62,400.00 | $26,000.00 | $2,888.89 |
-| comparison:Moderate:regular_only:1 | Calculated | 1 | $111,302.02 | $4,245.96 | $3,120.00 | $0.00 | $0.00 |
-| comparison:Moderate:regular_only:10 | Calculated | 10 | $239,432.65 | $6,762.01 | $31,200.00 | $0.00 | $0.00 |
-| comparison:Moderate:regular_only:13 | Calculated | 13 | $294,346.10 | $7,739.19 | $40,560.00 | $0.00 | $0.00 |
-| comparison:Moderate:regular_only:20 | Calculated | 20 | $451,802.10 | $10,346.25 | $62,400.00 | $0.00 | $0.00 |
-| comparison:Optimistic:combined_reinvested:1 | Calculated | 1 | $115,053.42 | $4,558.72 | $3,120.00 | $1,300.00 | $144.44 |
-| comparison:Optimistic:combined_reinvested:10 | Calculated | 10 | $338,108.56 | $12,301.29 | $31,200.00 | $13,000.00 | $1,444.44 |
-| comparison:Optimistic:combined_reinvested:13 | Calculated | 13 | $464,083.63 | $16,411.22 | $40,560.00 | $16,900.00 | $1,877.78 |
-| comparison:Optimistic:combined_reinvested:20 | Calculated | 20 | $930,967.45 | $30,807.98 | $62,400.00 | $26,000.00 | $2,888.89 |
-| comparison:Optimistic:combined_without_reinvestment:1 | Calculated | 1 | $114,853.32 | $4,385.23 | $3,120.00 | $1,300.00 | $144.44 |
-| comparison:Optimistic:combined_without_reinvestment:10 | Calculated | 10 | $302,598.52 | $8,757.43 | $31,200.00 | $13,000.00 | $1,444.44 |
-| comparison:Optimistic:combined_without_reinvestment:13 | Calculated | 13 | $392,507.91 | $10,664.12 | $40,560.00 | $16,900.00 | $1,877.78 |
-| comparison:Optimistic:combined_without_reinvestment:20 | Calculated | 20 | $676,921.56 | $16,304.05 | $62,400.00 | $26,000.00 | $2,888.89 |
-| comparison:Optimistic:no_additional_contributions:1 | Calculated | 1 | $110,103.03 | $4,200.00 | $0.00 | $0.00 | $0.00 |
-| comparison:Optimistic:no_additional_contributions:10 | Calculated | 10 | $230,692.29 | $6,515.58 | $0.00 | $0.00 | $0.00 |
-| comparison:Optimistic:no_additional_contributions:13 | Calculated | 13 | $285,969.80 | $7,542.60 | $0.00 | $0.00 | $0.00 |
-| comparison:Optimistic:no_additional_contributions:20 | Calculated | 20 | $456,384.29 | $10,613.19 | $0.00 | $0.00 | $0.00 |
-| comparison:Optimistic:regular_and_espp:1 | Calculated | 1 | $114,853.32 | $4,385.23 | $3,120.00 | $1,300.00 | $144.44 |
-| comparison:Optimistic:regular_and_espp:10 | Calculated | 10 | $302,598.52 | $8,757.43 | $31,200.00 | $13,000.00 | $1,444.44 |
-| comparison:Optimistic:regular_and_espp:13 | Calculated | 13 | $392,507.91 | $10,664.12 | $40,560.00 | $16,900.00 | $1,877.78 |
-| comparison:Optimistic:regular_and_espp:20 | Calculated | 20 | $676,921.56 | $16,304.05 | $62,400.00 | $26,000.00 | $2,888.89 |
-| comparison:Optimistic:regular_only:1 | Calculated | 1 | $113,372.95 | $4,327.15 | $3,120.00 | $0.00 | $0.00 |
-| comparison:Optimistic:regular_only:10 | Calculated | 10 | $280,139.53 | $8,054.51 | $31,200.00 | $0.00 | $0.00 |
-| comparison:Optimistic:regular_only:13 | Calculated | 13 | $359,214.74 | $9,685.38 | $40,560.00 | $0.00 | $0.00 |
-| comparison:Optimistic:regular_only:20 | Calculated | 20 | $607,938.91 | $14,519.70 | $62,400.00 | $0.00 | $0.00 |
+| Conservative / Regular Contributions, ESPP and Reinvestment / 1 year | Calculated | 1 year | $110,815.08 | $4,389.15 | $3,120.00 | $1,300.00 | $144.44 |
+| Conservative / Regular Contributions, ESPP and Reinvestment / 10 years | Calculated | 10 years | $239,645.96 | $8,686.45 | $31,200.00 | $13,000.00 | $1,444.44 |
+| Conservative / Regular Contributions, ESPP and Reinvestment / 13 years | Calculated | 13 years | $297,869.97 | $10,482.44 | $40,560.00 | $16,900.00 | $1,877.78 |
+| Conservative / Regular Contributions, ESPP and Reinvestment / 20 years | Calculated | 20 years | $472,581.15 | $15,522.46 | $62,400.00 | $26,000.00 | $2,888.89 |
+| Conservative / Regular Contributions and ESPP, No Reinvestment / 1 year | Calculated | 1 year | $110,696.68 | $4,222.26 | $3,120.00 | $1,300.00 | $144.44 |
+| Conservative / Regular Contributions and ESPP, No Reinvestment / 10 years | Calculated | 10 years | $223,315.00 | $6,244.81 | $31,200.00 | $13,000.00 | $1,444.44 |
+| Conservative / Regular Contributions and ESPP, No Reinvestment / 13 years | Calculated | 13 years | $267,661.61 | $6,929.62 | $40,560.00 | $16,900.00 | $1,877.78 |
+| Conservative / Regular Contributions and ESPP, No Reinvestment / 20 years | Calculated | 20 years | $385,226.33 | $8,553.12 | $62,400.00 | $26,000.00 | $2,888.89 |
+| Conservative / No Additional Contributions / 1 year | Calculated | 1 year | $106,020.74 | $4,040.00 | $0.00 | $0.00 | $0.00 |
+| Conservative / No Additional Contributions / 10 years | Calculated | 10 years | $163,965.24 | $4,418.49 | $0.00 | $0.00 | $0.00 |
+| Conservative / No Additional Contributions / 13 years | Calculated | 13 years | $184,884.33 | $4,552.37 | $0.00 | $0.00 | $0.00 |
+| Conservative / No Additional Contributions / 20 years | Calculated | 20 years | $237,127.34 | $4,880.76 | $0.00 | $0.00 | $0.00 |
+| Conservative / Regular Contributions and ESPP / 1 year | Calculated | 1 year | $110,696.68 | $4,222.26 | $3,120.00 | $1,300.00 | $144.44 |
+| Conservative / Regular Contributions and ESPP / 10 years | Calculated | 10 years | $223,315.00 | $6,244.81 | $31,200.00 | $13,000.00 | $1,444.44 |
+| Conservative / Regular Contributions and ESPP / 13 years | Calculated | 13 years | $267,661.61 | $6,929.62 | $40,560.00 | $16,900.00 | $1,877.78 |
+| Conservative / Regular Contributions and ESPP / 20 years | Calculated | 20 years | $385,226.33 | $8,553.12 | $62,400.00 | $26,000.00 | $2,888.89 |
+| Conservative / Regular Contributions Only / 1 year | Calculated | 1 year | $109,230.64 | $4,164.76 | $3,120.00 | $0.00 | $0.00 |
+| Conservative / Regular Contributions Only / 10 years | Calculated | 10 years | $204,678.83 | $5,668.67 | $31,200.00 | $0.00 | $0.00 |
+| Conservative / Regular Contributions Only / 13 years | Calculated | 13 years | $241,659.23 | $6,179.67 | $40,560.00 | $0.00 | $0.00 |
+| Conservative / Regular Contributions Only / 20 years | Calculated | 20 years | $338,671.30 | $7,394.61 | $62,400.00 | $0.00 | $0.00 |
+| Moderate / Regular Contributions, ESPP and Reinvestment / 1 year | Calculated | 1 year | $112,934.38 | $4,473.94 | $3,120.00 | $1,300.00 | $144.44 |
+| Moderate / Regular Contributions, ESPP and Reinvestment / 10 years | Calculated | 10 years | $284,829.84 | $10,343.90 | $31,200.00 | $13,000.00 | $1,444.44 |
+| Moderate / Regular Contributions, ESPP and Reinvestment / 13 years | Calculated | 13 years | $371,928.23 | $13,121.08 | $40,560.00 | $16,900.00 | $1,877.78 |
+| Moderate / Regular Contributions, ESPP and Reinvestment / 20 years | Calculated | 20 years | $662,723.35 | $21,850.93 | $62,400.00 | $26,000.00 | $2,888.89 |
+| Moderate / Regular Contributions and ESPP, No Reinvestment / 1 year | Calculated | 1 year | $112,775.26 | $4,303.75 | $3,120.00 | $1,300.00 | $144.44 |
+| Moderate / Regular Contributions and ESPP, No Reinvestment / 10 years | Calculated | 10 years | $259,878.66 | $7,398.05 | $31,200.00 | $13,000.00 | $1,444.44 |
+| Moderate / Regular Contributions and ESPP, No Reinvestment / 13 years | Calculated | 13 years | $323,729.00 | $8,594.85 | $40,560.00 | $16,900.00 | $1,877.78 |
+| Moderate / Regular Contributions and ESPP, No Reinvestment / 20 years | Calculated | 20 years | $508,239.49 | $11,778.49 | $62,400.00 | $26,000.00 | $2,888.89 |
+| Moderate / No Additional Contributions / 1 year | Calculated | 1 year | $108,062.01 | $4,120.00 | $0.00 | $0.00 | $0.00 |
+| Moderate / No Additional Contributions / 10 years | Calculated | 10 years | $194,590.85 | $5,375.67 | $0.00 | $0.00 | $0.00 |
+| Moderate / No Additional Contributions / 13 years | Calculated | 13 years | $229,947.01 | $5,874.13 | $0.00 | $0.00 | $0.00 |
+| Moderate / No Additional Contributions / 20 years | Calculated | 20 years | $328,260.11 | $7,224.44 | $0.00 | $0.00 | $0.00 |
+| Moderate / Regular Contributions and ESPP / 1 year | Calculated | 1 year | $112,775.26 | $4,303.75 | $3,120.00 | $1,300.00 | $144.44 |
+| Moderate / Regular Contributions and ESPP / 10 years | Calculated | 10 years | $259,878.66 | $7,398.05 | $31,200.00 | $13,000.00 | $1,444.44 |
+| Moderate / Regular Contributions and ESPP / 13 years | Calculated | 13 years | $323,729.00 | $8,594.85 | $40,560.00 | $16,900.00 | $1,877.78 |
+| Moderate / Regular Contributions and ESPP / 20 years | Calculated | 20 years | $508,239.49 | $11,778.49 | $62,400.00 | $26,000.00 | $2,888.89 |
+| Moderate / Regular Contributions Only / 1 year | Calculated | 1 year | $111,302.02 | $4,245.96 | $3,120.00 | $0.00 | $0.00 |
+| Moderate / Regular Contributions Only / 10 years | Calculated | 10 years | $239,432.65 | $6,762.01 | $31,200.00 | $0.00 | $0.00 |
+| Moderate / Regular Contributions Only / 13 years | Calculated | 13 years | $294,346.10 | $7,739.19 | $40,560.00 | $0.00 | $0.00 |
+| Moderate / Regular Contributions Only / 20 years | Calculated | 20 years | $451,802.10 | $10,346.25 | $62,400.00 | $0.00 | $0.00 |
+| Optimistic / Regular Contributions, ESPP and Reinvestment / 1 year | Calculated | 1 year | $115,053.42 | $4,558.72 | $3,120.00 | $1,300.00 | $144.44 |
+| Optimistic / Regular Contributions, ESPP and Reinvestment / 10 years | Calculated | 10 years | $338,108.56 | $12,301.29 | $31,200.00 | $13,000.00 | $1,444.44 |
+| Optimistic / Regular Contributions, ESPP and Reinvestment / 13 years | Calculated | 13 years | $464,083.63 | $16,411.22 | $40,560.00 | $16,900.00 | $1,877.78 |
+| Optimistic / Regular Contributions, ESPP and Reinvestment / 20 years | Calculated | 20 years | $930,967.45 | $30,807.98 | $62,400.00 | $26,000.00 | $2,888.89 |
+| Optimistic / Regular Contributions and ESPP, No Reinvestment / 1 year | Calculated | 1 year | $114,853.32 | $4,385.23 | $3,120.00 | $1,300.00 | $144.44 |
+| Optimistic / Regular Contributions and ESPP, No Reinvestment / 10 years | Calculated | 10 years | $302,598.52 | $8,757.43 | $31,200.00 | $13,000.00 | $1,444.44 |
+| Optimistic / Regular Contributions and ESPP, No Reinvestment / 13 years | Calculated | 13 years | $392,507.91 | $10,664.12 | $40,560.00 | $16,900.00 | $1,877.78 |
+| Optimistic / Regular Contributions and ESPP, No Reinvestment / 20 years | Calculated | 20 years | $676,921.56 | $16,304.05 | $62,400.00 | $26,000.00 | $2,888.89 |
+| Optimistic / No Additional Contributions / 1 year | Calculated | 1 year | $110,103.03 | $4,200.00 | $0.00 | $0.00 | $0.00 |
+| Optimistic / No Additional Contributions / 10 years | Calculated | 10 years | $230,692.29 | $6,515.58 | $0.00 | $0.00 | $0.00 |
+| Optimistic / No Additional Contributions / 13 years | Calculated | 13 years | $285,969.80 | $7,542.60 | $0.00 | $0.00 | $0.00 |
+| Optimistic / No Additional Contributions / 20 years | Calculated | 20 years | $456,384.29 | $10,613.19 | $0.00 | $0.00 | $0.00 |
+| Optimistic / Regular Contributions and ESPP / 1 year | Calculated | 1 year | $114,853.32 | $4,385.23 | $3,120.00 | $1,300.00 | $144.44 |
+| Optimistic / Regular Contributions and ESPP / 10 years | Calculated | 10 years | $302,598.52 | $8,757.43 | $31,200.00 | $13,000.00 | $1,444.44 |
+| Optimistic / Regular Contributions and ESPP / 13 years | Calculated | 13 years | $392,507.91 | $10,664.12 | $40,560.00 | $16,900.00 | $1,877.78 |
+| Optimistic / Regular Contributions and ESPP / 20 years | Calculated | 20 years | $676,921.56 | $16,304.05 | $62,400.00 | $26,000.00 | $2,888.89 |
+| Optimistic / Regular Contributions Only / 1 year | Calculated | 1 year | $113,372.95 | $4,327.15 | $3,120.00 | $0.00 | $0.00 |
+| Optimistic / Regular Contributions Only / 10 years | Calculated | 10 years | $280,139.53 | $8,054.51 | $31,200.00 | $0.00 | $0.00 |
+| Optimistic / Regular Contributions Only / 13 years | Calculated | 13 years | $359,214.74 | $9,685.38 | $40,560.00 | $0.00 | $0.00 |
+| Optimistic / Regular Contributions Only / 20 years | Calculated | 20 years | $607,938.91 | $14,519.70 | $62,400.00 | $0.00 | $0.00 |
 
-| Id | Total Dividends Reinvested |
+| Scenario / Period | Total Dividends Reinvested |
 | --- | --- |
-| comparison:Conservative:combined_reinvested:1 | $4,174.17 |
-| comparison:Conservative:combined_reinvested:10 | $61,704.59 |
-| comparison:Conservative:combined_reinvested:13 | $90,348.52 |
-| comparison:Conservative:combined_reinvested:20 | $180,488.00 |
-| comparison:Conservative:combined_without_reinvestment:1 | $0.00 |
-| comparison:Conservative:combined_without_reinvestment:10 | $0.00 |
-| comparison:Conservative:combined_without_reinvestment:13 | $0.00 |
-| comparison:Conservative:combined_without_reinvestment:20 | $0.00 |
-| comparison:Conservative:no_additional_contributions:1 | $0.00 |
-| comparison:Conservative:no_additional_contributions:10 | $0.00 |
-| comparison:Conservative:no_additional_contributions:13 | $0.00 |
-| comparison:Conservative:no_additional_contributions:20 | $0.00 |
-| comparison:Conservative:regular_and_espp:1 | $0.00 |
-| comparison:Conservative:regular_and_espp:10 | $0.00 |
-| comparison:Conservative:regular_and_espp:13 | $0.00 |
-| comparison:Conservative:regular_and_espp:20 | $0.00 |
-| comparison:Conservative:regular_only:1 | $0.00 |
-| comparison:Conservative:regular_only:10 | $0.00 |
-| comparison:Conservative:regular_only:13 | $0.00 |
-| comparison:Conservative:regular_only:20 | $0.00 |
-| comparison:Moderate:combined_reinvested:1 | $4,217.03 |
-| comparison:Moderate:combined_reinvested:10 | $68,344.87 |
-| comparison:Moderate:combined_reinvested:13 | $103,369.84 |
-| comparison:Moderate:combined_reinvested:20 | $223,603.91 |
-| comparison:Moderate:combined_without_reinvestment:1 | $0.00 |
-| comparison:Moderate:combined_without_reinvestment:10 | $0.00 |
-| comparison:Moderate:combined_without_reinvestment:13 | $0.00 |
-| comparison:Moderate:combined_without_reinvestment:20 | $0.00 |
-| comparison:Moderate:no_additional_contributions:1 | $0.00 |
-| comparison:Moderate:no_additional_contributions:10 | $0.00 |
-| comparison:Moderate:no_additional_contributions:13 | $0.00 |
-| comparison:Moderate:no_additional_contributions:20 | $0.00 |
-| comparison:Moderate:regular_and_espp:1 | $0.00 |
-| comparison:Moderate:regular_and_espp:10 | $0.00 |
-| comparison:Moderate:regular_and_espp:13 | $0.00 |
-| comparison:Moderate:regular_and_espp:20 | $0.00 |
-| comparison:Moderate:regular_only:1 | $0.00 |
-| comparison:Moderate:regular_only:10 | $0.00 |
-| comparison:Moderate:regular_only:13 | $0.00 |
-| comparison:Moderate:regular_only:20 | $0.00 |
-| comparison:Optimistic:combined_reinvested:1 | $4,259.62 |
-| comparison:Optimistic:combined_reinvested:10 | $75,783.67 |
-| comparison:Optimistic:combined_reinvested:13 | $118,571.86 |
-| comparison:Optimistic:combined_reinvested:20 | $279,186.19 |
-| comparison:Optimistic:combined_without_reinvestment:1 | $0.00 |
-| comparison:Optimistic:combined_without_reinvestment:10 | $0.00 |
-| comparison:Optimistic:combined_without_reinvestment:13 | $0.00 |
-| comparison:Optimistic:combined_without_reinvestment:20 | $0.00 |
-| comparison:Optimistic:no_additional_contributions:1 | $0.00 |
-| comparison:Optimistic:no_additional_contributions:10 | $0.00 |
-| comparison:Optimistic:no_additional_contributions:13 | $0.00 |
-| comparison:Optimistic:no_additional_contributions:20 | $0.00 |
-| comparison:Optimistic:regular_and_espp:1 | $0.00 |
-| comparison:Optimistic:regular_and_espp:10 | $0.00 |
-| comparison:Optimistic:regular_and_espp:13 | $0.00 |
-| comparison:Optimistic:regular_and_espp:20 | $0.00 |
-| comparison:Optimistic:regular_only:1 | $0.00 |
-| comparison:Optimistic:regular_only:10 | $0.00 |
-| comparison:Optimistic:regular_only:13 | $0.00 |
-| comparison:Optimistic:regular_only:20 | $0.00 |
+| Conservative / Regular Contributions, ESPP and Reinvestment / 1 year | $4,174.17 |
+| Conservative / Regular Contributions, ESPP and Reinvestment / 10 years | $61,704.59 |
+| Conservative / Regular Contributions, ESPP and Reinvestment / 13 years | $90,348.52 |
+| Conservative / Regular Contributions, ESPP and Reinvestment / 20 years | $180,488.00 |
+| Conservative / Regular Contributions and ESPP, No Reinvestment / 1 year | $0.00 |
+| Conservative / Regular Contributions and ESPP, No Reinvestment / 10 years | $0.00 |
+| Conservative / Regular Contributions and ESPP, No Reinvestment / 13 years | $0.00 |
+| Conservative / Regular Contributions and ESPP, No Reinvestment / 20 years | $0.00 |
+| Conservative / No Additional Contributions / 1 year | $0.00 |
+| Conservative / No Additional Contributions / 10 years | $0.00 |
+| Conservative / No Additional Contributions / 13 years | $0.00 |
+| Conservative / No Additional Contributions / 20 years | $0.00 |
+| Conservative / Regular Contributions and ESPP / 1 year | $0.00 |
+| Conservative / Regular Contributions and ESPP / 10 years | $0.00 |
+| Conservative / Regular Contributions and ESPP / 13 years | $0.00 |
+| Conservative / Regular Contributions and ESPP / 20 years | $0.00 |
+| Conservative / Regular Contributions Only / 1 year | $0.00 |
+| Conservative / Regular Contributions Only / 10 years | $0.00 |
+| Conservative / Regular Contributions Only / 13 years | $0.00 |
+| Conservative / Regular Contributions Only / 20 years | $0.00 |
+| Moderate / Regular Contributions, ESPP and Reinvestment / 1 year | $4,217.03 |
+| Moderate / Regular Contributions, ESPP and Reinvestment / 10 years | $68,344.87 |
+| Moderate / Regular Contributions, ESPP and Reinvestment / 13 years | $103,369.84 |
+| Moderate / Regular Contributions, ESPP and Reinvestment / 20 years | $223,603.91 |
+| Moderate / Regular Contributions and ESPP, No Reinvestment / 1 year | $0.00 |
+| Moderate / Regular Contributions and ESPP, No Reinvestment / 10 years | $0.00 |
+| Moderate / Regular Contributions and ESPP, No Reinvestment / 13 years | $0.00 |
+| Moderate / Regular Contributions and ESPP, No Reinvestment / 20 years | $0.00 |
+| Moderate / No Additional Contributions / 1 year | $0.00 |
+| Moderate / No Additional Contributions / 10 years | $0.00 |
+| Moderate / No Additional Contributions / 13 years | $0.00 |
+| Moderate / No Additional Contributions / 20 years | $0.00 |
+| Moderate / Regular Contributions and ESPP / 1 year | $0.00 |
+| Moderate / Regular Contributions and ESPP / 10 years | $0.00 |
+| Moderate / Regular Contributions and ESPP / 13 years | $0.00 |
+| Moderate / Regular Contributions and ESPP / 20 years | $0.00 |
+| Moderate / Regular Contributions Only / 1 year | $0.00 |
+| Moderate / Regular Contributions Only / 10 years | $0.00 |
+| Moderate / Regular Contributions Only / 13 years | $0.00 |
+| Moderate / Regular Contributions Only / 20 years | $0.00 |
+| Optimistic / Regular Contributions, ESPP and Reinvestment / 1 year | $4,259.62 |
+| Optimistic / Regular Contributions, ESPP and Reinvestment / 10 years | $75,783.67 |
+| Optimistic / Regular Contributions, ESPP and Reinvestment / 13 years | $118,571.86 |
+| Optimistic / Regular Contributions, ESPP and Reinvestment / 20 years | $279,186.19 |
+| Optimistic / Regular Contributions and ESPP, No Reinvestment / 1 year | $0.00 |
+| Optimistic / Regular Contributions and ESPP, No Reinvestment / 10 years | $0.00 |
+| Optimistic / Regular Contributions and ESPP, No Reinvestment / 13 years | $0.00 |
+| Optimistic / Regular Contributions and ESPP, No Reinvestment / 20 years | $0.00 |
+| Optimistic / No Additional Contributions / 1 year | $0.00 |
+| Optimistic / No Additional Contributions / 10 years | $0.00 |
+| Optimistic / No Additional Contributions / 13 years | $0.00 |
+| Optimistic / No Additional Contributions / 20 years | $0.00 |
+| Optimistic / Regular Contributions and ESPP / 1 year | $0.00 |
+| Optimistic / Regular Contributions and ESPP / 10 years | $0.00 |
+| Optimistic / Regular Contributions and ESPP / 13 years | $0.00 |
+| Optimistic / Regular Contributions and ESPP / 20 years | $0.00 |
+| Optimistic / Regular Contributions Only / 1 year | $0.00 |
+| Optimistic / Regular Contributions Only / 10 years | $0.00 |
+| Optimistic / Regular Contributions Only / 13 years | $0.00 |
+| Optimistic / Regular Contributions Only / 20 years | $0.00 |
 
 
 ### Captured assumptions
 
-| Employer Stock Ticker | Espp Biweekly Contribution | Espp Discount Pct | Investment Horizon Years | Primary Goal | Regular Biweekly Contribution | Risk Tolerance |
-| --- | --- | --- | --- | --- | --- | --- |
-| EMP | $50.00 | 10.00% | 13.00 | Fictional dividend growth objective | $120.00 | Moderate |
+| Assumption | Conservative | Moderate | Optimistic |
+| --- | --- | --- | --- |
+| Capital Appreciation | 2.00% | 4.00% | 6.00% |
+| Dividend Growth | 1.00% | 3.00% | 5.00% |
+| Inflation | 2.50% | 2.50% | 2.50% |
+| Contribution Growth | 0.00% | 0.00% | 0.00% |
+| Dividend Reinvestment | Yes | Yes | Yes |
+| Dividend Cash Policy | Retain as Cash | Retain as Cash | Retain as Cash |
 
-{&#x27;espp_purchase_frequency&#x27;: &#x27;6_months&#x27;, &#x27;projection_assumptions&#x27;: {&#x27;Conservative&#x27;: {&#x27;capital_appreciation&#x27;: 0.02, &#x27;contribution_growth&#x27;: 0.0, &#x27;dividend_cash_policy&#x27;: &#x27;retain&#x27;, &#x27;dividend_growth&#x27;: 0.01, &#x27;inflation&#x27;: 0.025, &#x27;reinvest_dividends&#x27;: True}, &#x27;Moderate&#x27;: {&#x27;capital_appreciation&#x27;: 0.04, &#x27;contribution_growth&#x27;: 0.0, &#x27;dividend_cash_policy&#x27;: &#x27;retain&#x27;, &#x27;dividend_growth&#x27;: 0.03, &#x27;inflation&#x27;: 0.025, &#x27;reinvest_dividends&#x27;: True}, &#x27;Optimistic&#x27;: {&#x27;capital_appreciation&#x27;: 0.06, &#x27;contribution_growth&#x27;: 0.0, &#x27;dividend_cash_policy&#x27;: &#x27;retain&#x27;, &#x27;dividend_growth&#x27;: 0.05, &#x27;inflation&#x27;: 0.025, &#x27;reinvest_dividends&#x27;: True}}}
+| Investment Horizon | ESPP Discount | ESPP Purchase Frequency |
+| --- | --- | --- |
+| 13 years | 10.00% | Every 6 Months |
 
 Evidence references: app:portfolio
 
@@ -4163,69 +4137,69 @@ PARTIAL: The linear Snowball model and compounded income milestones answer diffe
 | Annual Income Growth | $124.80 |
 | Current Annual Income | $4,000.00 |
 | Current Monthly Income | $333.33 |
-| Income Vs Contribution Pct | 128.21% |
+| Income Vs Contribution (%) | 128.21% |
 | Snowball Portfolio Value | $100,000.00 |
-| Weighted Yield Pct | 4.00% |
+| Portfolio Yield | 4.00% |
 | Next Amount Still Needed | $2,240.00 |
-| Next Estimated Months Away | 215.00 |
+| Next Estimated Months Away | 215 months |
 | Next Target Annual Income | $6,240.00 |
 
 
 ### Separate compounded milestones
 
-| Completion Pct | Current Annual Income | Espp Employee Contributions | Estimated Date | Estimated Years | Outcome | Portfolio Value | Regular Contributions |
+| Completion (%) | Current Annual Income | ESPP Employee Contributions | Estimated Date | Estimated Years | outcome | Portfolio Value | Regular Contributions |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 100.00% | $4,000.00 | $0.00 | 2026-12-01 | 0 | Already achieved | $100,000.00 | $0.00 |
-| 100.00% | $4,000.00 | $0.00 | 2026-12-01 | 0 | Already achieved | $100,000.00 | $0.00 |
-| 66.67% | $4,000.00 | $6,250.00 | 2031-09-22 | 4.8077 | Projected | $157,855.74 | $15,000.00 |
-| 33.33% | $4,000.00 | $19,950.00 | 2042-04-06 | 15.3462 | Projected | $349,865.04 | $47,880.00 |
+| 100.00% | $4,000.00 | $0.00 | 2026-12-01 | 0 years | Already achieved | $100,000.00 | $0.00 |
+| 100.00% | $4,000.00 | $0.00 | 2026-12-01 | 0 years | Already achieved | $100,000.00 | $0.00 |
+| 66.67% | $4,000.00 | $6,250.00 | 2031-09-22 | 4.8077 years | Projected | $157,855.74 | $15,000.00 |
+| 33.33% | $4,000.00 | $19,950.00 | 2042-04-06 | 15.3462 years | Projected | $349,865.04 | $47,880.00 |
 | 22.22% | $4,000.00 | Unavailable | Unavailable | Unavailable | Not reached within modeled horizon | Unavailable | Unavailable |
 | 16.67% | $4,000.00 | Unavailable | Unavailable | Unavailable | Not reached within modeled horizon | Unavailable | Unavailable |
 | 11.11% | $4,000.00 | Unavailable | Unavailable | Unavailable | Not reached within modeled horizon | Unavailable | Unavailable |
 | 6.67% | $4,000.00 | Unavailable | Unavailable | Unavailable | Not reached within modeled horizon | Unavailable | Unavailable |
-| 100.00% | $4,000.00 | $0.00 | 2026-12-01 | 0 | Already achieved | $100,000.00 | $0.00 |
-| 100.00% | $4,000.00 | $0.00 | 2026-12-01 | 0 | Already achieved | $100,000.00 | $0.00 |
-| 66.67% | $4,000.00 | $5,100.00 | 2030-11-03 | 3.9231 | Projected | $156,777.44 | $12,240.00 |
-| 33.33% | $4,000.00 | $15,450.00 | 2038-10-20 | 11.8846 | Projected | $337,306.45 | $37,080.00 |
-| 22.22% | $4,000.00 | $22,450.00 | 2044-03-08 | 17.2692 | Projected | $532,270.73 | $53,880.00 |
+| 100.00% | $4,000.00 | $0.00 | 2026-12-01 | 0 years | Already achieved | $100,000.00 | $0.00 |
+| 100.00% | $4,000.00 | $0.00 | 2026-12-01 | 0 years | Already achieved | $100,000.00 | $0.00 |
+| 66.67% | $4,000.00 | $5,100.00 | 2030-11-03 | 3.9231 years | Projected | $156,777.44 | $12,240.00 |
+| 33.33% | $4,000.00 | $15,450.00 | 2038-10-20 | 11.8846 years | Projected | $337,306.45 | $37,080.00 |
+| 22.22% | $4,000.00 | $22,450.00 | 2044-03-08 | 17.2692 years | Projected | $532,270.73 | $53,880.00 |
 | 16.67% | $4,000.00 | Unavailable | Unavailable | Unavailable | Not reached within modeled horizon | Unavailable | Unavailable |
 | 11.11% | $4,000.00 | Unavailable | Unavailable | Unavailable | Not reached within modeled horizon | Unavailable | Unavailable |
 | 6.67% | $4,000.00 | Unavailable | Unavailable | Unavailable | Not reached within modeled horizon | Unavailable | Unavailable |
-| 100.00% | $4,000.00 | $0.00 | 2026-12-01 | 0 | Already achieved | $100,000.00 | $0.00 |
-| 100.00% | $4,000.00 | $0.00 | 2026-12-01 | 0 | Already achieved | $100,000.00 | $0.00 |
-| 66.67% | $4,000.00 | $4,300.00 | 2030-03-23 | 3.3077 | Projected | $155,722.73 | $10,320.00 |
-| 33.33% | $4,000.00 | $12,700.00 | 2036-09-07 | 9.7692 | Projected | $329,735.34 | $30,480.00 |
-| 22.22% | $4,000.00 | $18,200.00 | 2040-11-30 | 14 | Projected | $514,278.65 | $43,680.00 |
-| 16.67% | $4,000.00 | $22,350.00 | 2044-02-09 | 17.1923 | Projected | $708,264.24 | $53,640.00 |
+| 100.00% | $4,000.00 | $0.00 | 2026-12-01 | 0 years | Already achieved | $100,000.00 | $0.00 |
+| 100.00% | $4,000.00 | $0.00 | 2026-12-01 | 0 years | Already achieved | $100,000.00 | $0.00 |
+| 66.67% | $4,000.00 | $4,300.00 | 2030-03-23 | 3.3077 years | Projected | $155,722.73 | $10,320.00 |
+| 33.33% | $4,000.00 | $12,700.00 | 2036-09-07 | 9.7692 years | Projected | $329,735.34 | $30,480.00 |
+| 22.22% | $4,000.00 | $18,200.00 | 2040-11-30 | 14 years | Projected | $514,278.65 | $43,680.00 |
+| 16.67% | $4,000.00 | $22,350.00 | 2044-02-09 | 17.1923 years | Projected | $708,264.24 | $53,640.00 |
 | 11.11% | $4,000.00 | Unavailable | Unavailable | Unavailable | Not reached within modeled horizon | Unavailable | Unavailable |
 | 6.67% | $4,000.00 | Unavailable | Unavailable | Unavailable | Not reached within modeled horizon | Unavailable | Unavailable |
 
-| Completion Pct | Remaining Annual Income | Target Annual Income | Target Monthly Income | Id | Status |
+| Completion (%) | Remaining Annual Income | Target Annual Income | Target Monthly Income | Scenario / Period | status |
 | --- | --- | --- | --- | --- | --- |
-| 100.00% | $0.00 | $1,200.00 | $100.00 | milestone:Conservative:1200 | Already achieved |
-| 100.00% | $0.00 | $3,000.00 | $250.00 | milestone:Conservative:3000 | Already achieved |
-| 66.67% | $2,000.00 | $6,000.00 | $500.00 | milestone:Conservative:6000 | Projected |
-| 33.33% | $8,000.00 | $12,000.00 | $1,000.00 | milestone:Conservative:12000 | Projected |
-| 22.22% | $14,000.00 | $18,000.00 | $1,500.00 | milestone:Conservative:18000 | Not reached within modeled horizon |
-| 16.67% | $20,000.00 | $24,000.00 | $2,000.00 | milestone:Conservative:24000 | Not reached within modeled horizon |
-| 11.11% | $32,000.00 | $36,000.00 | $3,000.00 | milestone:Conservative:36000 | Not reached within modeled horizon |
-| 6.67% | $56,000.00 | $60,000.00 | $5,000.00 | milestone:Conservative:60000 | Not reached within modeled horizon |
-| 100.00% | $0.00 | $1,200.00 | $100.00 | milestone:Moderate:1200 | Already achieved |
-| 100.00% | $0.00 | $3,000.00 | $250.00 | milestone:Moderate:3000 | Already achieved |
-| 66.67% | $2,000.00 | $6,000.00 | $500.00 | milestone:Moderate:6000 | Projected |
-| 33.33% | $8,000.00 | $12,000.00 | $1,000.00 | milestone:Moderate:12000 | Projected |
-| 22.22% | $14,000.00 | $18,000.00 | $1,500.00 | milestone:Moderate:18000 | Projected |
-| 16.67% | $20,000.00 | $24,000.00 | $2,000.00 | milestone:Moderate:24000 | Not reached within modeled horizon |
-| 11.11% | $32,000.00 | $36,000.00 | $3,000.00 | milestone:Moderate:36000 | Not reached within modeled horizon |
-| 6.67% | $56,000.00 | $60,000.00 | $5,000.00 | milestone:Moderate:60000 | Not reached within modeled horizon |
-| 100.00% | $0.00 | $1,200.00 | $100.00 | milestone:Optimistic:1200 | Already achieved |
-| 100.00% | $0.00 | $3,000.00 | $250.00 | milestone:Optimistic:3000 | Already achieved |
-| 66.67% | $2,000.00 | $6,000.00 | $500.00 | milestone:Optimistic:6000 | Projected |
-| 33.33% | $8,000.00 | $12,000.00 | $1,000.00 | milestone:Optimistic:12000 | Projected |
-| 22.22% | $14,000.00 | $18,000.00 | $1,500.00 | milestone:Optimistic:18000 | Projected |
-| 16.67% | $20,000.00 | $24,000.00 | $2,000.00 | milestone:Optimistic:24000 | Projected |
-| 11.11% | $32,000.00 | $36,000.00 | $3,000.00 | milestone:Optimistic:36000 | Not reached within modeled horizon |
-| 6.67% | $56,000.00 | $60,000.00 | $5,000.00 | milestone:Optimistic:60000 | Not reached within modeled horizon |
+| 100.00% | $0.00 | $1,200.00 | $100.00 | Conservative / Income Milestone | Already achieved |
+| 100.00% | $0.00 | $3,000.00 | $250.00 | Conservative / Income Milestone | Already achieved |
+| 66.67% | $2,000.00 | $6,000.00 | $500.00 | Conservative / Income Milestone | Projected |
+| 33.33% | $8,000.00 | $12,000.00 | $1,000.00 | Conservative / Income Milestone | Projected |
+| 22.22% | $14,000.00 | $18,000.00 | $1,500.00 | Conservative / Income Milestone | Not reached within modeled horizon |
+| 16.67% | $20,000.00 | $24,000.00 | $2,000.00 | Conservative / Income Milestone | Not reached within modeled horizon |
+| 11.11% | $32,000.00 | $36,000.00 | $3,000.00 | Conservative / Income Milestone | Not reached within modeled horizon |
+| 6.67% | $56,000.00 | $60,000.00 | $5,000.00 | Conservative / Income Milestone | Not reached within modeled horizon |
+| 100.00% | $0.00 | $1,200.00 | $100.00 | Moderate / Income Milestone | Already achieved |
+| 100.00% | $0.00 | $3,000.00 | $250.00 | Moderate / Income Milestone | Already achieved |
+| 66.67% | $2,000.00 | $6,000.00 | $500.00 | Moderate / Income Milestone | Projected |
+| 33.33% | $8,000.00 | $12,000.00 | $1,000.00 | Moderate / Income Milestone | Projected |
+| 22.22% | $14,000.00 | $18,000.00 | $1,500.00 | Moderate / Income Milestone | Projected |
+| 16.67% | $20,000.00 | $24,000.00 | $2,000.00 | Moderate / Income Milestone | Not reached within modeled horizon |
+| 11.11% | $32,000.00 | $36,000.00 | $3,000.00 | Moderate / Income Milestone | Not reached within modeled horizon |
+| 6.67% | $56,000.00 | $60,000.00 | $5,000.00 | Moderate / Income Milestone | Not reached within modeled horizon |
+| 100.00% | $0.00 | $1,200.00 | $100.00 | Optimistic / Income Milestone | Already achieved |
+| 100.00% | $0.00 | $3,000.00 | $250.00 | Optimistic / Income Milestone | Already achieved |
+| 66.67% | $2,000.00 | $6,000.00 | $500.00 | Optimistic / Income Milestone | Projected |
+| 33.33% | $8,000.00 | $12,000.00 | $1,000.00 | Optimistic / Income Milestone | Projected |
+| 22.22% | $14,000.00 | $18,000.00 | $1,500.00 | Optimistic / Income Milestone | Projected |
+| 16.67% | $20,000.00 | $24,000.00 | $2,000.00 | Optimistic / Income Milestone | Projected |
+| 11.11% | $32,000.00 | $36,000.00 | $3,000.00 | Optimistic / Income Milestone | Not reached within modeled horizon |
+| 6.67% | $56,000.00 | $60,000.00 | $5,000.00 | Optimistic / Income Milestone | Not reached within modeled horizon |
 
 Linear estimates use the existing contribution method; compounded estimates model growth and reinvestment. Different assumptions can produce different dates. Unreachable dates remain unavailable.
 
@@ -4245,219 +4219,223 @@ Regular biweekly budget: $120.00; ESPP payroll is separate.
 
 VALIDATED: Subject any discretionary purchase to issuer and market-source verification.
 
-| Ticker | Amount | Allocation Pct | Incremental Annual Income | Reason | Expected Benefit | Risks |
+| ticker | amount | Allocation (%) | Incremental Annual Income | reason | Expected Benefit | risks |
 | --- | --- | --- | --- | --- | --- | --- |
 | SYN01 | $120.00 | 100.00% | $4.80 | Keep discretionary purchases separate from employer payroll, subject to source checks. | Maintain a distinct nonemployer contribution stream. | Issuer quality and valuation remain uncertain. |
 
-| Allocated | Remaining Unallocated | Incremental Annual Income | Monthly Equivalent Income | Allocation Valid | Verified |
+| allocated | Remaining Unallocated | Incremental Annual Income | Monthly Equivalent Income | Allocation Valid | verified |
 | --- | --- | --- | --- | --- | --- |
 | $120.00 | $0.00 | $4.80 | $0.40 | Yes | Yes |
 
-| Metric | Captured Value |
-| --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.12 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+Revised portfolio allocation:
 
-| Metric | Captured Value |
+| ticker | Allocation (%) |
 | --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.12 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+| EMP | 1.00% |
+| SYN01 | 1.12% |
+| SYN02 | 1.00% |
+| SYN03 | 1.00% |
+| SYN04 | 1.00% |
+| SYN05 | 1.00% |
+| SYN06 | 1.00% |
+| SYN07 | 1.00% |
+| SYN08 | 1.00% |
+| SYN09 | 1.00% |
+| SYN10 | 1.00% |
+| SYN11 | 1.00% |
+| SYN12 | 1.00% |
+| SYN13 | 1.00% |
+| SYN14 | 1.00% |
+| SYN15 | 1.00% |
+| SYN16 | 1.00% |
+| SYN17 | 1.00% |
+| SYN18 | 1.00% |
+| SYN19 | 1.00% |
+| SYN20 | 1.00% |
+| SYN21 | 1.00% |
+| SYN22 | 1.00% |
+| SYN23 | 1.00% |
+| SYN24 | 1.00% |
+| SYN25 | 1.00% |
+| SYN26 | 1.00% |
+| SYN27 | 1.00% |
+| SYN28 | 1.00% |
+| SYN29 | 1.00% |
+| SYN30 | 1.00% |
+| SYN31 | 1.00% |
+| SYN32 | 1.00% |
+| SYN33 | 1.00% |
+| SYN34 | 1.00% |
+| SYN35 | 1.00% |
+| SYN36 | 1.00% |
+| SYN37 | 1.00% |
+| SYN38 | 1.00% |
+| SYN39 | 1.00% |
+| SYN40 | 1.00% |
+| SYN41 | 1.00% |
+| SYN42 | 1.00% |
+| SYN43 | 1.00% |
+| SYN44 | 1.00% |
+| SYN45 | 1.00% |
+| SYN46 | 1.00% |
+| SYN47 | 1.00% |
+| SYN48 | 1.00% |
+| SYN49 | 1.00% |
+| SYN50 | 1.00% |
+| SYN51 | 1.00% |
+| SYN52 | 1.00% |
+| SYN53 | 1.00% |
+| SYN54 | 1.00% |
+| SYN55 | 1.00% |
+| SYN56 | 1.00% |
+| SYN57 | 1.00% |
+| SYN58 | 1.00% |
+| SYN59 | 1.00% |
+| SYN60 | 1.00% |
+| SYN61 | 1.00% |
+| SYN62 | 1.00% |
+| SYN63 | 1.00% |
+| SYN64 | 1.00% |
+| SYN65 | 1.00% |
+| SYN66 | 1.00% |
+| SYN67 | 1.00% |
+| SYN68 | 1.00% |
+| SYN69 | 1.00% |
+| SYN70 | 1.00% |
+| SYN71 | 1.00% |
+| SYN72 | 1.00% |
+| SYN73 | 1.00% |
+| SYN74 | 1.00% |
+| SYN75 | 1.00% |
+| SYN76 | 1.00% |
+| SYN77 | 1.00% |
+| SYN78 | 1.00% |
+| SYN79 | 1.00% |
+| SYN80 | 1.00% |
+| SYN81 | 1.00% |
+| SYN82 | 1.00% |
+| SYN83 | 1.00% |
+| SYN84 | 1.00% |
+| SYN85 | 1.00% |
+| SYN86 | 1.00% |
+| SYN87 | 1.00% |
+| SYN88 | 1.00% |
+| SYN89 | 1.00% |
+| SYN90 | 1.00% |
+| SYN91 | 1.00% |
+| SYN92 | 1.00% |
+| SYN93 | 1.00% |
+| SYN94 | 1.00% |
+| SYN95 | 1.00% |
+| SYN96 | 1.00% |
+| SYN97 | 1.00% |
+| SYN98 | 1.00% |
+| SYN99 | 1.00% |
+
+Revised income concentration:
+
+| ticker | Income Allocation (%) |
+| --- | --- |
+| EMP | 1.00% |
+| SYN01 | 1.12% |
+| SYN02 | 1.00% |
+| SYN03 | 1.00% |
+| SYN04 | 1.00% |
+| SYN05 | 1.00% |
+| SYN06 | 1.00% |
+| SYN07 | 1.00% |
+| SYN08 | 1.00% |
+| SYN09 | 1.00% |
+| SYN10 | 1.00% |
+| SYN11 | 1.00% |
+| SYN12 | 1.00% |
+| SYN13 | 1.00% |
+| SYN14 | 1.00% |
+| SYN15 | 1.00% |
+| SYN16 | 1.00% |
+| SYN17 | 1.00% |
+| SYN18 | 1.00% |
+| SYN19 | 1.00% |
+| SYN20 | 1.00% |
+| SYN21 | 1.00% |
+| SYN22 | 1.00% |
+| SYN23 | 1.00% |
+| SYN24 | 1.00% |
+| SYN25 | 1.00% |
+| SYN26 | 1.00% |
+| SYN27 | 1.00% |
+| SYN28 | 1.00% |
+| SYN29 | 1.00% |
+| SYN30 | 1.00% |
+| SYN31 | 1.00% |
+| SYN32 | 1.00% |
+| SYN33 | 1.00% |
+| SYN34 | 1.00% |
+| SYN35 | 1.00% |
+| SYN36 | 1.00% |
+| SYN37 | 1.00% |
+| SYN38 | 1.00% |
+| SYN39 | 1.00% |
+| SYN40 | 1.00% |
+| SYN41 | 1.00% |
+| SYN42 | 1.00% |
+| SYN43 | 1.00% |
+| SYN44 | 1.00% |
+| SYN45 | 1.00% |
+| SYN46 | 1.00% |
+| SYN47 | 1.00% |
+| SYN48 | 1.00% |
+| SYN49 | 1.00% |
+| SYN50 | 1.00% |
+| SYN51 | 1.00% |
+| SYN52 | 1.00% |
+| SYN53 | 1.00% |
+| SYN54 | 1.00% |
+| SYN55 | 1.00% |
+| SYN56 | 1.00% |
+| SYN57 | 1.00% |
+| SYN58 | 1.00% |
+| SYN59 | 1.00% |
+| SYN60 | 1.00% |
+| SYN61 | 1.00% |
+| SYN62 | 1.00% |
+| SYN63 | 1.00% |
+| SYN64 | 1.00% |
+| SYN65 | 1.00% |
+| SYN66 | 1.00% |
+| SYN67 | 1.00% |
+| SYN68 | 1.00% |
+| SYN69 | 1.00% |
+| SYN70 | 1.00% |
+| SYN71 | 1.00% |
+| SYN72 | 1.00% |
+| SYN73 | 1.00% |
+| SYN74 | 1.00% |
+| SYN75 | 1.00% |
+| SYN76 | 1.00% |
+| SYN77 | 1.00% |
+| SYN78 | 1.00% |
+| SYN79 | 1.00% |
+| SYN80 | 1.00% |
+| SYN81 | 1.00% |
+| SYN82 | 1.00% |
+| SYN83 | 1.00% |
+| SYN84 | 1.00% |
+| SYN85 | 1.00% |
+| SYN86 | 1.00% |
+| SYN87 | 1.00% |
+| SYN88 | 1.00% |
+| SYN89 | 1.00% |
+| SYN90 | 1.00% |
+| SYN91 | 1.00% |
+| SYN92 | 1.00% |
+| SYN93 | 1.00% |
+| SYN94 | 1.00% |
+| SYN95 | 1.00% |
+| SYN96 | 1.00% |
+| SYN97 | 1.00% |
+| SYN98 | 1.00% |
+| SYN99 | 1.00% |
 
 Independent calculation status: Calculated
 
@@ -4480,7 +4458,7 @@ PARTIAL: Verify source inputs first, then review issuer coverage, fund overlap, 
 - Limitations: Source freshness, issuer fundamentals or indirect coverage remain incomplete.
 
 
-### First consideration — IMMEDIATE / HIGH
+### First consideration — Immediate Considerations / HIGH
 
 Consideration: Verify captured financial inputs.
 
@@ -4495,7 +4473,7 @@ Dependencies: Obtain sufficiently current verified inputs.
 Evidence: app:portfolio
 
 
-### NEXT_30_DAYS / MONITOR
+### Next 30 Days / MONITOR
 
 Consideration: Review issuer cash-flow coverage.
 
@@ -4510,7 +4488,7 @@ Dependencies: Obtain sufficiently current verified inputs.
 Evidence: app:portfolio
 
 
-### NEXT_90_DAYS / MONITOR
+### Next 90 Days / MONITOR
 
 Consideration: Inspect verified fund holdings.
 
@@ -4525,7 +4503,7 @@ Dependencies: Obtain sufficiently current verified inputs.
 Evidence: app:portfolio
 
 
-### NEXT_12_MONTHS / MONITOR
+### Next 12 Months / MONITOR
 
 Consideration: Review contribution concentration.
 
@@ -4540,7 +4518,7 @@ Dependencies: Obtain sufficiently current verified inputs.
 Evidence: app:portfolio
 
 
-### LONG_TERM / MONITOR
+### Long-Term Strategy / MONITOR
 
 Consideration: Revisit scenario assumptions.
 
@@ -4566,68 +4544,106 @@ PARTIAL: Application arithmetic, cached financial information, hypothetical scen
 Evidence references: app:portfolio
 
 
-## Captured financial calculation detail and methodologies
+## Appendix A — Captured financial calculation detail and methodologies
+
+Captured financial calculation detail follows. Identical repeated data is cross-referenced; all values, assumptions, coverage and methodologies are retained.
+
+
+#### Calculation detail 1
 
 | Schema Version |
 | --- |
 | deterministic-financials-1 |
 
-**Configuration**
+**configuration**
 
-| Espp Purchase Frequency |
+
+#### Calculation detail 2
+
+| ESPP Purchase Frequency |
 | --- |
-| 6_months |
+| Every 6 Months |
 
 **Projection Assumptions**
 
+
+#### Calculation detail 3
+
 **Conservative**
 
-| Capital Appreciation | Contribution Growth | Dividend Cash Policy | Dividend Growth | Inflation | Reinvest Dividends |
+
+#### Calculation detail 4
+
+| Capital Appreciation | Contribution Growth | Dividend Cash Policy | Dividend Growth | Inflation | Dividend Reinvestment |
 | --- | --- | --- | --- | --- | --- |
-| $0.02 | $0.00 | retain | $0.01 | 0.03 | Yes |
+| 2.00% | 0.00% | Retain as Cash | 1.00% | 2.50% | Yes |
 
 **Moderate**
 
-| Capital Appreciation | Contribution Growth | Dividend Cash Policy | Dividend Growth | Inflation | Reinvest Dividends |
+
+#### Calculation detail 5
+
+| Capital Appreciation | Contribution Growth | Dividend Cash Policy | Dividend Growth | Inflation | Dividend Reinvestment |
 | --- | --- | --- | --- | --- | --- |
-| $0.04 | $0.00 | retain | $0.03 | 0.03 | Yes |
+| 4.00% | 0.00% | Retain as Cash | 3.00% | 2.50% | Yes |
 
 **Optimistic**
 
-| Capital Appreciation | Contribution Growth | Dividend Cash Policy | Dividend Growth | Inflation | Reinvest Dividends |
+
+#### Calculation detail 6
+
+| Capital Appreciation | Contribution Growth | Dividend Cash Policy | Dividend Growth | Inflation | Dividend Reinvestment |
 | --- | --- | --- | --- | --- | --- |
-| $0.06 | $0.00 | retain | $0.05 | 0.03 | Yes |
+| 6.00% | 0.00% | Retain as Cash | 5.00% | 2.50% | Yes |
 
 **Contribution Comparisons**
 
+
+#### Calculation detail 7
+
 **Conservative**
 
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+
+#### Calculation detail 8
+
+
+#### Calculation detail 9
+
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 1,466.04 | 3,209.90 | 118.40 | 1 |
+| $1,466.04 | $3,209.90 | $118.40 | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 10
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Separate Capital, Dividend and ESPP Ledger | Calculated |
 
-**Assumptions**
+**assumptions**
+
+
+#### Calculation detail 11
 
 | Metric | Captured Value |
 | --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
+| Capital Appreciation | 2.00% |
+| Contribution Growth | 0.00% |
+| Dividend Cash Policy | Retain as Cash |
+| Dividend Growth | 1.00% |
+| ESPP Enabled | Yes |
+| ESPP Purchase Frequency | Every 6 Months |
+| Inflation | 2.50% |
+| Pay Periods Per Year | 26 |
 | Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+| Dividend Reinvestment | Yes |
 
-**Limitations**
+**limitations**
+
+
+#### Calculation detail 12
 
 Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
 
@@ -4639,2830 +4655,1089 @@ Employer concentration is direct only; portfolio holdings mix inside each sleeve
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+
+#### Calculation detail 13
+
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 4,658.78 | 10,194.44 | 1,168.68 | 3 |
+| $4,658.78 | $10,194.44 | $1,168.68 | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 14
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 8,203.09 | 17,940.76 | 3,481.34 | 5 |
+| $8,203.09 | $17,940.76 | $3,481.34 | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 15
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 18,636.16 | 40,713.60 | 16,330.96 | 10 |
+| $18,636.16 | $40,713.60 | $16,330.96 | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 16
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 26,002.38 | 56,774.90 | 30,208.36 | 13 |
+| $26,002.38 | $56,774.90 | $30,208.36 | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 17
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 31,386.89 | 68,509.08 | 42,645.32 | 15 |
+| $31,386.89 | $68,509.08 | $42,645.32 | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 18
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 46,555.03 | 101,543.96 | 87,354.82 | 20 |
+| $46,555.03 | $101,543.96 | $87,354.82 | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 10 above (identical captured values and methodology).
 
 **Moderate**
 
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+
+#### Calculation detail 19
+
+
+#### Calculation detail 20
+
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 1,473.24 | 3,240.01 | 159.13 | 1 |
+| $1,473.24 | $3,240.01 | $159.13 | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 21
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Separate Capital, Dividend and ESPP Ledger | Calculated |
 
-**Assumptions**
+**assumptions**
+
+
+#### Calculation detail 22
 
 | Metric | Captured Value |
 | --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
+| Capital Appreciation | 4.00% |
+| Contribution Growth | 0.00% |
+| Dividend Cash Policy | Retain as Cash |
+| Dividend Growth | 3.00% |
+| ESPP Enabled | Yes |
+| ESPP Purchase Frequency | Every 6 Months |
+| Inflation | 2.50% |
+| Pay Periods Per Year | 26 |
 | Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+| Dividend Reinvestment | Yes |
 
-**Limitations**
+**limitations**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+See calculation detail 12 above (identical captured values and methodology).
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+
+#### Calculation detail 23
+
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 4,773.93 | 10,491.28 | 1,615.82 | 3 |
+| $4,773.93 | $10,491.28 | $1,615.82 | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 24
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 8,571.13 | 18,823.69 | 4,951.94 | 5 |
+| $8,571.13 | $18,823.69 | $4,951.94 | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 25
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 20,446.01 | 44,841.80 | 24,951.18 | 10 |
+| $20,446.01 | $44,841.80 | $24,951.18 | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 26
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 29,382.90 | 64,399.09 | 48,199.23 | 13 |
+| $29,382.90 | $64,399.09 | $48,199.23 | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 27
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 36,179.01 | 79,263.00 | 70,055.20 | 15 |
+| $36,179.01 | $79,263.00 | $70,055.20 | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 28
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 56,437.39 | 123,541.99 | 154,483.87 | 20 |
+| $56,437.39 | $123,541.99 | $154,483.87 | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 21 above (identical captured values and methodology).
 
 **Optimistic**
 
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+
+#### Calculation detail 29
+
+
+#### Calculation detail 30
+
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 1,480.36 | 3,269.92 | 200.11 | 1 |
+| $1,480.36 | $3,269.92 | $200.11 | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 31
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Separate Capital, Dividend and ESPP Ledger | Calculated |
 
-**Assumptions**
+**assumptions**
+
+
+#### Calculation detail 32
 
 | Metric | Captured Value |
 | --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
+| Capital Appreciation | 6.00% |
+| Contribution Growth | 0.00% |
+| Dividend Cash Policy | Retain as Cash |
+| Dividend Growth | 5.00% |
+| ESPP Enabled | Yes |
+| ESPP Purchase Frequency | Every 6 Months |
+| Inflation | 2.50% |
+| Pay Periods Per Year | 26 |
 | Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+| Dividend Reinvestment | Yes |
 
-**Limitations**
+**limitations**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+See calculation detail 12 above (identical captured values and methodology).
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+
+#### Calculation detail 33
+
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 4,890.94 | 10,793.81 | 2,087.70 | 3 |
+| $4,890.94 | $10,793.81 | $2,087.70 | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 34
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 8,954.85 | 19,746.99 | 6,575.11 | 5 |
+| $8,954.85 | $19,746.99 | $6,575.11 | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 35
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 22,458.99 | 49,447.24 | 35,510.04 | 10 |
+| $22,458.99 | $49,447.24 | $35,510.04 | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 36
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 33,293.17 | 73,244.94 | 71,575.72 | 13 |
+| $33,293.17 | $73,244.94 | $71,575.72 | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 37
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 41,870.04 | 92,073.35 | 107,065.07 | 15 |
+| $41,870.04 | $92,073.35 | $107,065.07 | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 38
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
+| ESPP Impact | Regular Impact | Reinvestment Impact | years |
 | --- | --- | --- | --- |
-| 68,982.65 | 151,554.62 | 254,045.89 | 20 |
+| $68,982.65 | $151,554.62 | $254,045.89 | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 31 above (identical captured values and methodology).
 
 **Dividend Income Milestones**
 
+
+#### Calculation detail 39
+
 **Conservative**
+
+
+#### Calculation detail 40
+
+
+#### Calculation detail 41
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 100.00% |
+| Completion (%) | 100.00% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $0.00 |
+| ESPP Employee Contributions | $0.00 |
 | Estimated Date | 2026-12-01 |
-| Estimated Years | 0 |
-| Outcome | Already achieved |
+| Estimated Years | 0 years |
+| outcome | Already achieved |
 | Portfolio Value | $100,000.00 |
 | Regular Contributions | $0.00 |
 | Remaining Annual Income | $0.00 |
 | Target Annual Income | $1,200.00 |
 | Target Monthly Income | $100.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 42
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 100.00% |
+| Completion (%) | 100.00% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $0.00 |
+| ESPP Employee Contributions | $0.00 |
 | Estimated Date | 2026-12-01 |
-| Estimated Years | 0 |
-| Outcome | Already achieved |
+| Estimated Years | 0 years |
+| outcome | Already achieved |
 | Portfolio Value | $100,000.00 |
 | Regular Contributions | $0.00 |
 | Remaining Annual Income | $0.00 |
 | Target Annual Income | $3,000.00 |
 | Target Monthly Income | $250.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 43
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 66.67% |
+| Completion (%) | 66.67% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $6,250.00 |
+| ESPP Employee Contributions | $6,250.00 |
 | Estimated Date | 2031-09-22 |
-| Estimated Years | 4.8077 |
-| Outcome | Projected |
+| Estimated Years | 4.8077 years |
+| outcome | Projected |
 | Portfolio Value | $157,855.74 |
 | Regular Contributions | $15,000.00 |
 | Remaining Annual Income | $2,000.00 |
 | Target Annual Income | $6,000.00 |
 | Target Monthly Income | $500.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 44
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 33.33% |
+| Completion (%) | 33.33% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $19,950.00 |
+| ESPP Employee Contributions | $19,950.00 |
 | Estimated Date | 2042-04-06 |
-| Estimated Years | 15.3462 |
-| Outcome | Projected |
+| Estimated Years | 15.3462 years |
+| outcome | Projected |
 | Portfolio Value | $349,865.04 |
 | Regular Contributions | $47,880.00 |
 | Remaining Annual Income | $8,000.00 |
 | Target Annual Income | $12,000.00 |
 | Target Monthly Income | $1,000.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 45
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 22.22% |
+| Completion (%) | 22.22% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
+| ESPP Employee Contributions | Unavailable |
 | Estimated Date | Unavailable |
 | Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
+| outcome | Not reached within modeled horizon |
 | Portfolio Value | Unavailable |
 | Regular Contributions | Unavailable |
 | Remaining Annual Income | $14,000.00 |
 | Target Annual Income | $18,000.00 |
 | Target Monthly Income | $1,500.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 46
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 16.67% |
+| Completion (%) | 16.67% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
+| ESPP Employee Contributions | Unavailable |
 | Estimated Date | Unavailable |
 | Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
+| outcome | Not reached within modeled horizon |
 | Portfolio Value | Unavailable |
 | Regular Contributions | Unavailable |
 | Remaining Annual Income | $20,000.00 |
 | Target Annual Income | $24,000.00 |
 | Target Monthly Income | $2,000.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 47
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 11.11% |
+| Completion (%) | 11.11% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
+| ESPP Employee Contributions | Unavailable |
 | Estimated Date | Unavailable |
 | Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
+| outcome | Not reached within modeled horizon |
 | Portfolio Value | Unavailable |
 | Regular Contributions | Unavailable |
 | Remaining Annual Income | $32,000.00 |
 | Target Annual Income | $36,000.00 |
 | Target Monthly Income | $3,000.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 48
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 6.67% |
+| Completion (%) | 6.67% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
+| ESPP Employee Contributions | Unavailable |
 | Estimated Date | Unavailable |
 | Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
+| outcome | Not reached within modeled horizon |
 | Portfolio Value | Unavailable |
 | Regular Contributions | Unavailable |
 | Remaining Annual Income | $56,000.00 |
 | Target Annual Income | $60,000.00 |
 | Target Monthly Income | $5,000.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 10 above (identical captured values and methodology).
 
 **Moderate**
 
+
+#### Calculation detail 49
+
+
+#### Calculation detail 50
+
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 100.00% |
+| Completion (%) | 100.00% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $0.00 |
+| ESPP Employee Contributions | $0.00 |
 | Estimated Date | 2026-12-01 |
-| Estimated Years | 0 |
-| Outcome | Already achieved |
+| Estimated Years | 0 years |
+| outcome | Already achieved |
 | Portfolio Value | $100,000.00 |
 | Regular Contributions | $0.00 |
 | Remaining Annual Income | $0.00 |
 | Target Annual Income | $1,200.00 |
 | Target Monthly Income | $100.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 51
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 100.00% |
+| Completion (%) | 100.00% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $0.00 |
+| ESPP Employee Contributions | $0.00 |
 | Estimated Date | 2026-12-01 |
-| Estimated Years | 0 |
-| Outcome | Already achieved |
+| Estimated Years | 0 years |
+| outcome | Already achieved |
 | Portfolio Value | $100,000.00 |
 | Regular Contributions | $0.00 |
 | Remaining Annual Income | $0.00 |
 | Target Annual Income | $3,000.00 |
 | Target Monthly Income | $250.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 52
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 66.67% |
+| Completion (%) | 66.67% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $5,100.00 |
+| ESPP Employee Contributions | $5,100.00 |
 | Estimated Date | 2030-11-03 |
-| Estimated Years | 3.9231 |
-| Outcome | Projected |
+| Estimated Years | 3.9231 years |
+| outcome | Projected |
 | Portfolio Value | $156,777.44 |
 | Regular Contributions | $12,240.00 |
 | Remaining Annual Income | $2,000.00 |
 | Target Annual Income | $6,000.00 |
 | Target Monthly Income | $500.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 53
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 33.33% |
+| Completion (%) | 33.33% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $15,450.00 |
+| ESPP Employee Contributions | $15,450.00 |
 | Estimated Date | 2038-10-20 |
-| Estimated Years | 11.8846 |
-| Outcome | Projected |
+| Estimated Years | 11.8846 years |
+| outcome | Projected |
 | Portfolio Value | $337,306.45 |
 | Regular Contributions | $37,080.00 |
 | Remaining Annual Income | $8,000.00 |
 | Target Annual Income | $12,000.00 |
 | Target Monthly Income | $1,000.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 54
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 22.22% |
+| Completion (%) | 22.22% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $22,450.00 |
+| ESPP Employee Contributions | $22,450.00 |
 | Estimated Date | 2044-03-08 |
-| Estimated Years | 17.2692 |
-| Outcome | Projected |
+| Estimated Years | 17.2692 years |
+| outcome | Projected |
 | Portfolio Value | $532,270.73 |
 | Regular Contributions | $53,880.00 |
 | Remaining Annual Income | $14,000.00 |
 | Target Annual Income | $18,000.00 |
 | Target Monthly Income | $1,500.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 55
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 16.67% |
+| Completion (%) | 16.67% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
+| ESPP Employee Contributions | Unavailable |
 | Estimated Date | Unavailable |
 | Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
+| outcome | Not reached within modeled horizon |
 | Portfolio Value | Unavailable |
 | Regular Contributions | Unavailable |
 | Remaining Annual Income | $20,000.00 |
 | Target Annual Income | $24,000.00 |
 | Target Monthly Income | $2,000.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 56
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 11.11% |
+| Completion (%) | 11.11% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
+| ESPP Employee Contributions | Unavailable |
 | Estimated Date | Unavailable |
 | Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
+| outcome | Not reached within modeled horizon |
 | Portfolio Value | Unavailable |
 | Regular Contributions | Unavailable |
 | Remaining Annual Income | $32,000.00 |
 | Target Annual Income | $36,000.00 |
 | Target Monthly Income | $3,000.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 57
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 6.67% |
+| Completion (%) | 6.67% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
+| ESPP Employee Contributions | Unavailable |
 | Estimated Date | Unavailable |
 | Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
+| outcome | Not reached within modeled horizon |
 | Portfolio Value | Unavailable |
 | Regular Contributions | Unavailable |
 | Remaining Annual Income | $56,000.00 |
 | Target Annual Income | $60,000.00 |
 | Target Monthly Income | $5,000.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 21 above (identical captured values and methodology).
 
 **Optimistic**
 
+
+#### Calculation detail 58
+
+
+#### Calculation detail 59
+
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 100.00% |
+| Completion (%) | 100.00% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $0.00 |
+| ESPP Employee Contributions | $0.00 |
 | Estimated Date | 2026-12-01 |
-| Estimated Years | 0 |
-| Outcome | Already achieved |
+| Estimated Years | 0 years |
+| outcome | Already achieved |
 | Portfolio Value | $100,000.00 |
 | Regular Contributions | $0.00 |
 | Remaining Annual Income | $0.00 |
 | Target Annual Income | $1,200.00 |
 | Target Monthly Income | $100.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 60
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 100.00% |
+| Completion (%) | 100.00% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $0.00 |
+| ESPP Employee Contributions | $0.00 |
 | Estimated Date | 2026-12-01 |
-| Estimated Years | 0 |
-| Outcome | Already achieved |
+| Estimated Years | 0 years |
+| outcome | Already achieved |
 | Portfolio Value | $100,000.00 |
 | Regular Contributions | $0.00 |
 | Remaining Annual Income | $0.00 |
 | Target Annual Income | $3,000.00 |
 | Target Monthly Income | $250.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 61
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 66.67% |
+| Completion (%) | 66.67% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $4,300.00 |
+| ESPP Employee Contributions | $4,300.00 |
 | Estimated Date | 2030-03-23 |
-| Estimated Years | 3.3077 |
-| Outcome | Projected |
+| Estimated Years | 3.3077 years |
+| outcome | Projected |
 | Portfolio Value | $155,722.73 |
 | Regular Contributions | $10,320.00 |
 | Remaining Annual Income | $2,000.00 |
 | Target Annual Income | $6,000.00 |
 | Target Monthly Income | $500.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 62
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 33.33% |
+| Completion (%) | 33.33% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $12,700.00 |
+| ESPP Employee Contributions | $12,700.00 |
 | Estimated Date | 2036-09-07 |
-| Estimated Years | 9.7692 |
-| Outcome | Projected |
+| Estimated Years | 9.7692 years |
+| outcome | Projected |
 | Portfolio Value | $329,735.34 |
 | Regular Contributions | $30,480.00 |
 | Remaining Annual Income | $8,000.00 |
 | Target Annual Income | $12,000.00 |
 | Target Monthly Income | $1,000.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 63
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 22.22% |
+| Completion (%) | 22.22% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $18,200.00 |
+| ESPP Employee Contributions | $18,200.00 |
 | Estimated Date | 2040-11-30 |
-| Estimated Years | 14 |
-| Outcome | Projected |
+| Estimated Years | 14 years |
+| outcome | Projected |
 | Portfolio Value | $514,278.65 |
 | Regular Contributions | $43,680.00 |
 | Remaining Annual Income | $14,000.00 |
 | Target Annual Income | $18,000.00 |
 | Target Monthly Income | $1,500.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 64
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 16.67% |
+| Completion (%) | 16.67% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $22,350.00 |
+| ESPP Employee Contributions | $22,350.00 |
 | Estimated Date | 2044-02-09 |
-| Estimated Years | 17.1923 |
-| Outcome | Projected |
+| Estimated Years | 17.1923 years |
+| outcome | Projected |
 | Portfolio Value | $708,264.24 |
 | Regular Contributions | $53,640.00 |
 | Remaining Annual Income | $20,000.00 |
 | Target Annual Income | $24,000.00 |
 | Target Monthly Income | $2,000.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 65
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 11.11% |
+| Completion (%) | 11.11% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
+| ESPP Employee Contributions | Unavailable |
 | Estimated Date | Unavailable |
 | Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
+| outcome | Not reached within modeled horizon |
 | Portfolio Value | Unavailable |
 | Regular Contributions | Unavailable |
 | Remaining Annual Income | $32,000.00 |
 | Target Annual Income | $36,000.00 |
 | Target Monthly Income | $3,000.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 66
 
 | Metric | Captured Value |
 | --- | --- |
-| Completion Pct | 6.67% |
+| Completion (%) | 6.67% |
 | Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
+| ESPP Employee Contributions | Unavailable |
 | Estimated Date | Unavailable |
 | Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
+| outcome | Not reached within modeled horizon |
 | Portfolio Value | Unavailable |
 | Regular Contributions | Unavailable |
 | Remaining Annual Income | $56,000.00 |
 | Target Annual Income | $60,000.00 |
 | Target Monthly Income | $5,000.00 |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
+**ESPP Projections**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Espp Projections**
+#### Calculation detail 67
 
 **Conservative**
 
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+
+#### Calculation detail 68
+
+
+#### Calculation detail 69
+
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $144.44 | $1,300.00 | 1 |
+| $0.00 | $144.44 | $1,300.00 | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 70
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $433.33 | $3,900.00 | 3 |
+| $0.00 | $433.33 | $3,900.00 | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 71
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $722.22 | $6,500.00 | 5 |
+| $0.00 | $722.22 | $6,500.00 | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 72
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $1,444.44 | $13,000.00 | 10 |
+| $0.00 | $1,444.44 | $13,000.00 | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 73
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $1,877.78 | $16,900.00 | 13 |
+| $0.00 | $1,877.78 | $16,900.00 | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 74
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $2,166.67 | $19,500.00 | 15 |
+| $0.00 | $2,166.67 | $19,500.00 | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 75
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $2,888.89 | $26,000.00 | 20 |
+| $0.00 | $2,888.89 | $26,000.00 | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 10 above (identical captured values and methodology).
 
 **Moderate**
 
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+
+#### Calculation detail 76
+
+
+#### Calculation detail 77
+
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $144.44 | $1,300.00 | 1 |
+| $0.00 | $144.44 | $1,300.00 | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 78
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $433.33 | $3,900.00 | 3 |
+| $0.00 | $433.33 | $3,900.00 | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 79
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $722.22 | $6,500.00 | 5 |
+| $0.00 | $722.22 | $6,500.00 | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 80
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $1,444.44 | $13,000.00 | 10 |
+| $0.00 | $1,444.44 | $13,000.00 | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 81
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $1,877.78 | $16,900.00 | 13 |
+| $0.00 | $1,877.78 | $16,900.00 | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 82
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $2,166.67 | $19,500.00 | 15 |
+| $0.00 | $2,166.67 | $19,500.00 | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 83
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $2,888.89 | $26,000.00 | 20 |
+| $0.00 | $2,888.89 | $26,000.00 | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 21 above (identical captured values and methodology).
 
 **Optimistic**
 
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+
+#### Calculation detail 84
+
+
+#### Calculation detail 85
+
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $144.44 | $1,300.00 | 1 |
+| $0.00 | $144.44 | $1,300.00 | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 86
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $433.33 | $3,900.00 | 3 |
+| $0.00 | $433.33 | $3,900.00 | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 87
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $722.22 | $6,500.00 | 5 |
+| $0.00 | $722.22 | $6,500.00 | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 88
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $1,444.44 | $13,000.00 | 10 |
+| $0.00 | $1,444.44 | $13,000.00 | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 89
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $1,877.78 | $16,900.00 | 13 |
+| $0.00 | $1,877.78 | $16,900.00 | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 90
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $2,166.67 | $19,500.00 | 15 |
+| $0.00 | $2,166.67 | $19,500.00 | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 91
 
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Pending Payroll Cash | Estimated Espp Discount Benefit | Total Espp Employee Contributions | Years |
+| ESPP Pending Payroll Cash | Estimated ESPP Discount Benefit | Total ESPP Employee Contributions | years |
 | --- | --- | --- | --- |
-| $0.00 | $2,888.89 | $26,000.00 | 20 |
+| $0.00 | $2,888.89 | $26,000.00 | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 31 above (identical captured values and methodology).
 
 **Long Term Projections**
 
-| Methodology |
+
+#### Calculation detail 92
+
+| methodology |
 | --- |
 | Separate 26-period capital/dividend/ESPP ledger; not legacy total-return projections or linear Snowball. |
 
-**Assumptions**
+**assumptions**
 
-**Conservative**
+See calculation detail 3 above (identical captured values and methodology).
 
-| Capital Appreciation | Contribution Growth | Dividend Cash Policy | Dividend Growth | Inflation | Reinvest Dividends |
-| --- | --- | --- | --- | --- | --- |
-| $0.02 | $0.00 | retain | $0.01 | 0.03 | Yes |
-
-**Moderate**
-
-| Capital Appreciation | Contribution Growth | Dividend Cash Policy | Dividend Growth | Inflation | Reinvest Dividends |
-| --- | --- | --- | --- | --- | --- |
-| $0.04 | $0.00 | retain | $0.03 | 0.03 | Yes |
-
-**Optimistic**
-
-| Capital Appreciation | Contribution Growth | Dividend Cash Policy | Dividend Growth | Inflation | Reinvest Dividends |
-| --- | --- | --- | --- | --- | --- |
-| $0.06 | $0.00 | retain | $0.05 | 0.03 | Yes |
-
-**Horizons**
+**horizons**
 
 1
 
@@ -7478,10050 +5753,3086 @@ Unavailable in this assessment snapshot.
 
 20
 
-**Milestones**
+**milestones**
+
+See calculation detail 39 above (identical captured values and methodology).
+
+**scenarios**
+
+
+#### Calculation detail 93
 
 **Conservative**
 
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 100.00% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $0.00 |
-| Estimated Date | 2026-12-01 |
-| Estimated Years | 0 |
-| Outcome | Already achieved |
-| Portfolio Value | $100,000.00 |
-| Regular Contributions | $0.00 |
-| Remaining Annual Income | $0.00 |
-| Target Annual Income | $1,200.00 |
-| Target Monthly Income | $100.00 |
 
-**Metadata**
+#### Calculation detail 94
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+**comparisons**
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+#### Calculation detail 95
 
-**Limitations**
+**Regular Contributions, ESPP and Reinvestment**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
 
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
+#### Calculation detail 96
 
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
+**horizons**
 
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
 
-**Missing Inputs**
+#### Calculation detail 97
 
-Unavailable in this assessment snapshot.
 
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 100.00% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $0.00 |
-| Estimated Date | 2026-12-01 |
-| Estimated Years | 0 |
-| Outcome | Already achieved |
-| Portfolio Value | $100,000.00 |
-| Regular Contributions | $0.00 |
-| Remaining Annual Income | $0.00 |
-| Target Annual Income | $3,000.00 |
-| Target Monthly Income | $250.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 66.67% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $6,250.00 |
-| Estimated Date | 2031-09-22 |
-| Estimated Years | 4.8077 |
-| Outcome | Projected |
-| Portfolio Value | $157,855.74 |
-| Regular Contributions | $15,000.00 |
-| Remaining Annual Income | $2,000.00 |
-| Target Annual Income | $6,000.00 |
-| Target Monthly Income | $500.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 33.33% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $19,950.00 |
-| Estimated Date | 2042-04-06 |
-| Estimated Years | 15.3462 |
-| Outcome | Projected |
-| Portfolio Value | $349,865.04 |
-| Regular Contributions | $47,880.00 |
-| Remaining Annual Income | $8,000.00 |
-| Target Annual Income | $12,000.00 |
-| Target Monthly Income | $1,000.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 22.22% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
-| Estimated Date | Unavailable |
-| Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
-| Portfolio Value | Unavailable |
-| Regular Contributions | Unavailable |
-| Remaining Annual Income | $14,000.00 |
-| Target Annual Income | $18,000.00 |
-| Target Monthly Income | $1,500.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 16.67% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
-| Estimated Date | Unavailable |
-| Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
-| Portfolio Value | Unavailable |
-| Regular Contributions | Unavailable |
-| Remaining Annual Income | $20,000.00 |
-| Target Annual Income | $24,000.00 |
-| Target Monthly Income | $2,000.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 11.11% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
-| Estimated Date | Unavailable |
-| Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
-| Portfolio Value | Unavailable |
-| Regular Contributions | Unavailable |
-| Remaining Annual Income | $32,000.00 |
-| Target Annual Income | $36,000.00 |
-| Target Monthly Income | $3,000.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 6.67% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
-| Estimated Date | Unavailable |
-| Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
-| Portfolio Value | Unavailable |
-| Regular Contributions | Unavailable |
-| Remaining Annual Income | $56,000.00 |
-| Target Annual Income | $60,000.00 |
-| Target Monthly Income | $5,000.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Moderate**
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 100.00% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $0.00 |
-| Estimated Date | 2026-12-01 |
-| Estimated Years | 0 |
-| Outcome | Already achieved |
-| Portfolio Value | $100,000.00 |
-| Regular Contributions | $0.00 |
-| Remaining Annual Income | $0.00 |
-| Target Annual Income | $1,200.00 |
-| Target Monthly Income | $100.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 100.00% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $0.00 |
-| Estimated Date | 2026-12-01 |
-| Estimated Years | 0 |
-| Outcome | Already achieved |
-| Portfolio Value | $100,000.00 |
-| Regular Contributions | $0.00 |
-| Remaining Annual Income | $0.00 |
-| Target Annual Income | $3,000.00 |
-| Target Monthly Income | $250.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 66.67% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $5,100.00 |
-| Estimated Date | 2030-11-03 |
-| Estimated Years | 3.9231 |
-| Outcome | Projected |
-| Portfolio Value | $156,777.44 |
-| Regular Contributions | $12,240.00 |
-| Remaining Annual Income | $2,000.00 |
-| Target Annual Income | $6,000.00 |
-| Target Monthly Income | $500.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 33.33% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $15,450.00 |
-| Estimated Date | 2038-10-20 |
-| Estimated Years | 11.8846 |
-| Outcome | Projected |
-| Portfolio Value | $337,306.45 |
-| Regular Contributions | $37,080.00 |
-| Remaining Annual Income | $8,000.00 |
-| Target Annual Income | $12,000.00 |
-| Target Monthly Income | $1,000.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 22.22% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $22,450.00 |
-| Estimated Date | 2044-03-08 |
-| Estimated Years | 17.2692 |
-| Outcome | Projected |
-| Portfolio Value | $532,270.73 |
-| Regular Contributions | $53,880.00 |
-| Remaining Annual Income | $14,000.00 |
-| Target Annual Income | $18,000.00 |
-| Target Monthly Income | $1,500.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 16.67% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
-| Estimated Date | Unavailable |
-| Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
-| Portfolio Value | Unavailable |
-| Regular Contributions | Unavailable |
-| Remaining Annual Income | $20,000.00 |
-| Target Annual Income | $24,000.00 |
-| Target Monthly Income | $2,000.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 11.11% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
-| Estimated Date | Unavailable |
-| Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
-| Portfolio Value | Unavailable |
-| Regular Contributions | Unavailable |
-| Remaining Annual Income | $32,000.00 |
-| Target Annual Income | $36,000.00 |
-| Target Monthly Income | $3,000.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 6.67% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
-| Estimated Date | Unavailable |
-| Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
-| Portfolio Value | Unavailable |
-| Regular Contributions | Unavailable |
-| Remaining Annual Income | $56,000.00 |
-| Target Annual Income | $60,000.00 |
-| Target Monthly Income | $5,000.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Optimistic**
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 100.00% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $0.00 |
-| Estimated Date | 2026-12-01 |
-| Estimated Years | 0 |
-| Outcome | Already achieved |
-| Portfolio Value | $100,000.00 |
-| Regular Contributions | $0.00 |
-| Remaining Annual Income | $0.00 |
-| Target Annual Income | $1,200.00 |
-| Target Monthly Income | $100.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 100.00% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $0.00 |
-| Estimated Date | 2026-12-01 |
-| Estimated Years | 0 |
-| Outcome | Already achieved |
-| Portfolio Value | $100,000.00 |
-| Regular Contributions | $0.00 |
-| Remaining Annual Income | $0.00 |
-| Target Annual Income | $3,000.00 |
-| Target Monthly Income | $250.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 66.67% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $4,300.00 |
-| Estimated Date | 2030-03-23 |
-| Estimated Years | 3.3077 |
-| Outcome | Projected |
-| Portfolio Value | $155,722.73 |
-| Regular Contributions | $10,320.00 |
-| Remaining Annual Income | $2,000.00 |
-| Target Annual Income | $6,000.00 |
-| Target Monthly Income | $500.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 33.33% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $12,700.00 |
-| Estimated Date | 2036-09-07 |
-| Estimated Years | 9.7692 |
-| Outcome | Projected |
-| Portfolio Value | $329,735.34 |
-| Regular Contributions | $30,480.00 |
-| Remaining Annual Income | $8,000.00 |
-| Target Annual Income | $12,000.00 |
-| Target Monthly Income | $1,000.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 22.22% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $18,200.00 |
-| Estimated Date | 2040-11-30 |
-| Estimated Years | 14 |
-| Outcome | Projected |
-| Portfolio Value | $514,278.65 |
-| Regular Contributions | $43,680.00 |
-| Remaining Annual Income | $14,000.00 |
-| Target Annual Income | $18,000.00 |
-| Target Monthly Income | $1,500.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 16.67% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | $22,350.00 |
-| Estimated Date | 2044-02-09 |
-| Estimated Years | 17.1923 |
-| Outcome | Projected |
-| Portfolio Value | $708,264.24 |
-| Regular Contributions | $53,640.00 |
-| Remaining Annual Income | $20,000.00 |
-| Target Annual Income | $24,000.00 |
-| Target Monthly Income | $2,000.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 11.11% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
-| Estimated Date | Unavailable |
-| Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
-| Portfolio Value | Unavailable |
-| Regular Contributions | Unavailable |
-| Remaining Annual Income | $32,000.00 |
-| Target Annual Income | $36,000.00 |
-| Target Monthly Income | $3,000.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Completion Pct | 6.67% |
-| Current Annual Income | $4,000.00 |
-| Espp Employee Contributions | Unavailable |
-| Estimated Date | Unavailable |
-| Estimated Years | Unavailable |
-| Outcome | Not reached within modeled horizon |
-| Portfolio Value | Unavailable |
-| Regular Contributions | Unavailable |
-| Remaining Annual Income | $56,000.00 |
-| Target Annual Income | $60,000.00 |
-| Target Monthly Income | $5,000.00 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Scenarios**
-
-**Conservative**
-
-**Comparisons**
-
-**Combined Reinvested**
-
-**Horizons**
+#### Calculation detail 98
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,389.15 |
-| Employer Stock Concentration Pct | 2.28% |
+| Employer Stock Concentration (%) | 2.28% |
 | Ending Portfolio Value | $110,815.08 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $144.44 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $144.44 |
 | Estimated Investment Appreciation | $2,076.46 |
-| Estimated Portfolio Yield Pct | 3.96% |
+| Estimated Portfolio Yield (%) | 3.96% |
 | Inflation Adjusted Annual Income | $4,282.09 |
 | Inflation Adjusted Portfolio Value | $108,112.27 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $365.76 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $4,174.17 |
 | Total Dividends Reinvested | $4,174.17 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $1,300.00 |
+| Total ESPP Employee Contributions | $1,300.00 |
 | Total Regular Contributions | $3,120.00 |
-| Years | 1 |
+| years | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 99
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,216.55 |
-| Employer Stock Concentration Pct | 4.37% |
+| Employer Stock Concentration (%) | 4.37% |
 | Ending Portfolio Value | $134,325.93 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $433.33 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $433.33 |
 | Estimated Investment Appreciation | $6,902.12 |
-| Estimated Portfolio Yield Pct | 3.88% |
+| Estimated Portfolio Yield (%) | 3.88% |
 | Inflation Adjusted Annual Income | $4,844.09 |
 | Inflation Adjusted Portfolio Value | $124,734.98 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $434.71 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $13,730.48 |
 | Total Dividends Reinvested | $13,730.48 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $3,900.00 |
+| Total ESPP Employee Contributions | $3,900.00 |
 | Total Regular Contributions | $9,360.00 |
-| Years | 3 |
+| years | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 100
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $6,113.04 |
-| Employer Stock Concentration Pct | 5.98% |
+| Employer Stock Concentration (%) | 5.98% |
 | Ending Portfolio Value | $160,543.07 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $722.22 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $722.22 |
 | Estimated Investment Appreciation | $12,711.06 |
-| Estimated Portfolio Yield Pct | 3.81% |
+| Estimated Portfolio Yield (%) | 3.81% |
 | Inflation Adjusted Annual Income | $5,403.04 |
 | Inflation Adjusted Portfolio Value | $141,896.68 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $509.42 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $25,009.79 |
 | Total Dividends Reinvested | $25,009.79 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $6,500.00 |
+| Total ESPP Employee Contributions | $6,500.00 |
 | Total Regular Contributions | $15,600.00 |
-| Years | 5 |
+| years | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 101
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $8,686.45 |
-| Employer Stock Concentration Pct | 8.76% |
+| Employer Stock Concentration (%) | 8.76% |
 | Ending Portfolio Value | $239,645.96 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,444.44 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $1,444.44 |
 | Estimated Investment Appreciation | $32,296.93 |
-| Estimated Portfolio Yield Pct | 3.62% |
+| Estimated Portfolio Yield (%) | 3.62% |
 | Inflation Adjusted Annual Income | $6,785.84 |
 | Inflation Adjusted Portfolio Value | $187,211.04 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $723.87 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $61,704.59 |
 | Total Dividends Reinvested | $61,704.59 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $13,000.00 |
+| Total ESPP Employee Contributions | $13,000.00 |
 | Total Regular Contributions | $31,200.00 |
-| Years | 10 |
+| years | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 102
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $10,482.44 |
-| Employer Stock Concentration Pct | 9.89% |
+| Employer Stock Concentration (%) | 9.89% |
 | Ending Portfolio Value | $297,869.97 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,877.78 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $1,877.78 |
 | Estimated Investment Appreciation | $48,183.67 |
-| Estimated Portfolio Yield Pct | 3.52% |
+| Estimated Portfolio Yield (%) | 3.52% |
 | Inflation Adjusted Annual Income | $7,604.17 |
 | Inflation Adjusted Portfolio Value | $216,080.95 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $873.54 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $90,348.52 |
 | Total Dividends Reinvested | $90,348.52 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $16,900.00 |
+| Total ESPP Employee Contributions | $16,900.00 |
 | Total Regular Contributions | $40,560.00 |
-| Years | 13 |
+| years | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 103
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $11,795.41 |
-| Employer Stock Concentration Pct | 10.49% |
+| Employer Stock Concentration (%) | 10.49% |
 | Ending Portfolio Value | $341,849.50 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,166.67 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $2,166.67 |
 | Estimated Investment Appreciation | $60,812.32 |
-| Estimated Portfolio Yield Pct | 3.45% |
+| Estimated Portfolio Yield (%) | 3.45% |
 | Inflation Adjusted Annual Income | $8,144.32 |
 | Inflation Adjusted Portfolio Value | $236,035.30 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $982.95 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $112,570.51 |
 | Total Dividends Reinvested | $112,570.51 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $19,500.00 |
+| Total ESPP Employee Contributions | $19,500.00 |
 | Total Regular Contributions | $46,800.00 |
-| Years | 15 |
+| years | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 104
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $15,522.46 |
-| Employer Stock Concentration Pct | 11.64% |
+| Employer Stock Concentration (%) | 11.64% |
 | Ending Portfolio Value | $472,581.15 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,888.89 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $2,888.89 |
 | Estimated Investment Appreciation | $100,804.26 |
-| Estimated Portfolio Yield Pct | 3.28% |
+| Estimated Portfolio Yield (%) | 3.28% |
 | Inflation Adjusted Annual Income | $9,472.90 |
 | Inflation Adjusted Portfolio Value | $288,402.54 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $1,293.54 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $180,488.00 |
 | Total Dividends Reinvested | $180,488.00 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $26,000.00 |
+| Total ESPP Employee Contributions | $26,000.00 |
 | Total Regular Contributions | $62,400.00 |
-| Years | 20 |
+| years | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+See calculation detail 10 above (identical captured values and methodology).
 
-**Limitations**
+**Regular Contributions and ESPP, No Reinvestment**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
 
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
+#### Calculation detail 105
 
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
+**horizons**
 
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
 
-**Missing Inputs**
+#### Calculation detail 106
 
-Unavailable in this assessment snapshot.
 
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Combined Without Reinvestment**
-
-**Horizons**
+#### Calculation detail 107
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,222.26 |
-| Employer Stock Concentration Pct | 2.23% |
+| Employer Stock Concentration (%) | 2.23% |
 | Ending Portfolio Value | $110,696.68 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $144.44 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $144.44 |
 | Estimated Investment Appreciation | $2,037.08 |
-| Estimated Portfolio Yield Pct | 3.81% |
+| Estimated Portfolio Yield (%) | 3.81% |
 | Inflation Adjusted Annual Income | $4,119.27 |
 | Inflation Adjusted Portfolio Value | $107,996.76 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $351.85 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $4,095.15 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $4,095.15 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $1,300.00 |
+| Total ESPP Employee Contributions | $1,300.00 |
 | Total Regular Contributions | $3,120.00 |
-| Years | 1 |
+| years | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 108
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Separate Capital, Dividend and ESPP Ledger | Calculated |
 
-**Assumptions**
+**assumptions**
+
+
+#### Calculation detail 109
 
 | Metric | Captured Value |
 | --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
+| Capital Appreciation | 2.00% |
+| Contribution Growth | 0.00% |
+| Dividend Cash Policy | Retain as Cash |
+| Dividend Growth | 1.00% |
+| ESPP Enabled | Yes |
+| ESPP Purchase Frequency | Every 6 Months |
+| Inflation | 2.50% |
+| Pay Periods Per Year | 26 |
 | Regular Enabled | Yes |
-| Reinvest Dividends | No |
+| Dividend Reinvestment | No |
 
-**Limitations**
+**limitations**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+See calculation detail 12 above (identical captured values and methodology).
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
+
+
+#### Calculation detail 110
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,668.10 |
-| Employer Stock Concentration Pct | 4.13% |
+| Employer Stock Concentration (%) | 4.13% |
 | Ending Portfolio Value | $133,157.25 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $433.33 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $433.33 |
 | Estimated Investment Appreciation | $6,509.98 |
-| Estimated Portfolio Yield Pct | 3.51% |
+| Estimated Portfolio Yield (%) | 3.51% |
 | Inflation Adjusted Annual Income | $4,334.79 |
 | Inflation Adjusted Portfolio Value | $123,649.75 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $389.01 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $12,953.93 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $12,953.93 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $3,900.00 |
+| Total ESPP Employee Contributions | $3,900.00 |
 | Total Regular Contributions | $9,360.00 |
-| Years | 3 |
+| years | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 108 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 111
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,115.86 |
-| Employer Stock Concentration Pct | 5.51% |
+| Employer Stock Concentration (%) | 5.51% |
 | Ending Portfolio Value | $157,061.72 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $722.22 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $722.22 |
 | Estimated Investment Appreciation | $11,532.40 |
-| Estimated Portfolio Yield Pct | 3.26% |
+| Estimated Portfolio Yield (%) | 3.26% |
 | Inflation Adjusted Annual Income | $4,521.67 |
 | Inflation Adjusted Portfolio Value | $138,819.68 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $426.32 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $22,707.11 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $22,707.11 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $6,500.00 |
+| Total ESPP Employee Contributions | $6,500.00 |
 | Total Regular Contributions | $15,600.00 |
-| Years | 5 |
+| years | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 108 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 112
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $6,244.81 |
-| Employer Stock Concentration Pct | 7.66% |
+| Employer Stock Concentration (%) | 7.66% |
 | Ending Portfolio Value | $223,315.00 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,444.44 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $1,444.44 |
 | Estimated Investment Appreciation | $26,640.45 |
-| Estimated Portfolio Yield Pct | 2.80% |
+| Estimated Portfolio Yield (%) | 2.80% |
 | Inflation Adjusted Annual Income | $4,878.44 |
 | Inflation Adjusted Portfolio Value | $174,453.32 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $520.40 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $51,030.11 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $51,030.11 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $13,000.00 |
+| Total ESPP Employee Contributions | $13,000.00 |
 | Total Regular Contributions | $31,200.00 |
-| Years | 10 |
+| years | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 108 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 113
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $6,929.62 |
-| Employer Stock Concentration Pct | 8.45% |
+| Employer Stock Concentration (%) | 8.45% |
 | Ending Portfolio Value | $267,661.61 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,877.78 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $1,877.78 |
 | Estimated Investment Appreciation | $37,574.84 |
-| Estimated Portfolio Yield Pct | 2.59% |
+| Estimated Portfolio Yield (%) | 2.59% |
 | Inflation Adjusted Annual Income | $5,026.88 |
 | Inflation Adjusted Portfolio Value | $194,167.19 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $577.47 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $70,748.99 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $70,748.99 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $16,900.00 |
+| Total ESPP Employee Contributions | $16,900.00 |
 | Total Regular Contributions | $40,560.00 |
-| Years | 13 |
+| years | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 108 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 114
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $7,389.63 |
-| Employer Stock Concentration Pct | 8.84% |
+| Employer Stock Concentration (%) | 8.84% |
 | Ending Portfolio Value | $299,204.17 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,166.67 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $2,166.67 |
 | Estimated Investment Appreciation | $45,696.31 |
-| Estimated Portfolio Yield Pct | 2.47% |
+| Estimated Portfolio Yield (%) | 2.47% |
 | Inflation Adjusted Annual Income | $5,102.28 |
 | Inflation Adjusted Portfolio Value | $206,590.18 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $615.80 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $85,041.20 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $85,041.20 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $19,500.00 |
+| Total ESPP Employee Contributions | $19,500.00 |
 | Total Regular Contributions | $46,800.00 |
-| Years | 15 |
+| years | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 108 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 115
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $8,553.12 |
-| Employer Stock Concentration Pct | 9.54% |
+| Employer Stock Concentration (%) | 9.54% |
 | Ending Portfolio Value | $385,226.33 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,888.89 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $2,888.89 |
 | Estimated Investment Appreciation | $69,110.88 |
-| Estimated Portfolio Yield Pct | 2.22% |
+| Estimated Portfolio Yield (%) | 2.22% |
 | Inflation Adjusted Annual Income | $5,219.72 |
 | Inflation Adjusted Portfolio Value | $235,092.43 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $712.76 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $124,826.56 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $124,826.56 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $26,000.00 |
+| Total ESPP Employee Contributions | $26,000.00 |
 | Total Regular Contributions | $62,400.00 |
-| Years | 20 |
+| years | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 108 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 108 above (identical captured values and methodology).
 
 **No Additional Contributions**
 
-**Horizons**
+
+#### Calculation detail 116
+
+**horizons**
+
+
+#### Calculation detail 117
+
+
+#### Calculation detail 118
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,040.00 |
-| Employer Stock Concentration Pct | 0.96% |
+| Employer Stock Concentration (%) | 0.96% |
 | Ending Portfolio Value | $106,020.74 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $2,000.00 |
-| Estimated Portfolio Yield Pct | 3.81% |
+| Estimated Portfolio Yield (%) | 3.81% |
 | Inflation Adjusted Annual Income | $3,941.46 |
 | Inflation Adjusted Portfolio Value | $103,434.86 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $336.67 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $4,020.74 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $4,020.74 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 1 |
+| years | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 119
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Separate Capital, Dividend and ESPP Ledger | Calculated |
 
-**Assumptions**
+**assumptions**
+
+
+#### Calculation detail 120
 
 | Metric | Captured Value |
 | --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
+| Capital Appreciation | 2.00% |
+| Contribution Growth | 0.00% |
+| Dividend Cash Policy | Retain as Cash |
+| Dividend Growth | 1.00% |
+| ESPP Enabled | No |
+| ESPP Purchase Frequency | Every 6 Months |
+| Inflation | 2.50% |
+| Pay Periods Per Year | 26 |
 | Regular Enabled | No |
-| Reinvest Dividends | No |
+| Dividend Reinvestment | No |
 
-**Limitations**
+**limitations**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+See calculation detail 12 above (identical captured values and methodology).
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
+
+
+#### Calculation detail 121
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,121.20 |
-| Employer Stock Concentration Pct | 0.90% |
+| Employer Stock Concentration (%) | 0.90% |
 | Ending Portfolio Value | $118,304.03 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $6,120.80 |
-| Estimated Portfolio Yield Pct | 3.48% |
+| Estimated Portfolio Yield (%) | 3.48% |
 | Inflation Adjusted Annual Income | $3,826.95 |
 | Inflation Adjusted Portfolio Value | $109,857.05 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $343.43 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $12,183.23 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $12,183.23 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 3 |
+| years | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 119 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 122
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,204.04 |
-| Employer Stock Concentration Pct | 0.84% |
+| Employer Stock Concentration (%) | 0.84% |
 | Ending Portfolio Value | $130,917.88 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $10,408.08 |
-| Estimated Portfolio Yield Pct | 3.21% |
+| Estimated Portfolio Yield (%) | 3.21% |
 | Inflation Adjusted Annual Income | $3,715.76 |
 | Inflation Adjusted Portfolio Value | $115,712.33 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $350.34 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $20,509.80 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $20,509.80 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 5 |
+| years | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 119 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 123
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,418.49 |
-| Employer Stock Concentration Pct | 0.74% |
+| Employer Stock Concentration (%) | 0.74% |
 | Ending Portfolio Value | $163,965.24 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $21,899.44 |
-| Estimated Portfolio Yield Pct | 2.69% |
+| Estimated Portfolio Yield (%) | 2.69% |
 | Inflation Adjusted Annual Income | $3,451.72 |
 | Inflation Adjusted Portfolio Value | $128,089.38 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $368.21 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $42,065.80 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $42,065.80 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 10 |
+| years | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 119 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 124
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,552.37 |
-| Employer Stock Concentration Pct | 0.70% |
+| Employer Stock Concentration (%) | 0.70% |
 | Ending Portfolio Value | $184,884.33 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $29,360.66 |
-| Estimated Portfolio Yield Pct | 2.46% |
+| Estimated Portfolio Yield (%) | 2.46% |
 | Inflation Adjusted Annual Income | $3,302.38 |
 | Inflation Adjusted Portfolio Value | $134,118.86 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $379.36 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $55,523.66 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $55,523.66 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 13 |
+| years | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 119 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 125
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,643.88 |
-| Employer Stock Concentration Pct | 0.68% |
+| Employer Stock Concentration (%) | 0.68% |
 | Ending Portfolio Value | $199,308.20 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $34,586.83 |
-| Estimated Portfolio Yield Pct | 2.33% |
+| Estimated Portfolio Yield (%) | 2.33% |
 | Inflation Adjusted Annual Income | $3,206.44 |
 | Inflation Adjusted Portfolio Value | $137,615.45 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $386.99 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $64,721.37 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $64,721.37 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 15 |
+| years | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 119 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 126
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,880.76 |
-| Employer Stock Concentration Pct | 0.63% |
+| Employer Stock Concentration (%) | 0.63% |
 | Ending Portfolio Value | $237,127.34 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $48,594.74 |
-| Estimated Portfolio Yield Pct | 2.06% |
+| Estimated Portfolio Yield (%) | 2.06% |
 | Inflation Adjusted Annual Income | $2,978.59 |
 | Inflation Adjusted Portfolio Value | $144,711.93 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $406.73 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $88,532.60 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $88,532.60 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 20 |
+| years | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 119 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
+See calculation detail 119 above (identical captured values and methodology).
 
-**Limitations**
+**Regular Contributions and ESPP**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
+See calculation detail 105 above (identical captured values and methodology).
 
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
+**Regular Contributions Only**
 
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
 
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+#### Calculation detail 127
 
-**Missing Inputs**
+**horizons**
 
-Unavailable in this assessment snapshot.
 
-**Metadata**
+#### Calculation detail 128
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
 
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Regular And Espp**
-
-**Horizons**
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $4,222.26 |
-| Employer Stock Concentration Pct | 2.23% |
-| Ending Portfolio Value | $110,696.68 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $144.44 |
-| Estimated Investment Appreciation | $2,037.08 |
-| Estimated Portfolio Yield Pct | 3.81% |
-| Inflation Adjusted Annual Income | $4,119.27 |
-| Inflation Adjusted Portfolio Value | $107,996.76 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $351.85 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $4,095.15 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $4,095.15 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $1,300.00 |
-| Total Regular Contributions | $3,120.00 |
-| Years | 1 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $4,668.10 |
-| Employer Stock Concentration Pct | 4.13% |
-| Ending Portfolio Value | $133,157.25 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $433.33 |
-| Estimated Investment Appreciation | $6,509.98 |
-| Estimated Portfolio Yield Pct | 3.51% |
-| Inflation Adjusted Annual Income | $4,334.79 |
-| Inflation Adjusted Portfolio Value | $123,649.75 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $389.01 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $12,953.93 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $12,953.93 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $3,900.00 |
-| Total Regular Contributions | $9,360.00 |
-| Years | 3 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $5,115.86 |
-| Employer Stock Concentration Pct | 5.51% |
-| Ending Portfolio Value | $157,061.72 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $722.22 |
-| Estimated Investment Appreciation | $11,532.40 |
-| Estimated Portfolio Yield Pct | 3.26% |
-| Inflation Adjusted Annual Income | $4,521.67 |
-| Inflation Adjusted Portfolio Value | $138,819.68 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $426.32 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $22,707.11 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $22,707.11 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $6,500.00 |
-| Total Regular Contributions | $15,600.00 |
-| Years | 5 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $6,244.81 |
-| Employer Stock Concentration Pct | 7.66% |
-| Ending Portfolio Value | $223,315.00 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,444.44 |
-| Estimated Investment Appreciation | $26,640.45 |
-| Estimated Portfolio Yield Pct | 2.80% |
-| Inflation Adjusted Annual Income | $4,878.44 |
-| Inflation Adjusted Portfolio Value | $174,453.32 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $520.40 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $51,030.11 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $51,030.11 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $13,000.00 |
-| Total Regular Contributions | $31,200.00 |
-| Years | 10 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $6,929.62 |
-| Employer Stock Concentration Pct | 8.45% |
-| Ending Portfolio Value | $267,661.61 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,877.78 |
-| Estimated Investment Appreciation | $37,574.84 |
-| Estimated Portfolio Yield Pct | 2.59% |
-| Inflation Adjusted Annual Income | $5,026.88 |
-| Inflation Adjusted Portfolio Value | $194,167.19 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $577.47 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $70,748.99 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $70,748.99 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $16,900.00 |
-| Total Regular Contributions | $40,560.00 |
-| Years | 13 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $7,389.63 |
-| Employer Stock Concentration Pct | 8.84% |
-| Ending Portfolio Value | $299,204.17 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,166.67 |
-| Estimated Investment Appreciation | $45,696.31 |
-| Estimated Portfolio Yield Pct | 2.47% |
-| Inflation Adjusted Annual Income | $5,102.28 |
-| Inflation Adjusted Portfolio Value | $206,590.18 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $615.80 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $85,041.20 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $85,041.20 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $19,500.00 |
-| Total Regular Contributions | $46,800.00 |
-| Years | 15 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $8,553.12 |
-| Employer Stock Concentration Pct | 9.54% |
-| Ending Portfolio Value | $385,226.33 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,888.89 |
-| Estimated Investment Appreciation | $69,110.88 |
-| Estimated Portfolio Yield Pct | 2.22% |
-| Inflation Adjusted Annual Income | $5,219.72 |
-| Inflation Adjusted Portfolio Value | $235,092.43 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $712.76 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $124,826.56 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $124,826.56 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $26,000.00 |
-| Total Regular Contributions | $62,400.00 |
-| Years | 20 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Regular Only**
-
-**Horizons**
+#### Calculation detail 129
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,164.76 |
-| Employer Stock Concentration Pct | 0.93% |
+| Employer Stock Concentration (%) | 0.93% |
 | Ending Portfolio Value | $109,230.64 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $2,029.90 |
-| Estimated Portfolio Yield Pct | 3.81% |
+| Estimated Portfolio Yield (%) | 3.81% |
 | Inflation Adjusted Annual Income | $4,063.18 |
 | Inflation Adjusted Portfolio Value | $106,566.47 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $347.06 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $4,080.74 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $4,080.74 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $3,120.00 |
-| Years | 1 |
+| years | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 130
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Separate Capital, Dividend and ESPP Ledger | Calculated |
 
-**Assumptions**
+**assumptions**
+
+
+#### Calculation detail 131
 
 | Metric | Captured Value |
 | --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
+| Capital Appreciation | 2.00% |
+| Contribution Growth | 0.00% |
+| Dividend Cash Policy | Retain as Cash |
+| Dividend Growth | 1.00% |
+| ESPP Enabled | No |
+| ESPP Purchase Frequency | Every 6 Months |
+| Inflation | 2.50% |
+| Pay Periods Per Year | 26 |
 | Regular Enabled | Yes |
-| Reinvest Dividends | No |
+| Dividend Reinvestment | No |
 
-**Limitations**
+**limitations**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+See calculation detail 12 above (identical captured values and methodology).
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
+
+
+#### Calculation detail 132
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,495.57 |
-| Employer Stock Concentration Pct | 0.83% |
+| Employer Stock Concentration (%) | 0.83% |
 | Ending Portfolio Value | $128,498.47 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $6,400.75 |
-| Estimated Portfolio Yield Pct | 3.50% |
+| Estimated Portfolio Yield (%) | 3.50% |
 | Inflation Adjusted Annual Income | $4,174.59 |
 | Inflation Adjusted Portfolio Value | $119,323.61 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $374.63 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $12,737.73 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $12,737.73 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $9,360.00 |
-| Years | 3 |
+| years | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 130 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 133
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,828.21 |
-| Employer Stock Concentration Pct | 0.74% |
+| Employer Stock Concentration (%) | 0.74% |
 | Ending Portfolio Value | $148,858.64 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $11,200.27 |
-| Estimated Portfolio Yield Pct | 3.24% |
+| Estimated Portfolio Yield (%) | 3.24% |
 | Inflation Adjusted Annual Income | $4,267.43 |
 | Inflation Adjusted Portfolio Value | $131,569.34 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $402.35 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $22,058.36 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $22,058.36 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $15,600.00 |
-| Years | 5 |
+| years | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 130 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 134
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,668.67 |
-| Employer Stock Concentration Pct | 0.60% |
+| Employer Stock Concentration (%) | 0.60% |
 | Ending Portfolio Value | $204,678.83 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $25,189.94 |
-| Estimated Portfolio Yield Pct | 2.77% |
+| Estimated Portfolio Yield (%) | 2.77% |
 | Inflation Adjusted Annual Income | $4,428.35 |
 | Inflation Adjusted Portfolio Value | $159,894.78 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $472.39 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $48,288.90 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $48,288.90 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $31,200.00 |
-| Years | 10 |
+| years | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 130 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 135
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $6,179.67 |
-| Employer Stock Concentration Pct | 0.54% |
+| Employer Stock Concentration (%) | 0.54% |
 | Ending Portfolio Value | $241,659.23 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $35,042.20 |
-| Estimated Portfolio Yield Pct | 2.56% |
+| Estimated Portfolio Yield (%) | 2.56% |
 | Inflation Adjusted Annual Income | $4,482.86 |
 | Inflation Adjusted Portfolio Value | $175,304.53 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $514.97 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $66,057.03 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $66,057.03 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $40,560.00 |
-| Years | 13 |
+| years | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 130 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 136
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $6,523.43 |
-| Employer Stock Concentration Pct | 0.50% |
+| Employer Stock Concentration (%) | 0.50% |
 | Ending Portfolio Value | $267,817.28 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $42,259.32 |
-| Estimated Portfolio Yield Pct | 2.44% |
+| Estimated Portfolio Yield (%) | 2.44% |
 | Inflation Adjusted Annual Income | $4,504.20 |
 | Inflation Adjusted Portfolio Value | $184,918.61 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $543.62 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $78,757.96 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $78,757.96 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $46,800.00 |
-| Years | 15 |
+| years | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 130 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 137
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $7,394.61 |
-| Employer Stock Concentration Pct | 0.44% |
+| Employer Stock Concentration (%) | 0.44% |
 | Ending Portfolio Value | $338,671.30 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $62,728.96 |
-| Estimated Portfolio Yield Pct | 2.18% |
+| Estimated Portfolio Yield (%) | 2.18% |
 | Inflation Adjusted Annual Income | $4,512.72 |
 | Inflation Adjusted Portfolio Value | $206,681.25 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $616.22 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $113,542.35 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $113,542.35 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $62,400.00 |
-| Years | 20 |
+| years | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 130 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
+See calculation detail 130 above (identical captured values and methodology).
 
-**Limitations**
+**horizons**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Horizons**
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $4,389.15 |
-| Employer Stock Concentration Pct | 2.28% |
-| Ending Portfolio Value | $110,815.08 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $144.44 |
-| Estimated Investment Appreciation | $2,076.46 |
-| Estimated Portfolio Yield Pct | 3.96% |
-| Inflation Adjusted Annual Income | $4,282.09 |
-| Inflation Adjusted Portfolio Value | $108,112.27 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $365.76 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $4,174.17 |
-| Total Dividends Reinvested | $4,174.17 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $1,300.00 |
-| Total Regular Contributions | $3,120.00 |
-| Years | 1 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $5,216.55 |
-| Employer Stock Concentration Pct | 4.37% |
-| Ending Portfolio Value | $134,325.93 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $433.33 |
-| Estimated Investment Appreciation | $6,902.12 |
-| Estimated Portfolio Yield Pct | 3.88% |
-| Inflation Adjusted Annual Income | $4,844.09 |
-| Inflation Adjusted Portfolio Value | $124,734.98 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $434.71 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $13,730.48 |
-| Total Dividends Reinvested | $13,730.48 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $3,900.00 |
-| Total Regular Contributions | $9,360.00 |
-| Years | 3 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $6,113.04 |
-| Employer Stock Concentration Pct | 5.98% |
-| Ending Portfolio Value | $160,543.07 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $722.22 |
-| Estimated Investment Appreciation | $12,711.06 |
-| Estimated Portfolio Yield Pct | 3.81% |
-| Inflation Adjusted Annual Income | $5,403.04 |
-| Inflation Adjusted Portfolio Value | $141,896.68 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $509.42 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $25,009.79 |
-| Total Dividends Reinvested | $25,009.79 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $6,500.00 |
-| Total Regular Contributions | $15,600.00 |
-| Years | 5 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $8,686.45 |
-| Employer Stock Concentration Pct | 8.76% |
-| Ending Portfolio Value | $239,645.96 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,444.44 |
-| Estimated Investment Appreciation | $32,296.93 |
-| Estimated Portfolio Yield Pct | 3.62% |
-| Inflation Adjusted Annual Income | $6,785.84 |
-| Inflation Adjusted Portfolio Value | $187,211.04 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $723.87 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $61,704.59 |
-| Total Dividends Reinvested | $61,704.59 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $13,000.00 |
-| Total Regular Contributions | $31,200.00 |
-| Years | 10 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $10,482.44 |
-| Employer Stock Concentration Pct | 9.89% |
-| Ending Portfolio Value | $297,869.97 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,877.78 |
-| Estimated Investment Appreciation | $48,183.67 |
-| Estimated Portfolio Yield Pct | 3.52% |
-| Inflation Adjusted Annual Income | $7,604.17 |
-| Inflation Adjusted Portfolio Value | $216,080.95 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $873.54 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $90,348.52 |
-| Total Dividends Reinvested | $90,348.52 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $16,900.00 |
-| Total Regular Contributions | $40,560.00 |
-| Years | 13 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $11,795.41 |
-| Employer Stock Concentration Pct | 10.49% |
-| Ending Portfolio Value | $341,849.50 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,166.67 |
-| Estimated Investment Appreciation | $60,812.32 |
-| Estimated Portfolio Yield Pct | 3.45% |
-| Inflation Adjusted Annual Income | $8,144.32 |
-| Inflation Adjusted Portfolio Value | $236,035.30 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $982.95 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $112,570.51 |
-| Total Dividends Reinvested | $112,570.51 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $19,500.00 |
-| Total Regular Contributions | $46,800.00 |
-| Years | 15 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $15,522.46 |
-| Employer Stock Concentration Pct | 11.64% |
-| Ending Portfolio Value | $472,581.15 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,888.89 |
-| Estimated Investment Appreciation | $100,804.26 |
-| Estimated Portfolio Yield Pct | 3.28% |
-| Inflation Adjusted Annual Income | $9,472.90 |
-| Inflation Adjusted Portfolio Value | $288,402.54 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $1,293.54 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $180,488.00 |
-| Total Dividends Reinvested | $180,488.00 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $26,000.00 |
-| Total Regular Contributions | $62,400.00 |
-| Years | 20 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 97 above (identical captured values and methodology).
 
 **Incremental Impacts**
 
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 1,466.04 | 3,209.90 | 118.40 | 1 |
+See calculation detail 8 above (identical captured values and methodology).
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 4,658.78 | 10,194.44 | 1,168.68 | 3 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 8,203.09 | 17,940.76 | 3,481.34 | 5 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 18,636.16 | 40,713.60 | 16,330.96 | 10 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 26,002.38 | 56,774.90 | 30,208.36 | 13 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 31,386.89 | 68,509.08 | 42,645.32 | 15 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 46,555.03 | 101,543.96 | 87,354.82 | 20 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.02 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.01 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 10 above (identical captured values and methodology).
 
 **Moderate**
 
-**Comparisons**
 
-**Combined Reinvested**
+#### Calculation detail 138
 
-**Horizons**
+**comparisons**
+
+
+#### Calculation detail 139
+
+**Regular Contributions, ESPP and Reinvestment**
+
+
+#### Calculation detail 140
+
+**horizons**
+
+
+#### Calculation detail 141
+
+
+#### Calculation detail 142
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,473.94 |
-| Employer Stock Concentration Pct | 2.26% |
+| Employer Stock Concentration (%) | 2.26% |
 | Ending Portfolio Value | $112,934.38 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $144.44 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $144.44 |
 | Estimated Investment Appreciation | $4,152.91 |
-| Estimated Portfolio Yield Pct | 3.96% |
+| Estimated Portfolio Yield (%) | 3.96% |
 | Inflation Adjusted Annual Income | $4,364.82 |
 | Inflation Adjusted Portfolio Value | $110,179.89 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $372.83 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $4,217.03 |
 | Total Dividends Reinvested | $4,217.03 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $1,300.00 |
+| Total ESPP Employee Contributions | $1,300.00 |
 | Total Regular Contributions | $3,120.00 |
-| Years | 1 |
+| years | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 143
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,514.72 |
-| Employer Stock Concentration Pct | 4.27% |
+| Employer Stock Concentration (%) | 4.27% |
 | Ending Portfolio Value | $141,922.70 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $433.33 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $433.33 |
 | Estimated Investment Appreciation | $14,079.80 |
-| Estimated Portfolio Yield Pct | 3.89% |
+| Estimated Portfolio Yield (%) | 3.89% |
 | Inflation Adjusted Annual Income | $5,120.97 |
 | Inflation Adjusted Portfolio Value | $131,789.33 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $459.56 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $14,149.56 |
 | Total Dividends Reinvested | $14,149.56 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $3,900.00 |
+| Total ESPP Employee Contributions | $3,900.00 |
 | Total Regular Contributions | $9,360.00 |
-| Years | 3 |
+| years | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 144
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $6,691.89 |
-| Employer Stock Concentration Pct | 5.77% |
+| Employer Stock Concentration (%) | 5.77% |
 | Ending Portfolio Value | $175,577.83 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $722.22 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $722.22 |
 | Estimated Investment Appreciation | $26,457.77 |
-| Estimated Portfolio Yield Pct | 3.81% |
+| Estimated Portfolio Yield (%) | 3.81% |
 | Inflation Adjusted Annual Income | $5,914.66 |
 | Inflation Adjusted Portfolio Value | $155,185.22 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $557.66 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $26,297.84 |
 | Total Dividends Reinvested | $26,297.84 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $6,500.00 |
+| Total ESPP Employee Contributions | $6,500.00 |
 | Total Regular Contributions | $15,600.00 |
-| Years | 5 |
+| years | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 145
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $10,343.90 |
-| Employer Stock Concentration Pct | 8.24% |
+| Employer Stock Concentration (%) | 8.24% |
 | Ending Portfolio Value | $284,829.84 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,444.44 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $1,444.44 |
 | Estimated Investment Appreciation | $70,840.53 |
-| Estimated Portfolio Yield Pct | 3.63% |
+| Estimated Portfolio Yield (%) | 3.63% |
 | Inflation Adjusted Annual Income | $8,080.64 |
 | Inflation Adjusted Portfolio Value | $222,508.62 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $861.99 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $68,344.87 |
 | Total Dividends Reinvested | $68,344.87 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $13,000.00 |
+| Total ESPP Employee Contributions | $13,000.00 |
 | Total Regular Contributions | $31,200.00 |
-| Years | 10 |
+| years | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 146
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $13,121.08 |
-| Employer Stock Concentration Pct | 9.19% |
+| Employer Stock Concentration (%) | 9.19% |
 | Ending Portfolio Value | $371,928.23 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,877.78 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $1,877.78 |
 | Estimated Investment Appreciation | $109,220.61 |
-| Estimated Portfolio Yield Pct | 3.53% |
+| Estimated Portfolio Yield (%) | 3.53% |
 | Inflation Adjusted Annual Income | $9,518.30 |
 | Inflation Adjusted Portfolio Value | $269,804.32 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $1,093.42 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $103,369.84 |
 | Total Dividends Reinvested | $103,369.84 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $16,900.00 |
+| Total ESPP Employee Contributions | $16,900.00 |
 | Total Regular Contributions | $40,560.00 |
-| Years | 13 |
+| years | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 147
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $15,264.95 |
-| Employer Stock Concentration Pct | 9.68% |
+| Employer Stock Concentration (%) | 9.68% |
 | Ending Portfolio Value | $441,140.59 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,166.67 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $2,166.67 |
 | Estimated Investment Appreciation | $140,992.07 |
-| Estimated Portfolio Yield Pct | 3.46% |
+| Estimated Portfolio Yield (%) | 3.46% |
 | Inflation Adjusted Annual Income | $10,539.92 |
 | Inflation Adjusted Portfolio Value | $304,592.38 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $1,272.08 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $131,681.84 |
 | Total Dividends Reinvested | $131,681.84 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $19,500.00 |
+| Total ESPP Employee Contributions | $19,500.00 |
 | Total Regular Contributions | $46,800.00 |
-| Years | 15 |
+| years | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 148
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $21,850.93 |
-| Employer Stock Concentration Pct | 10.57% |
+| Employer Stock Concentration (%) | 10.57% |
 | Ending Portfolio Value | $662,723.35 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,888.89 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $2,888.89 |
 | Estimated Investment Appreciation | $247,830.55 |
-| Estimated Portfolio Yield Pct | 3.30% |
+| Estimated Portfolio Yield (%) | 3.30% |
 | Inflation Adjusted Annual Income | $13,334.99 |
 | Inflation Adjusted Portfolio Value | $404,440.81 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $1,820.91 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $223,603.91 |
 | Total Dividends Reinvested | $223,603.91 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $26,000.00 |
+| Total ESPP Employee Contributions | $26,000.00 |
 | Total Regular Contributions | $62,400.00 |
-| Years | 20 |
+| years | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+See calculation detail 21 above (identical captured values and methodology).
 
-**Limitations**
+**Regular Contributions and ESPP, No Reinvestment**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
 
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
+#### Calculation detail 149
 
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
+**horizons**
 
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
 
-**Missing Inputs**
+#### Calculation detail 150
 
-Unavailable in this assessment snapshot.
 
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Combined Without Reinvestment**
-
-**Horizons**
+#### Calculation detail 151
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,303.75 |
-| Employer Stock Concentration Pct | 2.22% |
+| Employer Stock Concentration (%) | 2.22% |
 | Ending Portfolio Value | $112,775.26 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $144.44 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $144.44 |
 | Estimated Investment Appreciation | $4,073.90 |
-| Estimated Portfolio Yield Pct | 3.82% |
+| Estimated Portfolio Yield (%) | 3.82% |
 | Inflation Adjusted Annual Income | $4,198.78 |
 | Inflation Adjusted Portfolio Value | $110,024.64 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $358.65 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $4,136.92 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $4,136.92 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $1,300.00 |
+| Total ESPP Employee Contributions | $1,300.00 |
 | Total Regular Contributions | $3,120.00 |
-| Years | 1 |
+| years | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 152
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Separate Capital, Dividend and ESPP Ledger | Calculated |
 
-**Assumptions**
+**assumptions**
+
+
+#### Calculation detail 153
 
 | Metric | Captured Value |
 | --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
+| Capital Appreciation | 4.00% |
+| Contribution Growth | 0.00% |
+| Dividend Cash Policy | Retain as Cash |
+| Dividend Growth | 3.00% |
+| ESPP Enabled | Yes |
+| ESPP Purchase Frequency | Every 6 Months |
+| Inflation | 2.50% |
+| Pay Periods Per Year | 26 |
 | Regular Enabled | Yes |
-| Reinvest Dividends | No |
+| Dividend Reinvestment | No |
 
-**Limitations**
+**limitations**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+See calculation detail 12 above (identical captured values and methodology).
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
+
+
+#### Calculation detail 154
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,933.52 |
-| Employer Stock Concentration Pct | 4.05% |
+| Employer Stock Concentration (%) | 4.05% |
 | Ending Portfolio Value | $140,306.88 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $433.33 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $433.33 |
 | Estimated Investment Appreciation | $13,272.11 |
-| Estimated Portfolio Yield Pct | 3.52% |
+| Estimated Portfolio Yield (%) | 3.52% |
 | Inflation Adjusted Annual Income | $4,581.27 |
 | Inflation Adjusted Portfolio Value | $130,288.89 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $411.13 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $13,341.44 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $13,341.44 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $3,900.00 |
+| Total ESPP Employee Contributions | $3,900.00 |
 | Total Regular Contributions | $9,360.00 |
-| Years | 3 |
+| years | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 152 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 155
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,594.61 |
-| Employer Stock Concentration Pct | 5.34% |
+| Employer Stock Concentration (%) | 5.34% |
 | Ending Portfolio Value | $170,625.89 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $722.22 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $722.22 |
 | Estimated Investment Appreciation | $23,965.81 |
-| Estimated Portfolio Yield Pct | 3.28% |
+| Estimated Portfolio Yield (%) | 3.28% |
 | Inflation Adjusted Annual Income | $4,944.82 |
 | Inflation Adjusted Portfolio Value | $150,808.43 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $466.22 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $23,837.86 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $23,837.86 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $6,500.00 |
+| Total ESPP Employee Contributions | $6,500.00 |
 | Total Regular Contributions | $15,600.00 |
-| Years | 5 |
+| years | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 152 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 156
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $7,398.05 |
-| Employer Stock Concentration Pct | 7.31% |
+| Employer Stock Concentration (%) | 7.31% |
 | Ending Portfolio Value | $259,878.66 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,444.44 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $1,444.44 |
 | Estimated Investment Appreciation | $58,068.39 |
-| Estimated Portfolio Yield Pct | 2.85% |
+| Estimated Portfolio Yield (%) | 2.85% |
 | Inflation Adjusted Annual Income | $5,779.34 |
 | Inflation Adjusted Portfolio Value | $203,016.80 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $616.50 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $56,165.83 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $56,165.83 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $13,000.00 |
+| Total ESPP Employee Contributions | $13,000.00 |
 | Total Regular Contributions | $31,200.00 |
-| Years | 10 |
+| years | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 152 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 157
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $8,594.85 |
-| Employer Stock Concentration Pct | 8.01% |
+| Employer Stock Concentration (%) | 8.01% |
 | Ending Portfolio Value | $323,729.00 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,877.78 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $1,877.78 |
 | Estimated Investment Appreciation | $84,290.50 |
-| Estimated Portfolio Yield Pct | 2.65% |
+| Estimated Portfolio Yield (%) | 2.65% |
 | Inflation Adjusted Annual Income | $6,234.88 |
 | Inflation Adjusted Portfolio Value | $234,839.61 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $716.24 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $80,100.72 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $80,100.72 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $16,900.00 |
+| Total ESPP Employee Contributions | $16,900.00 |
 | Total Regular Contributions | $40,560.00 |
-| Years | 13 |
+| years | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 152 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 158
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $9,445.70 |
-| Employer Stock Concentration Pct | 8.36% |
+| Employer Stock Concentration (%) | 8.36% |
 | Ending Portfolio Value | $371,085.38 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,166.67 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $2,166.67 |
 | Estimated Investment Appreciation | $104,503.89 |
-| Estimated Portfolio Yield Pct | 2.55% |
+| Estimated Portfolio Yield (%) | 2.55% |
 | Inflation Adjusted Annual Income | $6,521.93 |
 | Inflation Adjusted Portfolio Value | $256,221.67 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $787.14 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $98,114.82 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $98,114.82 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $19,500.00 |
+| Total ESPP Employee Contributions | $19,500.00 |
 | Total Regular Contributions | $46,800.00 |
-| Years | 15 |
+| years | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 152 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 159
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $11,778.49 |
-| Employer Stock Concentration Pct | 8.98% |
+| Employer Stock Concentration (%) | 8.98% |
 | Ending Portfolio Value | $508,239.49 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,888.89 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $2,888.89 |
 | Estimated Investment Appreciation | $165,944.28 |
-| Estimated Portfolio Yield Pct | 2.32% |
+| Estimated Portfolio Yield (%) | 2.32% |
 | Inflation Adjusted Annual Income | $7,188.07 |
 | Inflation Adjusted Portfolio Value | $310,163.79 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $981.54 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $151,006.32 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $151,006.32 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $26,000.00 |
+| Total ESPP Employee Contributions | $26,000.00 |
 | Total Regular Contributions | $62,400.00 |
-| Years | 20 |
+| years | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 152 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 152 above (identical captured values and methodology).
 
 **No Additional Contributions**
 
-**Horizons**
+
+#### Calculation detail 160
+
+**horizons**
+
+
+#### Calculation detail 161
+
+
+#### Calculation detail 162
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,120.00 |
-| Employer Stock Concentration Pct | 0.96% |
+| Employer Stock Concentration (%) | 0.96% |
 | Ending Portfolio Value | $108,062.01 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $4,000.00 |
-| Estimated Portfolio Yield Pct | 3.81% |
+| Estimated Portfolio Yield (%) | 3.81% |
 | Inflation Adjusted Annual Income | $4,019.51 |
 | Inflation Adjusted Portfolio Value | $105,426.35 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $343.33 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $4,062.01 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $4,062.01 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 1 |
+| years | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 163
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Separate Capital, Dividend and ESPP Ledger | Calculated |
 
-**Assumptions**
+**assumptions**
+
+
+#### Calculation detail 164
 
 | Metric | Captured Value |
 | --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
+| Capital Appreciation | 4.00% |
+| Contribution Growth | 0.00% |
+| Dividend Cash Policy | Retain as Cash |
+| Dividend Growth | 3.00% |
+| ESPP Enabled | No |
+| ESPP Purchase Frequency | Every 6 Months |
+| Inflation | 2.50% |
+| Pay Periods Per Year | 26 |
 | Regular Enabled | No |
-| Reinvest Dividends | No |
+| Dividend Reinvestment | No |
 
-**Limitations**
+**limitations**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+See calculation detail 12 above (identical captured values and methodology).
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
+
+
+#### Calculation detail 165
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,370.91 |
-| Employer Stock Concentration Pct | 0.90% |
+| Employer Stock Concentration (%) | 0.90% |
 | Ending Portfolio Value | $125,041.67 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $12,486.40 |
-| Estimated Portfolio Yield Pct | 3.50% |
+| Estimated Portfolio Yield (%) | 3.50% |
 | Inflation Adjusted Annual Income | $4,058.82 |
 | Inflation Adjusted Portfolio Value | $116,113.63 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $364.24 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $12,555.27 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $12,555.27 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 3 |
+| years | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 163 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 166
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,637.10 |
-| Employer Stock Concentration Pct | 0.85% |
+| Employer Stock Concentration (%) | 0.85% |
 | Ending Portfolio Value | $143,231.07 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $21,665.29 |
-| Estimated Portfolio Yield Pct | 3.24% |
+| Estimated Portfolio Yield (%) | 3.24% |
 | Inflation Adjusted Annual Income | $4,098.52 |
 | Inflation Adjusted Portfolio Value | $126,595.39 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $386.42 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $21,565.78 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $21,565.78 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 5 |
+| years | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 163 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 167
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,375.67 |
-| Employer Stock Concentration Pct | 0.76% |
+| Employer Stock Concentration (%) | 0.76% |
 | Ending Portfolio Value | $194,590.85 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $48,024.43 |
-| Estimated Portfolio Yield Pct | 2.76% |
+| Estimated Portfolio Yield (%) | 2.76% |
 | Inflation Adjusted Annual Income | $4,199.46 |
 | Inflation Adjusted Portfolio Value | $152,014.06 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $447.97 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $46,566.42 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $46,566.42 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 10 |
+| years | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 163 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 168
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,874.13 |
-| Employer Stock Concentration Pct | 0.72% |
+| Employer Stock Concentration (%) | 0.72% |
 | Ending Portfolio Value | $229,947.01 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $66,507.35 |
-| Estimated Portfolio Yield Pct | 2.55% |
+| Estimated Portfolio Yield (%) | 2.55% |
 | Inflation Adjusted Annual Income | $4,261.22 |
 | Inflation Adjusted Portfolio Value | $166,808.25 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $489.51 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $63,439.66 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $63,439.66 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 13 |
+| years | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 163 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 169
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $6,231.87 |
-| Employer Stock Concentration Pct | 0.70% |
+| Employer Stock Concentration (%) | 0.70% |
 | Ending Portfolio Value | $255,643.37 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $80,094.35 |
-| Estimated Portfolio Yield Pct | 2.44% |
+| Estimated Portfolio Yield (%) | 2.44% |
 | Inflation Adjusted Annual Income | $4,302.89 |
 | Inflation Adjusted Portfolio Value | $176,512.94 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $519.32 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $75,549.02 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $75,549.02 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 15 |
+| years | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 163 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 170
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $7,224.44 |
-| Employer Stock Concentration Pct | 0.67% |
+| Employer Stock Concentration (%) | 0.67% |
 | Ending Portfolio Value | $328,260.11 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $119,112.31 |
-| Estimated Portfolio Yield Pct | 2.20% |
+| Estimated Portfolio Yield (%) | 2.20% |
 | Inflation Adjusted Annual Income | $4,408.87 |
 | Inflation Adjusted Portfolio Value | $200,327.61 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $602.04 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $109,147.80 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $109,147.80 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 20 |
+| years | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 163 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
+See calculation detail 163 above (identical captured values and methodology).
 
-**Limitations**
+**Regular Contributions and ESPP**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
+See calculation detail 149 above (identical captured values and methodology).
 
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
+**Regular Contributions Only**
 
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
 
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+#### Calculation detail 171
 
-**Missing Inputs**
+**horizons**
 
-Unavailable in this assessment snapshot.
 
-**Metadata**
+#### Calculation detail 172
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
 
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Regular And Espp**
-
-**Horizons**
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $4,303.75 |
-| Employer Stock Concentration Pct | 2.22% |
-| Ending Portfolio Value | $112,775.26 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $144.44 |
-| Estimated Investment Appreciation | $4,073.90 |
-| Estimated Portfolio Yield Pct | 3.82% |
-| Inflation Adjusted Annual Income | $4,198.78 |
-| Inflation Adjusted Portfolio Value | $110,024.64 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $358.65 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $4,136.92 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $4,136.92 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $1,300.00 |
-| Total Regular Contributions | $3,120.00 |
-| Years | 1 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $4,933.52 |
-| Employer Stock Concentration Pct | 4.05% |
-| Ending Portfolio Value | $140,306.88 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $433.33 |
-| Estimated Investment Appreciation | $13,272.11 |
-| Estimated Portfolio Yield Pct | 3.52% |
-| Inflation Adjusted Annual Income | $4,581.27 |
-| Inflation Adjusted Portfolio Value | $130,288.89 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $411.13 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $13,341.44 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $13,341.44 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $3,900.00 |
-| Total Regular Contributions | $9,360.00 |
-| Years | 3 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $5,594.61 |
-| Employer Stock Concentration Pct | 5.34% |
-| Ending Portfolio Value | $170,625.89 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $722.22 |
-| Estimated Investment Appreciation | $23,965.81 |
-| Estimated Portfolio Yield Pct | 3.28% |
-| Inflation Adjusted Annual Income | $4,944.82 |
-| Inflation Adjusted Portfolio Value | $150,808.43 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $466.22 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $23,837.86 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $23,837.86 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $6,500.00 |
-| Total Regular Contributions | $15,600.00 |
-| Years | 5 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $7,398.05 |
-| Employer Stock Concentration Pct | 7.31% |
-| Ending Portfolio Value | $259,878.66 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,444.44 |
-| Estimated Investment Appreciation | $58,068.39 |
-| Estimated Portfolio Yield Pct | 2.85% |
-| Inflation Adjusted Annual Income | $5,779.34 |
-| Inflation Adjusted Portfolio Value | $203,016.80 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $616.50 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $56,165.83 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $56,165.83 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $13,000.00 |
-| Total Regular Contributions | $31,200.00 |
-| Years | 10 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $8,594.85 |
-| Employer Stock Concentration Pct | 8.01% |
-| Ending Portfolio Value | $323,729.00 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,877.78 |
-| Estimated Investment Appreciation | $84,290.50 |
-| Estimated Portfolio Yield Pct | 2.65% |
-| Inflation Adjusted Annual Income | $6,234.88 |
-| Inflation Adjusted Portfolio Value | $234,839.61 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $716.24 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $80,100.72 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $80,100.72 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $16,900.00 |
-| Total Regular Contributions | $40,560.00 |
-| Years | 13 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $9,445.70 |
-| Employer Stock Concentration Pct | 8.36% |
-| Ending Portfolio Value | $371,085.38 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,166.67 |
-| Estimated Investment Appreciation | $104,503.89 |
-| Estimated Portfolio Yield Pct | 2.55% |
-| Inflation Adjusted Annual Income | $6,521.93 |
-| Inflation Adjusted Portfolio Value | $256,221.67 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $787.14 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $98,114.82 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $98,114.82 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $19,500.00 |
-| Total Regular Contributions | $46,800.00 |
-| Years | 15 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $11,778.49 |
-| Employer Stock Concentration Pct | 8.98% |
-| Ending Portfolio Value | $508,239.49 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,888.89 |
-| Estimated Investment Appreciation | $165,944.28 |
-| Estimated Portfolio Yield Pct | 2.32% |
-| Inflation Adjusted Annual Income | $7,188.07 |
-| Inflation Adjusted Portfolio Value | $310,163.79 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $981.54 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $151,006.32 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $151,006.32 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $26,000.00 |
-| Total Regular Contributions | $62,400.00 |
-| Years | 20 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Regular Only**
-
-**Horizons**
+#### Calculation detail 173
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,245.96 |
-| Employer Stock Concentration Pct | 0.93% |
+| Employer Stock Concentration (%) | 0.93% |
 | Ending Portfolio Value | $111,302.02 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $4,059.59 |
-| Estimated Portfolio Yield Pct | 3.81% |
+| Estimated Portfolio Yield (%) | 3.81% |
 | Inflation Adjusted Annual Income | $4,142.40 |
 | Inflation Adjusted Portfolio Value | $108,587.34 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $353.83 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $4,122.43 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $4,122.43 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $3,120.00 |
-| Years | 1 |
+| years | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 174
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Separate Capital, Dividend and ESPP Ledger | Calculated |
 
-**Assumptions**
+**assumptions**
+
+
+#### Calculation detail 175
 
 | Metric | Captured Value |
 | --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
+| Capital Appreciation | 4.00% |
+| Contribution Growth | 0.00% |
+| Dividend Cash Policy | Retain as Cash |
+| Dividend Growth | 3.00% |
+| ESPP Enabled | No |
+| ESPP Purchase Frequency | Every 6 Months |
+| Inflation | 2.50% |
+| Pay Periods Per Year | 26 |
 | Regular Enabled | Yes |
-| Reinvest Dividends | No |
+| Dividend Reinvestment | No |
 
-**Limitations**
+**limitations**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+See calculation detail 12 above (identical captured values and methodology).
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
+
+
+#### Calculation detail 176
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,756.58 |
-| Employer Stock Concentration Pct | 0.83% |
+| Employer Stock Concentration (%) | 0.83% |
 | Ending Portfolio Value | $135,532.95 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $13,051.82 |
-| Estimated Portfolio Yield Pct | 3.51% |
+| Estimated Portfolio Yield (%) | 3.51% |
 | Inflation Adjusted Annual Income | $4,416.96 |
 | Inflation Adjusted Portfolio Value | $125,855.82 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $396.38 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $13,121.14 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $13,121.14 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $9,360.00 |
-| Years | 3 |
+| years | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 174 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 177
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,293.48 |
-| Employer Stock Concentration Pct | 0.75% |
+| Employer Stock Concentration (%) | 0.75% |
 | Ending Portfolio Value | $162,054.76 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $23,286.99 |
-| Estimated Portfolio Yield Pct | 3.27% |
+| Estimated Portfolio Yield (%) | 3.27% |
 | Inflation Adjusted Annual Income | $4,678.66 |
 | Inflation Adjusted Portfolio Value | $143,232.79 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $441.12 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $23,167.77 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $23,167.77 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $15,600.00 |
-| Years | 5 |
+| years | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 174 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 178
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $6,762.01 |
-| Employer Stock Concentration Pct | 0.62% |
+| Employer Stock Concentration (%) | 0.62% |
 | Ending Portfolio Value | $239,432.65 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $54,998.96 |
-| Estimated Portfolio Yield Pct | 2.82% |
+| Estimated Portfolio Yield (%) | 2.82% |
 | Inflation Adjusted Annual Income | $5,282.47 |
 | Inflation Adjusted Portfolio Value | $187,044.40 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $563.50 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $53,233.69 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $53,233.69 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $31,200.00 |
-| Years | 10 |
+| years | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 174 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 179
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $7,739.19 |
-| Employer Stock Concentration Pct | 0.57% |
+| Employer Stock Concentration (%) | 0.57% |
 | Ending Portfolio Value | $294,346.10 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $78,813.92 |
-| Estimated Portfolio Yield Pct | 2.63% |
+| Estimated Portfolio Yield (%) | 2.63% |
 | Inflation Adjusted Annual Income | $5,614.17 |
 | Inflation Adjusted Portfolio Value | $213,524.66 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $644.93 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $74,972.18 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $74,972.18 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $40,560.00 |
-| Years | 13 |
+| years | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 174 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 180
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $8,434.96 |
-| Employer Stock Concentration Pct | 0.54% |
+| Employer Stock Concentration (%) | 0.54% |
 | Ending Portfolio Value | $334,906.37 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $96,961.20 |
-| Estimated Portfolio Yield Pct | 2.52% |
+| Estimated Portfolio Yield (%) | 2.52% |
 | Inflation Adjusted Annual Income | $5,824.05 |
 | Inflation Adjusted Portfolio Value | $231,241.31 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $702.91 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $91,145.17 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $91,145.17 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $46,800.00 |
-| Years | 15 |
+| years | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 174 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 181
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $10,346.25 |
-| Employer Stock Concentration Pct | 0.48% |
+| Employer Stock Concentration (%) | 0.48% |
 | Ending Portfolio Value | $451,802.10 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $151,394.48 |
-| Estimated Portfolio Yield Pct | 2.29% |
+| Estimated Portfolio Yield (%) | 2.29% |
 | Inflation Adjusted Annual Income | $6,314.02 |
 | Inflation Adjusted Portfolio Value | $275,721.69 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $862.19 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $138,007.62 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $138,007.62 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $62,400.00 |
-| Years | 20 |
+| years | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 174 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
+See calculation detail 174 above (identical captured values and methodology).
 
-**Limitations**
+**horizons**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Horizons**
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $4,473.94 |
-| Employer Stock Concentration Pct | 2.26% |
-| Ending Portfolio Value | $112,934.38 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $144.44 |
-| Estimated Investment Appreciation | $4,152.91 |
-| Estimated Portfolio Yield Pct | 3.96% |
-| Inflation Adjusted Annual Income | $4,364.82 |
-| Inflation Adjusted Portfolio Value | $110,179.89 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $372.83 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $4,217.03 |
-| Total Dividends Reinvested | $4,217.03 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $1,300.00 |
-| Total Regular Contributions | $3,120.00 |
-| Years | 1 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $5,514.72 |
-| Employer Stock Concentration Pct | 4.27% |
-| Ending Portfolio Value | $141,922.70 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $433.33 |
-| Estimated Investment Appreciation | $14,079.80 |
-| Estimated Portfolio Yield Pct | 3.89% |
-| Inflation Adjusted Annual Income | $5,120.97 |
-| Inflation Adjusted Portfolio Value | $131,789.33 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $459.56 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $14,149.56 |
-| Total Dividends Reinvested | $14,149.56 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $3,900.00 |
-| Total Regular Contributions | $9,360.00 |
-| Years | 3 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $6,691.89 |
-| Employer Stock Concentration Pct | 5.77% |
-| Ending Portfolio Value | $175,577.83 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $722.22 |
-| Estimated Investment Appreciation | $26,457.77 |
-| Estimated Portfolio Yield Pct | 3.81% |
-| Inflation Adjusted Annual Income | $5,914.66 |
-| Inflation Adjusted Portfolio Value | $155,185.22 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $557.66 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $26,297.84 |
-| Total Dividends Reinvested | $26,297.84 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $6,500.00 |
-| Total Regular Contributions | $15,600.00 |
-| Years | 5 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $10,343.90 |
-| Employer Stock Concentration Pct | 8.24% |
-| Ending Portfolio Value | $284,829.84 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,444.44 |
-| Estimated Investment Appreciation | $70,840.53 |
-| Estimated Portfolio Yield Pct | 3.63% |
-| Inflation Adjusted Annual Income | $8,080.64 |
-| Inflation Adjusted Portfolio Value | $222,508.62 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $861.99 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $68,344.87 |
-| Total Dividends Reinvested | $68,344.87 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $13,000.00 |
-| Total Regular Contributions | $31,200.00 |
-| Years | 10 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $13,121.08 |
-| Employer Stock Concentration Pct | 9.19% |
-| Ending Portfolio Value | $371,928.23 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,877.78 |
-| Estimated Investment Appreciation | $109,220.61 |
-| Estimated Portfolio Yield Pct | 3.53% |
-| Inflation Adjusted Annual Income | $9,518.30 |
-| Inflation Adjusted Portfolio Value | $269,804.32 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $1,093.42 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $103,369.84 |
-| Total Dividends Reinvested | $103,369.84 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $16,900.00 |
-| Total Regular Contributions | $40,560.00 |
-| Years | 13 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $15,264.95 |
-| Employer Stock Concentration Pct | 9.68% |
-| Ending Portfolio Value | $441,140.59 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,166.67 |
-| Estimated Investment Appreciation | $140,992.07 |
-| Estimated Portfolio Yield Pct | 3.46% |
-| Inflation Adjusted Annual Income | $10,539.92 |
-| Inflation Adjusted Portfolio Value | $304,592.38 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $1,272.08 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $131,681.84 |
-| Total Dividends Reinvested | $131,681.84 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $19,500.00 |
-| Total Regular Contributions | $46,800.00 |
-| Years | 15 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $21,850.93 |
-| Employer Stock Concentration Pct | 10.57% |
-| Ending Portfolio Value | $662,723.35 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,888.89 |
-| Estimated Investment Appreciation | $247,830.55 |
-| Estimated Portfolio Yield Pct | 3.30% |
-| Inflation Adjusted Annual Income | $13,334.99 |
-| Inflation Adjusted Portfolio Value | $404,440.81 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $1,820.91 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $223,603.91 |
-| Total Dividends Reinvested | $223,603.91 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $26,000.00 |
-| Total Regular Contributions | $62,400.00 |
-| Years | 20 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 141 above (identical captured values and methodology).
 
 **Incremental Impacts**
 
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 1,473.24 | 3,240.01 | 159.13 | 1 |
+See calculation detail 19 above (identical captured values and methodology).
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 4,773.93 | 10,491.28 | 1,615.82 | 3 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 8,571.13 | 18,823.69 | 4,951.94 | 5 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 20,446.01 | 44,841.80 | 24,951.18 | 10 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 29,382.90 | 64,399.09 | 48,199.23 | 13 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 36,179.01 | 79,263.00 | 70,055.20 | 15 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 56,437.39 | 123,541.99 | 154,483.87 | 20 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.04 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.03 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 21 above (identical captured values and methodology).
 
 **Optimistic**
 
-**Comparisons**
 
-**Combined Reinvested**
+#### Calculation detail 182
 
-**Horizons**
+**comparisons**
+
+
+#### Calculation detail 183
+
+**Regular Contributions, ESPP and Reinvestment**
+
+
+#### Calculation detail 184
+
+**horizons**
+
+
+#### Calculation detail 185
+
+
+#### Calculation detail 186
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,558.72 |
-| Employer Stock Concentration Pct | 2.25% |
+| Employer Stock Concentration (%) | 2.25% |
 | Ending Portfolio Value | $115,053.42 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $144.44 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $144.44 |
 | Estimated Investment Appreciation | $6,229.36 |
-| Estimated Portfolio Yield Pct | 3.96% |
+| Estimated Portfolio Yield (%) | 3.96% |
 | Inflation Adjusted Annual Income | $4,447.53 |
 | Inflation Adjusted Portfolio Value | $112,247.24 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $379.89 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $4,259.62 |
 | Total Dividends Reinvested | $4,259.62 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $1,300.00 |
+| Total ESPP Employee Contributions | $1,300.00 |
 | Total Regular Contributions | $3,120.00 |
-| Years | 1 |
+| years | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 187
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,824.35 |
-| Employer Stock Concentration Pct | 4.17% |
+| Employer Stock Concentration (%) | 4.17% |
 | Ending Portfolio Value | $149,808.86 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $433.33 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $433.33 |
 | Estimated Investment Appreciation | $21,538.45 |
-| Estimated Portfolio Yield Pct | 3.89% |
+| Estimated Portfolio Yield (%) | 3.89% |
 | Inflation Adjusted Annual Income | $5,408.49 |
 | Inflation Adjusted Portfolio Value | $139,112.42 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $485.36 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $14,577.08 |
 | Total Dividends Reinvested | $14,577.08 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $3,900.00 |
+| Total ESPP Employee Contributions | $3,900.00 |
 | Total Regular Contributions | $9,360.00 |
-| Years | 3 |
+| years | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 188
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $7,315.78 |
-| Employer Stock Concentration Pct | 5.58% |
+| Employer Stock Concentration (%) | 5.58% |
 | Ending Portfolio Value | $191,771.36 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $722.22 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $722.22 |
 | Estimated Investment Appreciation | $41,302.19 |
-| Estimated Portfolio Yield Pct | 3.81% |
+| Estimated Portfolio Yield (%) | 3.81% |
 | Inflation Adjusted Annual Income | $6,466.09 |
 | Inflation Adjusted Portfolio Value | $169,497.94 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $609.65 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $27,646.94 |
 | Total Dividends Reinvested | $27,646.94 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $6,500.00 |
+| Total ESPP Employee Contributions | $6,500.00 |
 | Total Regular Contributions | $15,600.00 |
-| Years | 5 |
+| years | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 189
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $12,301.29 |
-| Employer Stock Concentration Pct | 7.77% |
+| Employer Stock Concentration (%) | 7.77% |
 | Ending Portfolio Value | $338,108.56 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,444.44 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $1,444.44 |
 | Estimated Investment Appreciation | $116,680.44 |
-| Estimated Portfolio Yield Pct | 3.64% |
+| Estimated Portfolio Yield (%) | 3.64% |
 | Inflation Adjusted Annual Income | $9,609.74 |
 | Inflation Adjusted Portfolio Value | $264,129.87 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $1,025.11 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $75,783.67 |
 | Total Dividends Reinvested | $75,783.67 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $13,000.00 |
+| Total ESPP Employee Contributions | $13,000.00 |
 | Total Regular Contributions | $31,200.00 |
-| Years | 10 |
+| years | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 190
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $16,411.22 |
-| Employer Stock Concentration Pct | 8.56% |
+| Employer Stock Concentration (%) | 8.56% |
 | Ending Portfolio Value | $464,083.63 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,877.78 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $1,877.78 |
 | Estimated Investment Appreciation | $186,173.99 |
-| Estimated Portfolio Yield Pct | 3.54% |
+| Estimated Portfolio Yield (%) | 3.54% |
 | Inflation Adjusted Annual Income | $11,905.03 |
 | Inflation Adjusted Portfolio Value | $336,655.72 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $1,367.60 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $118,571.86 |
 | Total Dividends Reinvested | $118,571.86 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $16,900.00 |
+| Total ESPP Employee Contributions | $16,900.00 |
 | Total Regular Contributions | $40,560.00 |
-| Years | 13 |
+| years | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 191
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $19,750.49 |
-| Employer Stock Concentration Pct | 8.96% |
+| Employer Stock Concentration (%) | 8.96% |
 | Ending Portfolio Value | $569,201.87 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,166.67 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $2,166.67 |
 | Estimated Investment Appreciation | $246,109.61 |
-| Estimated Portfolio Yield Pct | 3.47% |
+| Estimated Portfolio Yield (%) | 3.47% |
 | Inflation Adjusted Annual Income | $13,637.03 |
 | Inflation Adjusted Portfolio Value | $393,014.29 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $1,645.87 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $154,625.59 |
 | Total Dividends Reinvested | $154,625.59 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $19,500.00 |
+| Total ESPP Employee Contributions | $19,500.00 |
 | Total Regular Contributions | $46,800.00 |
-| Years | 15 |
+| years | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 192
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $30,807.98 |
-| Employer Stock Concentration Pct | 9.64% |
+| Employer Stock Concentration (%) | 9.64% |
 | Ending Portfolio Value | $930,967.45 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,888.89 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $2,888.89 |
 | Estimated Investment Appreciation | $460,492.37 |
-| Estimated Portfolio Yield Pct | 3.31% |
+| Estimated Portfolio Yield (%) | 3.31% |
 | Inflation Adjusted Annual Income | $18,801.21 |
 | Inflation Adjusted Portfolio Value | $568,142.38 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $2,567.33 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $279,186.19 |
 | Total Dividends Reinvested | $279,186.19 |
 | Total Dividends Retained As Cash | $0.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $26,000.00 |
+| Total ESPP Employee Contributions | $26,000.00 |
 | Total Regular Contributions | $62,400.00 |
-| Years | 20 |
+| years | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Limitations**
+**Regular Contributions and ESPP, No Reinvestment**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
 
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
+#### Calculation detail 193
 
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
+**horizons**
 
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
 
-**Missing Inputs**
+#### Calculation detail 194
 
-Unavailable in this assessment snapshot.
 
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Combined Without Reinvestment**
-
-**Horizons**
+#### Calculation detail 195
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,385.23 |
-| Employer Stock Concentration Pct | 2.20% |
+| Employer Stock Concentration (%) | 2.20% |
 | Ending Portfolio Value | $114,853.32 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $144.44 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $144.44 |
 | Estimated Investment Appreciation | $6,110.44 |
-| Estimated Portfolio Yield Pct | 3.82% |
+| Estimated Portfolio Yield (%) | 3.82% |
 | Inflation Adjusted Annual Income | $4,278.27 |
 | Inflation Adjusted Portfolio Value | $112,052.02 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $365.44 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $4,178.43 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $4,178.43 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $1,300.00 |
+| Total ESPP Employee Contributions | $1,300.00 |
 | Total Regular Contributions | $3,120.00 |
-| Years | 1 |
+| years | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 196
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Separate Capital, Dividend and ESPP Ledger | Calculated |
 
-**Assumptions**
+**assumptions**
+
+
+#### Calculation detail 197
 
 | Metric | Captured Value |
 | --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
+| Capital Appreciation | 6.00% |
+| Contribution Growth | 0.00% |
+| Dividend Cash Policy | Retain as Cash |
+| Dividend Growth | 5.00% |
+| ESPP Enabled | Yes |
+| ESPP Purchase Frequency | Every 6 Months |
+| Inflation | 2.50% |
+| Pay Periods Per Year | 26 |
 | Regular Enabled | Yes |
-| Reinvest Dividends | No |
+| Dividend Reinvestment | No |
 
-**Limitations**
+**limitations**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+See calculation detail 12 above (identical captured values and methodology).
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
+
+
+#### Calculation detail 198
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,209.13 |
-| Employer Stock Concentration Pct | 3.97% |
+| Employer Stock Concentration (%) | 3.97% |
 | Ending Portfolio Value | $147,721.16 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $433.33 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $433.33 |
 | Estimated Investment Appreciation | $20,291.24 |
-| Estimated Portfolio Yield Pct | 3.53% |
+| Estimated Portfolio Yield (%) | 3.53% |
 | Inflation Adjusted Annual Income | $4,837.19 |
 | Inflation Adjusted Portfolio Value | $137,173.78 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $434.09 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $13,736.58 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $13,736.58 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $3,900.00 |
+| Total ESPP Employee Contributions | $3,900.00 |
 | Total Regular Contributions | $9,360.00 |
-| Years | 3 |
+| years | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 196 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 199
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $6,110.44 |
-| Employer Stock Concentration Pct | 5.18% |
+| Employer Stock Concentration (%) | 5.18% |
 | Ending Portfolio Value | $185,196.25 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $722.22 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $722.22 |
 | Estimated Investment Appreciation | $37,353.11 |
-| Estimated Portfolio Yield Pct | 3.30% |
+| Estimated Portfolio Yield (%) | 3.30% |
 | Inflation Adjusted Annual Income | $5,400.74 |
 | Inflation Adjusted Portfolio Value | $163,686.50 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $509.20 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $25,020.91 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $25,020.91 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $6,500.00 |
+| Total ESPP Employee Contributions | $6,500.00 |
 | Total Regular Contributions | $15,600.00 |
-| Years | 5 |
+| years | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 196 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 200
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $8,757.43 |
-| Employer Stock Concentration Pct | 6.98% |
+| Employer Stock Concentration (%) | 6.98% |
 | Ending Portfolio Value | $302,598.52 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,444.44 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $1,444.44 |
 | Estimated Investment Appreciation | $95,059.06 |
-| Estimated Portfolio Yield Pct | 2.89% |
+| Estimated Portfolio Yield (%) | 2.89% |
 | Inflation Adjusted Annual Income | $6,841.29 |
 | Inflation Adjusted Portfolio Value | $236,389.48 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $729.79 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $61,895.01 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $61,895.01 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $13,000.00 |
+| Total ESPP Employee Contributions | $13,000.00 |
 | Total Regular Contributions | $31,200.00 |
-| Years | 10 |
+| years | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 196 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 201
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $10,664.12 |
-| Employer Stock Concentration Pct | 7.59% |
+| Employer Stock Concentration (%) | 7.59% |
 | Ending Portfolio Value | $392,507.91 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,877.78 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $1,877.78 |
 | Estimated Investment Appreciation | $142,226.93 |
-| Estimated Portfolio Yield Pct | 2.72% |
+| Estimated Portfolio Yield (%) | 2.72% |
 | Inflation Adjusted Annual Income | $7,735.97 |
 | Inflation Adjusted Portfolio Value | $284,733.24 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $888.68 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $90,943.21 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $90,943.21 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $16,900.00 |
+| Total ESPP Employee Contributions | $16,900.00 |
 | Total Regular Contributions | $40,560.00 |
-| Years | 13 |
+| years | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 196 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 202
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $12,091.35 |
-| Employer Stock Concentration Pct | 7.90% |
+| Employer Stock Concentration (%) | 7.90% |
 | Ending Portfolio Value | $462,136.80 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,166.67 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $2,166.67 |
 | Estimated Investment Appreciation | $180,001.70 |
-| Estimated Portfolio Yield Pct | 2.62% |
+| Estimated Portfolio Yield (%) | 2.62% |
 | Inflation Adjusted Annual Income | $8,348.66 |
 | Inflation Adjusted Portfolio Value | $319,089.55 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $1,007.61 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $113,668.43 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $113,668.43 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $19,500.00 |
+| Total ESPP Employee Contributions | $19,500.00 |
 | Total Regular Contributions | $46,800.00 |
-| Years | 15 |
+| years | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 196 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 203
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $16,304.05 |
-| Employer Stock Concentration Pct | 8.44% |
+| Employer Stock Concentration (%) | 8.44% |
 | Ending Portfolio Value | $676,921.56 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,888.89 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $2,888.89 |
 | Estimated Investment Appreciation | $301,393.17 |
-| Estimated Portfolio Yield Pct | 2.41% |
+| Estimated Portfolio Yield (%) | 2.41% |
 | Inflation Adjusted Annual Income | $9,949.89 |
 | Inflation Adjusted Portfolio Value | $413,105.56 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $1,358.67 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $184,239.50 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $184,239.50 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $26,000.00 |
+| Total ESPP Employee Contributions | $26,000.00 |
 | Total Regular Contributions | $62,400.00 |
-| Years | 20 |
+| years | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 196 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 196 above (identical captured values and methodology).
 
 **No Additional Contributions**
 
-**Horizons**
+
+#### Calculation detail 204
+
+**horizons**
+
+
+#### Calculation detail 205
+
+
+#### Calculation detail 206
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,200.00 |
-| Employer Stock Concentration Pct | 0.96% |
+| Employer Stock Concentration (%) | 0.96% |
 | Ending Portfolio Value | $110,103.03 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $6,000.00 |
-| Estimated Portfolio Yield Pct | 3.81% |
+| Estimated Portfolio Yield (%) | 3.81% |
 | Inflation Adjusted Annual Income | $4,097.56 |
 | Inflation Adjusted Portfolio Value | $107,417.59 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $350.00 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $4,103.03 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $4,103.03 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 1 |
+| years | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 207
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Separate Capital, Dividend and ESPP Ledger | Calculated |
 
-**Assumptions**
+**assumptions**
+
+
+#### Calculation detail 208
 
 | Metric | Captured Value |
 | --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
+| Capital Appreciation | 6.00% |
+| Contribution Growth | 0.00% |
+| Dividend Cash Policy | Retain as Cash |
+| Dividend Growth | 5.00% |
+| ESPP Enabled | No |
+| ESPP Purchase Frequency | Every 6 Months |
+| Inflation | 2.50% |
+| Pay Periods Per Year | 26 |
 | Regular Enabled | No |
-| Reinvest Dividends | No |
+| Dividend Reinvestment | No |
 
-**Limitations**
+**limitations**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+See calculation detail 12 above (identical captured values and methodology).
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
+
+
+#### Calculation detail 209
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,630.50 |
-| Employer Stock Concentration Pct | 0.90% |
+| Employer Stock Concentration (%) | 0.90% |
 | Ending Portfolio Value | $132,036.42 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $19,101.60 |
-| Estimated Portfolio Yield Pct | 3.51% |
+| Estimated Portfolio Yield (%) | 3.51% |
 | Inflation Adjusted Annual Income | $4,299.88 |
 | Inflation Adjusted Portfolio Value | $122,608.94 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $385.87 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $12,934.82 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $12,934.82 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 3 |
+| years | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 207 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 210
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,105.13 |
-| Employer Stock Concentration Pct | 0.86% |
+| Employer Stock Concentration (%) | 0.86% |
 | Ending Portfolio Value | $156,494.41 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $33,822.56 |
-| Estimated Portfolio Yield Pct | 3.26% |
+| Estimated Portfolio Yield (%) | 3.26% |
 | Inflation Adjusted Annual Income | $4,512.19 |
 | Inflation Adjusted Portfolio Value | $138,318.26 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $425.43 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $22,671.85 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $22,671.85 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 5 |
+| years | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 207 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 211
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $6,515.58 |
-| Employer Stock Concentration Pct | 0.78% |
+| Employer Stock Concentration (%) | 0.78% |
 | Ending Portfolio Value | $230,692.29 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $79,084.77 |
-| Estimated Portfolio Yield Pct | 2.82% |
+| Estimated Portfolio Yield (%) | 2.82% |
 | Inflation Adjusted Annual Income | $5,089.96 |
 | Inflation Adjusted Portfolio Value | $180,216.45 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $542.96 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $51,607.52 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $51,607.52 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 10 |
+| years | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 207 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 212
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $7,542.60 |
-| Employer Stock Concentration Pct | 0.75% |
+| Employer Stock Concentration (%) | 0.75% |
 | Ending Portfolio Value | $285,969.80 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $113,292.83 |
-| Estimated Portfolio Yield Pct | 2.64% |
+| Estimated Portfolio Yield (%) | 2.64% |
 | Inflation Adjusted Annual Income | $5,471.55 |
 | Inflation Adjusted Portfolio Value | $207,448.32 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $628.55 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $72,676.97 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $72,676.97 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 13 |
+| years | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 207 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 213
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $8,315.71 |
-| Employer Stock Concentration Pct | 0.73% |
+| Employer Stock Concentration (%) | 0.73% |
 | Ending Portfolio Value | $328,193.40 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $139,655.82 |
-| Estimated Portfolio Yield Pct | 2.53% |
+| Estimated Portfolio Yield (%) | 2.53% |
 | Inflation Adjusted Annual Income | $5,741.71 |
 | Inflation Adjusted Portfolio Value | $226,606.24 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $692.98 |
-| Reconciliation Error | 0.00 |
+| Reconciliation Error | 0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $88,537.58 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $88,537.58 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 15 |
+| years | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 207 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 214
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $10,613.19 |
-| Employer Stock Concentration Pct | 0.70% |
+| Employer Stock Concentration (%) | 0.70% |
 | Ending Portfolio Value | $456,384.29 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $220,713.55 |
-| Estimated Portfolio Yield Pct | 2.33% |
+| Estimated Portfolio Yield (%) | 2.33% |
 | Inflation Adjusted Annual Income | $6,476.92 |
 | Inflation Adjusted Portfolio Value | $278,518.07 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $884.43 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $135,670.74 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $135,670.74 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $0.00 |
-| Years | 20 |
+| years | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 207 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
+See calculation detail 207 above (identical captured values and methodology).
 
-**Limitations**
+**Regular Contributions and ESPP**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
+See calculation detail 193 above (identical captured values and methodology).
 
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
+**Regular Contributions Only**
 
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
 
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+#### Calculation detail 215
 
-**Missing Inputs**
+**horizons**
 
-Unavailable in this assessment snapshot.
 
-**Metadata**
+#### Calculation detail 216
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
 
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | No |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Regular And Espp**
-
-**Horizons**
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $4,385.23 |
-| Employer Stock Concentration Pct | 2.20% |
-| Ending Portfolio Value | $114,853.32 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $144.44 |
-| Estimated Investment Appreciation | $6,110.44 |
-| Estimated Portfolio Yield Pct | 3.82% |
-| Inflation Adjusted Annual Income | $4,278.27 |
-| Inflation Adjusted Portfolio Value | $112,052.02 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $365.44 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $4,178.43 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $4,178.43 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $1,300.00 |
-| Total Regular Contributions | $3,120.00 |
-| Years | 1 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $5,209.13 |
-| Employer Stock Concentration Pct | 3.97% |
-| Ending Portfolio Value | $147,721.16 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $433.33 |
-| Estimated Investment Appreciation | $20,291.24 |
-| Estimated Portfolio Yield Pct | 3.53% |
-| Inflation Adjusted Annual Income | $4,837.19 |
-| Inflation Adjusted Portfolio Value | $137,173.78 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $434.09 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $13,736.58 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $13,736.58 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $3,900.00 |
-| Total Regular Contributions | $9,360.00 |
-| Years | 3 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $6,110.44 |
-| Employer Stock Concentration Pct | 5.18% |
-| Ending Portfolio Value | $185,196.25 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $722.22 |
-| Estimated Investment Appreciation | $37,353.11 |
-| Estimated Portfolio Yield Pct | 3.30% |
-| Inflation Adjusted Annual Income | $5,400.74 |
-| Inflation Adjusted Portfolio Value | $163,686.50 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $509.20 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $25,020.91 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $25,020.91 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $6,500.00 |
-| Total Regular Contributions | $15,600.00 |
-| Years | 5 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $8,757.43 |
-| Employer Stock Concentration Pct | 6.98% |
-| Ending Portfolio Value | $302,598.52 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,444.44 |
-| Estimated Investment Appreciation | $95,059.06 |
-| Estimated Portfolio Yield Pct | 2.89% |
-| Inflation Adjusted Annual Income | $6,841.29 |
-| Inflation Adjusted Portfolio Value | $236,389.48 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $729.79 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $61,895.01 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $61,895.01 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $13,000.00 |
-| Total Regular Contributions | $31,200.00 |
-| Years | 10 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $10,664.12 |
-| Employer Stock Concentration Pct | 7.59% |
-| Ending Portfolio Value | $392,507.91 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,877.78 |
-| Estimated Investment Appreciation | $142,226.93 |
-| Estimated Portfolio Yield Pct | 2.72% |
-| Inflation Adjusted Annual Income | $7,735.97 |
-| Inflation Adjusted Portfolio Value | $284,733.24 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $888.68 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $90,943.21 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $90,943.21 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $16,900.00 |
-| Total Regular Contributions | $40,560.00 |
-| Years | 13 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $12,091.35 |
-| Employer Stock Concentration Pct | 7.90% |
-| Ending Portfolio Value | $462,136.80 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,166.67 |
-| Estimated Investment Appreciation | $180,001.70 |
-| Estimated Portfolio Yield Pct | 2.62% |
-| Inflation Adjusted Annual Income | $8,348.66 |
-| Inflation Adjusted Portfolio Value | $319,089.55 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $1,007.61 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $113,668.43 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $113,668.43 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $19,500.00 |
-| Total Regular Contributions | $46,800.00 |
-| Years | 15 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $16,304.05 |
-| Employer Stock Concentration Pct | 8.44% |
-| Ending Portfolio Value | $676,921.56 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,888.89 |
-| Estimated Investment Appreciation | $301,393.17 |
-| Estimated Portfolio Yield Pct | 2.41% |
-| Inflation Adjusted Annual Income | $9,949.89 |
-| Inflation Adjusted Portfolio Value | $413,105.56 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $1,358.67 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $184,239.50 |
-| Total Dividends Reinvested | $0.00 |
-| Total Dividends Retained As Cash | $184,239.50 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $26,000.00 |
-| Total Regular Contributions | $62,400.00 |
-| Years | 20 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Regular Only**
-
-**Horizons**
+#### Calculation detail 217
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $4,327.15 |
-| Employer Stock Concentration Pct | 0.93% |
+| Employer Stock Concentration (%) | 0.93% |
 | Ending Portfolio Value | $113,372.95 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $6,089.09 |
-| Estimated Portfolio Yield Pct | 3.82% |
+| Estimated Portfolio Yield (%) | 3.82% |
 | Inflation Adjusted Annual Income | $4,221.61 |
 | Inflation Adjusted Portfolio Value | $110,607.76 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $360.60 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $4,163.86 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $4,163.86 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $3,120.00 |
-| Years | 1 |
+| years | 1 year |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 218
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Separate Capital, Dividend and ESPP Ledger | Calculated |
 
-**Assumptions**
+**assumptions**
+
+
+#### Calculation detail 219
 
 | Metric | Captured Value |
 | --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
+| Capital Appreciation | 6.00% |
+| Contribution Growth | 0.00% |
+| Dividend Cash Policy | Retain as Cash |
+| Dividend Growth | 5.00% |
+| ESPP Enabled | No |
+| ESPP Purchase Frequency | Every 6 Months |
+| Inflation | 2.50% |
+| Pay Periods Per Year | 26 |
 | Regular Enabled | Yes |
-| Reinvest Dividends | No |
+| Dividend Reinvestment | No |
 
-**Limitations**
+**limitations**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
+See calculation detail 12 above (identical captured values and methodology).
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
+
+
+#### Calculation detail 220
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,027.70 |
-| Employer Stock Concentration Pct | 0.83% |
+| Employer Stock Concentration (%) | 0.83% |
 | Ending Portfolio Value | $142,830.22 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $19,958.07 |
-| Estimated Portfolio Yield Pct | 3.52% |
+| Estimated Portfolio Yield (%) | 3.52% |
 | Inflation Adjusted Annual Income | $4,668.72 |
 | Inflation Adjusted Portfolio Value | $132,632.06 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $418.98 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $13,512.15 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $13,512.15 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $9,360.00 |
-| Years | 3 |
+| years | 3 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 218 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 221
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $5,795.23 |
-| Employer Stock Concentration Pct | 0.76% |
+| Employer Stock Concentration (%) | 0.76% |
 | Ending Portfolio Value | $176,241.40 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $36,312.51 |
-| Estimated Portfolio Yield Pct | 3.29% |
+| Estimated Portfolio Yield (%) | 3.29% |
 | Inflation Adjusted Annual Income | $5,122.14 |
 | Inflation Adjusted Portfolio Value | $155,771.71 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $482.94 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $24,328.89 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $24,328.89 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $15,600.00 |
-| Years | 5 |
+| years | 5 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 218 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 222
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $8,054.51 |
-| Employer Stock Concentration Pct | 0.64% |
+| Employer Stock Concentration (%) | 0.64% |
 | Ending Portfolio Value | $280,139.53 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $90,183.16 |
-| Estimated Portfolio Yield Pct | 2.88% |
+| Estimated Portfolio Yield (%) | 2.88% |
 | Inflation Adjusted Annual Income | $6,292.17 |
 | Inflation Adjusted Portfolio Value | $218,844.55 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $671.21 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $58,756.37 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $58,756.37 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $31,200.00 |
-| Years | 10 |
+| years | 10 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 218 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 223
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $9,685.38 |
-| Employer Stock Concentration Pct | 0.59% |
+| Employer Stock Concentration (%) | 0.59% |
 | Ending Portfolio Value | $359,214.74 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $133,327.35 |
-| Estimated Portfolio Yield Pct | 2.70% |
+| Estimated Portfolio Yield (%) | 2.70% |
 | Inflation Adjusted Annual Income | $7,025.97 |
 | Inflation Adjusted Portfolio Value | $260,581.69 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $807.11 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $85,327.39 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $85,327.39 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $40,560.00 |
-| Years | 13 |
+| years | 13 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 218 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 224
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $10,907.51 |
-| Employer Stock Concentration Pct | 0.57% |
+| Employer Stock Concentration (%) | 0.57% |
 | Ending Portfolio Value | $420,266.76 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $167,550.56 |
-| Estimated Portfolio Yield Pct | 2.60% |
+| Estimated Portfolio Yield (%) | 2.60% |
 | Inflation Adjusted Annual Income | $7,531.26 |
 | Inflation Adjusted Portfolio Value | $290,179.72 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $908.96 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $105,916.20 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $105,916.20 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $46,800.00 |
-| Years | 15 |
+| years | 15 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 218 above (identical captured values and methodology).
 
-**Assumptions**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+#### Calculation detail 225
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Dividend Income | $14,519.70 |
-| Employer Stock Concentration Pct | 0.53% |
+| Employer Stock Concentration (%) | 0.53% |
 | Ending Portfolio Value | $607,938.91 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $0.00 |
+| ESPP Pending Payroll Cash | $0.00 |
+| Estimated ESPP Discount Benefit | $0.00 |
 | Estimated Investment Appreciation | $276,361.91 |
-| Estimated Portfolio Yield Pct | 2.39% |
+| Estimated Portfolio Yield (%) | 2.39% |
 | Inflation Adjusted Annual Income | $8,860.95 |
 | Inflation Adjusted Portfolio Value | $371,007.45 |
 | Known Value Excluding Unavailable Dividends | Unavailable |
 | Monthly Dividend Income | $1,209.97 |
-| Reconciliation Error | -0.00 |
+| Reconciliation Error | -0 |
 | Starting Portfolio Value | $100,000.00 |
 | Total Dividends Generated | $169,177.00 |
 | Total Dividends Reinvested | $0.00 |
 | Total Dividends Retained As Cash | $169,177.00 |
 | Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $0.00 |
+| Total ESPP Employee Contributions | $0.00 |
 | Total Regular Contributions | $62,400.00 |
-| Years | 20 |
+| years | 20 years |
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 218 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
+See calculation detail 218 above (identical captured values and methodology).
 
-**Limitations**
+**horizons**
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | No |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | No |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Horizons**
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $4,558.72 |
-| Employer Stock Concentration Pct | 2.25% |
-| Ending Portfolio Value | $115,053.42 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $144.44 |
-| Estimated Investment Appreciation | $6,229.36 |
-| Estimated Portfolio Yield Pct | 3.96% |
-| Inflation Adjusted Annual Income | $4,447.53 |
-| Inflation Adjusted Portfolio Value | $112,247.24 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $379.89 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $4,259.62 |
-| Total Dividends Reinvested | $4,259.62 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $1,300.00 |
-| Total Regular Contributions | $3,120.00 |
-| Years | 1 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $5,824.35 |
-| Employer Stock Concentration Pct | 4.17% |
-| Ending Portfolio Value | $149,808.86 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $433.33 |
-| Estimated Investment Appreciation | $21,538.45 |
-| Estimated Portfolio Yield Pct | 3.89% |
-| Inflation Adjusted Annual Income | $5,408.49 |
-| Inflation Adjusted Portfolio Value | $139,112.42 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $485.36 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $14,577.08 |
-| Total Dividends Reinvested | $14,577.08 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $3,900.00 |
-| Total Regular Contributions | $9,360.00 |
-| Years | 3 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $7,315.78 |
-| Employer Stock Concentration Pct | 5.58% |
-| Ending Portfolio Value | $191,771.36 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $722.22 |
-| Estimated Investment Appreciation | $41,302.19 |
-| Estimated Portfolio Yield Pct | 3.81% |
-| Inflation Adjusted Annual Income | $6,466.09 |
-| Inflation Adjusted Portfolio Value | $169,497.94 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $609.65 |
-| Reconciliation Error | 0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $27,646.94 |
-| Total Dividends Reinvested | $27,646.94 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $6,500.00 |
-| Total Regular Contributions | $15,600.00 |
-| Years | 5 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $12,301.29 |
-| Employer Stock Concentration Pct | 7.77% |
-| Ending Portfolio Value | $338,108.56 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,444.44 |
-| Estimated Investment Appreciation | $116,680.44 |
-| Estimated Portfolio Yield Pct | 3.64% |
-| Inflation Adjusted Annual Income | $9,609.74 |
-| Inflation Adjusted Portfolio Value | $264,129.87 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $1,025.11 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $75,783.67 |
-| Total Dividends Reinvested | $75,783.67 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $13,000.00 |
-| Total Regular Contributions | $31,200.00 |
-| Years | 10 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $16,411.22 |
-| Employer Stock Concentration Pct | 8.56% |
-| Ending Portfolio Value | $464,083.63 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $1,877.78 |
-| Estimated Investment Appreciation | $186,173.99 |
-| Estimated Portfolio Yield Pct | 3.54% |
-| Inflation Adjusted Annual Income | $11,905.03 |
-| Inflation Adjusted Portfolio Value | $336,655.72 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $1,367.60 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $118,571.86 |
-| Total Dividends Reinvested | $118,571.86 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $16,900.00 |
-| Total Regular Contributions | $40,560.00 |
-| Years | 13 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $19,750.49 |
-| Employer Stock Concentration Pct | 8.96% |
-| Ending Portfolio Value | $569,201.87 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,166.67 |
-| Estimated Investment Appreciation | $246,109.61 |
-| Estimated Portfolio Yield Pct | 3.47% |
-| Inflation Adjusted Annual Income | $13,637.03 |
-| Inflation Adjusted Portfolio Value | $393,014.29 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $1,645.87 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $154,625.59 |
-| Total Dividends Reinvested | $154,625.59 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $19,500.00 |
-| Total Regular Contributions | $46,800.00 |
-| Years | 15 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Metric | Captured Value |
-| --- | --- |
-| Annual Dividend Income | $30,807.98 |
-| Employer Stock Concentration Pct | 9.64% |
-| Ending Portfolio Value | $930,967.45 |
-| Espp Pending Payroll Cash | $0.00 |
-| Estimated Espp Discount Benefit | $2,888.89 |
-| Estimated Investment Appreciation | $460,492.37 |
-| Estimated Portfolio Yield Pct | 3.31% |
-| Inflation Adjusted Annual Income | $18,801.21 |
-| Inflation Adjusted Portfolio Value | $568,142.38 |
-| Known Value Excluding Unavailable Dividends | Unavailable |
-| Monthly Dividend Income | $2,567.33 |
-| Reconciliation Error | -0.00 |
-| Starting Portfolio Value | $100,000.00 |
-| Total Dividends Generated | $279,186.19 |
-| Total Dividends Reinvested | $279,186.19 |
-| Total Dividends Retained As Cash | $0.00 |
-| Total Dividends Withdrawn | $0.00 |
-| Total Espp Employee Contributions | $26,000.00 |
-| Total Regular Contributions | $62,400.00 |
-| Years | 20 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
+See calculation detail 185 above (identical captured values and methodology).
 
 **Incremental Impacts**
 
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 1,480.36 | 3,269.92 | 200.11 | 1 |
+See calculation detail 29 above (identical captured values and methodology).
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
+See calculation detail 31 above (identical captured values and methodology).
 
-**Assumptions**
+**metadata**
 
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
 
-**Limitations**
+#### Calculation detail 226
 
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 4,890.94 | 10,793.81 | 2,087.70 | 3 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 8,954.85 | 19,746.99 | 6,575.11 | 5 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 22,458.99 | 49,447.24 | 35,510.04 | 10 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 33,293.17 | 73,244.94 | 71,575.72 | 13 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 41,870.04 | 92,073.35 | 107,065.07 | 15 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-| Espp Impact | Regular Impact | Reinvestment Impact | Years |
-| --- | --- | --- | --- |
-| 68,982.65 | 151,554.62 | 254,045.89 | 20 |
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | capital_dividend_ledger | Calculated |
-
-**Assumptions**
-
-| Metric | Captured Value |
-| --- | --- |
-| Capital Appreciation | $0.06 |
-| Contribution Growth | $0.00 |
-| Dividend Cash Policy | retain |
-| Dividend Growth | $0.05 |
-| Espp Enabled | Yes |
-| Espp Purchase Frequency | 6_months |
-| Inflation | 0.03 |
-| Pay Periods Per Year | 26.00 |
-| Regular Enabled | Yes |
-| Reinvest Dividends | Yes |
-
-**Limitations**
-
-Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.
-
-End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.
-
-New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.
-
-Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.
-
-**Missing Inputs**
-
-Unavailable in this assessment snapshot.
-
-**Metadata**
-
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Incomplete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Independent local hypothetical calculations; legacy finance unchanged | Partially calculated |
 
-**Assumptions**
+**assumptions**
+
+No additional detail supplied.
+
+**limitations**
 
 
-
-**Limitations**
+#### Calculation detail 227
 
 Hypothetical scenarios are independent, not predictions or recommendations.
 
 Calculation coverage and mathematical validation are distinct; consult each result metadata.
 
 **Missing Inputs**
+
+
+#### Calculation detail 228
 
 EMP:unsupported_rate_sensitivity
 
@@ -17725,240 +9036,151 @@ SYN99:unsupported_rate_sensitivity
 
 **Stress Testing**
 
+
+#### Calculation detail 229
+
 **Bear Market**
+
+
+#### Calculation detail 230
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Income Lost | $0.00 |
-| Direct Employer Loss | -200.00 |
-| Employer Allocation After Pct | 1.00% |
-| Employer Allocation Before Pct | 1.00% |
+| Direct Employer Loss | -200 |
+| Employer Allocation After (%) | 1.00% |
+| Employer Allocation Before (%) | 1.00% |
 | Exposure Scope | Independent scenario |
-| Modeled Value Change | $-20,000.00 |
+| Modeled Value Change | -$20,000.00 |
 | Monthly Income Impact | $0.00 |
 | Original Annual Income | $4,000.00 |
 | Original Portfolio Value | $100,000.00 |
 | Projected Annual Income | $4,000.00 |
 | Projected Portfolio Value | $80,000.00 |
-| Recovery Required Pct | 25.00% |
-| Revised Yield On Cost Pct | 5.00% |
-| Revised Yield Pct | 5.00% |
-| Value Change | $-20,000.00 |
-| Value Change Pct | -20.00% |
+| Recovery Required (%) | 25.00% |
+| Revised Yield On Cost (%) | 5.00% |
+| Revised Yield (%) | 5.00% |
+| Value Change | -$20,000.00 |
+| Value Change (%) | -20.00% |
 
 **Concentration After**
 
+
+#### Calculation detail 231
+
 | Metric | Captured Value |
 | --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.00 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+| EMP | 1 |
+| SYN01 | 1 |
+| SYN02 | 1 |
+| SYN03 | 1 |
+| SYN04 | 1 |
+| SYN05 | 1 |
+| SYN06 | 1 |
+| SYN07 | 1 |
+| SYN08 | 1 |
+| SYN09 | 1 |
+| SYN10 | 1 |
+| SYN11 | 1 |
+| SYN12 | 1 |
+| SYN13 | 1 |
+| SYN14 | 1 |
+| SYN15 | 1 |
+| SYN16 | 1 |
+| SYN17 | 1 |
+| SYN18 | 1 |
+| SYN19 | 1 |
+| SYN20 | 1 |
+| SYN21 | 1 |
+| SYN22 | 1 |
+| SYN23 | 1 |
+| SYN24 | 1 |
+| SYN25 | 1 |
+| SYN26 | 1 |
+| SYN27 | 1 |
+| SYN28 | 1 |
+| SYN29 | 1 |
+| SYN30 | 1 |
+| SYN31 | 1 |
+| SYN32 | 1 |
+| SYN33 | 1 |
+| SYN34 | 1 |
+| SYN35 | 1 |
+| SYN36 | 1 |
+| SYN37 | 1 |
+| SYN38 | 1 |
+| SYN39 | 1 |
+| SYN40 | 1 |
+| SYN41 | 1 |
+| SYN42 | 1 |
+| SYN43 | 1 |
+| SYN44 | 1 |
+| SYN45 | 1 |
+| SYN46 | 1 |
+| SYN47 | 1 |
+| SYN48 | 1 |
+| SYN49 | 1 |
+| SYN50 | 1 |
+| SYN51 | 1 |
+| SYN52 | 1 |
+| SYN53 | 1 |
+| SYN54 | 1 |
+| SYN55 | 1 |
+| SYN56 | 1 |
+| SYN57 | 1 |
+| SYN58 | 1 |
+| SYN59 | 1 |
+| SYN60 | 1 |
+| SYN61 | 1 |
+| SYN62 | 1 |
+| SYN63 | 1 |
+| SYN64 | 1 |
+| SYN65 | 1 |
+| SYN66 | 1 |
+| SYN67 | 1 |
+| SYN68 | 1 |
+| SYN69 | 1 |
+| SYN70 | 1 |
+| SYN71 | 1 |
+| SYN72 | 1 |
+| SYN73 | 1 |
+| SYN74 | 1 |
+| SYN75 | 1 |
+| SYN76 | 1 |
+| SYN77 | 1 |
+| SYN78 | 1 |
+| SYN79 | 1 |
+| SYN80 | 1 |
+| SYN81 | 1 |
+| SYN82 | 1 |
+| SYN83 | 1 |
+| SYN84 | 1 |
+| SYN85 | 1 |
+| SYN86 | 1 |
+| SYN87 | 1 |
+| SYN88 | 1 |
+| SYN89 | 1 |
+| SYN90 | 1 |
+| SYN91 | 1 |
+| SYN92 | 1 |
+| SYN93 | 1 |
+| SYN94 | 1 |
+| SYN95 | 1 |
+| SYN96 | 1 |
+| SYN97 | 1 |
+| SYN98 | 1 |
+| SYN99 | 1 |
 
 **Concentration Before**
 
-| Metric | Captured Value |
-| --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.00 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+See calculation detail 231 above (identical captured values and methodology).
 
-**Holdings**
+**holdings**
 
-| Affected | Annual Income Change | Duration | Eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
+
+#### Calculation detail 232
+
+| affected | Annual Income Change | duration | eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $800.00 |
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $800.00 |
@@ -18061,126 +9283,129 @@ SYN99:unsupported_rate_sensitivity
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $800.00 |
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $800.00 |
 
-| Affected | Ticker | Value Change |
+| affected | ticker | Value Change |
 | --- | --- | --- |
-| Yes | EMP | $-200.00 |
-| Yes | SYN01 | $-200.00 |
-| Yes | SYN02 | $-200.00 |
-| Yes | SYN03 | $-200.00 |
-| Yes | SYN04 | $-200.00 |
-| Yes | SYN05 | $-200.00 |
-| Yes | SYN06 | $-200.00 |
-| Yes | SYN07 | $-200.00 |
-| Yes | SYN08 | $-200.00 |
-| Yes | SYN09 | $-200.00 |
-| Yes | SYN10 | $-200.00 |
-| Yes | SYN11 | $-200.00 |
-| Yes | SYN12 | $-200.00 |
-| Yes | SYN13 | $-200.00 |
-| Yes | SYN14 | $-200.00 |
-| Yes | SYN15 | $-200.00 |
-| Yes | SYN16 | $-200.00 |
-| Yes | SYN17 | $-200.00 |
-| Yes | SYN18 | $-200.00 |
-| Yes | SYN19 | $-200.00 |
-| Yes | SYN20 | $-200.00 |
-| Yes | SYN21 | $-200.00 |
-| Yes | SYN22 | $-200.00 |
-| Yes | SYN23 | $-200.00 |
-| Yes | SYN24 | $-200.00 |
-| Yes | SYN25 | $-200.00 |
-| Yes | SYN26 | $-200.00 |
-| Yes | SYN27 | $-200.00 |
-| Yes | SYN28 | $-200.00 |
-| Yes | SYN29 | $-200.00 |
-| Yes | SYN30 | $-200.00 |
-| Yes | SYN31 | $-200.00 |
-| Yes | SYN32 | $-200.00 |
-| Yes | SYN33 | $-200.00 |
-| Yes | SYN34 | $-200.00 |
-| Yes | SYN35 | $-200.00 |
-| Yes | SYN36 | $-200.00 |
-| Yes | SYN37 | $-200.00 |
-| Yes | SYN38 | $-200.00 |
-| Yes | SYN39 | $-200.00 |
-| Yes | SYN40 | $-200.00 |
-| Yes | SYN41 | $-200.00 |
-| Yes | SYN42 | $-200.00 |
-| Yes | SYN43 | $-200.00 |
-| Yes | SYN44 | $-200.00 |
-| Yes | SYN45 | $-200.00 |
-| Yes | SYN46 | $-200.00 |
-| Yes | SYN47 | $-200.00 |
-| Yes | SYN48 | $-200.00 |
-| Yes | SYN49 | $-200.00 |
-| Yes | SYN50 | $-200.00 |
-| Yes | SYN51 | $-200.00 |
-| Yes | SYN52 | $-200.00 |
-| Yes | SYN53 | $-200.00 |
-| Yes | SYN54 | $-200.00 |
-| Yes | SYN55 | $-200.00 |
-| Yes | SYN56 | $-200.00 |
-| Yes | SYN57 | $-200.00 |
-| Yes | SYN58 | $-200.00 |
-| Yes | SYN59 | $-200.00 |
-| Yes | SYN60 | $-200.00 |
-| Yes | SYN61 | $-200.00 |
-| Yes | SYN62 | $-200.00 |
-| Yes | SYN63 | $-200.00 |
-| Yes | SYN64 | $-200.00 |
-| Yes | SYN65 | $-200.00 |
-| Yes | SYN66 | $-200.00 |
-| Yes | SYN67 | $-200.00 |
-| Yes | SYN68 | $-200.00 |
-| Yes | SYN69 | $-200.00 |
-| Yes | SYN70 | $-200.00 |
-| Yes | SYN71 | $-200.00 |
-| Yes | SYN72 | $-200.00 |
-| Yes | SYN73 | $-200.00 |
-| Yes | SYN74 | $-200.00 |
-| Yes | SYN75 | $-200.00 |
-| Yes | SYN76 | $-200.00 |
-| Yes | SYN77 | $-200.00 |
-| Yes | SYN78 | $-200.00 |
-| Yes | SYN79 | $-200.00 |
-| Yes | SYN80 | $-200.00 |
-| Yes | SYN81 | $-200.00 |
-| Yes | SYN82 | $-200.00 |
-| Yes | SYN83 | $-200.00 |
-| Yes | SYN84 | $-200.00 |
-| Yes | SYN85 | $-200.00 |
-| Yes | SYN86 | $-200.00 |
-| Yes | SYN87 | $-200.00 |
-| Yes | SYN88 | $-200.00 |
-| Yes | SYN89 | $-200.00 |
-| Yes | SYN90 | $-200.00 |
-| Yes | SYN91 | $-200.00 |
-| Yes | SYN92 | $-200.00 |
-| Yes | SYN93 | $-200.00 |
-| Yes | SYN94 | $-200.00 |
-| Yes | SYN95 | $-200.00 |
-| Yes | SYN96 | $-200.00 |
-| Yes | SYN97 | $-200.00 |
-| Yes | SYN98 | $-200.00 |
-| Yes | SYN99 | $-200.00 |
+| Yes | EMP | -$200.00 |
+| Yes | SYN01 | -$200.00 |
+| Yes | SYN02 | -$200.00 |
+| Yes | SYN03 | -$200.00 |
+| Yes | SYN04 | -$200.00 |
+| Yes | SYN05 | -$200.00 |
+| Yes | SYN06 | -$200.00 |
+| Yes | SYN07 | -$200.00 |
+| Yes | SYN08 | -$200.00 |
+| Yes | SYN09 | -$200.00 |
+| Yes | SYN10 | -$200.00 |
+| Yes | SYN11 | -$200.00 |
+| Yes | SYN12 | -$200.00 |
+| Yes | SYN13 | -$200.00 |
+| Yes | SYN14 | -$200.00 |
+| Yes | SYN15 | -$200.00 |
+| Yes | SYN16 | -$200.00 |
+| Yes | SYN17 | -$200.00 |
+| Yes | SYN18 | -$200.00 |
+| Yes | SYN19 | -$200.00 |
+| Yes | SYN20 | -$200.00 |
+| Yes | SYN21 | -$200.00 |
+| Yes | SYN22 | -$200.00 |
+| Yes | SYN23 | -$200.00 |
+| Yes | SYN24 | -$200.00 |
+| Yes | SYN25 | -$200.00 |
+| Yes | SYN26 | -$200.00 |
+| Yes | SYN27 | -$200.00 |
+| Yes | SYN28 | -$200.00 |
+| Yes | SYN29 | -$200.00 |
+| Yes | SYN30 | -$200.00 |
+| Yes | SYN31 | -$200.00 |
+| Yes | SYN32 | -$200.00 |
+| Yes | SYN33 | -$200.00 |
+| Yes | SYN34 | -$200.00 |
+| Yes | SYN35 | -$200.00 |
+| Yes | SYN36 | -$200.00 |
+| Yes | SYN37 | -$200.00 |
+| Yes | SYN38 | -$200.00 |
+| Yes | SYN39 | -$200.00 |
+| Yes | SYN40 | -$200.00 |
+| Yes | SYN41 | -$200.00 |
+| Yes | SYN42 | -$200.00 |
+| Yes | SYN43 | -$200.00 |
+| Yes | SYN44 | -$200.00 |
+| Yes | SYN45 | -$200.00 |
+| Yes | SYN46 | -$200.00 |
+| Yes | SYN47 | -$200.00 |
+| Yes | SYN48 | -$200.00 |
+| Yes | SYN49 | -$200.00 |
+| Yes | SYN50 | -$200.00 |
+| Yes | SYN51 | -$200.00 |
+| Yes | SYN52 | -$200.00 |
+| Yes | SYN53 | -$200.00 |
+| Yes | SYN54 | -$200.00 |
+| Yes | SYN55 | -$200.00 |
+| Yes | SYN56 | -$200.00 |
+| Yes | SYN57 | -$200.00 |
+| Yes | SYN58 | -$200.00 |
+| Yes | SYN59 | -$200.00 |
+| Yes | SYN60 | -$200.00 |
+| Yes | SYN61 | -$200.00 |
+| Yes | SYN62 | -$200.00 |
+| Yes | SYN63 | -$200.00 |
+| Yes | SYN64 | -$200.00 |
+| Yes | SYN65 | -$200.00 |
+| Yes | SYN66 | -$200.00 |
+| Yes | SYN67 | -$200.00 |
+| Yes | SYN68 | -$200.00 |
+| Yes | SYN69 | -$200.00 |
+| Yes | SYN70 | -$200.00 |
+| Yes | SYN71 | -$200.00 |
+| Yes | SYN72 | -$200.00 |
+| Yes | SYN73 | -$200.00 |
+| Yes | SYN74 | -$200.00 |
+| Yes | SYN75 | -$200.00 |
+| Yes | SYN76 | -$200.00 |
+| Yes | SYN77 | -$200.00 |
+| Yes | SYN78 | -$200.00 |
+| Yes | SYN79 | -$200.00 |
+| Yes | SYN80 | -$200.00 |
+| Yes | SYN81 | -$200.00 |
+| Yes | SYN82 | -$200.00 |
+| Yes | SYN83 | -$200.00 |
+| Yes | SYN84 | -$200.00 |
+| Yes | SYN85 | -$200.00 |
+| Yes | SYN86 | -$200.00 |
+| Yes | SYN87 | -$200.00 |
+| Yes | SYN88 | -$200.00 |
+| Yes | SYN89 | -$200.00 |
+| Yes | SYN90 | -$200.00 |
+| Yes | SYN91 | -$200.00 |
+| Yes | SYN92 | -$200.00 |
+| Yes | SYN93 | -$200.00 |
+| Yes | SYN94 | -$200.00 |
+| Yes | SYN95 | -$200.00 |
+| Yes | SYN96 | -$200.00 |
+| Yes | SYN97 | -$200.00 |
+| Yes | SYN98 | -$200.00 |
+| Yes | SYN99 | -$200.00 |
 
 **Indirect Employer Exposure**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 233
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | uniform_market_value_shock | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Uniform Market Value Shock | Calculated |
 
-**Assumptions**
+**assumptions**
 
-| Employer Ticker | Shock |
+| Employer Ticker | shock |
 | --- | --- |
-| EMP | -0.20 |
+| EMP | -0.2 |
 
-**Limitations**
+**limitations**
 
 Independent hypothetical scenario, not a forecast.
 
@@ -18188,349 +9413,153 @@ Uniform invested-position price shock; not historical asset-class sensitivity. D
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 **Unresolved Indirect Funds**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-**Dividend Reduction**
+**Dividend Income Reduction**
+
+
+#### Calculation detail 234
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Income Lost | $600.00 |
-| Direct Employer Loss | 0.00 |
-| Employer Allocation After Pct | 1.00% |
-| Employer Allocation Before Pct | 1.00% |
+| Direct Employer Loss | 0 |
+| Employer Allocation After (%) | 1.00% |
+| Employer Allocation Before (%) | 1.00% |
 | Exposure Scope | Independent scenario |
 | Modeled Value Change | $0.00 |
-| Monthly Income Impact | $-50.00 |
+| Monthly Income Impact | -$50.00 |
 | Original Annual Income | $4,000.00 |
 | Original Portfolio Value | $100,000.00 |
 | Projected Annual Income | $3,400.00 |
 | Projected Portfolio Value | $100,000.00 |
-| Recovery Required Pct | 0.00% |
-| Revised Yield On Cost Pct | 4.25% |
-| Revised Yield Pct | 3.40% |
+| Recovery Required (%) | 0.00% |
+| Revised Yield On Cost (%) | 4.25% |
+| Revised Yield (%) | 3.40% |
 | Value Change | $0.00 |
-| Value Change Pct | 0.00% |
+| Value Change (%) | 0.00% |
 
 **Concentration After**
 
-| Metric | Captured Value |
-| --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.00 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+See calculation detail 231 above (identical captured values and methodology).
 
 **Concentration Before**
 
-| Metric | Captured Value |
-| --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.00 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+See calculation detail 231 above (identical captured values and methodology).
 
-**Holdings**
+**holdings**
 
-| Affected | Annual Income Change | Duration | Eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
+
+#### Calculation detail 235
+
+| affected | Annual Income Change | duration | eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
-| Yes | $-6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
+| Yes | -$6.00 | Unavailable | Yes | $40.00 | $1,000.00 | $34.00 | $1,000.00 |
 
-| Affected | Ticker | Value Change |
+| affected | ticker | Value Change |
 | --- | --- | --- |
 | Yes | EMP | $0.00 |
 | Yes | SYN01 | $0.00 |
@@ -18635,21 +9664,24 @@ Unavailable in this assessment snapshot.
 
 **Indirect Employer Exposure**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 236
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | dividend_reduction | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Dividend Income Reduction | Calculated |
 
-**Assumptions**
+**assumptions**
 
-| Employer Ticker | Shock |
+| Employer Ticker | shock |
 | --- | --- |
 | EMP | -0.15 |
 
-**Limitations**
+**limitations**
 
 Independent hypothetical scenario, not a forecast.
 
@@ -18657,246 +9689,154 @@ Price and income shocks are independent; no tax or behavioral assumptions.
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 **Unresolved Indirect Funds**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-**Employer Decline**
+**Employer Stock Decline**
+
+
+#### Calculation detail 237
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Income Lost | $0.00 |
-| Direct Employer Loss | -300.00 |
-| Employer Allocation After Pct | 0.70% |
-| Employer Allocation Before Pct | 1.00% |
+| Direct Employer Loss | -300 |
+| Employer Allocation After (%) | 0.70% |
+| Employer Allocation Before (%) | 1.00% |
 | Exposure Scope | Direct plus verified disclosed slices; unresolved fund employer exposure is not estimated |
-| Modeled Value Change | $-300.00 |
+| Modeled Value Change | -$300.00 |
 | Monthly Income Impact | $0.00 |
 | Original Annual Income | $4,000.00 |
 | Original Portfolio Value | $100,000.00 |
 | Projected Annual Income | $4,000.00 |
 | Projected Portfolio Value | $99,700.00 |
-| Recovery Required Pct | 0.30% |
-| Revised Yield On Cost Pct | 5.00% |
-| Revised Yield Pct | 4.01% |
-| Value Change | $-300.00 |
-| Value Change Pct | -0.30% |
+| Recovery Required (%) | 0.30% |
+| Revised Yield On Cost (%) | 5.00% |
+| Revised Yield (%) | 4.01% |
+| Value Change | -$300.00 |
+| Value Change (%) | -0.30% |
 
 **Concentration After**
 
+
+#### Calculation detail 238
+
 | Metric | Captured Value |
 | --- | --- |
-| Emp | 0.70 |
-| Syn01 | 1.00 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+| EMP | 0.7021 |
+| SYN01 | 1.003 |
+| SYN02 | 1.003 |
+| SYN03 | 1.003 |
+| SYN04 | 1.003 |
+| SYN05 | 1.003 |
+| SYN06 | 1.003 |
+| SYN07 | 1.003 |
+| SYN08 | 1.003 |
+| SYN09 | 1.003 |
+| SYN10 | 1.003 |
+| SYN11 | 1.003 |
+| SYN12 | 1.003 |
+| SYN13 | 1.003 |
+| SYN14 | 1.003 |
+| SYN15 | 1.003 |
+| SYN16 | 1.003 |
+| SYN17 | 1.003 |
+| SYN18 | 1.003 |
+| SYN19 | 1.003 |
+| SYN20 | 1.003 |
+| SYN21 | 1.003 |
+| SYN22 | 1.003 |
+| SYN23 | 1.003 |
+| SYN24 | 1.003 |
+| SYN25 | 1.003 |
+| SYN26 | 1.003 |
+| SYN27 | 1.003 |
+| SYN28 | 1.003 |
+| SYN29 | 1.003 |
+| SYN30 | 1.003 |
+| SYN31 | 1.003 |
+| SYN32 | 1.003 |
+| SYN33 | 1.003 |
+| SYN34 | 1.003 |
+| SYN35 | 1.003 |
+| SYN36 | 1.003 |
+| SYN37 | 1.003 |
+| SYN38 | 1.003 |
+| SYN39 | 1.003 |
+| SYN40 | 1.003 |
+| SYN41 | 1.003 |
+| SYN42 | 1.003 |
+| SYN43 | 1.003 |
+| SYN44 | 1.003 |
+| SYN45 | 1.003 |
+| SYN46 | 1.003 |
+| SYN47 | 1.003 |
+| SYN48 | 1.003 |
+| SYN49 | 1.003 |
+| SYN50 | 1.003 |
+| SYN51 | 1.003 |
+| SYN52 | 1.003 |
+| SYN53 | 1.003 |
+| SYN54 | 1.003 |
+| SYN55 | 1.003 |
+| SYN56 | 1.003 |
+| SYN57 | 1.003 |
+| SYN58 | 1.003 |
+| SYN59 | 1.003 |
+| SYN60 | 1.003 |
+| SYN61 | 1.003 |
+| SYN62 | 1.003 |
+| SYN63 | 1.003 |
+| SYN64 | 1.003 |
+| SYN65 | 1.003 |
+| SYN66 | 1.003 |
+| SYN67 | 1.003 |
+| SYN68 | 1.003 |
+| SYN69 | 1.003 |
+| SYN70 | 1.003 |
+| SYN71 | 1.003 |
+| SYN72 | 1.003 |
+| SYN73 | 1.003 |
+| SYN74 | 1.003 |
+| SYN75 | 1.003 |
+| SYN76 | 1.003 |
+| SYN77 | 1.003 |
+| SYN78 | 1.003 |
+| SYN79 | 1.003 |
+| SYN80 | 1.003 |
+| SYN81 | 1.003 |
+| SYN82 | 1.003 |
+| SYN83 | 1.003 |
+| SYN84 | 1.003 |
+| SYN85 | 1.003 |
+| SYN86 | 1.003 |
+| SYN87 | 1.003 |
+| SYN88 | 1.003 |
+| SYN89 | 1.003 |
+| SYN90 | 1.003 |
+| SYN91 | 1.003 |
+| SYN92 | 1.003 |
+| SYN93 | 1.003 |
+| SYN94 | 1.003 |
+| SYN95 | 1.003 |
+| SYN96 | 1.003 |
+| SYN97 | 1.003 |
+| SYN98 | 1.003 |
+| SYN99 | 1.003 |
 
 **Concentration Before**
 
-| Metric | Captured Value |
-| --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.00 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+See calculation detail 231 above (identical captured values and methodology).
 
-**Holdings**
+**holdings**
 
-| Affected | Annual Income Change | Duration | Eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
+
+#### Calculation detail 239
+
+| affected | Annual Income Change | duration | eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $700.00 |
 | No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $1,000.00 |
@@ -18999,9 +9939,9 @@ Unavailable in this assessment snapshot.
 | No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $1,000.00 |
 | No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $1,000.00 |
 
-| Affected | Ticker | Value Change |
+| affected | ticker | Value Change |
 | --- | --- | --- |
-| Yes | EMP | $-300.00 |
+| Yes | EMP | -$300.00 |
 | No | SYN01 | $0.00 |
 | No | SYN02 | $0.00 |
 | No | SYN03 | $0.00 |
@@ -19104,21 +10044,24 @@ Unavailable in this assessment snapshot.
 
 **Indirect Employer Exposure**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 240
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | employer_decline | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Employer Stock Decline | Calculated |
 
-**Assumptions**
+**assumptions**
 
-| Employer Ticker | Shock |
+| Employer Ticker | shock |
 | --- | --- |
-| EMP | -0.30 |
+| EMP | -0.3 |
 
-**Limitations**
+**limitations**
 
 Independent hypothetical scenario, not a forecast.
 
@@ -19126,246 +10069,50 @@ Price and income shocks are independent; no tax or behavioral assumptions.
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 **Unresolved Indirect Funds**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 **Market Correction**
+
+
+#### Calculation detail 241
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Income Lost | $0.00 |
-| Direct Employer Loss | -100.00 |
-| Employer Allocation After Pct | 1.00% |
-| Employer Allocation Before Pct | 1.00% |
+| Direct Employer Loss | -100 |
+| Employer Allocation After (%) | 1.00% |
+| Employer Allocation Before (%) | 1.00% |
 | Exposure Scope | Independent scenario |
-| Modeled Value Change | $-10,000.00 |
+| Modeled Value Change | -$10,000.00 |
 | Monthly Income Impact | $0.00 |
 | Original Annual Income | $4,000.00 |
 | Original Portfolio Value | $100,000.00 |
 | Projected Annual Income | $4,000.00 |
 | Projected Portfolio Value | $90,000.00 |
-| Recovery Required Pct | 11.11% |
-| Revised Yield On Cost Pct | 5.00% |
-| Revised Yield Pct | 4.44% |
-| Value Change | $-10,000.00 |
-| Value Change Pct | -10.00% |
+| Recovery Required (%) | 11.11% |
+| Revised Yield On Cost (%) | 5.00% |
+| Revised Yield (%) | 4.44% |
+| Value Change | -$10,000.00 |
+| Value Change (%) | -10.00% |
 
 **Concentration After**
 
-| Metric | Captured Value |
-| --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.00 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+See calculation detail 231 above (identical captured values and methodology).
 
 **Concentration Before**
 
-| Metric | Captured Value |
-| --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.00 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+See calculation detail 231 above (identical captured values and methodology).
 
-**Holdings**
+**holdings**
 
-| Affected | Annual Income Change | Duration | Eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
+
+#### Calculation detail 242
+
+| affected | Annual Income Change | duration | eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $900.00 |
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $900.00 |
@@ -19468,126 +10215,129 @@ Unavailable in this assessment snapshot.
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $900.00 |
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $900.00 |
 
-| Affected | Ticker | Value Change |
+| affected | ticker | Value Change |
 | --- | --- | --- |
-| Yes | EMP | $-100.00 |
-| Yes | SYN01 | $-100.00 |
-| Yes | SYN02 | $-100.00 |
-| Yes | SYN03 | $-100.00 |
-| Yes | SYN04 | $-100.00 |
-| Yes | SYN05 | $-100.00 |
-| Yes | SYN06 | $-100.00 |
-| Yes | SYN07 | $-100.00 |
-| Yes | SYN08 | $-100.00 |
-| Yes | SYN09 | $-100.00 |
-| Yes | SYN10 | $-100.00 |
-| Yes | SYN11 | $-100.00 |
-| Yes | SYN12 | $-100.00 |
-| Yes | SYN13 | $-100.00 |
-| Yes | SYN14 | $-100.00 |
-| Yes | SYN15 | $-100.00 |
-| Yes | SYN16 | $-100.00 |
-| Yes | SYN17 | $-100.00 |
-| Yes | SYN18 | $-100.00 |
-| Yes | SYN19 | $-100.00 |
-| Yes | SYN20 | $-100.00 |
-| Yes | SYN21 | $-100.00 |
-| Yes | SYN22 | $-100.00 |
-| Yes | SYN23 | $-100.00 |
-| Yes | SYN24 | $-100.00 |
-| Yes | SYN25 | $-100.00 |
-| Yes | SYN26 | $-100.00 |
-| Yes | SYN27 | $-100.00 |
-| Yes | SYN28 | $-100.00 |
-| Yes | SYN29 | $-100.00 |
-| Yes | SYN30 | $-100.00 |
-| Yes | SYN31 | $-100.00 |
-| Yes | SYN32 | $-100.00 |
-| Yes | SYN33 | $-100.00 |
-| Yes | SYN34 | $-100.00 |
-| Yes | SYN35 | $-100.00 |
-| Yes | SYN36 | $-100.00 |
-| Yes | SYN37 | $-100.00 |
-| Yes | SYN38 | $-100.00 |
-| Yes | SYN39 | $-100.00 |
-| Yes | SYN40 | $-100.00 |
-| Yes | SYN41 | $-100.00 |
-| Yes | SYN42 | $-100.00 |
-| Yes | SYN43 | $-100.00 |
-| Yes | SYN44 | $-100.00 |
-| Yes | SYN45 | $-100.00 |
-| Yes | SYN46 | $-100.00 |
-| Yes | SYN47 | $-100.00 |
-| Yes | SYN48 | $-100.00 |
-| Yes | SYN49 | $-100.00 |
-| Yes | SYN50 | $-100.00 |
-| Yes | SYN51 | $-100.00 |
-| Yes | SYN52 | $-100.00 |
-| Yes | SYN53 | $-100.00 |
-| Yes | SYN54 | $-100.00 |
-| Yes | SYN55 | $-100.00 |
-| Yes | SYN56 | $-100.00 |
-| Yes | SYN57 | $-100.00 |
-| Yes | SYN58 | $-100.00 |
-| Yes | SYN59 | $-100.00 |
-| Yes | SYN60 | $-100.00 |
-| Yes | SYN61 | $-100.00 |
-| Yes | SYN62 | $-100.00 |
-| Yes | SYN63 | $-100.00 |
-| Yes | SYN64 | $-100.00 |
-| Yes | SYN65 | $-100.00 |
-| Yes | SYN66 | $-100.00 |
-| Yes | SYN67 | $-100.00 |
-| Yes | SYN68 | $-100.00 |
-| Yes | SYN69 | $-100.00 |
-| Yes | SYN70 | $-100.00 |
-| Yes | SYN71 | $-100.00 |
-| Yes | SYN72 | $-100.00 |
-| Yes | SYN73 | $-100.00 |
-| Yes | SYN74 | $-100.00 |
-| Yes | SYN75 | $-100.00 |
-| Yes | SYN76 | $-100.00 |
-| Yes | SYN77 | $-100.00 |
-| Yes | SYN78 | $-100.00 |
-| Yes | SYN79 | $-100.00 |
-| Yes | SYN80 | $-100.00 |
-| Yes | SYN81 | $-100.00 |
-| Yes | SYN82 | $-100.00 |
-| Yes | SYN83 | $-100.00 |
-| Yes | SYN84 | $-100.00 |
-| Yes | SYN85 | $-100.00 |
-| Yes | SYN86 | $-100.00 |
-| Yes | SYN87 | $-100.00 |
-| Yes | SYN88 | $-100.00 |
-| Yes | SYN89 | $-100.00 |
-| Yes | SYN90 | $-100.00 |
-| Yes | SYN91 | $-100.00 |
-| Yes | SYN92 | $-100.00 |
-| Yes | SYN93 | $-100.00 |
-| Yes | SYN94 | $-100.00 |
-| Yes | SYN95 | $-100.00 |
-| Yes | SYN96 | $-100.00 |
-| Yes | SYN97 | $-100.00 |
-| Yes | SYN98 | $-100.00 |
-| Yes | SYN99 | $-100.00 |
+| Yes | EMP | -$100.00 |
+| Yes | SYN01 | -$100.00 |
+| Yes | SYN02 | -$100.00 |
+| Yes | SYN03 | -$100.00 |
+| Yes | SYN04 | -$100.00 |
+| Yes | SYN05 | -$100.00 |
+| Yes | SYN06 | -$100.00 |
+| Yes | SYN07 | -$100.00 |
+| Yes | SYN08 | -$100.00 |
+| Yes | SYN09 | -$100.00 |
+| Yes | SYN10 | -$100.00 |
+| Yes | SYN11 | -$100.00 |
+| Yes | SYN12 | -$100.00 |
+| Yes | SYN13 | -$100.00 |
+| Yes | SYN14 | -$100.00 |
+| Yes | SYN15 | -$100.00 |
+| Yes | SYN16 | -$100.00 |
+| Yes | SYN17 | -$100.00 |
+| Yes | SYN18 | -$100.00 |
+| Yes | SYN19 | -$100.00 |
+| Yes | SYN20 | -$100.00 |
+| Yes | SYN21 | -$100.00 |
+| Yes | SYN22 | -$100.00 |
+| Yes | SYN23 | -$100.00 |
+| Yes | SYN24 | -$100.00 |
+| Yes | SYN25 | -$100.00 |
+| Yes | SYN26 | -$100.00 |
+| Yes | SYN27 | -$100.00 |
+| Yes | SYN28 | -$100.00 |
+| Yes | SYN29 | -$100.00 |
+| Yes | SYN30 | -$100.00 |
+| Yes | SYN31 | -$100.00 |
+| Yes | SYN32 | -$100.00 |
+| Yes | SYN33 | -$100.00 |
+| Yes | SYN34 | -$100.00 |
+| Yes | SYN35 | -$100.00 |
+| Yes | SYN36 | -$100.00 |
+| Yes | SYN37 | -$100.00 |
+| Yes | SYN38 | -$100.00 |
+| Yes | SYN39 | -$100.00 |
+| Yes | SYN40 | -$100.00 |
+| Yes | SYN41 | -$100.00 |
+| Yes | SYN42 | -$100.00 |
+| Yes | SYN43 | -$100.00 |
+| Yes | SYN44 | -$100.00 |
+| Yes | SYN45 | -$100.00 |
+| Yes | SYN46 | -$100.00 |
+| Yes | SYN47 | -$100.00 |
+| Yes | SYN48 | -$100.00 |
+| Yes | SYN49 | -$100.00 |
+| Yes | SYN50 | -$100.00 |
+| Yes | SYN51 | -$100.00 |
+| Yes | SYN52 | -$100.00 |
+| Yes | SYN53 | -$100.00 |
+| Yes | SYN54 | -$100.00 |
+| Yes | SYN55 | -$100.00 |
+| Yes | SYN56 | -$100.00 |
+| Yes | SYN57 | -$100.00 |
+| Yes | SYN58 | -$100.00 |
+| Yes | SYN59 | -$100.00 |
+| Yes | SYN60 | -$100.00 |
+| Yes | SYN61 | -$100.00 |
+| Yes | SYN62 | -$100.00 |
+| Yes | SYN63 | -$100.00 |
+| Yes | SYN64 | -$100.00 |
+| Yes | SYN65 | -$100.00 |
+| Yes | SYN66 | -$100.00 |
+| Yes | SYN67 | -$100.00 |
+| Yes | SYN68 | -$100.00 |
+| Yes | SYN69 | -$100.00 |
+| Yes | SYN70 | -$100.00 |
+| Yes | SYN71 | -$100.00 |
+| Yes | SYN72 | -$100.00 |
+| Yes | SYN73 | -$100.00 |
+| Yes | SYN74 | -$100.00 |
+| Yes | SYN75 | -$100.00 |
+| Yes | SYN76 | -$100.00 |
+| Yes | SYN77 | -$100.00 |
+| Yes | SYN78 | -$100.00 |
+| Yes | SYN79 | -$100.00 |
+| Yes | SYN80 | -$100.00 |
+| Yes | SYN81 | -$100.00 |
+| Yes | SYN82 | -$100.00 |
+| Yes | SYN83 | -$100.00 |
+| Yes | SYN84 | -$100.00 |
+| Yes | SYN85 | -$100.00 |
+| Yes | SYN86 | -$100.00 |
+| Yes | SYN87 | -$100.00 |
+| Yes | SYN88 | -$100.00 |
+| Yes | SYN89 | -$100.00 |
+| Yes | SYN90 | -$100.00 |
+| Yes | SYN91 | -$100.00 |
+| Yes | SYN92 | -$100.00 |
+| Yes | SYN93 | -$100.00 |
+| Yes | SYN94 | -$100.00 |
+| Yes | SYN95 | -$100.00 |
+| Yes | SYN96 | -$100.00 |
+| Yes | SYN97 | -$100.00 |
+| Yes | SYN98 | -$100.00 |
+| Yes | SYN99 | -$100.00 |
 
 **Indirect Employer Exposure**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 243
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | uniform_market_value_shock | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Uniform Market Value Shock | Calculated |
 
-**Assumptions**
+**assumptions**
 
-| Employer Ticker | Shock |
+| Employer Ticker | shock |
 | --- | --- |
-| EMP | -0.10 |
+| EMP | -0.1 |
 
-**Limitations**
+**limitations**
 
 Independent hypothetical scenario, not a forecast.
 
@@ -19595,21 +10345,24 @@ Uniform invested-position price shock; not historical asset-class sensitivity. D
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 **Unresolved Indirect Funds**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 **Rates Decrease**
 
+
+#### Calculation detail 244
+
 | Metric | Captured Value |
 | --- | --- |
 | Annual Income Lost | $0.00 |
 | Concentration After | Unavailable |
-| Direct Employer Loss | 0.00 |
-| Employer Allocation After Pct | Unavailable |
-| Employer Allocation Before Pct | 1.00% |
+| Direct Employer Loss | 0 |
+| Employer Allocation After (%) | Unavailable |
+| Employer Allocation Before (%) | 1.00% |
 | Exposure Scope | Independent scenario |
 | Modeled Value Change | $0.00 |
 | Monthly Income Impact | $0.00 |
@@ -19617,120 +10370,22 @@ Unavailable in this assessment snapshot.
 | Original Portfolio Value | $100,000.00 |
 | Projected Annual Income | $4,000.00 |
 | Projected Portfolio Value | Unavailable |
-| Recovery Required Pct | Unavailable |
-| Revised Yield On Cost Pct | 5.00% |
-| Revised Yield Pct | Unavailable |
+| Recovery Required (%) | Unavailable |
+| Revised Yield On Cost (%) | 5.00% |
+| Revised Yield (%) | Unavailable |
 | Value Change | Unavailable |
-| Value Change Pct | Unavailable |
+| Value Change (%) | Unavailable |
 
 **Concentration Before**
 
-| Metric | Captured Value |
-| --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.00 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+See calculation detail 231 above (identical captured values and methodology).
 
-**Holdings**
+**holdings**
 
-| Affected | Annual Income Change | Duration | Eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
+
+#### Calculation detail 245
+
+| affected | Annual Income Change | duration | eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
 | No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
@@ -19833,7 +10488,7 @@ Unavailable in this assessment snapshot.
 | No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
 | No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
 
-| Affected | Ticker | Value Change |
+| affected | ticker | Value Change |
 | --- | --- | --- |
 | No | EMP | Unavailable |
 | No | SYN01 | Unavailable |
@@ -19938,21 +10593,27 @@ Unavailable in this assessment snapshot.
 
 **Indirect Employer Exposure**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 246
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 0.00% | Incomplete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | modified_duration | Insufficient data |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 0.00% | Incomplete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Modified Duration | Insufficient data |
 
-**Assumptions**
+**assumptions**
 
-| Employer Ticker | Shock |
+| Employer Ticker | shock |
 | --- | --- |
 | EMP | -0.02 |
 
-**Limitations**
+**limitations**
+
+
+#### Calculation detail 247
 
 Independent hypothetical scenario, not a forecast.
 
@@ -19960,219 +10621,24 @@ Modified-duration first-order price approximation; excludes convexity, spread an
 
 **Missing Inputs**
 
-EMP:unsupported_rate_sensitivity
-
-SYN01:unsupported_rate_sensitivity
-
-SYN02:unsupported_rate_sensitivity
-
-SYN03:unsupported_rate_sensitivity
-
-SYN04:unsupported_rate_sensitivity
-
-SYN05:unsupported_rate_sensitivity
-
-SYN06:unsupported_rate_sensitivity
-
-SYN07:unsupported_rate_sensitivity
-
-SYN08:unsupported_rate_sensitivity
-
-SYN09:unsupported_rate_sensitivity
-
-SYN10:unsupported_rate_sensitivity
-
-SYN11:unsupported_rate_sensitivity
-
-SYN12:unsupported_rate_sensitivity
-
-SYN13:unsupported_rate_sensitivity
-
-SYN14:unsupported_rate_sensitivity
-
-SYN15:unsupported_rate_sensitivity
-
-SYN16:unsupported_rate_sensitivity
-
-SYN17:unsupported_rate_sensitivity
-
-SYN18:unsupported_rate_sensitivity
-
-SYN19:unsupported_rate_sensitivity
-
-SYN20:unsupported_rate_sensitivity
-
-SYN21:unsupported_rate_sensitivity
-
-SYN22:unsupported_rate_sensitivity
-
-SYN23:unsupported_rate_sensitivity
-
-SYN24:unsupported_rate_sensitivity
-
-SYN25:unsupported_rate_sensitivity
-
-SYN26:unsupported_rate_sensitivity
-
-SYN27:unsupported_rate_sensitivity
-
-SYN28:unsupported_rate_sensitivity
-
-SYN29:unsupported_rate_sensitivity
-
-SYN30:unsupported_rate_sensitivity
-
-SYN31:unsupported_rate_sensitivity
-
-SYN32:unsupported_rate_sensitivity
-
-SYN33:unsupported_rate_sensitivity
-
-SYN34:unsupported_rate_sensitivity
-
-SYN35:unsupported_rate_sensitivity
-
-SYN36:unsupported_rate_sensitivity
-
-SYN37:unsupported_rate_sensitivity
-
-SYN38:unsupported_rate_sensitivity
-
-SYN39:unsupported_rate_sensitivity
-
-SYN40:unsupported_rate_sensitivity
-
-SYN41:unsupported_rate_sensitivity
-
-SYN42:unsupported_rate_sensitivity
-
-SYN43:unsupported_rate_sensitivity
-
-SYN44:unsupported_rate_sensitivity
-
-SYN45:unsupported_rate_sensitivity
-
-SYN46:unsupported_rate_sensitivity
-
-SYN47:unsupported_rate_sensitivity
-
-SYN48:unsupported_rate_sensitivity
-
-SYN49:unsupported_rate_sensitivity
-
-SYN50:unsupported_rate_sensitivity
-
-SYN51:unsupported_rate_sensitivity
-
-SYN52:unsupported_rate_sensitivity
-
-SYN53:unsupported_rate_sensitivity
-
-SYN54:unsupported_rate_sensitivity
-
-SYN55:unsupported_rate_sensitivity
-
-SYN56:unsupported_rate_sensitivity
-
-SYN57:unsupported_rate_sensitivity
-
-SYN58:unsupported_rate_sensitivity
-
-SYN59:unsupported_rate_sensitivity
-
-SYN60:unsupported_rate_sensitivity
-
-SYN61:unsupported_rate_sensitivity
-
-SYN62:unsupported_rate_sensitivity
-
-SYN63:unsupported_rate_sensitivity
-
-SYN64:unsupported_rate_sensitivity
-
-SYN65:unsupported_rate_sensitivity
-
-SYN66:unsupported_rate_sensitivity
-
-SYN67:unsupported_rate_sensitivity
-
-SYN68:unsupported_rate_sensitivity
-
-SYN69:unsupported_rate_sensitivity
-
-SYN70:unsupported_rate_sensitivity
-
-SYN71:unsupported_rate_sensitivity
-
-SYN72:unsupported_rate_sensitivity
-
-SYN73:unsupported_rate_sensitivity
-
-SYN74:unsupported_rate_sensitivity
-
-SYN75:unsupported_rate_sensitivity
-
-SYN76:unsupported_rate_sensitivity
-
-SYN77:unsupported_rate_sensitivity
-
-SYN78:unsupported_rate_sensitivity
-
-SYN79:unsupported_rate_sensitivity
-
-SYN80:unsupported_rate_sensitivity
-
-SYN81:unsupported_rate_sensitivity
-
-SYN82:unsupported_rate_sensitivity
-
-SYN83:unsupported_rate_sensitivity
-
-SYN84:unsupported_rate_sensitivity
-
-SYN85:unsupported_rate_sensitivity
-
-SYN86:unsupported_rate_sensitivity
-
-SYN87:unsupported_rate_sensitivity
-
-SYN88:unsupported_rate_sensitivity
-
-SYN89:unsupported_rate_sensitivity
-
-SYN90:unsupported_rate_sensitivity
-
-SYN91:unsupported_rate_sensitivity
-
-SYN92:unsupported_rate_sensitivity
-
-SYN93:unsupported_rate_sensitivity
-
-SYN94:unsupported_rate_sensitivity
-
-SYN95:unsupported_rate_sensitivity
-
-SYN96:unsupported_rate_sensitivity
-
-SYN97:unsupported_rate_sensitivity
-
-SYN98:unsupported_rate_sensitivity
-
-SYN99:unsupported_rate_sensitivity
+See calculation detail 228 above (identical captured values and methodology).
 
 **Unresolved Indirect Funds**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 **Rates Increase**
+
+
+#### Calculation detail 248
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Income Lost | $0.00 |
 | Concentration After | Unavailable |
-| Direct Employer Loss | 0.00 |
-| Employer Allocation After Pct | Unavailable |
-| Employer Allocation Before Pct | 1.00% |
+| Direct Employer Loss | 0 |
+| Employer Allocation After (%) | Unavailable |
+| Employer Allocation Before (%) | 1.00% |
 | Exposure Scope | Independent scenario |
 | Modeled Value Change | $0.00 |
 | Monthly Income Impact | $0.00 |
@@ -20180,787 +10646,89 @@ Unavailable in this assessment snapshot.
 | Original Portfolio Value | $100,000.00 |
 | Projected Annual Income | $4,000.00 |
 | Projected Portfolio Value | Unavailable |
-| Recovery Required Pct | Unavailable |
-| Revised Yield On Cost Pct | 5.00% |
-| Revised Yield Pct | Unavailable |
+| Recovery Required (%) | Unavailable |
+| Revised Yield On Cost (%) | 5.00% |
+| Revised Yield (%) | Unavailable |
 | Value Change | Unavailable |
-| Value Change Pct | Unavailable |
+| Value Change (%) | Unavailable |
 
 **Concentration Before**
 
-| Metric | Captured Value |
-| --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.00 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+See calculation detail 231 above (identical captured values and methodology).
 
-**Holdings**
+**holdings**
 
-| Affected | Annual Income Change | Duration | Eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-| No | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | Unavailable |
-
-| Affected | Ticker | Value Change |
-| --- | --- | --- |
-| No | EMP | Unavailable |
-| No | SYN01 | Unavailable |
-| No | SYN02 | Unavailable |
-| No | SYN03 | Unavailable |
-| No | SYN04 | Unavailable |
-| No | SYN05 | Unavailable |
-| No | SYN06 | Unavailable |
-| No | SYN07 | Unavailable |
-| No | SYN08 | Unavailable |
-| No | SYN09 | Unavailable |
-| No | SYN10 | Unavailable |
-| No | SYN11 | Unavailable |
-| No | SYN12 | Unavailable |
-| No | SYN13 | Unavailable |
-| No | SYN14 | Unavailable |
-| No | SYN15 | Unavailable |
-| No | SYN16 | Unavailable |
-| No | SYN17 | Unavailable |
-| No | SYN18 | Unavailable |
-| No | SYN19 | Unavailable |
-| No | SYN20 | Unavailable |
-| No | SYN21 | Unavailable |
-| No | SYN22 | Unavailable |
-| No | SYN23 | Unavailable |
-| No | SYN24 | Unavailable |
-| No | SYN25 | Unavailable |
-| No | SYN26 | Unavailable |
-| No | SYN27 | Unavailable |
-| No | SYN28 | Unavailable |
-| No | SYN29 | Unavailable |
-| No | SYN30 | Unavailable |
-| No | SYN31 | Unavailable |
-| No | SYN32 | Unavailable |
-| No | SYN33 | Unavailable |
-| No | SYN34 | Unavailable |
-| No | SYN35 | Unavailable |
-| No | SYN36 | Unavailable |
-| No | SYN37 | Unavailable |
-| No | SYN38 | Unavailable |
-| No | SYN39 | Unavailable |
-| No | SYN40 | Unavailable |
-| No | SYN41 | Unavailable |
-| No | SYN42 | Unavailable |
-| No | SYN43 | Unavailable |
-| No | SYN44 | Unavailable |
-| No | SYN45 | Unavailable |
-| No | SYN46 | Unavailable |
-| No | SYN47 | Unavailable |
-| No | SYN48 | Unavailable |
-| No | SYN49 | Unavailable |
-| No | SYN50 | Unavailable |
-| No | SYN51 | Unavailable |
-| No | SYN52 | Unavailable |
-| No | SYN53 | Unavailable |
-| No | SYN54 | Unavailable |
-| No | SYN55 | Unavailable |
-| No | SYN56 | Unavailable |
-| No | SYN57 | Unavailable |
-| No | SYN58 | Unavailable |
-| No | SYN59 | Unavailable |
-| No | SYN60 | Unavailable |
-| No | SYN61 | Unavailable |
-| No | SYN62 | Unavailable |
-| No | SYN63 | Unavailable |
-| No | SYN64 | Unavailable |
-| No | SYN65 | Unavailable |
-| No | SYN66 | Unavailable |
-| No | SYN67 | Unavailable |
-| No | SYN68 | Unavailable |
-| No | SYN69 | Unavailable |
-| No | SYN70 | Unavailable |
-| No | SYN71 | Unavailable |
-| No | SYN72 | Unavailable |
-| No | SYN73 | Unavailable |
-| No | SYN74 | Unavailable |
-| No | SYN75 | Unavailable |
-| No | SYN76 | Unavailable |
-| No | SYN77 | Unavailable |
-| No | SYN78 | Unavailable |
-| No | SYN79 | Unavailable |
-| No | SYN80 | Unavailable |
-| No | SYN81 | Unavailable |
-| No | SYN82 | Unavailable |
-| No | SYN83 | Unavailable |
-| No | SYN84 | Unavailable |
-| No | SYN85 | Unavailable |
-| No | SYN86 | Unavailable |
-| No | SYN87 | Unavailable |
-| No | SYN88 | Unavailable |
-| No | SYN89 | Unavailable |
-| No | SYN90 | Unavailable |
-| No | SYN91 | Unavailable |
-| No | SYN92 | Unavailable |
-| No | SYN93 | Unavailable |
-| No | SYN94 | Unavailable |
-| No | SYN95 | Unavailable |
-| No | SYN96 | Unavailable |
-| No | SYN97 | Unavailable |
-| No | SYN98 | Unavailable |
-| No | SYN99 | Unavailable |
+See calculation detail 245 above (identical captured values and methodology).
 
 **Indirect Employer Exposure**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 249
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 0.00% | Incomplete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | modified_duration | Insufficient data |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 0.00% | Incomplete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Modified Duration | Insufficient data |
 
-**Assumptions**
+**assumptions**
 
-| Employer Ticker | Shock |
+| Employer Ticker | shock |
 | --- | --- |
 | EMP | 0.02 |
 
-**Limitations**
+**limitations**
 
-Independent hypothetical scenario, not a forecast.
-
-Modified-duration first-order price approximation; excludes convexity, spread and unsupported asset sensitivities. Unmodeled holdings have no projected portfolio value.
+See calculation detail 247 above (identical captured values and methodology).
 
 **Missing Inputs**
 
-EMP:unsupported_rate_sensitivity
-
-SYN01:unsupported_rate_sensitivity
-
-SYN02:unsupported_rate_sensitivity
-
-SYN03:unsupported_rate_sensitivity
-
-SYN04:unsupported_rate_sensitivity
-
-SYN05:unsupported_rate_sensitivity
-
-SYN06:unsupported_rate_sensitivity
-
-SYN07:unsupported_rate_sensitivity
-
-SYN08:unsupported_rate_sensitivity
-
-SYN09:unsupported_rate_sensitivity
-
-SYN10:unsupported_rate_sensitivity
-
-SYN11:unsupported_rate_sensitivity
-
-SYN12:unsupported_rate_sensitivity
-
-SYN13:unsupported_rate_sensitivity
-
-SYN14:unsupported_rate_sensitivity
-
-SYN15:unsupported_rate_sensitivity
-
-SYN16:unsupported_rate_sensitivity
-
-SYN17:unsupported_rate_sensitivity
-
-SYN18:unsupported_rate_sensitivity
-
-SYN19:unsupported_rate_sensitivity
-
-SYN20:unsupported_rate_sensitivity
-
-SYN21:unsupported_rate_sensitivity
-
-SYN22:unsupported_rate_sensitivity
-
-SYN23:unsupported_rate_sensitivity
-
-SYN24:unsupported_rate_sensitivity
-
-SYN25:unsupported_rate_sensitivity
-
-SYN26:unsupported_rate_sensitivity
-
-SYN27:unsupported_rate_sensitivity
-
-SYN28:unsupported_rate_sensitivity
-
-SYN29:unsupported_rate_sensitivity
-
-SYN30:unsupported_rate_sensitivity
-
-SYN31:unsupported_rate_sensitivity
-
-SYN32:unsupported_rate_sensitivity
-
-SYN33:unsupported_rate_sensitivity
-
-SYN34:unsupported_rate_sensitivity
-
-SYN35:unsupported_rate_sensitivity
-
-SYN36:unsupported_rate_sensitivity
-
-SYN37:unsupported_rate_sensitivity
-
-SYN38:unsupported_rate_sensitivity
-
-SYN39:unsupported_rate_sensitivity
-
-SYN40:unsupported_rate_sensitivity
-
-SYN41:unsupported_rate_sensitivity
-
-SYN42:unsupported_rate_sensitivity
-
-SYN43:unsupported_rate_sensitivity
-
-SYN44:unsupported_rate_sensitivity
-
-SYN45:unsupported_rate_sensitivity
-
-SYN46:unsupported_rate_sensitivity
-
-SYN47:unsupported_rate_sensitivity
-
-SYN48:unsupported_rate_sensitivity
-
-SYN49:unsupported_rate_sensitivity
-
-SYN50:unsupported_rate_sensitivity
-
-SYN51:unsupported_rate_sensitivity
-
-SYN52:unsupported_rate_sensitivity
-
-SYN53:unsupported_rate_sensitivity
-
-SYN54:unsupported_rate_sensitivity
-
-SYN55:unsupported_rate_sensitivity
-
-SYN56:unsupported_rate_sensitivity
-
-SYN57:unsupported_rate_sensitivity
-
-SYN58:unsupported_rate_sensitivity
-
-SYN59:unsupported_rate_sensitivity
-
-SYN60:unsupported_rate_sensitivity
-
-SYN61:unsupported_rate_sensitivity
-
-SYN62:unsupported_rate_sensitivity
-
-SYN63:unsupported_rate_sensitivity
-
-SYN64:unsupported_rate_sensitivity
-
-SYN65:unsupported_rate_sensitivity
-
-SYN66:unsupported_rate_sensitivity
-
-SYN67:unsupported_rate_sensitivity
-
-SYN68:unsupported_rate_sensitivity
-
-SYN69:unsupported_rate_sensitivity
-
-SYN70:unsupported_rate_sensitivity
-
-SYN71:unsupported_rate_sensitivity
-
-SYN72:unsupported_rate_sensitivity
-
-SYN73:unsupported_rate_sensitivity
-
-SYN74:unsupported_rate_sensitivity
-
-SYN75:unsupported_rate_sensitivity
-
-SYN76:unsupported_rate_sensitivity
-
-SYN77:unsupported_rate_sensitivity
-
-SYN78:unsupported_rate_sensitivity
-
-SYN79:unsupported_rate_sensitivity
-
-SYN80:unsupported_rate_sensitivity
-
-SYN81:unsupported_rate_sensitivity
-
-SYN82:unsupported_rate_sensitivity
-
-SYN83:unsupported_rate_sensitivity
-
-SYN84:unsupported_rate_sensitivity
-
-SYN85:unsupported_rate_sensitivity
-
-SYN86:unsupported_rate_sensitivity
-
-SYN87:unsupported_rate_sensitivity
-
-SYN88:unsupported_rate_sensitivity
-
-SYN89:unsupported_rate_sensitivity
-
-SYN90:unsupported_rate_sensitivity
-
-SYN91:unsupported_rate_sensitivity
-
-SYN92:unsupported_rate_sensitivity
-
-SYN93:unsupported_rate_sensitivity
-
-SYN94:unsupported_rate_sensitivity
-
-SYN95:unsupported_rate_sensitivity
-
-SYN96:unsupported_rate_sensitivity
-
-SYN97:unsupported_rate_sensitivity
-
-SYN98:unsupported_rate_sensitivity
-
-SYN99:unsupported_rate_sensitivity
+See calculation detail 228 above (identical captured values and methodology).
 
 **Unresolved Indirect Funds**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-**Severe Decline**
+**Severe Market Decline**
+
+
+#### Calculation detail 250
 
 | Metric | Captured Value |
 | --- | --- |
 | Annual Income Lost | $0.00 |
-| Direct Employer Loss | -350.00 |
-| Employer Allocation After Pct | 1.00% |
-| Employer Allocation Before Pct | 1.00% |
+| Direct Employer Loss | -350 |
+| Employer Allocation After (%) | 1.00% |
+| Employer Allocation Before (%) | 1.00% |
 | Exposure Scope | Independent scenario |
-| Modeled Value Change | $-35,000.00 |
+| Modeled Value Change | -$35,000.00 |
 | Monthly Income Impact | $0.00 |
 | Original Annual Income | $4,000.00 |
 | Original Portfolio Value | $100,000.00 |
 | Projected Annual Income | $4,000.00 |
 | Projected Portfolio Value | $65,000.00 |
-| Recovery Required Pct | 53.85% |
-| Revised Yield On Cost Pct | 5.00% |
-| Revised Yield Pct | 6.15% |
-| Value Change | $-35,000.00 |
-| Value Change Pct | -35.00% |
+| Recovery Required (%) | 53.85% |
+| Revised Yield On Cost (%) | 5.00% |
+| Revised Yield (%) | 6.15% |
+| Value Change | -$35,000.00 |
+| Value Change (%) | -35.00% |
 
 **Concentration After**
 
-| Metric | Captured Value |
-| --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.00 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+See calculation detail 231 above (identical captured values and methodology).
 
 **Concentration Before**
 
-| Metric | Captured Value |
-| --- | --- |
-| Emp | 1.00 |
-| Syn01 | 1.00 |
-| Syn02 | 1.00 |
-| Syn03 | 1.00 |
-| Syn04 | 1.00 |
-| Syn05 | 1.00 |
-| Syn06 | 1.00 |
-| Syn07 | 1.00 |
-| Syn08 | 1.00 |
-| Syn09 | 1.00 |
-| Syn10 | 1.00 |
-| Syn11 | 1.00 |
-| Syn12 | 1.00 |
-| Syn13 | 1.00 |
-| Syn14 | 1.00 |
-| Syn15 | 1.00 |
-| Syn16 | 1.00 |
-| Syn17 | 1.00 |
-| Syn18 | 1.00 |
-| Syn19 | 1.00 |
-| Syn20 | 1.00 |
-| Syn21 | 1.00 |
-| Syn22 | 1.00 |
-| Syn23 | 1.00 |
-| Syn24 | 1.00 |
-| Syn25 | 1.00 |
-| Syn26 | 1.00 |
-| Syn27 | 1.00 |
-| Syn28 | 1.00 |
-| Syn29 | 1.00 |
-| Syn30 | 1.00 |
-| Syn31 | 1.00 |
-| Syn32 | 1.00 |
-| Syn33 | 1.00 |
-| Syn34 | 1.00 |
-| Syn35 | 1.00 |
-| Syn36 | 1.00 |
-| Syn37 | 1.00 |
-| Syn38 | 1.00 |
-| Syn39 | 1.00 |
-| Syn40 | 1.00 |
-| Syn41 | 1.00 |
-| Syn42 | 1.00 |
-| Syn43 | 1.00 |
-| Syn44 | 1.00 |
-| Syn45 | 1.00 |
-| Syn46 | 1.00 |
-| Syn47 | 1.00 |
-| Syn48 | 1.00 |
-| Syn49 | 1.00 |
-| Syn50 | 1.00 |
-| Syn51 | 1.00 |
-| Syn52 | 1.00 |
-| Syn53 | 1.00 |
-| Syn54 | 1.00 |
-| Syn55 | 1.00 |
-| Syn56 | 1.00 |
-| Syn57 | 1.00 |
-| Syn58 | 1.00 |
-| Syn59 | 1.00 |
-| Syn60 | 1.00 |
-| Syn61 | 1.00 |
-| Syn62 | 1.00 |
-| Syn63 | 1.00 |
-| Syn64 | 1.00 |
-| Syn65 | 1.00 |
-| Syn66 | 1.00 |
-| Syn67 | 1.00 |
-| Syn68 | 1.00 |
-| Syn69 | 1.00 |
-| Syn70 | 1.00 |
-| Syn71 | 1.00 |
-| Syn72 | 1.00 |
-| Syn73 | 1.00 |
-| Syn74 | 1.00 |
-| Syn75 | 1.00 |
-| Syn76 | 1.00 |
-| Syn77 | 1.00 |
-| Syn78 | 1.00 |
-| Syn79 | 1.00 |
-| Syn80 | 1.00 |
-| Syn81 | 1.00 |
-| Syn82 | 1.00 |
-| Syn83 | 1.00 |
-| Syn84 | 1.00 |
-| Syn85 | 1.00 |
-| Syn86 | 1.00 |
-| Syn87 | 1.00 |
-| Syn88 | 1.00 |
-| Syn89 | 1.00 |
-| Syn90 | 1.00 |
-| Syn91 | 1.00 |
-| Syn92 | 1.00 |
-| Syn93 | 1.00 |
-| Syn94 | 1.00 |
-| Syn95 | 1.00 |
-| Syn96 | 1.00 |
-| Syn97 | 1.00 |
-| Syn98 | 1.00 |
-| Syn99 | 1.00 |
+See calculation detail 231 above (identical captured values and methodology).
 
-**Holdings**
+**holdings**
 
-| Affected | Annual Income Change | Duration | Eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
+
+#### Calculation detail 251
+
+| affected | Annual Income Change | duration | eligible | Original Annual Income | Original Value | Projected Annual Income | Projected Value |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $650.00 |
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $650.00 |
@@ -21063,126 +10831,129 @@ Unavailable in this assessment snapshot.
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $650.00 |
 | Yes | $0.00 | Unavailable | Yes | $40.00 | $1,000.00 | $40.00 | $650.00 |
 
-| Affected | Ticker | Value Change |
+| affected | ticker | Value Change |
 | --- | --- | --- |
-| Yes | EMP | $-350.00 |
-| Yes | SYN01 | $-350.00 |
-| Yes | SYN02 | $-350.00 |
-| Yes | SYN03 | $-350.00 |
-| Yes | SYN04 | $-350.00 |
-| Yes | SYN05 | $-350.00 |
-| Yes | SYN06 | $-350.00 |
-| Yes | SYN07 | $-350.00 |
-| Yes | SYN08 | $-350.00 |
-| Yes | SYN09 | $-350.00 |
-| Yes | SYN10 | $-350.00 |
-| Yes | SYN11 | $-350.00 |
-| Yes | SYN12 | $-350.00 |
-| Yes | SYN13 | $-350.00 |
-| Yes | SYN14 | $-350.00 |
-| Yes | SYN15 | $-350.00 |
-| Yes | SYN16 | $-350.00 |
-| Yes | SYN17 | $-350.00 |
-| Yes | SYN18 | $-350.00 |
-| Yes | SYN19 | $-350.00 |
-| Yes | SYN20 | $-350.00 |
-| Yes | SYN21 | $-350.00 |
-| Yes | SYN22 | $-350.00 |
-| Yes | SYN23 | $-350.00 |
-| Yes | SYN24 | $-350.00 |
-| Yes | SYN25 | $-350.00 |
-| Yes | SYN26 | $-350.00 |
-| Yes | SYN27 | $-350.00 |
-| Yes | SYN28 | $-350.00 |
-| Yes | SYN29 | $-350.00 |
-| Yes | SYN30 | $-350.00 |
-| Yes | SYN31 | $-350.00 |
-| Yes | SYN32 | $-350.00 |
-| Yes | SYN33 | $-350.00 |
-| Yes | SYN34 | $-350.00 |
-| Yes | SYN35 | $-350.00 |
-| Yes | SYN36 | $-350.00 |
-| Yes | SYN37 | $-350.00 |
-| Yes | SYN38 | $-350.00 |
-| Yes | SYN39 | $-350.00 |
-| Yes | SYN40 | $-350.00 |
-| Yes | SYN41 | $-350.00 |
-| Yes | SYN42 | $-350.00 |
-| Yes | SYN43 | $-350.00 |
-| Yes | SYN44 | $-350.00 |
-| Yes | SYN45 | $-350.00 |
-| Yes | SYN46 | $-350.00 |
-| Yes | SYN47 | $-350.00 |
-| Yes | SYN48 | $-350.00 |
-| Yes | SYN49 | $-350.00 |
-| Yes | SYN50 | $-350.00 |
-| Yes | SYN51 | $-350.00 |
-| Yes | SYN52 | $-350.00 |
-| Yes | SYN53 | $-350.00 |
-| Yes | SYN54 | $-350.00 |
-| Yes | SYN55 | $-350.00 |
-| Yes | SYN56 | $-350.00 |
-| Yes | SYN57 | $-350.00 |
-| Yes | SYN58 | $-350.00 |
-| Yes | SYN59 | $-350.00 |
-| Yes | SYN60 | $-350.00 |
-| Yes | SYN61 | $-350.00 |
-| Yes | SYN62 | $-350.00 |
-| Yes | SYN63 | $-350.00 |
-| Yes | SYN64 | $-350.00 |
-| Yes | SYN65 | $-350.00 |
-| Yes | SYN66 | $-350.00 |
-| Yes | SYN67 | $-350.00 |
-| Yes | SYN68 | $-350.00 |
-| Yes | SYN69 | $-350.00 |
-| Yes | SYN70 | $-350.00 |
-| Yes | SYN71 | $-350.00 |
-| Yes | SYN72 | $-350.00 |
-| Yes | SYN73 | $-350.00 |
-| Yes | SYN74 | $-350.00 |
-| Yes | SYN75 | $-350.00 |
-| Yes | SYN76 | $-350.00 |
-| Yes | SYN77 | $-350.00 |
-| Yes | SYN78 | $-350.00 |
-| Yes | SYN79 | $-350.00 |
-| Yes | SYN80 | $-350.00 |
-| Yes | SYN81 | $-350.00 |
-| Yes | SYN82 | $-350.00 |
-| Yes | SYN83 | $-350.00 |
-| Yes | SYN84 | $-350.00 |
-| Yes | SYN85 | $-350.00 |
-| Yes | SYN86 | $-350.00 |
-| Yes | SYN87 | $-350.00 |
-| Yes | SYN88 | $-350.00 |
-| Yes | SYN89 | $-350.00 |
-| Yes | SYN90 | $-350.00 |
-| Yes | SYN91 | $-350.00 |
-| Yes | SYN92 | $-350.00 |
-| Yes | SYN93 | $-350.00 |
-| Yes | SYN94 | $-350.00 |
-| Yes | SYN95 | $-350.00 |
-| Yes | SYN96 | $-350.00 |
-| Yes | SYN97 | $-350.00 |
-| Yes | SYN98 | $-350.00 |
-| Yes | SYN99 | $-350.00 |
+| Yes | EMP | -$350.00 |
+| Yes | SYN01 | -$350.00 |
+| Yes | SYN02 | -$350.00 |
+| Yes | SYN03 | -$350.00 |
+| Yes | SYN04 | -$350.00 |
+| Yes | SYN05 | -$350.00 |
+| Yes | SYN06 | -$350.00 |
+| Yes | SYN07 | -$350.00 |
+| Yes | SYN08 | -$350.00 |
+| Yes | SYN09 | -$350.00 |
+| Yes | SYN10 | -$350.00 |
+| Yes | SYN11 | -$350.00 |
+| Yes | SYN12 | -$350.00 |
+| Yes | SYN13 | -$350.00 |
+| Yes | SYN14 | -$350.00 |
+| Yes | SYN15 | -$350.00 |
+| Yes | SYN16 | -$350.00 |
+| Yes | SYN17 | -$350.00 |
+| Yes | SYN18 | -$350.00 |
+| Yes | SYN19 | -$350.00 |
+| Yes | SYN20 | -$350.00 |
+| Yes | SYN21 | -$350.00 |
+| Yes | SYN22 | -$350.00 |
+| Yes | SYN23 | -$350.00 |
+| Yes | SYN24 | -$350.00 |
+| Yes | SYN25 | -$350.00 |
+| Yes | SYN26 | -$350.00 |
+| Yes | SYN27 | -$350.00 |
+| Yes | SYN28 | -$350.00 |
+| Yes | SYN29 | -$350.00 |
+| Yes | SYN30 | -$350.00 |
+| Yes | SYN31 | -$350.00 |
+| Yes | SYN32 | -$350.00 |
+| Yes | SYN33 | -$350.00 |
+| Yes | SYN34 | -$350.00 |
+| Yes | SYN35 | -$350.00 |
+| Yes | SYN36 | -$350.00 |
+| Yes | SYN37 | -$350.00 |
+| Yes | SYN38 | -$350.00 |
+| Yes | SYN39 | -$350.00 |
+| Yes | SYN40 | -$350.00 |
+| Yes | SYN41 | -$350.00 |
+| Yes | SYN42 | -$350.00 |
+| Yes | SYN43 | -$350.00 |
+| Yes | SYN44 | -$350.00 |
+| Yes | SYN45 | -$350.00 |
+| Yes | SYN46 | -$350.00 |
+| Yes | SYN47 | -$350.00 |
+| Yes | SYN48 | -$350.00 |
+| Yes | SYN49 | -$350.00 |
+| Yes | SYN50 | -$350.00 |
+| Yes | SYN51 | -$350.00 |
+| Yes | SYN52 | -$350.00 |
+| Yes | SYN53 | -$350.00 |
+| Yes | SYN54 | -$350.00 |
+| Yes | SYN55 | -$350.00 |
+| Yes | SYN56 | -$350.00 |
+| Yes | SYN57 | -$350.00 |
+| Yes | SYN58 | -$350.00 |
+| Yes | SYN59 | -$350.00 |
+| Yes | SYN60 | -$350.00 |
+| Yes | SYN61 | -$350.00 |
+| Yes | SYN62 | -$350.00 |
+| Yes | SYN63 | -$350.00 |
+| Yes | SYN64 | -$350.00 |
+| Yes | SYN65 | -$350.00 |
+| Yes | SYN66 | -$350.00 |
+| Yes | SYN67 | -$350.00 |
+| Yes | SYN68 | -$350.00 |
+| Yes | SYN69 | -$350.00 |
+| Yes | SYN70 | -$350.00 |
+| Yes | SYN71 | -$350.00 |
+| Yes | SYN72 | -$350.00 |
+| Yes | SYN73 | -$350.00 |
+| Yes | SYN74 | -$350.00 |
+| Yes | SYN75 | -$350.00 |
+| Yes | SYN76 | -$350.00 |
+| Yes | SYN77 | -$350.00 |
+| Yes | SYN78 | -$350.00 |
+| Yes | SYN79 | -$350.00 |
+| Yes | SYN80 | -$350.00 |
+| Yes | SYN81 | -$350.00 |
+| Yes | SYN82 | -$350.00 |
+| Yes | SYN83 | -$350.00 |
+| Yes | SYN84 | -$350.00 |
+| Yes | SYN85 | -$350.00 |
+| Yes | SYN86 | -$350.00 |
+| Yes | SYN87 | -$350.00 |
+| Yes | SYN88 | -$350.00 |
+| Yes | SYN89 | -$350.00 |
+| Yes | SYN90 | -$350.00 |
+| Yes | SYN91 | -$350.00 |
+| Yes | SYN92 | -$350.00 |
+| Yes | SYN93 | -$350.00 |
+| Yes | SYN94 | -$350.00 |
+| Yes | SYN95 | -$350.00 |
+| Yes | SYN96 | -$350.00 |
+| Yes | SYN97 | -$350.00 |
+| Yes | SYN98 | -$350.00 |
+| Yes | SYN99 | -$350.00 |
 
 **Indirect Employer Exposure**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
-**Metadata**
+**metadata**
 
-| Applicable Snapshot | Calculated At | Coverage Pct | Data Availability | Data Freshness | Input Source | Methodology | Status |
+
+#### Calculation detail 252
+
+| Snapshot Reference | Calculated At | Coverage (%) | Data Availability | Data Freshness | Input Source | methodology | status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | uniform_market_value_shock | Calculated |
+| 1fa8ade3fe788cf866eec392b48dbb63170be0b9f83f70e68967f71d60235dc6 | 2026-12-01T12:00:00+00:00 | 100.00% | Complete | Snapshot-bound; quote freshness is not independently established | Resolved local portfolio snapshot and explicitly supplied verified cached evidence | Uniform Market Value Shock | Calculated |
 
-**Assumptions**
+**assumptions**
 
-| Employer Ticker | Shock |
+| Employer Ticker | shock |
 | --- | --- |
 | EMP | -0.35 |
 
-**Limitations**
+**limitations**
 
 Independent hypothetical scenario, not a forecast.
 
@@ -21190,17 +10961,17 @@ Uniform invested-position price shock; not historical asset-class sensitivity. D
 
 **Missing Inputs**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 **Unresolved Indirect Funds**
 
-Unavailable in this assessment snapshot.
+None supplied.
 
 
-## Existing tab verification
+## Appendix B — Existing tab verification
 
 
-## Financial calculation verification
+#### Financial calculation verification
 
 Application financial validation remains authoritative.
 
@@ -22038,16 +11809,16 @@ AI commentary cannot override the local findings.
 - NOT_APPLICABLE [Underlying Exposure / Coverage; coverage] exposure.portfolio.source_evidence: application=None; expected=None. Underlying individual-security holdings are unavailable; sector weights do not establish holding-level overlap.
 
 
-## Research Findings
+#### Research Findings
 
 
-## Discrepancies
+#### Discrepancies
 
 
-## Data Limitations
+#### Data Limitations
 
 
-## Recommendations
+#### Recommendations
 
 - allocation_diversification: Empty optional Insights content; no interpretation supplied.
 
@@ -22056,7 +11827,7 @@ AI commentary cannot override the local findings.
 - fund_lookthrough: Empty optional Insights content; no interpretation supplied.
 
 
-## Portfolio Health verification
+#### Portfolio Health verification
 
 Tracker-generated and not an objective investment rating.
 

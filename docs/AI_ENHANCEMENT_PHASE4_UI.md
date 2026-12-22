@@ -1,5 +1,7 @@
 # AI enhancement Phase 4 interface and exports
 
+Phase 4A adds shared readable financial identifiers, correctly scaled scenario rates, currency signs/grouping, time periods and a side-by-side assumption table. Complete exports organize repeated verification in appendices with explicit cross-references. Underlying values and evidence IDs remain unchanged; see the [correction report](AI_ENHANCEMENT_PHASE4A_COMPLETION.md).
+
 Version 2.3.0 remains under development. The existing global **Run AI Analysis** button beside Refresh Data is still the only integrated analysis trigger. Navigation, expansion, filtering, charts, refresh checks, history selection and downloads do not request AI. Existing Analysis, Insights and Health tab integrations are preserved.
 
 ## Assessment presentation

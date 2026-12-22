@@ -1,6 +1,7 @@
 """Read-only, snapshot-bound AI presentation and exports. No retrieval or formulas."""
 import copy
 import html
+import json
 import logging
 import math
 import re
@@ -34,16 +35,71 @@ def cell(value):
     return text(value).replace('|','&#124;').replace('\r',' ').replace('\n',' ')
 
 
+LABELS = {
+    'market_correction':'Market Correction','bear_market':'Bear Market','severe_decline':'Severe Market Decline',
+    'employer_decline':'Employer Stock Decline','dividend_reduction':'Dividend Income Reduction',
+    'rate_increase':'Interest Rate Increase','rate_decrease':'Interest Rate Decrease',
+    'interest_rate_increase':'Interest Rate Increase','interest_rate_decrease':'Interest Rate Decrease',
+    'no_additional_contributions':'No Additional Contributions','regular_only':'Regular Contributions Only',
+    'regular_and_espp':'Regular Contributions and ESPP','combined_reinvested':'Regular Contributions, ESPP and Reinvestment',
+    'combined_without_reinvestment':'Regular Contributions and ESPP, No Reinvestment',
+    'retain':'Retain as Cash','withdraw':'Withdraw as Cash','reinvest_dividends':'Dividend Reinvestment',
+    'capital_appreciation':'Capital Appreciation','dividend_growth':'Dividend Growth','inflation':'Inflation',
+    'contribution_growth':'Contribution Growth','dividend_cash_policy':'Dividend Cash Policy',
+    'espp_purchase_frequency':'ESPP Purchase Frequency','espp_discount_pct':'ESPP Discount',
+    'investment_horizon_years':'Investment Horizon','id':'Scenario / Period',
+    'assumption':'Assumption','metric':'Metric','captured_value':'Captured Value',
+    'weighted_yield_pct':'Portfolio Yield','yield_pct':'Dividend Yield','yield_on_cost_pct':'Yield on Cost',
+    'annual_income':'Annual Dividend Income','monthly_income':'Monthly Dividend Income',
+    'largest_holding_weight_pct':'Largest Holding Concentration','applicable_snapshot':'Snapshot Reference',
+    'capital_dividend_ledger':'Separate Capital, Dividend and ESPP Ledger',
+    'IMMEDIATE':'Immediate Considerations','NEXT_30_DAYS':'Next 30 Days','NEXT_90_DAYS':'Next 90 Days',
+    'NEXT_12_MONTHS':'Next 12 Months','LONG_TERM':'Long-Term Strategy',
+}
+FRACTION_RATES = {'capital_appreciation','dividend_growth','inflation','contribution_growth'}
+
+
+def readable_label(value):
+    """Display copy only. Source IDs and evidence reference strings stay unchanged."""
+    value=str(value)
+    if value in LABELS: return LABELS[value]
+    frequency=re.fullmatch(r'(approximately_every_)?(\d+)_months',value)
+    if frequency:
+        months=int(frequency[2])
+        return ('Approximately ' if frequency[1] else '')+f'Every {months} '+('Month' if months==1 else 'Months')
+    parts=value.split(':')
+    if parts[0] in ('stress','projection','comparison','milestone') and len(parts)>1:
+        if parts[0]=='stress': return readable_label(':'.join(parts[1:]))
+        if parts[0] in ('projection','comparison'):
+            return ' / '.join([*[readable_label(p) for p in parts[1:-1]],formatted(float(parts[-1]),'years')]) if re.fullmatch(r'\d+(?:\.\d+)?',parts[-1]) else ' / '.join(readable_label(p) for p in parts[1:])
+        return readable_label(parts[1])+' / Income Milestone'
+    if '_' not in value: return value
+    suffix=' (%)' if value.endswith(('_pct','_percent')) else ''
+    if suffix: value=value.rsplit('_',1)[0]
+    result=value.replace('_',' ').title()
+    for acronym in ('ESPP','DRIP','ETF','FFO','AFFO','NAV'):
+        result=re.sub(r'\b'+acronym.title()+r'\b',acronym,result)
+    return result+suffix
+
+
 def formatted(value,field='',currency='USD'):
     if value is None: return 'Unavailable'
     if isinstance(value,bool): return 'Yes' if value else 'No'
     if isinstance(value,(int,float)):
         if not math.isfinite(value): return 'Unavailable'
+        if field in FRACTION_RATES: return f'{value*100:,.2f}%'
         if any(k in field for k in ('pct','percent','completion','coverage')): return f'{value:,.2f}%'
-        if field in ('years','estimated_years','shares') or field.endswith('_count'): return f'{value:,.4f}'.rstrip('0').rstrip('.')
-        if any(k in field for k in ('value','income','contribution','amount','basis','gain','balance','allocated','benefit','appreciation','dividend','cash','price')):
-            return f'{"$" if currency=="USD" else currency+" "}{value:,.2f}'
-        return f'{value:,.2f}'
+        amount=f'{value:,.4f}'.rstrip('0').rstrip('.')
+        if field=='years' or field.endswith('_years'):
+            return amount+(' year' if value==1 else ' years')
+        if field.endswith(('_months','_months_away')): return amount+(' month' if value==1 else ' months')
+        if field=='shares' or field.endswith(('_count','_per_year')): return amount
+        if any(k in field for k in ('value','income','contribution','amount','basis','gain','balance','allocated','benefit','appreciation','dividend','cash','price','impact')):
+            return f'{"-" if value<0 else ""}{"$" if currency=="USD" else currency+" "}{abs(value):,.2f}'
+        return f'{value:,.0f}' if value==int(value) else f'{value:,.4f}'.rstrip('0').rstrip('.')
+    if isinstance(value,(dict,list,tuple)): return 'See structured detail'
+    if field in ('id','scenario','strategy','methodology','dividend_cash_policy','espp_purchase_frequency','group','action','status','outcome') or str(value) in LABELS or re.fullmatch(r'(?:approximately_every_)?\d+_months',str(value)):
+        return readable_label(value)
     return str(value)
 
 
@@ -53,12 +109,31 @@ def table(rows,fields=None,currency='USD'):
     if not fields: return 'No scalar financial fields supplied.'
     if len(fields)>8:
         if len(rows)==1:
-            return table([{'metric':k.replace('_',' ').title(),'captured_value':formatted(rows[0].get(k),k,currency)} for k in fields],currency=currency)
+            return table([{'metric':readable_label(k),'captured_value':formatted(rows[0].get(k),k,currency)} for k in fields],currency=currency)
         first=fields[0]
         return '\n\n'.join(table(rows,[first,*fields[index:index+7]],currency) for index in range(1,len(fields),7))
-    return '\n'.join(['| '+' | '.join(cell(k.replace('_',' ').title()) for k in fields)+' |',
+    return '\n'.join(['| '+' | '.join(cell(readable_label(k)) for k in fields)+' |',
         '| '+' | '.join('---' for _ in fields)+' |',
         *['| '+' | '.join(cell(formatted(row.get(k),k,currency)) for k in fields)+' |' for row in rows]])
+
+
+def assumptions_markdown(model):
+    """Render captured fractions once as percentages, without changing assumptions."""
+    configuration=(model['display'].get('financial_calculations') or {}).get('configuration') or model['bundle'].get('request_data',{}).get('projection_assumptions') or {}
+    scenarios=configuration.get('projection_assumptions') or {}
+    names=[n for n in ('Conservative','Moderate','Optimistic') if n in scenarios]+[n for n in scenarios if n not in ('Conservative','Moderate','Optimistic')]
+    lines=[]
+    if names:
+        fields=list(dict.fromkeys([*FRACTION_RATES,'reinvest_dividends','dividend_cash_policy',
+            *(k for name in names for k in (scenarios[name] if isinstance(scenarios[name],dict) else {}))]))
+        fields=['capital_appreciation','dividend_growth','inflation','contribution_growth']+[f for f in fields if f not in FRACTION_RATES]
+        rows=[{'assumption':readable_label(field),**{name:formatted(scenarios[name].get(field),field,model['currency']) if isinstance(scenarios[name],dict) else 'Unavailable' for name in names}} for field in fields]
+        lines.append(table(rows,['assumption',*names],model['currency']))
+    else: lines.append('Scenario assumptions unavailable in this historical capture.')
+    profile=model['bundle'].get('profile') or {}
+    lines.append(table([{**{k:profile.get(k) for k in ('investment_horizon_years','espp_discount_pct')},
+        'espp_purchase_frequency':configuration.get('espp_purchase_frequency')}],currency=model['currency']))
+    return '\n\n'.join(lines)
 
 
 def capture_display(payload):
@@ -180,17 +255,18 @@ def section_markdown(model,key):
             lines.append('Supporting evidence: '+', '.join(text(i) for i in row['evidence_ids']))
     if key=='portfolio_health':
         lines.extend(['\n### Official captured application scores',table([model['health']],currency=currency),
-            'Mathematical verification: '+text((model['metadata'].get('validation') or {}).get('summary',{})),
+            'Mathematical verification:',table([(model['metadata'].get('validation') or {}).get('summary',{})]),
             'Data coverage, tracker scores, AI interpretation and freshness are separate. Insufficient evidence is not a failed calculation.'])
     if key=='dividend_sustainability':
         lines.extend([table([model['summary']],['annual_income','monthly_income','weighted_yield_pct','yield_on_cost_pct'],currency),
             table(model['holdings'],['ticker','annual_income','yield_pct','dividend_event_status'],currency)])
-    if key=='stress_testing': lines.extend(['All cases are independent hypothetical scenarios; not predictions.',table(model['stress'],currency=currency)])
+    if key=='stress_testing': lines.extend(['All cases are independent hypothetical scenarios; not predictions.',
+        table(model['stress'],['id','status','original_portfolio_value','projected_portfolio_value','value_change','value_change_pct','monthly_income_impact','recovery_required_pct'],currency)])
     if key=='long_term_projections':
-        lines.extend(['Hypothetical nominal and inflation-adjusted values are distinct; no guaranteed return.',table(model['projections'],currency=currency),
+        lines.extend(['Hypothetical nominal and inflation-adjusted values are distinct; no guaranteed return.',
+            table(model['projections'],['id','status','ending_portfolio_value','annual_dividend_income','monthly_dividend_income','inflation_adjusted_portfolio_value'],currency),
             '\n### Contribution and reinvestment comparisons',table(model['comparisons'],currency=currency),
-            '\n### Captured assumptions',table([model['tables'].get('profile',{}).get('values',{})],currency=currency),
-            text((model['display'].get('financial_calculations') or {}).get('configuration') or 'Full assumptions unavailable in this historical capture.')])
+            '\n### Captured assumptions',assumptions_markdown(model)])
     if key=='snowball_milestones':
         lines.extend(['\n### Existing linear Snowball',table([model['tables'].get('linear_snowball',{}).get('values',{})],currency=currency),
             '\n### Separate compounded milestones',table(model['milestones'],currency=currency),
@@ -207,15 +283,15 @@ def section_markdown(model,key):
             outcomes={**validation,'monthly_equivalent_income':annual/12 if annual is not None else None}
             lines.append(table([outcomes],['allocated','remaining_unallocated','incremental_annual_income','monthly_equivalent_income','allocation_valid','verified'],currency))
             if validation.get('revised_portfolio_allocation'):
-                lines.append(detail_markdown(validation['revised_portfolio_allocation'],currency))
+                lines.extend(['Revised portfolio allocation:',table([{'ticker':ticker,'allocation_pct':value} for ticker,value in validation['revised_portfolio_allocation'].items()],currency=currency)])
             if validation.get('revised_income_concentration'):
-                lines.append(detail_markdown(validation['revised_income_concentration'],currency))
+                lines.extend(['Revised income concentration:',table([{'ticker':ticker,'income_allocation_pct':value} for ticker,value in validation['revised_income_concentration'].items()],currency=currency)])
             lines.extend('- '+text(e) for e in validation.get('errors',[]))
             lines.append('Independent calculation status: '+text((validation.get('metadata') or {}).get('status','Unavailable')))
     if key=='prioritized_action_plan':
         first=model['assessment']['first_action_id']
         for action in model['assessment']['actions']:
-            lines.extend(['\n### '+('First consideration — ' if action['id']==first else '')+text(action['group'])+' / '+text(action['priority']),
+            lines.extend(['\n### '+('First consideration — ' if action['id']==first else '')+text(readable_label(action['group']))+' / '+text(action['priority']),
                 *[text(k.replace('_',' ').title())+': '+text(html.unescape(action[k])) for k in ('consideration','reasoning','expected_benefit','downside')],
                 'Dependencies: '+', '.join(text(html.unescape(s)) for s in action['dependencies']),
                 'Evidence: '+', '.join(text(i) for i in action['evidence_ids'])])
@@ -235,18 +311,27 @@ def section_markdown(model,key):
     return '\n\n'.join(lines)
 
 
-def detail_markdown(value,currency='USD',level=0):
-    """Render complete captured data without raw JSON, internal IDs or recursion."""
+def detail_markdown(value,currency='USD',level=0,_seen=None):
+    """Retain every captured detail; reference identical repeated metadata once."""
+    seen={} if _seen is None else _seen
     if level>14: return 'Unsupported nested detail.'
+    prefix=''
+    if isinstance(value,(dict,list)):
+        identity=json.dumps(value,sort_keys=True,ensure_ascii=False,default=str)
+        if len(identity)>160:
+            if identity in seen: return f'See calculation detail {seen[identity]} above (identical captured values and methodology).'
+            seen[identity]=len(seen)+1
+            prefix=f'\n#### Calculation detail {seen[identity]}\n\n'
     if isinstance(value,list):
-        if all(isinstance(r,dict) and all(not isinstance(v,(dict,list)) for v in r.values()) for r in value): return table(value,currency=currency)
-        return '\n\n'.join(detail_markdown(v,currency,level+1) for v in value)
+        if not value: return 'None supplied.'
+        if all(isinstance(r,dict) and all(not isinstance(v,(dict,list)) for v in r.values()) for r in value): return prefix+table(value,currency=currency)
+        return prefix+'\n\n'.join(detail_markdown(v,currency,level+1,seen) for v in value)
     if isinstance(value,dict):
         scalar={k:v for k,v in value.items() if not isinstance(v,(dict,list))}
         parts=[table([scalar],currency=currency)] if scalar else []
-        parts.extend('**'+text(k.replace('_',' ').title())+'**\n\n'+detail_markdown(v,currency,level+1) for k,v in value.items() if isinstance(v,(dict,list)))
-        return '\n\n'.join(parts)
-    return text(value)
+        parts.extend('**'+text(readable_label(k))+'**\n\n'+detail_markdown(v,currency,level+1,seen) for k,v in value.items() if isinstance(v,(dict,list)))
+        return prefix+'\n\n'.join(parts) if parts else 'No additional detail supplied.'
+    return text(formatted(value,currency=currency))
 
 
 def export_markdown(model):
@@ -262,9 +347,11 @@ def export_markdown(model):
         lines.extend(['\n## Investor Profile',table([model['bundle'].get('profile',{})],currency=currency),
             '\n## Financial Snapshot',table([model['summary']],currency=currency)])
         for key in SECTIONS: lines.extend(['\n## '+TITLES[key],section_markdown(model,key)])
-        lines.extend(['\n## Captured financial calculation detail and methodologies',
+        lines.extend(['\n## Appendix A — Captured financial calculation detail and methodologies',
+            'Captured financial calculation detail follows. Identical repeated data is cross-referenced; all values, assumptions, coverage and methodologies are retained.',
             detail_markdown(model['display'].get('financial_calculations') or {'availability':'Full local calculation detail not retained by this older assessment; captured reference tables appear above.'},currency),
-            '\n## Existing tab verification',model.get('verification_markdown') or text((meta.get('validation') or {}).get('summary',{})),
+            '\n## Appendix B — Existing tab verification',
+            re.sub(r'(?m)^(#{1,4}) ',lambda m:'#'*(len(m[1])+2)+' ',model.get('verification_markdown','')) or table([(meta.get('validation') or {}).get('summary',{})]),
             'Existing Analysis, Insights and Health evidence remains governed by its original contracts.'])
     else: lines.extend(['\n## Historical assessment',model['legacy'] or 'No analysis content available.',
         'Enhanced sections and snapshot metrics unavailable in this older format.'])
@@ -284,6 +371,6 @@ def chart_options(rows,field,label='Captured values'):
     """No callbacks, links, HTML tooltips or new calculations in chart options."""
     values=[r for r in rows if type(r.get(field)) in (int,float) and math.isfinite(r[field])]
     return dict(tooltip={'show':False},grid={'left':12,'right':12,'top':32,'bottom':68,'containLabel':True},
-        xAxis={'type':'category','data':[text(str(r.get('ticker') or r.get('id','')).replace('projection:','').replace('stress:','')) for r in values],
+        xAxis={'type':'category','data':[text(str(r['ticker'])) if r.get('ticker') else text(readable_label(r.get('id',''))) for r in values],
                'axisLabel':{'hideOverlap':True,'rotate':35}},yAxis={'type':'value'},
         series=[{'name':label,'type':'bar','data':[r[field] for r in values]}])

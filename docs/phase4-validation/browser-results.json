@@ -2,7 +2,7 @@
   "results": [
     {
       "case": "initial_component_load",
-      "seconds": 2.402691
+      "seconds": 2.005804
     },
     {
       "viewport": 1920,
@@ -94,8 +94,8 @@
     },
     {
       "case": "hundred_holding_download",
-      "bytes": 843831,
-      "seconds": 1.298575
+      "bytes": 443658,
+      "seconds": 0.920329
     }
   ],
   "page_errors": [],

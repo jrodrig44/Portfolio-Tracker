@@ -1,7 +1,7 @@
 """Progressive presentation of a previously validated, immutable assessment."""
 from nicegui import ui
 from portfolio_ai_presentation import (TITLES, SECTIONS, text, formatted, table, holding_rows,
-    section_markdown, chart_options, detail_markdown)
+    section_markdown, chart_options, detail_markdown, readable_label)
 
 RICH='w-full min-w-0 max-w-full break-words overflow-x-auto [&_table]:text-sm [&_pre]:whitespace-pre-wrap [&_a]:pointer-events-none'
 GROUP_LABELS={'IMMEDIATE':'Immediate considerations','NEXT_30_DAYS':'Next 30 days','NEXT_90_DAYS':'Next 90 days','NEXT_12_MONTHS':'Next 12 months','LONG_TERM':'Long-term strategy'}
@@ -21,7 +21,8 @@ def render_assessment(model,state=None):
         ui.label('Snapshot: '+str(model.get('snapshot_at') or 'Unavailable')).classes('text-sm break-words')
         ui.label('Provider: '+str(meta.get('provider','Unavailable'))+' · Model: '+str(meta.get('model','Unavailable'))).classes('text-sm break-all')
         ui.label(f"Freshness: {model['freshness'].upper()} · Holding coverage: {len(model['holdings'])}/{result['coverage']['expected_holding_count']} · Sections: {len(result['sections'])}/15").classes('text-sm break-words')
-        ui.label('Mathematical validation: '+str((meta.get('validation') or {}).get('summary',{}))).classes('text-sm break-words')
+        ui.label('Mathematical validation').classes('text-sm')
+        ui.markdown(table([(meta.get('validation') or {}).get('summary',{})])).classes(RICH)
         ui.label('Data quality: '+result['sections']['data_quality_limitations']['status']+' · AI interpretations do not verify financial facts.').classes('text-sm')
         ui.label('Duration: '+str(meta.get('request_duration_seconds','Unavailable'))+' seconds · Actual credits: '+str(model['diagnostics'].get('actual_provider_credits') if model['diagnostics'].get('actual_provider_credits') is not None else 'Unavailable')).classes('text-sm')
         summary=model['summary']
@@ -105,7 +106,7 @@ def render_section(model,key,state):
                 fields=[k for k,v in rows[0].items() if type(v) in (int,float) and k!='years']
                 with ui.row().classes('w-full flex-wrap'):
                     scenario=ui.select(scenarios,value=state.get('scenario',scenarios[0]),label='Projection scenario').classes('w-full sm:w-64')
-                    metric=ui.select({f:f.replace('_',' ').title() for f in fields},value=state.get('metric',field),label='Projection metric').classes('w-full sm:w-80')
+                    metric=ui.select({f:readable_label(f) for f in fields},value=state.get('metric',field),label='Projection metric').classes('w-full sm:w-80')
                 chart=ui.echart({}).classes('w-full min-w-0 h-72')
                 def update():
                     state['scenario']=scenario.value;state['metric']=metric.value
@@ -117,7 +118,7 @@ def render_section(model,key,state):
     details=model['display'].get('financial_calculations') or {}
     if key=='stress_testing':
         for name,row in (details.get('stress_testing') or {}).items():
-            with ui.expansion(name.replace('_',' ').title()+' · methodology and holding impacts').props('header-class="text-gray-900 dark:text-gray-100"').classes('w-full min-w-0'):
+            with ui.expansion(readable_label('stress:'+name)+' · methodology and holding impacts').props('header-class="text-gray-900 dark:text-gray-100"').classes('w-full min-w-0'):
                 ui.markdown(detail_markdown(row,model['currency'])).classes(RICH)
     if key=='snowball_milestones':
         for row in model['milestones']:
@@ -135,21 +136,20 @@ def render_holdings(model,state):
             options=['All']+sorted({str(r[field]) for r in model['holdings']})
             controls[field]=ui.select(options,value=filters.get(field) if filters.get(field) in options else 'All',label=label).classes('w-full')
         sort_fields=['ticker','name','asset_class','allocation_pct','market_value','annual_income','yield_pct','action','confidence','availability']
-        sorting=ui.select({f:f.replace('_',' ').title() for f in sort_fields},value=state.get('holding_sort','ticker'),label='Sort holdings').classes('w-full')
+        sorting=ui.select({f:readable_label(f) for f in sort_fields},value=state.get('holding_sort','ticker'),label='Sort holdings').classes('w-full')
         descending=ui.switch('Descending',value=state.get('holding_descending',False))
     ui.label('Suggested actions are AI interpretations. Data availability is separate from confidence. Recorded-position quantities retain captured scope.').classes('text-sm break-words')
     fields=['ticker','name','asset_class','allocation_pct','market_value','annual_income','yield_pct','action','confidence','availability']
-    columns=[dict(name=k,label=k.replace('_',' ').title(),field=k,sortable=True,align='left') for k in fields]
-    for column in columns:
-        if column['name'] in ('allocation_pct','yield_pct'): column[':format']='val => val == null ? "Unavailable" : val.toFixed(2) + "%"'
-        if column['name'] in ('market_value','annual_income'): column[':format']='val => val == null ? "Unavailable" : val.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})'
+    columns=[dict(name=k,label=readable_label(k),field=k,sortable=True,align='left') for k in fields]
     with ui.element('div').classes('w-full min-w-0 overflow-x-auto'):
         grid=ui.table(columns=columns,rows=[],row_key='ticker',pagination=10).classes('w-full min-w-0').props('flat dense wrap-cells')
+        for field in ('allocation_pct','yield_pct','market_value','annual_income'):
+            grid.add_slot('body-cell-'+field,'<q-td :props="props"><span v-text="props.row.'+field+'_display"></span></q-td>')
         grid.add_slot('body-cell-action', '''<q-td :props="props"><q-badge :color="({ACCUMULATE:'green-9',HOLD:'blue-9',MONITOR:'orange-9',REDUCE:'red-9',CONSIDER_REPLACEMENT:'purple-9',INSUFFICIENT_DATA:'grey-8'})[props.value]" class="text-wrap"><span v-text="props.value.replaceAll('_',' ')"></span></q-badge></q-td>''')
     def update():
         for k,c in controls.items(): filters[k]='' if c.value=='All' else c.value
         state['holding_sort']=sorting.value;state['holding_descending']=descending.value
-        grid.rows=[{k:r.get(k) for k in fields} for r in holding_rows(model,filters,sorting.value,descending.value)];grid.update()
+        grid.rows=[{**{k:r.get(k) for k in fields},**{k+'_display':formatted(r.get(k),k,model['currency']) for k in ('allocation_pct','yield_pct','market_value','annual_income')}} for r in holding_rows(model,filters,sorting.value,descending.value)];grid.update()
     for control in [*controls.values(),sorting,descending]: control.on_value_change(lambda _:update())
     update()
     tickers=[r['ticker'] for r in model['holdings']]

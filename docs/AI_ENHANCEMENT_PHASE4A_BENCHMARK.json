@@ -1,0 +1,27 @@
+{
+  "note": "Fictional offline fixtures; before sizes are committed Phase 4 exports. No live requests.",
+  "results": [
+    {
+      "holdings": 11,
+      "before_bytes": 585406,
+      "after_bytes": 215278,
+      "reduction_pct": 63.23,
+      "export_seconds": 0.33809,
+      "sections": 15,
+      "holding_coverage": 11,
+      "mocked_provider_calls": 1,
+      "live_provider_calls": 0
+    },
+    {
+      "holdings": 100,
+      "before_bytes": 843831,
+      "after_bytes": 443658,
+      "reduction_pct": 47.42,
+      "export_seconds": 0.581361,
+      "sections": 15,
+      "holding_coverage": 100,
+      "mocked_provider_calls": 1,
+      "live_provider_calls": 0
+    }
+  ]
+}
