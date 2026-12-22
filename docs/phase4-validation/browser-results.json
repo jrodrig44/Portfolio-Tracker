@@ -1,0 +1,104 @@
+{
+  "results": [
+    {
+      "case": "initial_component_load",
+      "seconds": 2.402691
+    },
+    {
+      "viewport": 1920,
+      "page_horizontal_overflow": false,
+      "controls_visible": true
+    },
+    {
+      "viewport": 1440,
+      "page_horizontal_overflow": false,
+      "controls_visible": true
+    },
+    {
+      "viewport": 1366,
+      "page_horizontal_overflow": false,
+      "controls_visible": true
+    },
+    {
+      "viewport": 1024,
+      "page_horizontal_overflow": false,
+      "controls_visible": true
+    },
+    {
+      "viewport": 768,
+      "page_horizontal_overflow": false,
+      "controls_visible": true
+    },
+    {
+      "viewport": 430,
+      "page_horizontal_overflow": false,
+      "controls_visible": true
+    },
+    {
+      "viewport": 390,
+      "page_horizontal_overflow": false,
+      "controls_visible": true
+    },
+    {
+      "viewport": 375,
+      "page_horizontal_overflow": false,
+      "controls_visible": true
+    },
+    {
+      "case": "holding_filter_and_expansion_survive_refresh",
+      "passed": true
+    },
+    {
+      "viewport": 1920,
+      "expanded_sections_horizontal_overflow": false,
+      "responsive_charts": true
+    },
+    {
+      "viewport": 1440,
+      "expanded_sections_horizontal_overflow": false,
+      "responsive_charts": true
+    },
+    {
+      "viewport": 1366,
+      "expanded_sections_horizontal_overflow": false,
+      "responsive_charts": true
+    },
+    {
+      "viewport": 1024,
+      "expanded_sections_horizontal_overflow": false,
+      "responsive_charts": true
+    },
+    {
+      "viewport": 768,
+      "expanded_sections_horizontal_overflow": false,
+      "responsive_charts": true
+    },
+    {
+      "viewport": 430,
+      "expanded_sections_horizontal_overflow": false,
+      "responsive_charts": true
+    },
+    {
+      "viewport": 390,
+      "expanded_sections_horizontal_overflow": false,
+      "responsive_charts": true
+    },
+    {
+      "viewport": 375,
+      "expanded_sections_horizontal_overflow": false,
+      "responsive_charts": true
+    },
+    {
+      "case": "navigation_expansion_projection_switch_and_theme",
+      "passed": true
+    },
+    {
+      "case": "hundred_holding_download",
+      "bytes": 843831,
+      "seconds": 1.298575
+    }
+  ],
+  "page_errors": [],
+  "live_provider_calls": 0,
+  "scope": "Actual reusable component in an isolated synthetic host; production and port 8773 excluded."
+}

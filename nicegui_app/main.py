@@ -2053,7 +2053,7 @@ async def index() -> None:
             ai_controls['render_financial_summary']=render_current_financial_summary
             await render_current_financial_summary()
             ui.label("No request is sent until Run AI Analysis in the toolbar is clicked. Uses existing compact context and the 1min.AI provider.").classes("text-gray-500 dark:text-gray-400")
-            saved = snapshot_service.load()
+            saved = await run.io_bound(snapshot_service.load)
             current_freshness = 'unknown'
             if saved and saved.metadata and metrics is not None:
                 research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in holdings])
@@ -2088,9 +2088,24 @@ async def index() -> None:
                 # Section invalidation must not replace the last successful
                 # visible report with a placeholder before a failed new request.
                 if saved:
-                    output.set_content(saved.result_markdown)
+                    from portfolio_ai_presentation import text as presentation_text
+                    output.set_content(presentation_text(saved.result_markdown))
+            from portfolio_ai_presentation import build_view, export_markdown, export_filename
+            from nicegui_app.ai_assessment_ui import render_assessment
+            assessment_area=ui.column().classes('w-full min-w-0 max-w-full')
+            presentation_state=ai_controls.setdefault('assessment_presentation',{})
+            current_view={'value':None}
+            async def show_assessment(metadata,markdown,completed_at=None,view_freshness='unknown'):
+                view=await run.io_bound(build_view,metadata,markdown,freshness=view_freshness,completed_at=completed_at)
+                current_view['value']=view
+                output.set_visibility(False)
+                assessment_area.clear()
+                with assessment_area: render_assessment(view,presentation_state)
+            if saved:
+                await show_assessment(saved.metadata,saved.result_markdown,saved.completed_at_utc,current_freshness)
             status = ui.label("").classes("w-full text-sm text-gray-600 dark:text-gray-300 break-words")
-            context_size = ui.label("").classes("w-full text-xs text-gray-500 dark:text-gray-400 break-words")
+            with ui.expansion('Latest request diagnostics',value=False).classes('w-full min-w-0'):
+                context_size = ui.label("").classes("w-full text-xs text-gray-500 dark:text-gray-400 break-words")
             def show_request_diagnostics(stats):
                 """Display persisted complete-request estimates without private prompts."""
                 if stats:
@@ -2119,9 +2134,12 @@ async def index() -> None:
                     }}"""
                 )
 
-            def render_snapshot() -> None:
+            def render_snapshot(snapshot) -> None:
+                if snapshot is not None:
+                    from dataclasses import replace
+                    from portfolio_ai_presentation import text as presentation_text
+                    snapshot=replace(snapshot,result_markdown=presentation_text(snapshot.result_markdown))
                 snapshot_area.clear()
-                snapshot = snapshot_service.load()
                 with snapshot_area:
                     ui.label("Last Analysis Snapshot").classes("text-lg font-semibold mt-2")
                     if snapshot is None:
@@ -2146,7 +2164,7 @@ async def index() -> None:
                                 dialog.close()
                                 if viewer is not None:
                                     viewer.close()
-                                render_snapshot()
+                                render_snapshot(None)
                                 ui.notify("Last AI Analysis snapshot cleared.", type="positive")
 
                             with ui.element("div").classes(RESPONSIVE_ACTIONS):
@@ -2202,7 +2220,9 @@ async def index() -> None:
                     return
                 request_active["value"] = True
                 progress_state = {"stage": "Preparing portfolio data"}
-                progress_timer = ui.timer(.25, lambda: ai_progress_label.set_text(progress_state["stage"]))
+                import time
+                execution_started=time.monotonic()
+                progress_timer = ui.timer(.25, lambda: ai_progress_label.set_text(progress_state["stage"]+f' · {time.monotonic()-execution_started:.0f}s elapsed'))
                 global_ai_button.disable()
                 global_ai_button.props("loading")
                 try:
@@ -2228,7 +2248,9 @@ async def index() -> None:
                     stats = state.context_diagnostics
                     show_request_diagnostics(stats)
                     if state.error_message:
-                        status.set_text(state.error_message)
+                        from portfolio_ai_presentation import failure_message
+                        previous_stamp=(current_view['value'] or {}).get('generated_at')
+                        status.set_text(failure_message(state.context_diagnostics.get('failure_category'))+(' Previous successful assessment from '+str(previous_stamp)+' remains displayed.' if previous_stamp else ''))
                         ui.notify(state.error_message, type="negative")
                     else:
                         ai_controls["instructions"] = instructions.value or ""
@@ -2242,8 +2264,10 @@ async def index() -> None:
                         ai_context_stale["value"] = current_freshness == "outdated"
                         freshness_label.set_text(f"Analysis freshness: {current_freshness.upper()}")
                         stale_warning.set_visibility(ai_context_stale["value"])
-                        output.set_content(state.result_markdown)
-                        render_snapshot()
+                        from portfolio_ai_presentation import text as presentation_text
+                        output.set_content(presentation_text(state.result_markdown))
+                        await show_assessment(state.integrated_result,state.result_markdown,state.integrated_result.get('completed_at_utc'),current_freshness)
+                        render_snapshot(await run.io_bound(snapshot_service.load))
                         analysis_ai['dirty']=True
                         insights_ai['dirty']=True
                         if ui_state.selected_navigation=='Portfolio Health':
@@ -2259,7 +2283,7 @@ async def index() -> None:
                     state.error_message = "AI Analysis was not started because shutdown is in progress."
                 except Exception as exc:
                     status.set_text("AI Analysis could not be completed and saved.")
-                    ui.notify(str(exc), type="negative", timeout=0)
+                    ui.notify('Analysis could not be completed. Previous successful results are preserved.', type="negative", timeout=0)
                 finally:
                     request_active["value"] = False
                     await render_current_financial_summary()
@@ -2270,21 +2294,43 @@ async def index() -> None:
                     global_ai_button.props(remove="loading")
             def clear_analysis() -> None:
                 state.clear()
+                assessment_area.clear()
+                current_view['value']=None
+                output.set_visibility(True)
                 output.set_content("No analysis has been run yet. Choose settings and use Run AI Analysis in the toolbar when ready.")
                 status.set_text("")
                 context_size.set_text("")
-            def download_analysis() -> None:
-                markdown = resolve_analysis_download(snapshot_service, state)
-                if markdown is None:
+            async def download_analysis() -> None:
+                view=current_view['value']
+                if view is None:
+                    fallback=await run.io_bound(lambda:resolve_analysis_download(snapshot_service, state))
+                    if fallback:
+                        selected=await run.io_bound(snapshot_service.load)
+                        view=await run.io_bound(build_view,selected.metadata if selected else {},fallback,
+                            completed_at=selected.completed_at_utc if selected else None)
+                if view is None:
                     ui.notify("No AI analysis is available to download.", type="warning")
                     return
-                ui.download(markdown.encode("utf-8"), "ai_analysis.md")
+                try:
+                    markdown=await run.io_bound(export_markdown,view)
+                    ui.download(markdown.encode('utf-8'),export_filename(view))
+                except Exception:
+                    from portfolio_ai_presentation import event
+                    event('export_failed',view.get('metadata'),export_status='failed')
+                    ui.notify('Assessment export could not be prepared.',type='negative')
+            history_options=await run.io_bound(snapshot_service.history_options)
+            if history_options:
+                async def select_history(e):
+                    historical=await run.io_bound(snapshot_service.load_history,e.value)
+                    if historical:
+                        await show_assessment(historical.metadata,historical.result_markdown,historical.completed_at_utc,'historical selection; current freshness not evaluated')
+                ui.select(history_options,label='Saved assessment history',on_change=select_history).classes('w-full min-w-0')
             with ui.element("div").classes(RESPONSIVE_ACTIONS):
                 # Execution lives exclusively in the global toolbar.
                 ai_controls["analyze"] = analyze
                 ui.button("Clear analysis", icon="clear", on_click=clear_analysis).classes("w-full sm:w-auto min-h-11")
                 ui.button("Download Markdown", icon="download", on_click=download_analysis).classes("w-full sm:w-auto min-h-11")
-            render_snapshot()
+            render_snapshot(saved)
         loaded["AI Analysis"] = True
 
     async def refresh_insights_intelligence() -> None:

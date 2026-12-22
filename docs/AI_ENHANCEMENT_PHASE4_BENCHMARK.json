@@ -1,0 +1,66 @@
+{
+  "note": "Offline synthetic data only. Section preparation is server-side text preparation, not browser paint. Normal fixtures include all stress scenarios, full projections and all sections.",
+  "results": [
+    {
+      "scenario": "eleven",
+      "holdings": 11,
+      "sections": 15,
+      "load_seconds": 0.086615,
+      "all_section_preparation_seconds": 0.063412,
+      "export_seconds": 0.649887,
+      "export_bytes": 585406,
+      "snapshot_stress_scenarios": 7,
+      "snapshot_projection_rows": 21,
+      "mocked_provider_calls": 1,
+      "live_provider_calls": 0
+    },
+    {
+      "scenario": "forty",
+      "holdings": 40,
+      "sections": 15,
+      "load_seconds": 0.161981,
+      "all_section_preparation_seconds": 0.103886,
+      "export_seconds": 0.838429,
+      "export_bytes": 669623,
+      "snapshot_stress_scenarios": 7,
+      "snapshot_projection_rows": 21,
+      "mocked_provider_calls": 1,
+      "live_provider_calls": 0
+    },
+    {
+      "scenario": "hundred",
+      "holdings": 100,
+      "sections": 15,
+      "load_seconds": 0.318673,
+      "all_section_preparation_seconds": 0.180242,
+      "export_seconds": 1.019338,
+      "export_bytes": 843831,
+      "snapshot_stress_scenarios": 7,
+      "snapshot_projection_rows": 21,
+      "mocked_provider_calls": 1,
+      "live_provider_calls": 0
+    },
+    {
+      "scenario": "incomplete",
+      "holdings": 11,
+      "sections": 15,
+      "load_seconds": 0.11829,
+      "all_section_preparation_seconds": 0.037775,
+      "export_seconds": 0.329267,
+      "export_bytes": 288847,
+      "snapshot_stress_scenarios": 7,
+      "snapshot_projection_rows": 0,
+      "mocked_provider_calls": 1,
+      "live_provider_calls": 0
+    },
+    {
+      "scenario": "legacy",
+      "holdings": "unavailable",
+      "sections": "legacy fallback",
+      "load_seconds": 0.000291,
+      "export_seconds": 0.000253,
+      "export_bytes": 524,
+      "live_provider_calls": 0
+    }
+  ]
+}

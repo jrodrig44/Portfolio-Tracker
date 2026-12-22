@@ -130,9 +130,14 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         return state
     successful={k:copy.deepcopy(getattr(state,k)) for k in ('result_markdown','integrated_result','result_model','result_type','generated_at')}
     started=time.monotonic()
+    from datetime import datetime,timezone
+    started_at=datetime.now(timezone.utc).isoformat(timespec='seconds')
     correlation_id=""
+    current_stage='Preparing portfolio data'
     def stage(name):
         """Publish stage names only; never expose financial payloads in logs."""
+        nonlocal current_stage
+        current_stage=name
         if progress: progress(name)
         log_event(_LOGGER,'ai_analysis_stage','Manual analysis lifecycle',stage=name,snapshot_id=correlation_id)
     try:
@@ -149,10 +154,13 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         from portfolio_snapshot import stored_holding_revision
         source_revision=stored_holding_revision(service.db_path)
         snapshot=prepare_snapshot(holdings,metrics,analysis_type,model,instructions,apply_research=False,**options)
+        preparation_seconds=time.monotonic()-started
         portfolio_guard = publication_guard
         publication_guard = lambda: portfolio_guard() and stored_holding_revision(service.db_path)==source_revision and all(
             captured_profile.get(key) == value for key, value in profile_service.load().items())
         correlation_id=snapshot.snapshot_id
+        from portfolio_ai_presentation import event
+        event('started',{'snapshot_id':correlation_id,'model':model})
         # Source collection is owned by this explicit global click/admission,
         # never prepare_snapshot, refresh, tab rendering or Supplemental Research.
         from financial_research import configured_collector,disabled_bundle
@@ -176,13 +184,16 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
             financial_view=build_adjusted(holdings,metrics,research,captured_bindings,analysis_type,model,instructions,yahoo_facts=yahoo_facts,**options)
             snapshot=financial_view.effective
         stage('Validating financial calculations')
+        validation_started=time.monotonic()
         validation=validate_financials(snapshot.inputs,snapshot.payload)
+        financial_validation_seconds=time.monotonic()-validation_started
         log_event(_LOGGER,'ai_financial_validation','Local validation completed',snapshot_id=snapshot.snapshot_id,**validation['summary'])
         stage('Building AI context and requesting analysis')
         kwargs={'client_factory':client_factory} if client_factory else {}
         previous=service.load() if enhanced else None
         previous_evidence=(previous.metadata or {}).get('enhanced_evidence') if previous else None
-        run_ai_analysis(snapshot.payload,analysis_type,model,instructions,state=state,snapshot=snapshot,validation=validation,research=research,enhanced=enhanced,previous_assessment=previous_evidence,**kwargs)
+        run_ai_analysis(snapshot.payload,analysis_type,model,instructions,state=state,snapshot=snapshot,validation=validation,research=research,enhanced=enhanced,previous_assessment=previous_evidence,progress=stage,**kwargs)
+        state.context_diagnostics.update(preparation_seconds=round(preparation_seconds,6),financial_validation_seconds=round(financial_validation_seconds,6))
         if financial_view:
             # A late result never publishes over holdings/Yahoo/override edits.
             # The UI supplies a current-input guard; callers may add stronger
@@ -205,7 +216,11 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
             state.integrated_result['financial_state']=publication
             if '## Research-backed financial changes' not in state.result_markdown:
                 state.result_markdown+='\n\n## Research-backed financial changes\n'+json_change_summary(publication['audit'])
-        if state.error_message: return state
+        if state.error_message:
+            from portfolio_ai_presentation import event,failure_category
+            state.context_diagnostics['failure_category']=failure_category(state.error_message+' '+state.error_detail)
+            event('failed',{'snapshot_id':correlation_id,'model':model,'context_diagnostics':state.context_diagnostics},failure_category=state.context_diagnostics['failure_category'])
+            return state
         stage('Saving validated analysis')
         state.integrated_result['request_duration_seconds']=round(time.monotonic()-started,3)
         state.context_diagnostics['request_duration_seconds']=state.integrated_result['request_duration_seconds']
@@ -215,11 +230,26 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         if not publication_guard():
             raise ValueError('Portfolio configuration changed during assessment')
         service.publication_guard=publication_guard
+        from datetime import datetime,timezone
+        state.integrated_result['completed_at_utc']=datetime.now(timezone.utc).isoformat(timespec='seconds')
+        state.integrated_result['execution_started_at']=started_at
+        state.context_diagnostics['persistence_status']='saved'
+        persistence_started=time.monotonic()
         save_successful_analysis_snapshot(service,state)
+        state.context_diagnostics['persistence_seconds']=round(time.monotonic()-persistence_started,6)
+        from portfolio_ai_presentation import event
+        coverage=state.context_diagnostics.get('enhanced_coverage') or {}
+        event('completed',state.integrated_result,duration_seconds=round(time.monotonic()-started,6),
+            holding_count=coverage.get('holding_count',0),section_count=len(coverage.get('sections',[])),persistence_status='saved')
         stage('Completed')
     except Exception as exc:
         for key,value in successful.items(): setattr(state,key,value)
         state.error_message='AI Analysis could not be completed and saved.'
+        from portfolio_ai_presentation import event,failure_category
+        category=failure_category(str(exc))
+        if category=='unknown' and current_stage=='Saving validated analysis': category='persistence'
+        state.context_diagnostics.update(failure_category=category,persistence_status='failed',request_duration_seconds=round(time.monotonic()-started,6))
+        event('failed',{'snapshot_id':correlation_id,'model':model,'context_diagnostics':state.context_diagnostics},failure_category=category)
         from research_calculations import AdjustmentValidationError
         if isinstance(exc,AdjustmentValidationError):
             state.context_diagnostics['financial_adjustment_validation']=exc.report

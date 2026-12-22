@@ -386,7 +386,7 @@ def _safe_error(exc: Exception) -> tuple[str, str]:
     return "Unexpected error while running AI Analysis.", "No additional provider diagnostics were available."
 
 
-def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None, research: dict | None = None, enhanced: bool = False, previous_assessment: dict | None = None) -> AIAnalysisState:
+def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None, research: dict | None = None, enhanced: bool = False, previous_assessment: dict | None = None, progress=None) -> AIAnalysisState:
     """Run one explicitly requested analysis with duplicate-click protection."""
     state = state or AIAnalysisState()
     if state.busy: return state
@@ -507,13 +507,20 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         # Count provider attempts separately from public HTTP requests and paid
         # research operations. A count is not a claim about charged credits.
         diagnostics['provider_ai_requests']=1
+        import time
+        if progress: progress('Waiting for AI response')
+        provider_started=time.perf_counter()
         response = client.chat_with_ai(model=str(model or "").strip(), prompt=request["model_prompt"])
+        diagnostics['provider_seconds']=round(time.perf_counter()-provider_started,6)
+        diagnostics['truncation_status']='not_reported'
         from onemin_ai_client import response_truncated
         if response_truncated(getattr(response,'raw_response',{})) or response_truncated(getattr(response,'response_diagnostic',{})):
+            diagnostics['truncation_status']='detected'
             raise OneMinAIResponseError('Provider indicated truncated output; previous successful assessment preserved.')
         content = getattr(response, "content", "")
         if not isinstance(content, str) or not content.strip(): raise OneMinAIResponseError("1min.AI returned an empty analysis result.")
         if snapshot is not None:
+            if progress: progress('Validating response')
             from portfolio_ai_response import validate_response, render_report
             try:
                 structured = validate_response(content, snapshot.snapshot_id, {r.get("ticker") for r in snapshot.inputs},registry,enhanced_bundle=enhanced_bundle,require_enhanced=enhanced,metrics=diagnostics)
@@ -536,7 +543,9 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 credit_usage=None, context_diagnostics=diagnostics, analysis_configuration=json.loads(snapshot.configuration_json),
                 analysis_evidence=manifest)
             if enhanced:
+                from portfolio_ai_presentation import capture_display
                 state.integrated_result.update(assessment_contract='enhanced-v2',enhanced_source=enhanced_source,enhanced_evidence=enhanced_bundle)
+                state.integrated_result['assessment_display']=capture_display(snapshot.payload)
                 diagnostics['enhanced_coverage']=structured['enhanced_assessment']['coverage']
             else: state.integrated_result['assessment_contract']='legacy'
             if research is not None:

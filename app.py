@@ -6895,7 +6895,18 @@ def _render_ai_analysis_tab(holdings: pd.DataFrame, metrics: pd.DataFrame, mobil
     result_markdown = st.session_state.get("ai_analysis_result_markdown")
     if result_markdown:
         st.markdown("#### Latest Analysis")
-        st.markdown(result_markdown)
+        from portfolio_ai_presentation import build_view, export_markdown, export_filename
+        saved_metadata=st.session_state.get('ai_analysis_integrated_result') or {
+            'provider':'1min.AI','model':st.session_state.get('ai_analysis_result_model'),
+            'generated_at':st.session_state.get('ai_analysis_generated_at')}
+        presentation=build_view(saved_metadata,result_markdown,
+            completed_at=st.session_state.get('ai_analysis_generated_at'))
+        if presentation['enhanced']:
+            from portfolio_ai_presentation import TITLES, section_markdown
+            for section,title in TITLES.items():
+                with st.expander(title,expanded=section=='executive_summary'):
+                    st.markdown(section_markdown(presentation,section))
+        else: st.markdown(presentation['legacy'])
         download_model = str(st.session_state.get("ai_analysis_result_model", default_model))
         download_type = str(st.session_state.get("ai_analysis_result_type", AI_ANALYSIS_TYPES[0]))
         generated_at = str(st.session_state.get("ai_analysis_generated_at", datetime.now().isoformat(timespec="seconds")))
@@ -6913,10 +6924,13 @@ def _render_ai_analysis_tab(holdings: pd.DataFrame, metrics: pd.DataFrame, mobil
                 result_markdown,
             ]
         )
+        download_export=export_markdown(presentation)
+        if not presentation['enhanced']:
+            download_export=download_export.replace('# Portfolio Tracker AI Analysis','# 1min.AI Portfolio Analysis',1)
         st.download_button(
             label="Download Analysis as Markdown",
-            data=download_markdown.encode("utf-8"),
-            file_name="ai_analysis.md",
+            data=download_export.encode("utf-8"),
+            file_name=export_filename(presentation),
             mime="text/markdown",
         )
 

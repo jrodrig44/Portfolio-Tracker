@@ -252,6 +252,32 @@ class AIAnalysisSnapshotService:
                     connection.execute("INSERT INTO ai_analysis_history VALUES (?, ?, ?)",
                         ("legacy-"+uuid.uuid4().hex, json.dumps(legacy_metadata), legacy["result_markdown"]))
 
+    def history_options(self):
+        """Read only immutable history labels; do not migrate on a page read."""
+        if not self.db_path.is_file(): return {}
+        with closing(self._connect()) as connection:
+            if not connection.execute("SELECT 1 FROM sqlite_master WHERE name='ai_analysis_history'").fetchone(): return {}
+            rows=connection.execute('SELECT analysis_id, metadata_json FROM ai_analysis_history ORDER BY rowid DESC').fetchall()
+        result={}
+        for identity,raw in rows:
+            try: meta=json.loads(raw)
+            except (ValueError,TypeError): continue
+            result[identity]=str(meta.get('completed_at_utc') or meta.get('generated_at') or 'Historical')+' · '+str(meta.get('model','Legacy'))
+        return result
+
+    def load_history(self,identity):
+        if not self.db_path.is_file(): return None
+        with closing(self._connect()) as connection:
+            if not connection.execute("SELECT 1 FROM sqlite_master WHERE name='ai_analysis_history'").fetchone(): return None
+            row=connection.execute('SELECT metadata_json,result_markdown FROM ai_analysis_history WHERE analysis_id=?',(identity,)).fetchone()
+        if row is None: return None
+        from portfolio_insights_evidence import safe_saved_report
+        try: meta=json.loads(row[0])
+        except (ValueError,TypeError): return None
+        markdown,meta=safe_saved_report(row[1],meta)
+        return AIAnalysisSnapshot(str(meta.get('analysis_configuration',{}).get('analysis_type','Historical assessment')),
+            str(meta.get('completed_at_utc') or meta.get('generated_at','')),str(meta.get('model','Unavailable')),markdown,metadata=meta)
+
     def clear(self) -> bool:
         if not self.db_path.is_file():
             return False

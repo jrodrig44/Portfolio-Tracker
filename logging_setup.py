@@ -22,6 +22,9 @@ def _sanitize_text(value: object, limit: int = 500) -> str:
 
 def _safe_value(key: str, value: object) -> object:
     normalized_key = key.casefold()
+    if normalized_key in ('estimated_request_tokens','estimated_output_tokens') and type(value) in (int,float):
+        import math
+        return value if math.isfinite(value) else None
     if normalized_key in _SENSITIVE_KEYS or any(part in normalized_key for part in ("api_key", "authorization", "password", "token", "secret")):
         return "[redacted]"
     if isinstance(value, dict):
