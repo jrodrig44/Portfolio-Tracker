@@ -478,10 +478,11 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             request['model_prompt']+='\nInsights contract: '+INSIGHTS_INSTRUCTIONS
             request['model_prompt']+='\nHealth contract: '+HEALTH_INSTRUCTIONS
             if enhanced:
-                from portfolio_enhanced_ai import eligible_reference_index, completion_checklist
-                eligible_json=json.dumps(eligible_reference_index(enhanced_bundle),allow_nan=False,separators=(',',':'))
-                request['model_prompt']+='\nEnhanced interpretation contract: '+CONTRACT_INSTRUCTIONS+'\neligible_references: '+eligible_json+envelope+schema_json+'\n'+completion_checklist(enhanced_bundle)
-                diagnostics.update(eligible_reference_chars=len(eligible_json),enhanced_contract_chars=len(CONTRACT_INSTRUCTIONS),completion_checklist_chars=len(completion_checklist(enhanced_bundle)))
+                from portfolio_enhanced_ai import type_definitions, allocation_rules, completion_checklist
+                definitions_json=json.dumps(type_definitions(enhanced_bundle),allow_nan=False,separators=(',',':'))
+                rules=allocation_rules(enhanced_bundle)
+                request['model_prompt']+='\nEnhanced interpretation contract: '+CONTRACT_INSTRUCTIONS+'\nField type definitions (not output): '+definitions_json+'\n'+rules+envelope+schema_json+'\n'+completion_checklist(enhanced_bundle)
+                diagnostics.update(type_definition_chars=len(definitions_json),allocation_rules_chars=len(rules),enhanced_contract_chars=len(CONTRACT_INSTRUCTIONS),completion_checklist_chars=len(completion_checklist(enhanced_bundle)))
             diagnostics['analysis_evidence_chars']=len(evidence_json)
             diagnostics["request_chars"]=len(request["model_prompt"])
             diagnostics["estimated_request_tokens"]=math.ceil(diagnostics["request_chars"]/4)

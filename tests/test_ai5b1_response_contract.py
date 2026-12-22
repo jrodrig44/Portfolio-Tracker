@@ -54,8 +54,8 @@ class PromptSchemaTests(Base):
 
     def test_no_misleading_empty_proposed_allocation_or_empty_references(self):
         schema = response_template(self.snapshot.snapshot_id, enhanced=True, schema_bundle=self.bundle)['enhanced_assessment']
-        self.assertNotEqual(schema['allocations']['primary']['entries'], [])
-        self.assertIn('at least one entry', schema['allocations']['primary']['entries'])
+        self.assertNotEqual(schema['allocations']['primary'], [])
+        self.assertIn('at least one entry', json.dumps(E.type_definitions(self.bundle)) + E.allocation_rules(self.bundle))
         self.assertNotIn('"numerical_references": []', self.schema_text())
         self.assertNotIn('"numerical_references":[]', self.schema_text().replace('[] unless', ''))
         self.assertNotIn('"status": "PROPOSED"', self.schema_text())
@@ -103,8 +103,8 @@ class AssembledPromptTests(unittest.TestCase):
         self.assertNotIn('Populate the five portfolio_analysis sections', prompt)
         contract = prompt.index('Enhanced interpretation contract:')
         self.assertLess(prompt.index('Captured evidence manifest:'), contract)
-        self.assertLess(contract, prompt.index('eligible_references:'))
-        self.assertLess(prompt.index('eligible_references:'), prompt.index('Return ONLY JSON matching this template.'))
+        self.assertLess(contract, prompt.index('Field type definitions'))
+        self.assertLess(prompt.index('Field type definitions'), prompt.index('Return ONLY JSON matching this template.'))
         self.assertTrue(prompt.rstrip().endswith('first_action_id is a highest-priority action.'))
         self.assertLess(len(prompt), 120_000)
         self.assertEqual(state.context_diagnostics['provider_ai_requests'], 1)
