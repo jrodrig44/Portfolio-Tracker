@@ -40,7 +40,7 @@ class ConfigTests(unittest.TestCase):
     def test_compatible_transport_and_candidate_is_marked_unverified(self):
         cfg = resolve_config('gpt-6.2-sol', {**STRICT_ENV, 'ONEMIN_AI_REASONING_EFFORT': 'low', 'ONEMIN_AI_MAX_COMPLETION_TOKENS': '16000'})
         self.assertEqual((cfg.request_limit_chars, cfg.reasoning_effort, cfg.max_completion_tokens), (100_000, 'low', 16000))
-        self.assertTrue(cfg.strict_schema); self.assertTrue(any('UNVERIFIED' in n for n in cfg.notes))
+        self.assertTrue(cfg.strict_schema); self.assertTrue(any('authenticated discovery' in n for n in cfg.notes))
         self.assertNotIn('key', json.dumps(cfg.public()).lower())
 
     def test_invalid_combinations_raise_clear_errors(self):

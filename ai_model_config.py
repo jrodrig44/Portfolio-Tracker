@@ -32,11 +32,12 @@ MODEL_DETAILS = {
     'claude-haiku-4-5-20251001': ('Claude Haiku 4.5', 'Careful explanations and detailed portfolio/ESPP instructions.'),
     'gpt-4o-mini': ('GPT-4o Mini', 'Economical fallback for basic summaries and simple questions.'),
 }
-# Planned evaluation candidate. The exact provider identifier is NOT verified:
-# the documentation names "GPT-6.1 Sol" and "GPT-6.2" but publishes no model list
-# (GET /openai/v1/models is the documented source of truth and needs an
-# authenticated call, which is outside the offline phases). Selectable only by explicit configuration.
-CANDIDATE_MODELS = {'gpt-6.2-sol': 'UNVERIFIED identifier; confirm via the documented models endpoint before a live test.'}
+# Planned evaluation candidate. The official compatible-API page lists the exact identifier
+# `gpt-6.2-sol`; per-account availability is only established by an authenticated models request
+# (never performed by this module or at startup). Selectable only by explicit configuration.
+CANDIDATE_MODELS = {'gpt-6.2-sol': 'Listed in the official compatible-API documentation (Phase 5B.4B review); account availability is established only by authenticated discovery, and strict-schema acceptance requires a controlled live test.'}
+# Documented per-model reasoning_effort exclusions (official compatible-API page, Phase 5B.4B review).
+REASONING_EFFORT_UNSUPPORTED = {'gpt-6.2-sol': ('none',)}
 
 # Documented per-transport request limits (characters). The unified endpoint publishes none;
 # 120,000 is the application's own safeguard. The compatible endpoint documents 100,000 total
@@ -49,8 +50,8 @@ REASONING_EFFORTS = ('none', 'minimal', 'low', 'medium', 'high', 'xhigh')
 
 # Documented strict JSON Schema support on the compatible endpoint: OpenAI models except GPT-3.5 and
 # GPT-4 Turbo, Mistral, Muse and GPT-6 variants; not DeepSeek, Qwen, GLM or Kimi. Matched by identifier prefix.
-_STRICT_SCHEMA_PREFIXES = ('gpt-4o', 'gpt-4.1', 'gpt-5', 'gpt-6', 'o1', 'o3', 'o4', 'mistral', 'muse')
-_NO_SCHEMA_PREFIXES = ('deepseek', 'qwen', 'glm', 'kimi', 'gpt-3.5', 'gpt-4-turbo')
+_STRICT_SCHEMA_PREFIXES = ('gpt-4o', 'gpt-4.1', 'gpt-5', 'gpt-6', 'o1', 'o3', 'o4', 'mistral', 'muse', 'meta/muse')
+_NO_SCHEMA_PREFIXES = ('deepseek', 'qwen', 'glm', 'kimi', 'gpt-3.5', 'gpt-4-turbo', 'moonshotai/kimi')
 # The compatible endpoint lists OpenAI, Qwen, Mistral, GLM, Muse, Kimi and DeepSeek models only.
 _COMPATIBLE_PREFIXES = _STRICT_SCHEMA_PREFIXES + _NO_SCHEMA_PREFIXES
 _REASONING_PREFIXES = ('gpt-5', 'gpt-6', 'o1', 'o3', 'o4')
@@ -142,6 +143,7 @@ def resolve_config(model: str | None = None, environ=None) -> AIConfig:
         if structured == STRUCTURED_STRICT and not supports_strict_schema(chosen): raise AIConfigurationError('Strict JSON Schema output is not documented for this model; it requires future controlled verification.')
         if effort is not None:
             if effort not in REASONING_EFFORTS: raise AIConfigurationError(f'Unsupported reasoning effort; documented values: {", ".join(REASONING_EFFORTS)}.')
+            if effort in REASONING_EFFORT_UNSUPPORTED.get(chosen.lower(), ()): raise AIConfigurationError(f'{chosen} does not accept reasoning_effort "{effort}" (documented).')
             if not supports_reasoning_effort(chosen): raise AIConfigurationError('reasoning_effort is documented only for OpenAI reasoning models.')
         if max_tokens is not None and max_tokens > OPENAI_MAX_OUTPUT_TOKENS: raise AIConfigurationError(f'max completion tokens exceeds the documented cap of {OPENAI_MAX_OUTPUT_TOKENS}.')
         if timeout is not None and timeout < OPENAI_GENERATION_DEADLINE_SECONDS:

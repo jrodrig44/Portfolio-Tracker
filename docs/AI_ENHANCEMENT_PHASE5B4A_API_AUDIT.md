@@ -64,3 +64,9 @@ Note: the URL given in the brief for the compatible API (`/docs/api/openai-compa
 6. Behaviour at the two-minute deadline (partial output? billing?) under reasoning.
 7. Unified-chat `PROCESSING` polling semantics for chat text results (the Get Result page is ambiguous for text; `result_poll_seconds` is off by default).
 8. Retention duration and any training-use policy (not stated).
+
+## 7. Phase 5B.4B reconciliation (documentation re-read; supersedes the statements above where they differ)
+- **Corrected:** the compatible-API page **does list `gpt-6.2-sol`** explicitly (alongside `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6.2-astra`, `gpt-6.3-astra`, `o3`, `o3-mini`). §2's statement that the identifier is "not documented" was wrong. The page still says `GET /openai/v1/models` is the source of truth and that availability varies by environment, so **account availability is separate from documentation** and is established only by authenticated discovery.
+- **New:** GPT-6.2 Sol does **not** accept `reasoning_effort: "none"`; no other accepted values are listed for it (`low`/`medium`/`high` remain unverified for this model).
+- **Clarified:** `GET /models` documents only `id` and `owned_by` ("identifies the configured provider"); no capability metadata is documented. `usage` "reports tokens, not 1min credits"; `completion_tokens_details.reasoning_tokens` appears "when supplied by the provider"; `prompt_tokens`/`total_tokens` are not named. The JSON Schema "supported subset" is not enumerated and `$ref`, `$defs` and `anyOf` are not mentioned. `store:false` does not disable 1min.AI accounting records. Disconnecting cancels upstream generation. Unused reservation is released after settlement.
+- Documentation does not change the retained conclusions: 100,000-character limit, two-minute deadline, reasoning billed as output, reservation at maximum output, OpenAI moderation of all text.
