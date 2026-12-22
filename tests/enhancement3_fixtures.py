@@ -7,7 +7,7 @@ from portfolio_export import build_export_payload
 from portfolio_snapshot import capture_snapshot
 from portfolio_ai_enrichment import build_enrichment
 from portfolio_ai_response import response_template
-from portfolio_enhanced_ai import build_bundle, SECTIONS, NOTES, GROUPS
+from portfolio_enhanced_ai import build_bundle, SECTIONS, NOTES, GROUPS, reference_candidates, REFERENCE_REQUIRED
 
 NOW='2026-12-01T12:00:00+00:00'
 PROFILE=dict(primary_goal='Fictional dividend growth objective',risk_tolerance='Moderate',investment_horizon_years=13,
@@ -58,8 +58,14 @@ def complete_response(snapshot, bundle=None):
     result['sections']['executive_summary'].update(
         strengths=['A separate regular investment budget is configured.','All supplied holdings remain available for review.','Local scenario calculations make assumptions explicit.'],
         concerns=['Issuer cash-flow evidence needs verification.','Indirect company overlap remains uncertain.','Hypothetical growth cannot establish future reliability.'])
-    if bundle['references']['app:portfolio']['values'].get('portfolio_value') is not None:
-        result['sections']['executive_summary']['numerical_references']=[dict(evidence_id='app:portfolio',field='portfolio_value')]
+    for name in REFERENCE_REQUIRED:
+        # Quantitative sections cite one eligible structured reference when evidence exists.
+        candidates=reference_candidates(bundle,name)
+        if candidates and result['sections'][name]['status']=='PARTIAL':
+            identity,field=('app:portfolio','portfolio_value') if ('app:portfolio','portfolio_value') in candidates and name=='executive_summary' else candidates[0]
+            row=result['sections'][name]
+            row['evidence_ids']=sorted({*row['evidence_ids'],identity})
+            row['numerical_references']=[dict(evidence_id=identity,field=field)]
     result['holdings']=[]
     for row in bundle['inventory']:
         notes=dict(purpose='Review its role using the supplied classification.',fundamentals='Issuer financial coverage needs verification.',

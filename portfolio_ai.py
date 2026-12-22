@@ -450,7 +450,13 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 initial_prompt=request['model_prompt']
                 if diagnostics['estimated_output_chars']>200_000:
                     raise OneMinAIResponseError('Estimated complete holding coverage exceeds the local response budget; no request sent.')
-            request["model_prompt"] += "\nReturn ONLY JSON matching this template. No executable content or generated sources. "+disclosure+" Preserve deterministic failures.\n" + json.dumps(response_template(snapshot.snapshot_id,enhanced=enhanced))
+            envelope="\nReturn ONLY JSON matching this template. No executable content or generated sources. "+disclosure+" Preserve deterministic failures.\n"
+            if enhanced:
+                # Instructions and evidence precede the type-only schema; a compact
+                # checklist closes the prompt (nearest the generated output).
+                schema_json=json.dumps(response_template(snapshot.snapshot_id,enhanced=True,schema_bundle=enhanced_bundle),separators=(',',':'))
+            else:
+                request["model_prompt"] += envelope + json.dumps(response_template(snapshot.snapshot_id,enhanced=enhanced))
             from portfolio_validation import compact_validation_report
             review_findings=[f for f in validation["findings"] if f["status"] != "PASS"]
             previous_review={"summary":validation["summary"],"findings":review_findings[:150],
@@ -458,18 +464,24 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             compact_review=json.dumps(compact_validation_report(validation),allow_nan=False,separators=(',',':'))
             diagnostics['validation_before_chars']=len(json.dumps(previous_review,allow_nan=False))
             diagnostics['validation_after_chars']=len(compact_review)
-            diagnostics['response_template_chars']=len(json.dumps(response_template(snapshot.snapshot_id,enhanced=enhanced)))
+            diagnostics['response_template_chars']=len(schema_json) if enhanced else len(json.dumps(response_template(snapshot.snapshot_id,enhanced=enhanced)))
             request["model_prompt"] += "\nLocal validation findings:\n" + compact_review
             # IDs are minted from captured sources; models may reference them,
             # never create authoritative sources or access records through IDs.
             manifest={key:dict(ticker=value.ticker,source=value.source,source_timestamp=value.source_timestamp,
                                data=value.data,quantitative=value.quantitative) for key,value in registry.items()}
             evidence_json=json.dumps(manifest,allow_nan=False,separators=(',',':'))
-            request['model_prompt']+='\nAnalysis contract: '+ANALYSIS_INSTRUCTIONS+'\nCaptured evidence manifest: '+evidence_json
-            diagnostics['analysis_contract_chars']=len(ANALYSIS_INSTRUCTIONS)
+            analysis_instructions=ANALYSIS_INSTRUCTIONS
+            if enhanced: analysis_instructions=analysis_instructions.replace('Populate the five portfolio_analysis sections using supplied evidence only. ','Leave portfolio_analysis values empty in the enhanced response; use supplied evidence only. ')
+            request['model_prompt']+='\nAnalysis contract: '+analysis_instructions+'\nCaptured evidence manifest: '+evidence_json
+            diagnostics['analysis_contract_chars']=len(analysis_instructions)
             request['model_prompt']+='\nInsights contract: '+INSIGHTS_INSTRUCTIONS
             request['model_prompt']+='\nHealth contract: '+HEALTH_INSTRUCTIONS
-            if enhanced: request['model_prompt']+='\nEnhanced interpretation contract: '+CONTRACT_INSTRUCTIONS
+            if enhanced:
+                from portfolio_enhanced_ai import eligible_reference_index, completion_checklist
+                eligible_json=json.dumps(eligible_reference_index(enhanced_bundle),allow_nan=False,separators=(',',':'))
+                request['model_prompt']+='\nEnhanced interpretation contract: '+CONTRACT_INSTRUCTIONS+'\neligible_references: '+eligible_json+envelope+schema_json+'\n'+completion_checklist(enhanced_bundle)
+                diagnostics.update(eligible_reference_chars=len(eligible_json),enhanced_contract_chars=len(CONTRACT_INSTRUCTIONS),completion_checklist_chars=len(completion_checklist(enhanced_bundle)))
             diagnostics['analysis_evidence_chars']=len(evidence_json)
             diagnostics["request_chars"]=len(request["model_prompt"])
             diagnostics["estimated_request_tokens"]=math.ceil(diagnostics["request_chars"]/4)
@@ -542,6 +554,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 from portfolio_enhanced_ai import SECTIONS as ENHANCED_SECTIONS
                 if section not in (*ENHANCED_SECTIONS,'response_contract'): section='response_contract'
                 diagnostics['response_validation_failure']={'section':section,'error_type':type(exc).__name__}
+                if getattr(exc,'missing_sections',None): diagnostics['response_validation_failure']['missing_sections']=list(exc.missing_sections)
                 raise OneMinAIResponseError('Structured analysis failed local validation in '+section+'; prior successful report preserved.') from exc
             enhanced_source=structured.pop('enhanced_source',None)
             state.integrated_result = dict(schema_version=structured['schema_version'], snapshot_id=snapshot.snapshot_id,

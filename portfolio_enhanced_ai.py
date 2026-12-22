@@ -28,16 +28,17 @@ Prioritize evidence-supported existing holdings and new-contribution diversifica
 Separate verified application arithmetic, verified external facts, cached data, hypotheses and AI interpretations. Confidence follows supplied evidence ceilings, never self-verification. Avoid generic/repeated recommendations, promotional language, unsupported predictions and excessive disclaimers.
 When the enhanced JSON contract is supplied, follow it exactly. Use numeric references for financial claims; do not place numbers in narrative text. Financial tables are rendered locally. Give honest, source-supported unavailable statuses rather than omitting required content.'''
 
-CONTRACT_INSTRUCTIONS = '''Enhanced schema 2.0 extends the existing tab contracts; do not change their rules. Return ONLY the supplied JSON structure, no fences. Keep all fifteen sections and exactly one holding assessment for every inventory ticker. completion=true only when finished.
-Each section: status ANALYZED/PARTIAL/UNAVAILABLE/NOT_APPLICABLE, summary, evidence_ids, numerical_references, limitations. Summaries must cover the named topic without repeating other sections. UNAVAILABLE needs an honest limitation and must agree with section availability. NOT_APPLICABLE is allowed only when the supplied section availability permits it.
+CONTRACT_INSTRUCTIONS = '''Enhanced schema 2.0 extends the existing tab contracts; do not change their rules. This contract takes precedence over any earlier instruction to populate legacy portfolio_analysis prose: leave comprehensive_assessment, calculation_review, portfolio_analysis values and all legacy free-form lists empty. analysis_findings, insights_findings and health_findings default to [] and may be supplied only under their unchanged source-bound contracts.
+Return ONLY one complete JSON object following the supplied schema, no fences. Angle-bracket tokens in the schema describe types; never output them, example values or placeholder text. All fifteen sections, one holding assessment per inventory ticker and completion=true are required; finish the whole object before stopping.
+Each section: status ANALYZED/PARTIAL/UNAVAILABLE/NOT_APPLICABLE, summary, evidence_ids, numerical_references, limitations. Each summary must be portfolio-specific: what the supplied evidence shows, why it matters for the saved objectives, what action or monitoring follows and what information limits the conclusion. Generic text that fits any portfolio is rejected. UNAVAILABLE needs an honest limitation and must agree with section availability. NOT_APPLICABLE is allowed only when section availability permits it. data_quality_limitations is always required: name the actual missing evidence (for example FFO/AFFO, distribution composition, contribution-adjusted returns, rate sensitivity, fund holdings) and distinguish incomplete evidence from incorrect arithmetic.
 Executive summary additionally has exactly three strengths and three concerns when analyzed/partial, and identifies the first action through first_action_id. Include alignment, financial position, income/long-term outlook and comparable changes; if no comparable previous snapshot is supplied, say comparison is unavailable.
-Holding fields: ticker, action, confidence, evidence_ids, notes, strengths, weaknesses, limitations. notes has all eight named aspects. Use concise single-sentence notes (prefer under eighty characters, maximum two hundred). Names/classification/performance/allocation/income and dividend-event status are rendered from inventory locally. Missing fundamentals/valuation must be explicit, never inferred. Use only permitted action/confidence categories and do not exceed confidence_ceiling. Evidence must include that holding's ID.
+Holding fields: ticker, action, confidence, evidence_ids, notes, strengths, weaknesses, limitations. notes has all eight named aspects; differentiate holdings by role, income type and risk instead of repeating one sentence. Concise single-sentence notes (prefer under eighty characters, maximum two hundred). Names/classification/performance/allocation/income and dividend-event status are rendered from inventory locally. Missing fundamentals/valuation must be explicit, never inferred. Use only permitted action/confidence categories and do not exceed confidence_ceiling. Evidence must include that holding's ID and no other holding's ID.
+Asset guidance: use the resolved annual dividend evidence for the employer stock, never the inconsistent trailing provider yield; separate discounted ESPP participation from retaining shares and discuss employment plus investment concentration without assuming tax or plan terms. REITs: do not rely on earnings P/E or assert dividend sustainability without coverage evidence; state when FFO/AFFO is unavailable. Option-income and high-distribution funds: distinguish distribution income from total return, discuss variability only when supported, never invent distribution composition or return of capital. History: account-value change is not investment return without supported contribution-adjusted evidence. Stress: interpret the supplied scenario results, separate price declines from dividend reductions, state unavailable rate sensitivity. Projections: compare scenarios, contribution effects, reinvestment, inflation and assumption sensitivity; never present them as guaranteed.
 Stress interpretation must respect all seven independent supplied cases; local tables show every result/status. Long-term interpretation must address all supplied scenarios/horizons, contribution and DRIP comparisons, inflation and employer exposure; quote only referenced results. Snowball/milestones must name both LINEAR_SNOWBALL and COMPOUNDED methodologies; no invented dates.
-Financial numerical_references entries: {evidence_id,field} or {evidence_id,field,value}. IDs/fields must be supplied, non-null and eligible. Optional numeric echoes are checked with local tolerances; prefer omitting value. Narratives contain no digits; use structured ticker fields for names containing digits and typed review groups for periods. Local code inserts exact financial values. Partial/unavailable statuses cannot become complete verified results.
-allocations: primary and at most two alternatives. Each proposal has status PROPOSED/UNAVAILABLE/NOT_APPLICABLE, mode dollars/percent, explanation and entries. Each entry has ticker, amount OR percent, reason, expected_benefit, risks, evidence_ids. Use the saved REGULAR budget only; employer/ESPP purchases and unknown/duplicate tickers are forbidden. Zero budget permits an empty proposal. Unavailable needs a supported explanation. Every proposal is independently validated; never provide your own income/weight/yield calculations or verification badge.
+numerical_references entries are {evidence_id,field}; omit value (local code resolves it). Use only ids and fields listed in eligible_references, and only families allowed for that section. Every ANALYZED/PARTIAL section that lists a minimum in eligible_references must cite at least that many references; an empty list is not support for a quantitative conclusion. Only genuinely unavailable evidence may be left uncited, with PARTIAL/UNAVAILABLE status and a limitation. Narratives contain no digits; use structured ticker fields for names containing digits and typed review groups for periods. Partial/unavailable statuses cannot become complete verified results.
+allocations: primary and at most two alternatives. Each proposal has status PROPOSED/UNAVAILABLE/NOT_APPLICABLE, mode dollars/percent, explanation and entries. Each entry has ticker, amount OR percent, reason, expected_benefit, risks, evidence_ids (including holding:<ticker>). When the regular budget is positive and eligible securities exist, a PROPOSED primary needs at least one entry; prefer mode percent with percents summing to exactly 100 (local code converts to cents); dollar amounts must sum exactly to the regular budget. Use the saved REGULAR budget only; employer/ESPP purchases and unknown/duplicate tickers are forbidden. Zero budget means NOT_APPLICABLE with no entries. UNAVAILABLE needs a supported explanation. Each entry needs security-specific reasoning, benefit and material risk. Every proposal is independently validated and never repaired; never provide your own income/weight/yield calculations or verification badge.
 Actions have id, group, consideration, reasoning, expected_benefit, downside, priority, dependencies, evidence_ids, numerical_references. Include every review group with a relevant action; avoid duplicate considerations. CRITICAL requires a substantial supplied material concern, not merely missing data. first_action_id must identify a highest-priority action.
-research_candidates are separate from allocations: ticker, reason, evidence_ids; require supplied evidence about that security, otherwise return none. Never invent market data.
-Leave legacy comprehensive_assessment/calculation_review empty and legacy free-form lists empty; existing source-bound analysis_findings, insights_findings and health_findings may be supplied under their unchanged contracts. Do not duplicate the general narrative into legacy portfolio_analysis prose.'''
+research_candidates are separate from allocations: ticker, reason, evidence_ids; require supplied evidence about that security, otherwise return []. Never invent market data.'''
 
 
 def _nums(data):
@@ -218,24 +219,144 @@ def build_bundle(payload, snapshot_id, legacy_evidence=None, previous=None, enri
                     previous_assessment_comparison=previous_note))
 
 
+# Evidence-family eligibility per section (prefix of the supplied evidence id).
+# Sections not listed accept every family. Families only narrow *relevance*;
+# every reference must still be a supplied, non-null, eligible field.
+SECTION_FAMILIES = {
+    'portfolio_health': ('app:health','app:portfolio'),
+    'individual_holdings': ('holding:',),
+    'asset_specific_analysis': ('holding:','fundamentals:'),
+    'dividend_sustainability': ('holding:','fundamentals:','app:portfolio'),
+    'diversification_exposure': ('app:portfolio','holding:'),
+    'employer_espp': ('app:profile','app:portfolio','holding:','stress:','projection:','comparison:'),
+    'historical_performance': ('history:','app:portfolio','app:previous_assessment'),
+    'stress_testing': ('stress:','app:portfolio'),
+    'long_term_projections': ('projection:','comparison:','app:profile'),
+    'snowball_milestones': ('app:snowball','milestone:','projection:'),
+    'contribution_optimization': ('app:profile','holding:','app:portfolio'),
+    'investment_opportunities': ('holding:','fundamentals:','app:portfolio'),
+}
+# Quantitative sections that need at least one structured reference whenever
+# eligible numerical evidence exists in their families.
+REFERENCE_REQUIRED = ('executive_summary','portfolio_health','individual_holdings','asset_specific_analysis','dividend_sustainability',
+    'diversification_exposure','employer_espp','historical_performance','stress_testing','long_term_projections',
+    'snowball_milestones','contribution_optimization')
+INELIGIBLE_STATUSES = ('Invalid input','Insufficient data','Not applicable','Unverified context')
+# Verbatim template/example phrases. A response echoing them is placeholder text.
+PLACEHOLDER_TEXTS = frozenset(re.sub(r'\W','',t).lower() for t in (
+    'Supported strength','Supported concern','Interpret the supplied evidence concisely.','Interpret or explicitly identify missing evidence.',
+    'Reason for the complete regular-budget allocation.','Evidence-backed consideration','Reason','Benefit','Risk','Text','String',
+    'Unknown fundamentals/freshness require verification.'))
+
+
+def eligible_fields(bundle, identity):
+    """Fields of one supplied evidence record that a numerical reference may cite."""
+    record=bundle['references'].get(identity)
+    if not record or record['status'] in INELIGIBLE_STATUSES: return []
+    return [field for field,value in record['values'].items() if number(value) is not None]
+
+
+def _family_allowed(section, identity, bundle):
+    families=SECTION_FAMILIES.get(section)
+    if families is None: return True
+    if not any(identity.startswith(prefix) for prefix in families): return False
+    employer=bundle['profile'].get('employer_stock_ticker')
+    # Employer analysis cites only the employer's own holding record.
+    return not (section=='employer_espp' and identity.startswith('holding:') and employer and identity!='holding:'+str(employer))
+
+
+def reference_candidates(bundle, section):
+    """(evidence_id, field) pairs eligible for a section, in stable order."""
+    return [(identity,field) for identity in sorted(bundle['references'])
+            if _family_allowed(section,identity,bundle) and bundle['references'][identity]['kind']!='existing_evidence'
+            for field in eligible_fields(bundle,identity)]
+
+
+LISTED_IN = dict(holding='tables.holdings (holding:<ticker>)',projection='tables.projections',comparison='tables.comparisons',
+                 milestone='tables.milestones',fundamentals='tables.cached_fundamentals',history='tables.history',stress='tables.stress')
+
+
+def eligible_reference_index(bundle):
+    """Compact eligible evidence ids/fields plus per-section requirements, resolved locally."""
+    groups={}
+    for identity in sorted(bundle['references']):
+        if bundle['references'][identity]['kind']=='existing_evidence': continue
+        fields=eligible_fields(bundle,identity)
+        if fields: groups.setdefault(identity.split(':',1)[0],{})[identity]=fields
+    families={}
+    for name,records in groups.items():
+        union=sorted({f for fields in records.values() for f in fields})
+        if len(records)>1 and name!='app':
+            # Large families name their local table instead of repeating every id.
+            source=LISTED_IN.get(name)
+            family=dict(ids=list(records),fields=union) if len(records)<=8 or source is None else dict(ids='every id in '+source,count=len(records),fields=union)
+            exceptions={i:sorted(set(union)-set(f)) for i,f in records.items() if set(f)!=set(union)}
+            if exceptions: family['unavailable_fields_by_id']=exceptions if len(exceptions)<=8 else dict(count=len(exceptions),rule='a null value in the local table is not an eligible field')
+        else: family=dict(records)
+        families[name]=family
+    requirements={name:list(SECTION_FAMILIES.get(name,('any',))) for name in REFERENCE_REQUIRED if reference_candidates(bundle,name)}
+    return dict(families=families,section_requirements_min_one_reference_from_id_prefixes=requirements)
+
+
+def allocation_context(bundle):
+    employer=bundle['profile'].get('employer_stock_ticker')
+    eligible=[r['ticker'] for r in bundle['allocation_rows'] if r['ticker']!=employer and not r['espp_enabled']]
+    budget=number(bundle['profile'].get('regular_biweekly_contribution'))
+    state='UNKNOWN' if budget is None else 'ZERO' if budget==0 else 'POSITIVE'
+    return dict(regular_budget=state,eligible_tickers=eligible,
+                proposal_required=state=='POSITIVE' and bool(eligible))
+
+
+def prompt_schema(bundle):
+    """Type-only response schema. It contains no example values to copy."""
+    section='<section object {status: ANALYZED|PARTIAL|UNAVAILABLE|NOT_APPLICABLE, summary: portfolio-specific interpretation without digits, evidence_ids: list of supplied ids, numerical_references: list of {evidence_id,field} from eligible_references, limitations: list of strings naming actual missing evidence}>'
+    sections={name:'<section object>' for name in SECTIONS}
+    sections['executive_summary']=section[:-1]+' (defined here for every section)> plus strengths: list of exactly 3 strings, concerns: list of exactly 3 strings'
+    proposal=dict(status='<PROPOSED|UNAVAILABLE|NOT_APPLICABLE>',mode='<percent|dollars>',explanation='<why>',
+        entries='<list of entry objects {ticker: eligible ticker, percent OR amount: number per mode, reason: security-specific, expected_benefit, risks: material risk, evidence_ids: list including holding:<that ticker>}; at least one entry when PROPOSED with a positive budget>')
+    return dict(sections=sections,
+        holdings='<list: exactly one object per inventory ticker, fields ticker, action, confidence, evidence_ids, notes{%s}, strengths, weaknesses, limitations>'%','.join(NOTES),
+        allocations=dict(primary=proposal,alternatives='<list of 0-2 proposal objects>'),
+        actions='<list of 5-20 objects, fields id, group, consideration, reasoning, expected_benefit, downside, priority, dependencies, evidence_ids, numerical_references>',
+        first_action_id='<id of a highest-priority action>',research_candidates='<list; [] unless supplied evidence supports a candidate>',
+        methodologies=['LINEAR_SNOWBALL','COMPOUNDED'],completion='<true only when every field is complete>')
+
+
+def completion_checklist(bundle):
+    context=allocation_context(bundle)
+    tickers=', '.join(r['ticker'] for r in bundle['inventory'])
+    lines=['Completion checklist (all required before you stop):',
+        '1. One complete valid JSON object, correct closing delimiters, completion=true, no text outside it.',
+        '2. sections contains exactly these '+str(len(SECTIONS))+' ids: '+', '.join(SECTIONS)+' (last one is data_quality_limitations).',
+        '3. holdings has exactly one entry for each of: '+tickers+'.',
+        '4. Every section listed in eligible_references.section_requirements_min_one_reference_from_id_prefixes cites at least its minimum of {evidence_id,field} references.',
+        '5. No placeholder, schema or example text; every narrative is specific to this portfolio and has no digits.']
+    if context['regular_budget']=='POSITIVE': lines.append('6. allocations.primary: '+('PROPOSED with at least one entry from '+', '.join(context['eligible_tickers'])+'; percents sum exactly 100.' if context['proposal_required'] else 'no eligible security exists; state UNAVAILABLE honestly.'))
+    else: lines.append('6. allocations.primary: regular budget is '+context['regular_budget'].lower()+'; '+('NOT_APPLICABLE with no entries.' if context['regular_budget']=='ZERO' else 'UNAVAILABLE with a supported explanation.'))
+    lines.append('7. actions cover IMMEDIATE, NEXT_30_DAYS, NEXT_90_DAYS, NEXT_12_MONTHS and LONG_TERM; first_action_id is a highest-priority action.')
+    return '\n'.join(lines)
+
+
 def template(snapshot_id):
-    """Structural instruction example; not a fabricated completed assessment."""
-    section=dict(status='ANALYZED',summary='Interpret the supplied evidence concisely.',evidence_ids=['app:portfolio'],numerical_references=[],limitations=[])
+    """Structural skeleton for fixtures/legacy callers; not a prompt example and not an assessment.
+
+    Every value is an explicit unavailable/insufficient state. The provider
+    prompt uses prompt_schema() instead, so no placeholder text is requested.
+    """
+    section=dict(status='UNAVAILABLE',summary='',evidence_ids=[],numerical_references=[],limitations=[])
     sections={name:copy.deepcopy(section) for name in SECTIONS}
-    sections['executive_summary'].update(strengths=['Supported strength']*3,concerns=['Supported concern']*3)
-    return dict(sections=sections,holdings=[dict(ticker='<every inventory ticker exactly once>',action='MONITOR',confidence='LOW',
-        evidence_ids=['holding:<ticker>'],notes={k:'Interpret or explicitly identify missing evidence.' for k in NOTES},
-        strengths=[],weaknesses=[],limitations=['Unknown fundamentals/freshness require verification.'])],
-        allocations=dict(primary=dict(status='PROPOSED',mode='dollars',explanation='Reason for the complete regular-budget allocation.',entries=[]),alternatives=[]),
-        actions=[dict(id='first',group='IMMEDIATE',consideration='Evidence-backed consideration',reasoning='Reason',expected_benefit='Benefit',downside='Risk',
-            priority='MONITOR',dependencies=[],evidence_ids=['app:portfolio'],numerical_references=[])],
-        first_action_id='first',research_candidates=[],methodologies=['LINEAR_SNOWBALL','COMPOUNDED'],completion=True)
+    sections['executive_summary'].update(strengths=[],concerns=[])
+    return dict(sections=sections,holdings=[],
+        allocations=dict(primary=dict(status='UNAVAILABLE',mode='percent',explanation='',entries=[]),alternatives=[]),
+        actions=[],first_action_id='',research_candidates=[],methodologies=['LINEAR_SNOWBALL','COMPOUNDED'],completion=False)
 
 
 def _text(value, maximum=700, *, empty=False, section=None):
     from portfolio_ai_response import safe_text
     if not isinstance(value,str) or len(value)>maximum or not empty and not value.strip():
         raise ValueError('Invalid enhanced narrative')
+    if value.strip().startswith('<') or re.sub(r'\W','',value).lower() in PLACEHOLDER_TEXTS:
+        error=ValueError('Placeholder or schema text is not an assessment');error.section=section or 'response_contract';raise error
     # Numbers belong in checked references or independently validated allocation
     # amounts, never in free-form claims that can masquerade as verified facts.
     if re.search(r'\d',value):
@@ -255,7 +376,7 @@ def _ids(value,bundle,*,required=True):
     return list(value)
 
 
-def _reference_values(value,bundle,evidence_ids):
+def _reference_values(value,bundle,evidence_ids,section=None):
     if not isinstance(value,list) or len(value)>32: raise ValueError('Invalid numerical references')
     clean=[];seen=set()
     for row in value:
@@ -264,6 +385,7 @@ def _reference_values(value,bundle,evidence_ids):
         identity,field=row['evidence_id'],row['field']
         if not isinstance(identity,str) or not isinstance(field,str) or identity not in evidence_ids:
             raise ValueError('Uncited numerical reference')
+        if section is not None and not _family_allowed(section,identity,bundle): raise ValueError('Numerical reference irrelevant to its section')
         record=bundle['references'][identity]
         expected=number(record['values'].get(field))
         if expected is None or record['status'] in ('Invalid input','Insufficient data','Not applicable','Unverified context'):
@@ -281,7 +403,7 @@ def _reference_values(value,bundle,evidence_ids):
 
 
 def _references(value,bundle,evidence_ids,section='response_contract'):
-    try: return _reference_values(value,bundle,evidence_ids)
+    try: return _reference_values(value,bundle,evidence_ids,section)
     except (ValueError,TypeError,KeyError) as error:
         error.section=section
         raise
@@ -306,7 +428,7 @@ def _proposal(raw,bundle):
             if not isinstance(row,dict) or set(row)!={'ticker',numeric,'reason','expected_benefit','risks','evidence_ids'}: raise ValueError('Invalid allocation entry')
             if type(row[numeric]) not in (int,float) or not math.isfinite(row[numeric]): raise ValueError('Invalid allocation number type')
             ids=_ids(row['evidence_ids'],bundle)
-            if 'holding:'+str(row['ticker']) not in ids: raise ValueError('Allocation lacks holding evidence')
+            if 'holding:'+str(row['ticker']) not in ids or any(bundle['references'][i]['ticker'] not in (None,str(row['ticker'])) for i in ids): raise ValueError('Allocation lacks its own holding evidence')
             entries.append(dict(ticker=row['ticker'],reason=_text(row['reason'],300),expected_benefit=_text(row['expected_benefit'],240),risks=_text(row['risks'],240),evidence_ids=ids))
             proposed.append(dict(ticker=row['ticker'],**{numeric:row[numeric]}))
         validation=validate_allocation(bundle['allocation_rows'],bundle['profile'],proposed,mode=raw['mode'],snapshot=bundle['snapshot_id'])
@@ -325,7 +447,13 @@ def validate_enhanced(raw,bundle):
     if not isinstance(raw,dict) or set(raw)!=expected or raw['completion'] is not True:
         raise ValueError('Incomplete enhanced assessment')
     if raw['methodologies']!=['LINEAR_SNOWBALL','COMPOUNDED']: raise ValueError('Milestone methodologies must remain separate')
-    if not isinstance(raw['sections'],dict) or set(raw['sections'])!=set(SECTIONS): raise ValueError('Missing analytical sections')
+    if not isinstance(raw['sections'],dict) or set(raw['sections'])!=set(SECTIONS):
+        error=ValueError('Missing analytical sections')
+        if isinstance(raw['sections'],dict):
+            missing=[name for name in SECTIONS if name not in raw['sections']]
+            error.missing_sections=missing
+            if missing: error.section=missing[0]
+        raise error
     result=dict(sections={},holdings=[],allocations={},actions=[],first_action_id=raw['first_action_id'],research_candidates=[],methodologies=list(raw['methodologies']),completion=True)
     base_fields={'status','summary','evidence_ids','numerical_references','limitations'}
     for name,section in raw['sections'].items():
@@ -340,6 +468,9 @@ def validate_enhanced(raw,bundle):
         if section['status'] in ('UNAVAILABLE','NOT_APPLICABLE','PARTIAL') and not limits: raise ValueError('Missing limitation explanation')
         cleaned=dict(status=section['status'],summary=_text(section['summary'],section=name),evidence_ids=ids,
                      numerical_references=_references(section['numerical_references'],bundle,ids,section=name),limitations=limits)
+        if name in REFERENCE_REQUIRED and section['status'] in ('ANALYZED','PARTIAL') and not cleaned['numerical_references'] and reference_candidates(bundle,name):
+            # An empty list never supports a quantitative conclusion while eligible evidence exists.
+            error=ValueError('Quantitative section lacks structured numerical references');error.section=name;raise error
         if name=='executive_summary':
             for field in ('strengths','concerns'):
                 cleaned[field]=_texts(section[field],3)
@@ -358,6 +489,7 @@ def validate_enhanced(raw,bundle):
         ids=_ids(row['evidence_ids'],bundle)
         if row['confidence']=='HIGH' and not set(ids).intersection(inventory[ticker].get('high_confidence_evidence',[])): raise ValueError('High confidence lacks current fundamental evidence')
         if 'holding:'+ticker not in ids: raise ValueError('Missing holding evidence')
+        if any(bundle['references'][i]['ticker'] not in (None,ticker) for i in ids): error=ValueError('Holding evidence belongs to another security');error.section='individual_holdings';raise error
         if not isinstance(row['notes'],dict) or set(row['notes'])!=set(NOTES): raise ValueError('Incomplete holding analysis')
         notes={k:_text(v,200,section='individual_holdings') for k,v in row['notes'].items()}
         limits=_texts(row['limitations'])
@@ -367,6 +499,12 @@ def validate_enhanced(raw,bundle):
             strengths=_texts(row['strengths'],3),weaknesses=_texts(row['weaknesses'],3),limitations=limits))
     proposals=raw['allocations']
     if not isinstance(proposals,dict) or set(proposals)!={'primary','alternatives'} or not isinstance(proposals['alternatives'],list) or len(proposals['alternatives'])>2: raise ValueError('Invalid allocation envelope')
+    context=allocation_context(bundle)
+    for proposal in [proposals['primary'],*proposals['alternatives']]:
+        # A PROPOSED allocation with no entries is not a recommendation. It is rejected
+        # outright (never replaced by a locally manufactured allocation).
+        if isinstance(proposal,dict) and proposal.get('status')=='PROPOSED' and proposal.get('entries')==[] and context['proposal_required']:
+            error=ValueError('Empty proposed allocation despite a positive regular budget');error.section='contribution_optimization';raise error
     result['allocations']=dict(primary=_proposal(proposals['primary'],bundle),alternatives=[_proposal(p,bundle) for p in proposals['alternatives']])
     if not isinstance(raw['actions'],list) or not 5<=len(raw['actions'])<=20: raise ValueError('Incomplete action plan')
     identities=set();considerations=set();groups=set()

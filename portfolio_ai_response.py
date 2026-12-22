@@ -33,7 +33,7 @@ LISTS=('research_findings','discrepancies','supporting_sources','data_limitation
 MAX_RESPONSE_BYTES=200_000
 
 
-def response_template(snapshot_id, *, enhanced=False):
+def response_template(snapshot_id, *, enhanced=False, schema_bundle=None):
     """Return the consolidated schema contract used in the existing chat prompt."""
     template=dict(schema_version=SCHEMA_VERSION,snapshot_id=snapshot_id,comprehensive_assessment='Markdown text',
         calculation_review='Explain local findings without changing their statuses.',
@@ -43,8 +43,11 @@ def response_template(snapshot_id, *, enhanced=False):
     template['portfolio_insights']={section:[] for section in sorted(SECTIONS['portfolio_insights'])}
     template['portfolio_health']={section:[] for section in sorted(SECTIONS['portfolio_health'])}
     if enhanced:
-        from portfolio_enhanced_ai import VERSION, template as enhanced_template
-        template.update(schema_version=VERSION,comprehensive_assessment='',calculation_review='',enhanced_assessment=enhanced_template(snapshot_id))
+        from portfolio_enhanced_ai import VERSION, template as enhanced_template, prompt_schema
+        # Provider prompts pass schema_bundle and receive a type-only schema; the
+        # empty skeleton is for local fixtures and never contains example claims.
+        template.update(schema_version=VERSION,comprehensive_assessment='',calculation_review='',
+            enhanced_assessment=prompt_schema(schema_bundle) if schema_bundle is not None else enhanced_template(snapshot_id))
     return template
 
 
