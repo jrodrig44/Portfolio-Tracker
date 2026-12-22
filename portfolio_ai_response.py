@@ -71,7 +71,15 @@ def validate_response(content,snapshot_id,tickers,evidence=None,*,enhanced_bundl
             if key in result: raise ValueError('Duplicate JSON property')
             result[key]=value
         return result
-    data=json.loads(text,object_pairs_hook=pairs,parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite value')))
+    try:
+        data=json.loads(text,object_pairs_hook=pairs,parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite value')))
+    except json.JSONDecodeError as exc:
+        if metrics is not None:
+            # Never retain the exception's private document in diagnostics.
+            metrics['json_error_location']={'line':exc.lineno,'column':exc.colno,'position':exc.pos}
+        raise
+    finally:
+        if metrics is not None: metrics['response_parsing_seconds']=time.perf_counter()-started
     parsed=time.perf_counter()
     if metrics is not None: metrics['response_parsing_seconds']=parsed-started
     enhanced_raw=None

@@ -222,6 +222,8 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
                 state.result_markdown+='\n\n## Research-backed financial changes\n'+json_change_summary(publication['audit'])
         if state.error_message:
             from portfolio_ai_presentation import event,failure_category
+            state.context_diagnostics.update(request_duration_seconds=round(time.monotonic()-started,3),
+                selected_model=model,persistence_status='not_saved')
             state.context_diagnostics['failure_category']=failure_category(state.error_message+' '+state.error_detail)
             event('failed',{'snapshot_id':correlation_id,'model':model,'context_diagnostics':state.context_diagnostics},failure_category=state.context_diagnostics['failure_category'])
             return state
@@ -230,7 +232,6 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         state.context_diagnostics['request_duration_seconds']=state.integrated_result['request_duration_seconds']
         state.context_diagnostics['estimated_output_tokens']=state.integrated_result.get('estimated_output_tokens')
         state.context_diagnostics['selected_model']=model
-        state.context_diagnostics['actual_provider_credits']=None
         if not publication_guard():
             raise ValueError('Portfolio configuration changed during assessment')
         service.publication_guard=publication_guard

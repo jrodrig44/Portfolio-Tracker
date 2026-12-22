@@ -267,7 +267,27 @@ def _response_diagnostic(
         "resolved_model": str(ai_record.get("model") or ""),
         "result_items": result_items,
         "result_characters": result_characters,
+        **_usage_diagnostic(ai_record),
     }
+
+
+def _usage_diagnostic(ai_record: dict[str, Any]) -> dict[str, Any]:
+    """Request-scoped provider measurements only; never account balance data."""
+    metadata = ai_record.get("metadata")
+    metadata = metadata if isinstance(metadata, dict) else {}
+    result: dict[str, Any] = {}
+    for source, target in (("credit", "actual_provider_credits"),
+                           ("inputToken", "actual_input_tokens"),
+                           ("outputToken", "actual_output_tokens"),
+                           ("totalToken", "actual_total_tokens")):
+        value = metadata.get(source)
+        if type(value) in (int, float) and 0 <= value <= 10**15 and math.isfinite(value):
+            if source == "credit" or value == int(value):
+                result[target] = value
+    reason = metadata.get("finishReason")
+    if reason in ("stop", "length", "max_tokens", "MAX_TOKENS", "content_filter"):
+        result["provider_finish_reason"] = reason
+    return result
 
 
 def _response_error_payload(response: httpx.Response) -> dict[str, Any]:

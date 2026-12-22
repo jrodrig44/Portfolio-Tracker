@@ -2130,7 +2130,8 @@ async def index() -> None:
                         f"Analysis contract: {int(stats.get('analysis_contract_chars', 0)):,} chars; source manifest: {int(stats.get('analysis_evidence_chars', 0)):,} chars. "
                         f"Estimated output tokens: {stats.get('estimated_output_tokens', 'unavailable')}; "
                         f"duration: {stats.get('request_duration_seconds', 'unavailable')} seconds; "
-                        f"model: {stats.get('selected_model', 'unavailable')}; provider credits: unavailable.")
+                        f"model: {stats.get('selected_model', 'unavailable')}; "
+                        f"provider credits: {stats.get('actual_provider_credits') if stats.get('actual_provider_credits') is not None else 'unavailable'}.")
             if saved and saved.metadata:
                 show_request_diagnostics(saved.metadata.get('context_diagnostics',{}))
             state = AIAnalysisState()

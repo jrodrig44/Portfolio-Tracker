@@ -20,7 +20,8 @@ TITLES = dict(zip(SECTIONS, (
 DIAGNOSTIC_NUMBERS = ('before_chars','after_chars','request_chars','estimated_request_tokens',
     'estimated_output_tokens','reduction_pct','holdings_supplied','holdings_included','response_bytes',
     'response_parsing_seconds','response_validation_seconds','request_duration_seconds','provider_seconds',
-    'preparation_seconds','financial_validation_seconds','persistence_seconds','actual_provider_credits')
+    'preparation_seconds','financial_validation_seconds','persistence_seconds','actual_provider_credits',
+    'actual_input_tokens','actual_output_tokens','actual_total_tokens','response_characters')
 
 
 def text(value):

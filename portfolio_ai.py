@@ -396,7 +396,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         state.error_message = "AI Analysis is already running in another session."
         log_event(_LOGGER, "ai_duplicate_prevented", "Duplicate AI request prevented")
         return state
-    state.busy = True; state.last_attempt_at = datetime.now().isoformat(timespec="seconds"); state.last_stage = "preparing"; state.error_message = ""; state.error_detail = ""
+    state.busy = True; state.last_attempt_at = datetime.now().isoformat(timespec="seconds"); state.last_stage = "preparing"; state.error_message = ""; state.error_detail = ""; state.response_diagnostic = {}
     try:
         if enhanced and snapshot is None:
             from portfolio_snapshot import capture_snapshot
@@ -510,8 +510,19 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         import time
         if progress: progress('Waiting for AI response')
         provider_started=time.perf_counter()
-        response = client.chat_with_ai(model=str(model or "").strip(), prompt=request["model_prompt"])
-        diagnostics['provider_seconds']=round(time.perf_counter()-provider_started,6)
+        try:
+            response = client.chat_with_ai(model=str(model or "").strip(), prompt=request["model_prompt"])
+        finally:
+            diagnostics['provider_seconds']=round(time.perf_counter()-provider_started,6)
+        # Preserve safe transport measurements even when model JSON is rejected.
+        state.response_diagnostic = getattr(response, 'response_diagnostic', {}) or {}
+        from onemin_ai_client import _usage_diagnostic
+        raw_response = getattr(response, 'raw_response', {})
+        record = raw_response.get('aiRecord') if isinstance(raw_response, dict) else None
+        diagnostics.update(_usage_diagnostic(record if isinstance(record, dict) else {}))
+        content = getattr(response, "content", "")
+        if isinstance(content, str):
+            diagnostics.update(response_characters=len(content),response_bytes=len(content.encode()),estimated_output_tokens=math.ceil(len(content)/4))
         diagnostics['truncation_status']='not_reported'
         from onemin_ai_client import response_truncated
         if response_truncated(getattr(response,'raw_response',{})) or response_truncated(getattr(response,'response_diagnostic',{})):
@@ -540,7 +551,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 research_capabilities={"live_research_performed":False,"web_search_enabled":False},
                 validation=validation, structured_result=structured, completion_status="success",
                 investor_profile=snapshot.payload.get('investor_profile', {}),
-                credit_usage=None, context_diagnostics=diagnostics, analysis_configuration=json.loads(snapshot.configuration_json),
+                credit_usage=diagnostics.get('actual_provider_credits'), context_diagnostics=diagnostics, analysis_configuration=json.loads(snapshot.configuration_json),
                 analysis_evidence=manifest)
             if enhanced:
                 from portfolio_ai_presentation import capture_display
