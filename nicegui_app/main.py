@@ -2433,6 +2433,7 @@ async def index() -> None:
             with ui.expansion("Fund look-through and completeness").classes("w-full"):
                 insights_ai['containers']['fund_lookthrough']=ui.column().classes('w-full')
                 fund_context = package.get("fund_lookthrough", {})
+                ui.label("Sector coverage uses current provider-reported weights. It is not independently verified company-level holdings or overlap. Fixed-income funds without equity-sector data remain unresolved in the fund denominator.").classes("text-sm text-gray-500")
                 records_table(fund_context.get("records", []), "Resolved fund exposure")
                 records_table(fund_context.get("unresolved_records", []), "Unresolved fund exposure")
                 completeness = package.get("data_completeness", {})
@@ -2740,6 +2741,13 @@ async def index() -> None:
             if ui_state.selected_navigation=='Portfolio Insights': await refresh_insights_intelligence()
         if loaded['Portfolio Health'] and health_ai['revision']!=saved_analysis_revision():
             if ui_state.selected_navigation=='Portfolio Health': await render_health()
+        # A source can expire while positions/prices stay unchanged. Rebuild
+        # existing visible views once; never refresh a provider or run AI here.
+        if yahoo_export_state.eligibility_changed(metrics):
+            ai_context_stale['value']=True
+            analysis_ai['dirty']=True
+            insights_ai['dirty']=True
+            await invalidate_sections(('Portfolio Analysis','Portfolio Insights','Portfolio Health','AI Analysis'), 'Fund sector source eligibility changed; coverage was recalculated without fetching sources or running AI.')
         if not result.portfolio_changed and not result.history_changed and not result.metrics_changed:
             return
         if result.portfolio_changed:

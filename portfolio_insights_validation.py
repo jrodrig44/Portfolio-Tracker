@@ -33,7 +33,7 @@ def fund_information_coverage(inputs, payload):
         record=registry.get('fund:'+str(row.get('ticker')))
         try:
             if not record or not record.quantitative: raise ValueError('Unavailable metadata')
-            weights=normalize_sector_weights(record.data.get('sector_weights'),record.data.get('weight_unit'),record.source_timestamp)
+            weights=normalize_sector_weights(record.data.get('sector_weights'),record.data.get('weight_unit'),record.source_timestamp, __import__('fund_exposure_policy').assessment_time(payload))
             if not weights: raise ValueError('No classified exposure')
             known+=1
             if market is not None: covered+=market

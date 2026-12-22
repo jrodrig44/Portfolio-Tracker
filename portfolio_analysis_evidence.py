@@ -44,6 +44,8 @@ class AnalysisEvidence:
 
 def evidence_registry(payload: dict) -> dict[str, AnalysisEvidence]:
     """Allowlist existing captured evidence without fetching or reading records."""
+    from fund_exposure_policy import assessment_time
+    comparison_now=assessment_time(payload)
     result={}
     def add(identity,ticker,source,data,timestamp=None,quantitative=False):
         result[identity]=AnalysisEvidence(identity,ticker,source,timestamp,data,quantitative)
@@ -91,7 +93,7 @@ def evidence_registry(payload: dict) -> dict[str, AnalysisEvidence]:
     for raw in external.get('verified_fund_evidence',[]):
         try:official.append(Evidence(**raw))
         except (ValueError,TypeError):continue
-    now=utc_now()
+    now=comparison_now
     official=_validate_weight_sets(available_facts(official,now=now))
     for ticker,values in weights.items():
         rows=[f for f in official if f.ticker==ticker and f.metric=='sector_weight' and f.status=='Verified' and f.source_tier==1 and f.source_type=='issuer']
@@ -100,37 +102,14 @@ def evidence_registry(payload: dict) -> dict[str, AnalysisEvidence]:
         if disclosed!=values:continue
         add(f'fund:{ticker}',ticker,'Official issuer sector weights; current financial revalidation',
             dict(sector_weights=disclosed,weight_unit='fraction',original_retrieved_at=min(f.retrieved_at for f in rows),
-                effective_date=rows[0].effective_date,review_at=min(f.review_at for f in rows),evidence_ids=[f.evidence_id for f in rows]),datetime.now(timezone.utc).isoformat(),True)
+                effective_date=rows[0].effective_date,review_at=min(f.review_at for f in rows),evidence_ids=[f.evidence_id for f in rows]),comparison_now.isoformat(),True)
     return result
 
 
-def normalize_sector_weights(weights: dict, unit: str, timestamp: str | None, now: datetime | None = None) -> dict[str,float]:
-    """Validate units, freshness and totals; retain missing weight as unresolved.
-
-    Yahoo cache TTL is one hour. Timestamps up to 60 seconds ahead tolerate
-    clock skew. A total above 100.01% is rejected; only rounding excess within
-    .01 percentage point is scaled back and disclosed by the presenter.
-    """
-    if unit not in ('fraction','percent') or not isinstance(timestamp,str) or not isinstance(weights,dict) or not weights:
-        raise ValueError('Missing weights, explicit units or source retrieval timestamp')
-    try:
-        stamp=datetime.fromisoformat(timestamp.replace('Z','+00:00'))
-        if stamp.tzinfo is None: raise ValueError('Timezone required')
-        age=((now or datetime.now(timezone.utc))-stamp).total_seconds()
-    except (ValueError,TypeError): raise ValueError('Invalid source retrieval timestamp') from None
-    if not -60<=age<=3600: raise ValueError('Fund weights are expired or future-dated')
-    normalized={}
-    for label,value in weights.items():
-        number=finite_float(value)
-        if not isinstance(label,str) or not label.strip() or isinstance(value,bool) or number is None or number<0:
-            raise ValueError('Invalid sector weight')
-        amount=Decimal(str(number))/(100 if unit=='percent' else 1)
-        if amount>1: raise ValueError('Invalid sector weight unit/range')
-        label=canonical_research_sector(label)
-        normalized[label]=normalized.get(label,Decimal(0))+amount
-    total=sum(normalized.values(),Decimal(0))
-    if total>Decimal('1.0001'): raise ValueError('Sector weights exceed 100.01%')
-    return {k:float(v/total if total>1 else v) for k,v in normalized.items()}
+def normalize_sector_weights(weights,unit,timestamp,now=None):
+    """Apply the same receipt eligibility as the presenter; arithmetic is separate."""
+    from fund_exposure_policy import normalize_weights
+    return normalize_weights(weights,unit,timestamp,now)
 
 
 def validate_analysis_finding(row: dict, tickers: set, evidence: dict[str,AnalysisEvidence]) -> dict:

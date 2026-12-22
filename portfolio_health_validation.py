@@ -118,6 +118,11 @@ def validate_health(inputs, payload, rows, check, hd_complete=True):
         if r['value']<=0: continue
         fund_total+=r['value']
         raw_weights=payload.get('validation_context',{}).get('fund_weights',{}).get(r['ticker'],{})
+        if payload.get('fund_exposure_eligibility') and 'fund_weight_metadata' in payload.get('external_context',{}):
+            from fund_exposure_policy import normalize_weights,assessment_time
+            meta=payload['external_context']['fund_weight_metadata'].get(r['ticker'],{})
+            try: raw_weights=normalize_weights(raw_weights,meta.get('weight_unit'),meta.get('retrieved_at'),assessment_time(payload)) if meta.get('source')=='Yahoo Finance' else {}
+            except ValueError: raw_weights={}
         # Audit existing production normalization, independently of authenticated
         # research coverage: >1 means percent; positive sums >1 scale to unity.
         fractions=[w/100 if w>1 else w for v in raw_weights.values() if (w:=number(v)) is not None and w>0] if isinstance(raw_weights,dict) else []

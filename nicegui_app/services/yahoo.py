@@ -26,6 +26,7 @@ from portfolio_analysis import FUND_ASSET_TYPES, canonical_asset_type, resolve_f
 # forced price refresh does not silently fan out into every Yahoo endpoint.
 _cache: dict[tuple[str,str],tuple[float,Any]]={}
 _dividend_receipts = {}
+_fund_receipts = {}
 LOGGER = logging.getLogger("portfolio_tracker")
 YAHOO_PRICE_REQUEST_TIMEOUT_SECONDS = 10.0
 
@@ -37,6 +38,13 @@ def _cached(key:tuple[str,str],loader,ttl:float):
         return existing[1]
     with network_operation("yahoo_" + key[1]):
         value=loader()
+    if key[1]=='fund_sector_weights':
+        # An empty/failed refresh is not a new supporting observation. Keep the
+        # last successful value with its old receipt; eligibility still expires.
+        if not value and existing and existing[1]: return existing[1]
+        if value:
+            _fund_receipts[key[0]]=datetime.now(timezone.utc)
+            now=time.monotonic()
     _cache[key]=(now,value);return value
 
 
@@ -44,6 +52,7 @@ def clear_market_data_cache() -> None:
     """Clear NiceGUI's in-process Yahoo cache for an explicit fresh preparation run."""
     _cache.clear()
     _dividend_receipts.clear()
+    _fund_receipts.clear()
 
 
 def clear_price_cache() -> None:
@@ -183,7 +192,9 @@ def yahoo_intelligence_package(metrics:pd.DataFrame)->dict[str,Any]:
             # Expose cache receipt time, not a fabricated issuer publication
             # date. Cache lifetime and request scheduling are unchanged.
             cached_at=_cache.get((ticker,'fund_sector_weights'),(time.monotonic(),None))[0]
-            receipt=datetime.now(timezone.utc)-timedelta(seconds=max(0,time.monotonic()-cached_at))
+            receipt=_fund_receipts.setdefault(ticker,datetime.now(timezone.utc)-timedelta(seconds=max(0,time.monotonic()-cached_at)))
             fund_weight_metadata[ticker]=dict(source='Yahoo Finance',retrieved_at=receipt.isoformat(),weight_unit='fraction')
+    from fund_exposure_policy import ScopedFundWeights
+    fund_weights=ScopedFundWeights(fund_weights,fund_weight_metadata)
     resolved=resolve_fund_lookthrough(metrics,fund_weights)
     return {"investment_intelligence":intelligence,"dividend_metadata":dividend_metadata,"lookthrough":resolved["records"],"unresolved_lookthrough":resolved["unresolved_records"],"fund_lookthrough":resolved,"fund_weights":fund_weights,"fund_weight_metadata":fund_weight_metadata,"analysis_provenance":analysis_provenance,"seasonality":{"monthly_income":monthly,"chart_available":any(monthly.values()),"message":"Estimated distribution of current annual portfolio income based on available historical dividend timing."},"historical_context":historical}

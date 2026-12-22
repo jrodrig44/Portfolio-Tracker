@@ -44,7 +44,7 @@ def fingerprint_data(value):
     """Normalize equivalent numbers and omit regeneration-only cache timestamps."""
     if isinstance(value,dict):
         return {key:fingerprint_data(item) for key,item in value.items()
-                if key not in {'generated_at','fetched_at','updated_at','retrieved_at','snapshot_timestamp','last_attempt_at'}}
+                if key not in {'generated_at','fetched_at','updated_at','retrieved_at','snapshot_timestamp','last_attempt_at','evaluated_at'}}
     if isinstance(value,list): return [fingerprint_data(item) for item in value]
     if type(value) in (int,float): return format(Decimal(str(value)).normalize(),'f')
     return value
@@ -76,6 +76,8 @@ def capture_snapshot(holdings, payload, configuration):
               'financial_calculation_configuration':payload.get('financial_calculations',{}).get('configuration',{}),
               'research':payload.get('supplemental_investment_intelligence',[]),
               'validation_context':payload.get('validation_context',{}),
+              # Eligibility changes are material; an evaluation clock alone is not.
+              'fund_exposure_eligibility':payload.get('fund_exposure_eligibility',{}),
               'external_context':payload.get('external_context',{}),
               'transaction_evidence':payload.get('transaction_evidence',[]),
               'transactions':payload.get('transaction_summary',{})}

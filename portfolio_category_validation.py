@@ -149,7 +149,7 @@ def validate_classification_namespaces(check, rows, sources, payload, value, inc
         funds.append((ticker,market));record=registry.get(f'fund:{ticker}')
         try:
             if not record or not record.quantitative: raise ValueError('No reliable fund sector weights')
-            weights=normalize_sector_weights(record.data.get('sector_weights'),record.data.get('weight_unit'),record.source_timestamp)
+            weights=normalize_sector_weights(record.data.get('sector_weights'),record.data.get('weight_unit'),record.source_timestamp, __import__('fund_exposure_policy').assessment_time(payload))
         except ValueError as exc:
             weights={}
             unreliable.append(ticker)

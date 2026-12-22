@@ -167,6 +167,11 @@ def contribution_context(metrics: pd.DataFrame, default_espp: float = 100.0) -> 
 
 
 def resolve_fund_lookthrough(metrics: pd.DataFrame, weights: dict[str,dict[str,float]]|None=None) -> dict[str,Any]:
+    # Scoped provider caches must pass current receipt eligibility before any
+    # money is multiplied. Plain legacy caller maps remain unverified estimates.
+    from fund_exposure_policy import ScopedFundWeights
+    statuses={};scoped=isinstance(weights,ScopedFundWeights)
+    if isinstance(weights,ScopedFundWeights): weights,statuses=weights.eligible()
     weights=weights or {};total=finite(metrics.get("market_value",pd.Series(dtype=float)).sum());sector_values={};sources={};unresolved=[];resolved_value=0.0;fund_total=0.0
     for row in metrics.to_dict(orient="records"):
         asset=canonical_asset_type(row.get("asset_type"));ticker=str(row.get("ticker","")).upper();value=finite(row.get("market_value"))
@@ -190,7 +195,7 @@ def resolve_fund_lookthrough(metrics: pd.DataFrame, weights: dict[str,dict[str,f
         if missing:unresolved.append({"Fund_Type":asset,"Holdings":ticker,"Market_Value":missing,"Portfolio_Weight":missing/total*100 if total else 0})
     records=[{"Sector":sector,"Source_Holdings":", ".join(sorted(sources[sector])),"Market_Value":value,"Portfolio_Weight":value/total*100 if total else 0} for sector,value in sorted(sector_values.items(),key=lambda item:item[1],reverse=True)]
     resolved_value=min(resolved_value,fund_total);coverage=resolved_value/fund_total*100 if fund_total else 100.0
-    return {"records":records,"unresolved_records":unresolved,"resolved_value":resolved_value,"unresolved_value":max(fund_total-resolved_value,0),"fund_total_value":fund_total,"fund_lookthrough_completeness_pct":max(0.0,min(coverage,100.0))}
+    return {"source_status":statuses,"coverage_basis":("Provider-reported equity sector allocation; not complete security holdings" if scoped else "Supplied allocation estimate; source freshness/provenance not established"), "independently_verified_coverage_pct":None,"security_overlap_coverage_pct":None,"records":records,"unresolved_records":unresolved,"resolved_value":resolved_value,"unresolved_value":max(fund_total-resolved_value,0),"fund_total_value":fund_total,"fund_lookthrough_completeness_pct":max(0.0,min(coverage,100.0))}
 
 
 def build_analysis(metrics: pd.DataFrame, fund_weights: dict[str,dict[str,float]]|None=None, expected_return:float=.08, projection_biweekly:float=280.0, month_weights:dict[str,list[float]]|None=None, hd_historical_context: dict[str,Any]|None=None, available_cash:float=0.0) -> dict[str,Any]:

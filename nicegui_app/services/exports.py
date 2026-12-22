@@ -30,14 +30,15 @@ def yahoo_export_enrichment(
             "notes": ["Yahoo enrichment has not been loaded for the current portfolio session."],
         }
     yahoo_intelligence = [dict(row) for row in yahoo_package.get("investment_intelligence", []) if isinstance(row, dict)]
-    return dict(yahoo_package.get("fund_weights") or {}), {
+    from fund_exposure_policy import ScopedFundWeights
+    return (ScopedFundWeights(yahoo_package.get('fund_weights'),yahoo_package.get('fund_weight_metadata')) if 'fund_weight_metadata' in yahoo_package else dict(yahoo_package.get('fund_weights') or {})), {
         "supplemental_investment_intelligence": yahoo_intelligence + research,
         "historical_security_context": [dict(row) for row in yahoo_package.get("historical_context", []) if isinstance(row, dict)],
         "dividend_seasonality": dict(yahoo_package.get("seasonality") or {}),
         "yahoo_metadata": [dict(row) for row in yahoo_package.get("dividend_metadata", []) if isinstance(row, dict)],
         # Receipt provenance accompanies already-cached fund weights; this does
         # not fetch enrichment or change excluded Yahoo-section controls.
-        "fund_weight_metadata": dict(yahoo_package.get('fund_weight_metadata') or {}),
+        **({'fund_weight_metadata':dict(yahoo_package.get('fund_weight_metadata') or {})} if 'fund_weight_metadata' in yahoo_package else {}),
         "analysis_provenance": dict(yahoo_package.get('analysis_provenance') or {}),
         "investor_profile": {},
         "recommendation_constraints": {},
@@ -58,21 +59,46 @@ def _metrics_signature(metrics: pd.DataFrame) -> tuple[tuple[Any, ...], ...]:
 class YahooExportEnrichmentState:
     package: dict[str, Any] | None = None
     signature: tuple[tuple[Any, ...], ...] | None = None
+    eligibility_revision: tuple | None = None
 
     def retain(self, metrics: pd.DataFrame, package: dict[str, Any]) -> None:
         self.signature = _metrics_signature(metrics)
         self.package = package
+        self.eligibility_revision = None
 
     def invalidate(self) -> None:
         self.package = None
         self.signature = None
+        self.eligibility_revision = None
 
     def invalidate_if_changed(self, metrics: pd.DataFrame) -> None:
         if self.signature is not None and self.signature != _metrics_signature(metrics):
             self.invalidate()
 
     def available(self, metrics: pd.DataFrame) -> dict[str, Any] | None:
-        return self.package if self.signature == _metrics_signature(metrics) else None
+        if self.signature != _metrics_signature(metrics) or self.package is None: return None
+        # Untimed legacy caller packages keep their historical identity. They
+        # are not minted into current Yahoo evidence by adding fake metadata.
+        if 'fund_weight_metadata' not in self.package: return self.package
+        from fund_exposure_policy import ScopedFundWeights
+        from portfolio_analysis import resolve_fund_lookthrough
+        weights=ScopedFundWeights(self.package.get('fund_weights'),self.package.get('fund_weight_metadata'))
+        current=resolve_fund_lookthrough(metrics,weights)
+        return {**self.package,'fund_lookthrough':current,'lookthrough':current['records'],'unresolved_lookthrough':current['unresolved_records']}
+
+    def eligibility_changed(self,metrics,now=None):
+        """Invalidate views once on expiry using the existing read-only timer.
+
+        This neither fetches Yahoo nor adds a timer. Age itself is not a revision;
+        only a changed source receipt or eligibility state invalidates a view.
+        """
+        from fund_exposure_policy import ScopedFundWeights
+        package=self.available(metrics) or {}
+        _,statuses=ScopedFundWeights(package.get('fund_weights'),package.get('fund_weight_metadata')).eligible(now)
+        current=tuple(sorted((t,r['eligibility'],r['retrieved_at']) for t,r in statuses.items()))
+        changed=self.eligibility_revision is not None and current!=self.eligibility_revision
+        self.eligibility_revision=current
+        return changed
 
     def export_inputs(
         self, metrics: pd.DataFrame, supplemental_research: list[dict[str, Any]] | None = None
