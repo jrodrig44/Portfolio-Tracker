@@ -79,3 +79,22 @@ Measured: one gpt-4o-mini sample — 22,479 input / 3,659 output tokens, 16,686 
 
 ## 14. Readiness for a second controlled live test
 **Ready from an application-contract standpoint; not yet authorized.** A second run requires fresh explicit owner authorization (the existing guard blocks it). Recommended before authorizing: review this report and the private owner report, decide on the model comparison, and accept that the strict validation may still reject the response — a rejected response is a correct outcome, not a failure to repair.
+
+## 15. Phase 5B.1A — supported-environment validation (final)
+
+**Root cause of the earlier failure: unsupported dependency environment, not an application defect.** The Phase 5B.1 full run used the repository's in-tree `.venv`, which holds pandas **3.0.5** (also nicegui 3.16.0, streamlit 1.60.0, yfinance 1.5.2) — outside `requirements.txt` (`pandas>=2.2.2,<3.0`) and not matching `requirements-lock.txt` (pandas 2.3.3, nicegui 3.18.0, streamlit 1.66.1, yfinance 1.7.0). `pip check` is clean in that venv (it checks consistency, not the lock) and I ran the tests with its bare `python`, bypassing the launcher's `dependency_validation` step. The launcher's machine-local environment (`%LOCALAPPDATA%\PortfolioTracker\venvs\…`) does not exist on this machine, so nothing enforced the lock. Phase 5B's 1,736-pass result predates that venv's drift.
+
+**Corrected environment.** A disposable venv outside the repository (Python 3.12.10 from the system install, no global changes) with `pip install -r requirements.txt -r requirements-lock.txt` (the launcher's own command). Verified: pandas 2.3.3, yfinance 1.7.0, nicegui 3.18.0, streamlit 1.66.1; required imports succeed; `python -m dependency_validation --requirements requirements.txt --lock requirements-lock.txt` → “All declared and locked dependencies are installed and conflict-free”; `pip check` clean; the interpreter path printed by the test process is the disposable venv. Requirements/lock files untouched; the running port-8773 environment untouched.
+
+**Previously failing test** (`test_streamlit_manual_zero_does_not_use_yahoo`) **passes** in the locked environment: manual zero stays zero, Yahoo not called, annual income 0, yield 0, source “Manual override”, no `LossySetitemError`. A pre-existing pandas `FutureWarning` (`fillna` downcasting, `app.py:1663`) is shown, not suppressed; it is unrelated and a candidate for a later cleanup. **No source change was needed**; no test was weakened or skipped.
+
+**Final full regression (locked interpreter, one run after all changes): 1,766 tests, OK — zero failures, zero errors, no skips.** (339.7 s.) Syntax compile and `git diff --check` clean. The earlier 1,766-test/1-error run under pandas 3.0.5 is superseded and not combined.
+
+**Correct command** (from the project root, PowerShell):
+```
+$py = "<locked venv>\Scripts\python.exe"
+& $py -m dependency_validation --requirements requirements.txt --lock requirements-lock.txt
+& $py -m pip check
+& $py -m unittest discover -s tests
+```
+Create the locked venv with `python -m venv <path>` then `<path>\Scripts\python.exe -m pip install -r requirements.txt -r requirements-lock.txt`. Never test with the in-tree `.venv` until it is rebuilt from the lock (recommended; not done here). All Phase 5B.1 changes were confirmed intact by the 29 dedicated tests inside this run.
