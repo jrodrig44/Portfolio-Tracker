@@ -393,14 +393,15 @@ def _safe_error(exc: Exception) -> tuple[str, str]:
     from ai_model_config import AIConfigurationError
     from onemin_ai_client import OneMinAIPreflightError
     mappings = ((AIConfigurationError, "The configured AI model or transport is not supported. Nothing was sent."), (OneMinAIPreflightError, "The request was rejected locally before sending (size or sanitization limit). Nothing was sent."), (OneMinAIConfigError, "Set ONEMIN_AI_API_KEY in your local environment to run AI Analysis."), (OneMinAIAuthenticationError, "1min.AI rejected the API key. Check ONEMIN_AI_API_KEY and try again."), (OneMinAIInsufficientCreditsError, "1min.AI reports insufficient credits."), (OneMinAIRateLimitError, "1min.AI rate limited the request. Try again later."), (OneMinAIUnsupportedModelError, "The selected 1min.AI model is not supported. Choose another model."), (OneMinAITimeoutError, "The 1min.AI request timed out. Try again or reduce the analysis context."), (OneMinAIConnectionError, "Could not reach 1min.AI. Check your connection or base URL."), (OneMinAIResponseError, "1min.AI returned an invalid or empty response."), (OneMinAIError, "1min.AI provider failure."))
-    from portfolio_ai_segments import SegmentedExecutionError
+    from portfolio_ai_segments import SegmentedExecutionError, AuthorizationStop
+    if isinstance(exc, AuthorizationStop): return 'Controlled stop (not a failure): segment(s) %s validated and checkpointed; segment %s is not authorized, so execution ended here. Nothing was published.' % (', '.join(exc.completed) or 'none', exc.next_segment), 'authorization_stop'
     if isinstance(exc, SegmentedExecutionError): return str(exc), 'Failure category: %s; failed segment: %s.' % (exc.category, exc.segment)
     for error_type, message in mappings:
         if isinstance(exc, error_type): return message, str(exc)
     return "Unexpected error while running AI Analysis.", "No additional provider diagnostics were available."
 
 
-def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None, research: dict | None = None, enhanced: bool = False, previous_assessment: dict | None = None, progress=None, config=None, before_request=None, reuse_checkpoints: bool = False, admission_ledger=None, checkpoint_store=None) -> AIAnalysisState:
+def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None, research: dict | None = None, enhanced: bool = False, previous_assessment: dict | None = None, progress=None, config=None, before_request=None, reuse_checkpoints: bool = False, admission_ledger=None, checkpoint_store=None, authorized_segments=None) -> AIAnalysisState:
     """Run one explicitly requested analysis with duplicate-click protection."""
     state = state or AIAnalysisState()
     if state.busy: return state
@@ -412,12 +413,16 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         return state
     state.busy = True; state.last_attempt_at = datetime.now().isoformat(timespec="seconds"); state.last_stage = "preparing"; state.error_message = ""; state.error_detail = ""; state.response_diagnostic = {}
     try:
-        from ai_model_config import resolve_config, TRANSPORT_OPENAI
+        from ai_model_config import resolve_config, TRANSPORT_OPENAI, AIConfigurationError
         from onemin_ai_client import OneMinAIPreflightError
         response_format_payload=None
         # Explicit, validated configuration. An unsupported model/transport/option stops here, before anything is built or sent.
         config = config or resolve_config(model)
         segmented = config.execution_strategy == 'segmented_sequential'
+        from portfolio_ai_acceptance import controlled_plan, AcceptancePlanError
+        try: acceptance = controlled_plan(authorized=authorized_segments)
+        except AcceptancePlanError as exc: raise AIConfigurationError(str(exc)) from exc
+        if acceptance.active and not segmented: raise AIConfigurationError('Controlled segment authorization requires the segmented_sequential strategy.')
         if segmented and not (enhanced and snapshot is not None): raise OneMinAIResponseError('The segmented strategy applies only to the comprehensive enhanced assessment.')
         # Segmented runs enforce the transport limit per request inside the executor; the single-request equivalent is only measured.
         request_limit = 10**9 if segmented else config.request_limit_chars
@@ -582,7 +587,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 outcome=execute_segments(client=client,config=config,model=config.model,snapshot=snapshot,bundle=enhanced_bundle,context=request['context'],analysis_type=analysis_type,
                     custom_question=custom_question,compact_validation=_cvr(validation),manifest=manifest,disclosure=disclosure,
                     prompt_builder=lambda ctx,at,cq: messages_to_prompt(build_ai_analysis_messages(ctx,at,_rt(cq))),redact=_rt,diagnostics=diagnostics,
-                    ledger=admission_ledger,checkpoints=checkpoint_store,reuse_checkpoints=reuse_checkpoints,progress=progress,before_request=before_request)
+                    ledger=admission_ledger,checkpoints=checkpoint_store,reuse_checkpoints=reuse_checkpoints,progress=progress,before_request=before_request,authorized_segments=acceptance.authorized)
                 response=aggregate_response(outcome,config.model)
                 diagnostics['actual_provider_credits']=outcome.summary['credits_reported_total']
                 diagnostics['provider_ai_requests']=outcome.summary['provider_requests']
@@ -667,12 +672,13 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
     except Exception as exc:
         state.error_message, state.error_detail = _safe_error(exc); state.last_stage = "error"
         from onemin_failures import classify_failure
-        from portfolio_ai_segments import SegmentedExecutionError as _SEE
-        _category = exc.category if isinstance(exc, _SEE) else classify_failure(exc)
+        from portfolio_ai_segments import SegmentedExecutionError as _SEE, AuthorizationStop as _STOP
+        _category = 'authorization_stop' if isinstance(exc, _STOP) else exc.category if isinstance(exc, _SEE) else classify_failure(exc)
         if _category != 'unknown': state.context_diagnostics['provider_failure_category'] = _category
-        if isinstance(exc, _SEE):
+        if isinstance(exc, _STOP): state.context_diagnostics['stop_type'] = 'authorization_stop'; state.context_diagnostics['publication_status'] = 'not_published'
+        if isinstance(exc, (_SEE, _STOP)):
             _records = state.context_diagnostics.get('segments') or []
-            state.context_diagnostics['provider_ai_requests'] = sum(r.get('status') in ('accepted', 'failed', 'submitted') for r in _records)
+            state.context_diagnostics['provider_ai_requests'] = sum(r.get('cost_scope') == 'current_execution' and r.get('status') in ('accepted', 'failed', 'submitted') for r in _records)
             state.context_diagnostics['publication_status'] = 'not_published'
         log_event(_LOGGER, "ai_request_failed", "Manual AI request failed", error_type=type(exc).__name__)
     finally:

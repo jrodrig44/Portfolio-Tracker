@@ -267,13 +267,13 @@ class CrossChecksAndCheckpoints(Harness, unittest.TestCase):
     def parts(self):
         return {k: segment_payload(copy.deepcopy(self.full), k, self.snapshot.snapshot_id) for k in 'ABC'}
 
-    def test_cross_check_clean_and_conflicts_are_findings_not_repairs(self):
+    def test_cross_check_clean_and_reduce_with_new_contribution_is_blocking(self):
         parts = self.parts(); blocking, findings = P.cross_check(parts, self.bundle, self.snapshot.snapshot_id); self.assertEqual(blocking, [])
         ticker = parts['C']['allocations']['primary']['entries'][0]['ticker']
         for row in parts['B']['holdings']:
             if row['ticker'] == ticker: row['action'] = 'REDUCE'
         blocking, findings = P.cross_check(parts, self.bundle, self.snapshot.snapshot_id)
-        self.assertEqual(blocking, []); self.assertTrue(any(f['kind'] == 'recommendation_conflict' and f['ticker'] == ticker for f in findings))
+        self.assertTrue(any('receives new regular contributions' in b and ticker in b for b in blocking))   # never rewritten, only refused
 
     def test_blocking_inconsistencies(self):
         parts = self.parts(); parts['A']['snapshot_id'] = 'other'
@@ -330,15 +330,16 @@ class CrossChecksAndCheckpoints(Harness, unittest.TestCase):
 
     def test_explicit_continuation_reuses_valid_checkpoint_and_pays_only_for_missing_segments(self):
         env = {**SEG_ENV, 'PORTFOLIO_AI_RUNTIME_DIR': self.tmp.name}
-        # A is checkpointed from a prior failed execution; its ledger record is not consulted for a reused segment.
-        store = P.CheckpointStore(Path(self.tmp.name) / 'checkpoints')
-        store.save(store.binding(snapshot=self.snapshot, provider='1min.AI', model=MODEL, transport='openai_compatible', bundle=self.bundle, key='A'),
-                   segment_payload(self.full, 'A', self.snapshot.snapshot_id))
         factory, calls = self._failing(None)
+        with patch.dict('os.environ', env):   # A is purchased and checkpointed by a controlled A-only run
+            first = run_ai_analysis(self.snapshot.payload, 'Comprehensive Portfolio Review', MODEL, '', snapshot=self.snapshot, validation=self.validation, client_factory=factory,
+                                    enhanced=True, authorized_segments=('A',))
+        self.assertEqual(calls, ['A']); self.assertEqual(first.context_diagnostics['stop_type'], 'authorization_stop')
+        factory2, calls2 = self._failing(None)
         with patch.dict('os.environ', env):
-            state = run_ai_analysis(self.snapshot.payload, 'Comprehensive Portfolio Review', MODEL, '', snapshot=self.snapshot, validation=self.validation, client_factory=factory,
+            state = run_ai_analysis(self.snapshot.payload, 'Comprehensive Portfolio Review', MODEL, '', snapshot=self.snapshot, validation=self.validation, client_factory=factory2,
                                     enhanced=True, reuse_checkpoints=True)
-        self.assertEqual(calls, ['B', 'C']); self.assertFalse(state.error_message, state.error_detail)
+        self.assertEqual(calls2, ['B', 'C']); self.assertFalse(state.error_message, state.error_detail)
         self.assertTrue(state.integrated_result['execution']['summary']['checkpoint_reuse'])
 
     def test_invalid_checkpoint_blocks_continuation_with_explanation_and_no_request(self):

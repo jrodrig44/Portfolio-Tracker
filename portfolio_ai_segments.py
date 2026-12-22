@@ -105,6 +105,13 @@ class AdmissionError(RuntimeError):
     pass
 
 
+class AuthorizationStop(Exception):
+    """Intentional stop: the next segment has not been authorized. Not a provider or validation failure."""
+    def __init__(self, completed, next_segment, records):
+        super().__init__('Controlled stop: segment(s) %s validated; segment %s is not authorized.' % (', '.join(completed) or 'none', next_segment))
+        self.completed = list(completed); self.next_segment = next_segment; self.records = records
+
+
 class CheckpointRejected(RuntimeError):
     pass
 
@@ -300,8 +307,21 @@ def validate_segment(text: str, key: str, bundle: dict, snapshot_id: str) -> dic
     return data
 
 
+EMPLOYER_ACCUMULATE_BLOCK_PCT = 25.0   # tracker policy used only by the contradiction check below
+
+
+def _proposals(c):
+    allocations = (c or {}).get('allocations') or {}
+    return [p for p in [allocations.get('primary'), *(allocations.get('alternatives') or [])] if isinstance(p, dict)]
+
+
 def cross_check(parts: dict, bundle: dict, snapshot_id: str) -> tuple[list, list]:
-    """Deterministic consistency checks. Returns (blocking, findings). It does not claim semantic contradiction detection."""
+    """Deterministic consistency checks. Returns (blocking, findings). It does not claim semantic contradiction detection.
+
+    Blocking (publication is refused, nothing is rewritten): wrong/duplicate/missing sections or snapshot, holding coverage,
+    employer stock in any regular-contribution proposal, a REDUCE/CONSIDER_REPLACEMENT holding receiving new regular
+    contributions, an employer holding recommended for ACCUMULATE while it is a material concentration, and a proposal whose
+    entries do not reconcile to the regular budget. Unresolvable-by-rule items remain explicit findings."""
     blocking, findings = [], []
     owners = {}
     for key, data in parts.items():
@@ -312,22 +332,38 @@ def cross_check(parts: dict, bundle: dict, snapshot_id: str) -> tuple[list, list
             if name not in BY_KEY[key]['sections']: blocking.append('Segment %s returned a section it does not own: %s.' % (key, name))
     missing = [n for n in SECTIONS if n not in owners]
     if missing: blocking.append('Missing analytical sections: %s.' % ', '.join(missing))
-    inventory = {r['ticker'] for r in bundle['inventory']}
+    inventory = {r['ticker']: r for r in bundle['inventory']}
     held = [row['ticker'] for row in parts.get('B', {}).get('holdings', [])]
-    if len(held) != len(set(held)) or set(held) != inventory: blocking.append('Holding assessments do not match the captured inventory exactly once.')
+    if len(held) != len(set(held)) or set(held) != set(inventory): blocking.append('Holding assessments do not match the captured inventory exactly once.')
     employer = bundle['profile'].get('employer_stock_ticker')
     c = parts.get('C') or {}
-    if employer:
-        for proposal in [c.get('allocations', {}).get('primary'), *c.get('allocations', {}).get('alternatives', [])]:
-            if proposal and any(e.get('ticker') == employer for e in proposal.get('entries', [])): blocking.append('A contribution proposal includes the employer stock.')
-        if any(r.get('ticker') == employer for r in c.get('research_candidates', [])):
-            findings.append(dict(kind='employer_research_candidate', severity='warning', ticker=employer, detail='Strategy lists the employer stock as a research candidate.'))
     actions = {row['ticker']: row['action'] for row in parts.get('B', {}).get('holdings', [])}
-    for proposal in [c.get('allocations', {}).get('primary'), *c.get('allocations', {}).get('alternatives', [])]:
-        for entry in (proposal or {}).get('entries', []):
-            if actions.get(entry.get('ticker')) in REDUCE_ACTIONS:
-                findings.append(dict(kind='recommendation_conflict', severity='warning', ticker=entry['ticker'],
-                    detail='Individual-holdings assessment suggests %s while the contribution proposal adds to it; no explanation was supplied.' % actions[entry['ticker']]))
+    budget = bundle['profile'].get('regular_biweekly_contribution')
+    for proposal in _proposals(c):
+        entries = proposal.get('entries') or []
+        for entry in entries:
+            ticker = entry.get('ticker')
+            if employer and ticker == employer: blocking.append('A regular-contribution proposal includes the employer stock.')
+            if actions.get(ticker) in REDUCE_ACTIONS:
+                blocking.append('Contradiction: %s is classified %s but receives new regular contributions.' % (ticker, actions[ticker]))
+        if proposal.get('status') == 'PROPOSED' and entries:
+            if proposal.get('mode') == 'percent':
+                total = sum(float(e.get('percent') or 0) for e in entries)
+                if abs(total - 100.0) > 0.01: blocking.append('A percent proposal does not sum to 100.')
+            elif proposal.get('mode') == 'amount' and isinstance(budget, (int, float)):
+                total = sum(float(e.get('amount') or 0) for e in entries)
+                if abs(total - float(budget)) > 0.005: blocking.append('An amount proposal does not reconcile to the regular contribution budget.')
+            if any((e.get('percent') is not None and float(e['percent']) < 0) or (e.get('amount') is not None and float(e['amount']) < 0) for e in entries): blocking.append('A proposal contains a negative allocation.')
+            tickers = [e.get('ticker') for e in entries]
+            if len(tickers) != len(set(tickers)): blocking.append('A proposal contains a duplicate ticker.')
+    if employer and employer in inventory and actions.get(employer) == 'ACCUMULATE':
+        weight = inventory[employer].get('allocation_pct')
+        if isinstance(weight, (int, float)) and weight >= EMPLOYER_ACCUMULATE_BLOCK_PCT:
+            blocking.append('Contradiction: the employer holding is recommended for ACCUMULATE while it is a material concentration (%.1f%% of the portfolio).' % weight)
+        else:
+            findings.append(dict(kind='employer_accumulate', severity='warning', ticker=employer, detail='The employer holding is classified ACCUMULATE; purchases are limited to the separate ESPP stream.'))
+    if employer and any(r.get('ticker') == employer for r in c.get('research_candidates', [])):
+        findings.append(dict(kind='employer_research_candidate', severity='warning', ticker=employer, detail='Strategy lists the employer stock as a research candidate.'))
     for row in c.get('research_candidates', []):
         if actions.get(row.get('ticker')) in REDUCE_ACTIONS:
             findings.append(dict(kind='recommendation_conflict', severity='warning', ticker=row['ticker'], detail='Research candidate conflicts with a reduce/replace holding classification.'))
@@ -384,6 +420,11 @@ class AdmissionLedger:
                 raise AdmissionError('Segment %s was already submitted for this snapshot; resubmission requires a new manual run.' % key) from None
         return record
 
+    def record_outcome(self, snapshot_id, key, status, detail=None):
+        """Append-only outcome note beside the admission record (the admission itself is never modified or removed)."""
+        path = self._path(snapshot_id, key).with_suffix('.outcome.json')
+        path.write_text(json.dumps(dict(segment=key, status=status, detail=detail or {}, recorded_at=datetime.now(timezone.utc).isoformat())), encoding='utf-8')
+
     def submitted(self, snapshot_id) -> list[str]:
         return [k for k in BY_KEY if self._path(snapshot_id, k).exists()]
 
@@ -392,10 +433,27 @@ def schema_hash(bundle, snapshot_id, key) -> str:
     return hashlib.sha256(S.serialized(segment_response_format(bundle, snapshot_id, key)).encode('utf-8')).hexdigest()
 
 
-class CheckpointStore:
-    """Validated completed segments, bound to snapshot + provider + model + transport + schema + contract versions.
+def _hash(value) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, default=str, separators=(',', ':'), ensure_ascii=False).encode('utf-8')).hexdigest()
 
-    Never shown as an assessment. Reuse needs an explicit authorization flag; corrupt, expired or mismatched
+
+def execution_binding(store, *, snapshot, config, model, bundle, key, analysis_type, custom_question, allowance, prior_text='') -> dict:
+    """Every material input of one segment's generation. A checkpoint is reusable only if all of them are identical."""
+    from portfolio_enhanced_ai import CONTRACT_INSTRUCTIONS
+    binding = store.binding(snapshot=snapshot, provider=config.provider, model=model, transport=config.transport, bundle=bundle, key=key)
+    binding.update(
+        evidence_hash=_hash({k: bundle.get(k) for k in ('references', 'availability', 'inventory', 'allocation_rows', 'request_data', 'currency', 'quantity_scopes')}),
+        profile_hash=_hash(bundle.get('profile')),
+        instructions_hash=_hash([analysis_type, custom_question, CONTRACT_INSTRUCTIONS, SEGMENT_INSTRUCTIONS[key]]),
+        settings_hash=_hash([config.reasoning_effort, config.structured_output, config.execution_strategy, allowance]),
+        upstream_hash=_hash(prior_text) if prior_text else '')
+    return binding
+
+
+class CheckpointStore:
+    """Validated completed segments, bound to every material input, integrity-checked including their creation time.
+
+    Never shown as an assessment. Reuse needs explicit authorization; corrupt, tampered, expired, future-dated or mismatched
     checkpoints are rejected with an explanation (a complete rerun is then required)."""
 
     def __init__(self, directory: Path | None = None, ttl_seconds: int = CHECKPOINT_TTL_SECONDS, clock: Callable[[], float] = time.time):
@@ -405,33 +463,41 @@ class CheckpointStore:
     def _path(self, snapshot_id, key): return self.directory / ('%s.%s.json' % (hashlib.sha256(snapshot_id.encode()).hexdigest()[:24], key))
 
     @staticmethod
-    def _digest(binding, payload): return hashlib.sha256(json.dumps([binding, payload], sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    def _digest(binding, payload, created_at, usage): return hashlib.sha256(json.dumps([binding, payload, created_at, usage], sort_keys=True, separators=(',', ':')).encode()).hexdigest()
 
     def binding(self, *, snapshot, provider, model, transport, bundle, key):
         return dict(snapshot_id=snapshot.snapshot_id, material_fingerprint=snapshot.material_fingerprint, provider=provider, model=model, transport=transport,
                     schema_hash=schema_hash(bundle, snapshot.snapshot_id, key), strategy_version=STRATEGY_VERSION, contract_version=CONTRACT_VERSION, segment=key)
 
-    def save(self, binding, payload):
+    def save(self, binding, payload, usage=None):
         self.directory.mkdir(parents=True, exist_ok=True)
-        record = dict(binding=binding, payload=payload, created_at=self.clock(), digest=self._digest(binding, payload))
+        created = self.clock(); usage = dict(usage or {})
+        record = dict(binding=binding, payload=payload, usage=usage, created_at=created, digest=self._digest(binding, payload, created, usage))
         path = self._path(binding['snapshot_id'], binding['segment']); temp = path.with_suffix('.tmp')
         temp.write_text(json.dumps(record), encoding='utf-8'); os.replace(temp, path)
 
     def exists(self, snapshot_id, key) -> bool: return self._path(snapshot_id, key).exists()
 
-    def load(self, expected_binding, validator: Callable[[dict], Any]):
+    def load_record(self, expected_binding, validator: Callable[[dict], Any]) -> dict:
+        from portfolio_ai_acceptance import valid_timestamp
         path = self._path(expected_binding['snapshot_id'], expected_binding['segment'])
-        try: record = json.loads(path.read_text(encoding='utf-8'))
+        try: record = json.loads(path.read_text(encoding='utf-8'), parse_constant=lambda value: (_ for _ in ()).throw(ValueError('non-finite')))
         except FileNotFoundError: raise CheckpointRejected('No checkpoint exists.') from None
         except (ValueError, OSError): raise CheckpointRejected('The checkpoint is unreadable or corrupt.') from None
-        if not isinstance(record, dict) or set(record) != {'binding', 'payload', 'created_at', 'digest'}: raise CheckpointRejected('The checkpoint is corrupt.')
-        if record['digest'] != self._digest(record['binding'], record['payload']): raise CheckpointRejected('The checkpoint failed its integrity check.')
-        if self.clock() - float(record['created_at']) > self.ttl: raise CheckpointRejected('The checkpoint expired.')
+        if not isinstance(record, dict) or set(record) != {'binding', 'payload', 'usage', 'created_at', 'digest'}: raise CheckpointRejected('The checkpoint is corrupt.')
+        now = self.clock()
+        if not valid_timestamp(record['created_at'], now): raise CheckpointRejected('The checkpoint timestamp is malformed, non-finite or in the future.')
+        if record['digest'] != self._digest(record['binding'], record['payload'], record['created_at'], record['usage']): raise CheckpointRejected('The checkpoint failed its integrity check.')
+        if now - float(record['created_at']) > self.ttl: raise CheckpointRejected('The checkpoint expired.')
         for field_name, value in expected_binding.items():
             if record['binding'].get(field_name) != value: raise CheckpointRejected('The checkpoint does not match the current %s.' % field_name.replace('_', ' '))
+        if set(record['binding']) != set(expected_binding): raise CheckpointRejected('The checkpoint binding is incomplete or has unexpected fields.')
         try: validator(record['payload'])
         except Exception as exc: raise CheckpointRejected('The checkpoint no longer passes validation.') from exc
-        return record['payload']
+        return record
+
+    def load(self, expected_binding, validator: Callable[[dict], Any]):
+        return self.load_record(expected_binding, validator)['payload']
 
     def discard(self, snapshot_id):
         for key in BY_KEY:
@@ -447,7 +513,7 @@ _REASONS = {
     'connection_timeout': 'the connection to the AI provider timed out', 'dns_failure': 'the AI provider host could not be resolved',
     'connection_failure': 'the AI provider could not be reached', 'authentication': 'the AI provider rejected authentication',
     'rate_limit': 'the AI provider rate limited the request', 'insufficient_credits': 'the AI provider reported insufficient credits',
-    'unsupported_model': 'the model is not supported', 'stale_snapshot': 'the portfolio changed', 'admission_refused': 'a request for this segment was already submitted for this snapshot', 'unsupported_schema': 'the AI provider rejected the response schema',
+    'unsupported_model': 'the model is not supported', 'unexpected_model': 'the provider returned a different model than the one requested', 'stale_snapshot': 'the portfolio changed', 'admission_refused': 'a request for this segment was already submitted for this snapshot', 'unsupported_schema': 'the AI provider rejected the response schema',
     'unsupported_parameter': 'the AI provider rejected a request parameter', 'provider_refusal': 'the model declined the request',
     'moderation_rejection': 'content moderation rejected the request', 'truncated_response': 'the response was truncated',
     'invalid_response': 'the response was invalid', 'request_too_large': 'the request is too large', 'provider_error': 'the AI provider reported an error',
@@ -471,18 +537,32 @@ class SegmentedOutcome:
     model: str = ''
 
 
+def _model_matches(requested: str, returned: str) -> bool:
+    returned = (returned or '').strip()
+    return not returned or returned == requested or returned.startswith(requested + '-')
+
+
 def execute_segments(*, client, config, model, snapshot, bundle, context, analysis_type, custom_question, compact_validation, manifest, disclosure,
                      prompt_builder: Callable, redact: Callable[[str], str], diagnostics: dict, ledger: AdmissionLedger | None = None,
                      checkpoints: CheckpointStore | None = None, reuse_checkpoints: bool = False, progress: Callable | None = None,
-                     before_request: Callable[[str], None] | None = None, execution_id: str | None = None, allowances: dict | None = None) -> SegmentedOutcome:
+                     before_request: Callable[[str], None] | None = None, execution_id: str | None = None, allowances: dict | None = None,
+                     authorized_segments: tuple | None = None) -> SegmentedOutcome:
+    """Run the segmented assessment.
+
+    ``authorized_segments=None`` is the normal workflow (every segment, optionally reusing checkpoints when
+    ``reuse_checkpoints``). A tuple selects the controlled acceptance mode: authorized segments are purchased;
+    an unauthorized segment that precedes an authorized one MUST be loaded from a valid checkpoint (never regenerated);
+    when no later segment is authorized the run ends with an intentional :class:`AuthorizationStop`."""
     from onemin_ai_client import OneMinAIPreflightError, OneMinAIError
     from onemin_failures import classify_failure
     ledger = ledger or AdmissionLedger(); checkpoints = checkpoints or CheckpointStore()
     execution_id = execution_id or 'exec-' + uuid.uuid4().hex[:16]
     snapshot_id = snapshot.snapshot_id; holdings = len(bundle['inventory'])
     started = time.perf_counter()
-    records = []; parts = {}; reported_credits = []
-    diagnostics.update(execution_id=execution_id, execution_strategy=STRATEGY_SEGMENTED, strategy_version=STRATEGY_VERSION, segments=records)
+    records = []; parts = {}; usages = {}; reported_credits = []; order = list(BY_KEY)
+    authorized = None if authorized_segments is None else set(authorized_segments)
+    diagnostics.update(execution_id=execution_id, execution_strategy=STRATEGY_SEGMENTED, strategy_version=STRATEGY_VERSION, segments=records,
+                       authorized_segments=sorted(authorized) if authorized is not None else 'all')
 
     def make(key, prior=''):
         prompt = redact(build_segment_prompt(key=key, context=context, analysis_type=analysis_type, custom_question=custom_question, bundle=bundle, snapshot_id=snapshot_id,
@@ -494,11 +574,14 @@ def execute_segments(*, client, config, model, snapshot, bundle, context, analys
         if config.max_completion_tokens: allowance = min(allowance, config.max_completion_tokens)
         return prompt, rf, schema_text, allowance
 
+    def binding_for(key, allowance, prior_text=''):
+        return execution_binding(checkpoints, snapshot=snapshot, config=config, model=model, bundle=bundle, key=key, analysis_type=analysis_type,
+                                 custom_question=custom_question, allowance=allowance, prior_text=prior_text)
+
     if progress: progress('Preparing AI requests')
-    # Preflight ALL segments before the first paid request (C uses the largest permitted prior block).
+    # Preflight ALL segments before the first paid request (C uses a worst-case reserve for the untrusted prior block).
     plan = {}
-    for key in BY_KEY:
-        # Worst case for the untrusted-findings block: 3 concerns of at most 240 characters plus a compact action row per holding.
+    for key in order:
         placeholder = ' ' * min(PRIOR_BLOCK_MAX_CHARS, 1300 + 80 * holdings) if key == 'C' else ''
         prompt, rf, schema_text, allowance = make(key, placeholder)
         counted = len(prompt) + len(schema_text)
@@ -517,22 +600,42 @@ def execute_segments(*, client, config, model, snapshot, bundle, context, analys
     diagnostics['combined_request_chars'] = sum(r['provider_counted_chars'] for r in records)
     diagnostics['largest_request_chars'] = max(r['provider_counted_chars'] for r in records)
 
-    for key in BY_KEY:
+    def load_checkpoint(key, prior_text=''):
         record = plan[key]
-        if progress: progress(BY_KEY[key]['progress'])
-        binding = checkpoints.binding(snapshot=snapshot, provider=config.provider, model=model, transport=config.transport, bundle=bundle, key=key)
+        binding = binding_for(key, record['completion_allowance'], prior_text)
         validator = lambda payload, k=key: validate_segment(json.dumps(payload), k, bundle, snapshot_id)
-        if reuse_checkpoints and checkpoints.exists(snapshot_id, key):
-            try: parts[key] = checkpoints.load(binding, validator); record.update(status='checkpoint_reused', validation='passed', http_status=None)
-            except CheckpointRejected as exc:
-                record.update(status='checkpoint_rejected', validation='not_run')
-                raise SegmentedExecutionError(key, 'invalid_response', 'The saved checkpoint for %s cannot be reused (%s). A complete rerun is required; nothing was sent.' % (BY_KEY[key]['noun'], exc), record) from None
+        try: saved = checkpoints.load_record(binding, validator)
+        except CheckpointRejected as exc:
+            record.update(status='checkpoint_rejected', validation='not_run')
+            raise SegmentedExecutionError(key, 'invalid_response', 'The saved checkpoint for %s cannot be reused (%s). A complete rerun is required; nothing was sent and nothing was regenerated.' % (BY_KEY[key]['noun'], exc), record) from None
+        parts[key] = saved['payload']; usages[key] = saved.get('usage') or {}
+        record.update(status='checkpoint_reused', validation='passed', cost_scope='previous_execution', http_status=None, previous_usage=usages[key])
+        return saved
+
+    for idx, key in enumerate(order):
+        record = plan[key]
+        later_authorized = authorized is not None and any(k in authorized for k in order[idx + 1:])
+        prior_text = prior_block(parts, bundle) if key == 'C' and 'A' in parts and 'B' in parts else ''
+        if authorized is not None and key not in authorized:
+            if not later_authorized:
+                record.update(status='not_authorized')
+                completed = [k for k in order[:idx] if plan[k]['status'] in ('accepted', 'checkpoint_reused')]
+                diagnostics['execution_summary'] = dict(strategy=STRATEGY_SEGMENTED, execution_id=execution_id, stop_type='authorization_stop', completed_segments=completed, next_segment=key)
+                raise AuthorizationStop(completed, key, records)
+            if progress: progress('Loading validated %s checkpoint' % BY_KEY[key]['noun'])
+            load_checkpoint(key, prior_text)
             continue
-        prompt = None
+        if authorized is None and reuse_checkpoints and checkpoints.exists(snapshot_id, key):
+            if progress: progress(BY_KEY[key]['progress'])
+            load_checkpoint(key, prior_text)
+            continue
+        if progress: progress(BY_KEY[key]['progress'])
         if key == 'C':
-            prompt, rf, schema_text, allowance = make(key, prior_block(parts, bundle))
+            prompt, rf, schema_text, allowance = make(key, prior_text)
             record.update(request_chars=len(prompt), provider_counted_chars=len(prompt) + len(schema_text), estimated_input_tokens=math.ceil((len(prompt) + len(schema_text)) / 4))
         else: prompt, rf, schema_text, allowance = make(key)
+        if authorized is not None and key == 'C' and not ('A' in parts and 'B' in parts):
+            raise SegmentedExecutionError(key, 'invalid_response', 'Segment C requires validated A and B checkpoints; nothing was sent.', record)
         if record['provider_counted_chars'] > config.request_limit_chars:
             raise SegmentedExecutionError(key, 'request_too_large', 'Request %s exceeds the compatible endpoint limit; nothing was sent.' % key, record)
         if before_request:
@@ -541,33 +644,43 @@ def execute_segments(*, client, config, model, snapshot, bundle, context, analys
                 record.update(status='not_submitted', validation='not_run')
                 raise SegmentedExecutionError(key, 'stale_snapshot', 'Portfolio assessment stopped before %s because the portfolio changed during the assessment. No further requests were submitted; the outdated result was not published.' % BY_KEY[key]['noun'], record) from None
         try: ledger.reserve(execution_id=execution_id, snapshot_id=snapshot_id, key=key, model=model, transport=config.transport)
-        except AdmissionError as exc:
+        except AdmissionError:
             record.update(status='admission_refused'); raise SegmentedExecutionError(key, 'admission_refused', stop_message(key, 'admission_refused'), record) from None
         extras = dict(response_format=rf, max_completion_tokens=allowance)
         if config.reasoning_effort: extras['reasoning_effort'] = config.reasoning_effort
-        record.update(status='submitted', submitted_at=datetime.now(timezone.utc).isoformat())
+        record.update(status='submitted', submitted_at=datetime.now(timezone.utc).isoformat(), cost_scope='current_execution')
         tick = time.perf_counter()
         try:
             response = client.chat_with_ai(model=model, prompt=prompt, **extras)
         except Exception as exc:
             category = classify_failure(exc)
             record.update(status='failed', failure_category=category, duration_seconds=round(time.perf_counter() - tick, 3), validation='not_run',
-                          http_status=(getattr(exc, 'diagnostic', {}) or {}).get('http_status'))
-            record['provider_credits'] = None
+                          http_status=(getattr(exc, 'diagnostic', {}) or {}).get('http_status'), provider_credits=None, finish_reason=None)
+            ledger.record_outcome(snapshot_id, key, 'failed', dict(category=category, http_status=record['http_status']))
             raise SegmentedExecutionError(key, category, stop_message(key, category), record) from exc
         record['duration_seconds'] = round(time.perf_counter() - tick, 3)
         diag = getattr(response, 'response_diagnostic', {}) or {}
+        returned_model = str(getattr(response, 'model', '') or '')
+        # Provider-reported values only; anything not reported stays None (unknown), never defaulted.
         record.update(http_status=diag.get('http_status'), finish_reason=diag.get('provider_finish_reason'), actual_input_tokens=diag.get('actual_input_tokens'),
                       actual_output_tokens=diag.get('actual_output_tokens'), reasoning_tokens=diag.get('reasoning_tokens'), actual_total_tokens=diag.get('actual_total_tokens'),
-                      provider_credits=diag.get('request_credits'), response_chars=len(getattr(response, 'content', '') or ''), returned_model=str(getattr(response, 'model', '') or ''))
+                      provider_credits=diag.get('request_credits'), response_chars=len(getattr(response, 'content', '') or ''), returned_model=returned_model)
         reported_credits.append(record['provider_credits'])
+        if not _model_matches(model, returned_model):
+            record.update(status='failed', validation='not_run', failure_category='unexpected_model')
+            ledger.record_outcome(snapshot_id, key, 'failed', dict(category='unexpected_model'))
+            raise SegmentedExecutionError(key, 'unexpected_model', stop_message(key, 'unexpected_model'), record)
         t = time.perf_counter()
         try: parts[key] = validate_segment(getattr(response, 'content', ''), key, bundle, snapshot_id)
         except SegmentValidationError as exc:
             record.update(status='failed', validation='failed', failure_category='financial_validation_failure' if exc.section else 'invalid_response', validation_seconds=round(time.perf_counter() - t, 4), failed_section=exc.section)
+            ledger.record_outcome(snapshot_id, key, 'failed', dict(category=record['failure_category'], section=exc.section))
             raise SegmentedExecutionError(key, record['failure_category'], stop_message(key, record['failure_category'], exc.section or ''), record) from exc
         record.update(status='accepted', validation='passed', validation_seconds=round(time.perf_counter() - t, 4))
-        checkpoints.save(binding, parts[key])
+        usage = {k: record.get(k) for k in ('actual_input_tokens', 'actual_output_tokens', 'actual_total_tokens', 'reasoning_tokens', 'provider_credits', 'finish_reason', 'duration_seconds', 'returned_model')}
+        usages[key] = usage
+        checkpoints.save(binding_for(key, allowance, prior_text), parts[key], usage)
+        ledger.record_outcome(snapshot_id, key, 'accepted')
 
     t = time.perf_counter()
     blocking, findings = cross_check(parts, bundle, snapshot_id)
@@ -575,33 +688,45 @@ def execute_segments(*, client, config, model, snapshot, bundle, context, analys
         raise SegmentedExecutionError('C', 'cross_segment_failure', stop_message('C', 'cross_segment_failure', blocking[0]), dict(blocking=blocking))
     assembled = assemble(parts, snapshot_id)
     content = json.dumps(assembled, separators=(',', ':'), ensure_ascii=False)
-    submitted = [r for r in records if r['status'] in ('accepted', 'failed', 'submitted')]
+    current = [r for r in records if r.get('cost_scope') == 'current_execution' and r['status'] in ('accepted', 'failed', 'submitted')]
+    reused = [r for r in records if r['status'] == 'checkpoint_reused']
     credits_known = [c for c in reported_credits if isinstance(c, (int, float))]
-    summary = dict(strategy=STRATEGY_SEGMENTED, execution_id=execution_id, provider_requests=len(submitted), completed_requests=sum(r['status'] == 'accepted' for r in records),
+    previous_credits = [(r.get('previous_usage') or {}).get('provider_credits') for r in reused]
+    summary = dict(strategy=STRATEGY_SEGMENTED, execution_id=execution_id, provider_requests=len(current), completed_requests=sum(r['status'] == 'accepted' for r in records),
         failed_requests=sum(r['status'] == 'failed' for r in records), segment_seconds={r['segment']: r.get('duration_seconds') for r in records},
         total_seconds=round(time.perf_counter() - started, 3), combined_request_chars=diagnostics['combined_request_chars'], largest_request_chars=diagnostics['largest_request_chars'],
         credits_reported_total=sum(credits_known) if credits_known else None,
-        credit_reporting='complete' if credits_known and len(credits_known) == len(submitted) else 'partial' if credits_known else 'unavailable',
-        checkpoint_reuse=any(r['status'] == 'checkpoint_reused' for r in records), cross_segment_seconds=round(time.perf_counter() - t, 4), model=model)
+        credit_reporting=('complete' if credits_known and len(credits_known) == len(current) else 'partial' if credits_known else 'unavailable'),
+        checkpoint_reuse=bool(reused), checkpoint_segments=[r['segment'] for r in reused],
+        previous_execution=dict(segments=[r['segment'] for r in reused], credits_reported=(sum(c for c in previous_credits if isinstance(c, (int, float))) if any(isinstance(c, (int, float)) for c in previous_credits) else None),
+                                credit_reporting='unavailable' if not any(isinstance(c, (int, float)) for c in previous_credits) else 'complete' if all(isinstance(c, (int, float)) for c in previous_credits) else 'partial'),
+        cross_segment_seconds=round(time.perf_counter() - t, 4), model=model, stop_type=None,
+        cross_segment_blocking=0, cross_segment_findings=len(findings))
     diagnostics['execution_summary'] = summary
     return SegmentedOutcome(content=content, records=records, findings=findings, summary=summary, model=model)
 
 
 def aggregate_response(outcome: SegmentedOutcome, requested_model: str):
-    """Response-shaped object so the unchanged downstream validation/publication path handles the assembled assessment."""
-    done = [r for r in outcome.records if r['status'] == 'accepted']
+    """Response-shaped object so the unchanged downstream validation/publication path handles the assembled assessment.
+
+    Only provider-reported values are aggregated (this execution's accepted requests; reused checkpoints are excluded).
+    A finish reason is exposed only when every segment reported the same one; otherwise per-segment values stay in the records."""
+    done = [r for r in outcome.records if r['status'] == 'accepted' and r.get('cost_scope') == 'current_execution']
     def total(name):
         values = [r.get(name) for r in done]
-        return sum(values) if values and all(isinstance(v, int) for v in values) else None
+        return sum(values) if values and all(isinstance(v, int) and not isinstance(v, bool) for v in values) else None
+    reasons = {r.get('finish_reason') for r in done}
     diag = {k: v for k, v in dict(actual_input_tokens=total('actual_input_tokens'), actual_output_tokens=total('actual_output_tokens'),
-                                  actual_total_tokens=total('actual_total_tokens'), reasoning_tokens=total('reasoning_tokens'), provider_finish_reason='stop').items() if v is not None}
+                                  actual_total_tokens=total('actual_total_tokens'), reasoning_tokens=total('reasoning_tokens'),
+                                  provider_finish_reason=(next(iter(reasons)) if len(reasons) == 1 and None not in reasons else None)).items() if v is not None}
+    diag['provider_finish_reasons'] = {r['segment']: r.get('finish_reason') for r in outcome.records if r['status'] in ('accepted', 'failed')}
     models = {r.get('returned_model') for r in done if r.get('returned_model')}
     return SimpleNamespace(content=outcome.content, model=(models.pop() if len(models) == 1 else requested_model), raw_response={}, response_diagnostic=diag)
 
 
 _PRIVATE_RECORD_KEYS = ('execution_id', 'segment', 'segment_id', 'provider', 'model', 'transport', 'request_chars', 'schema_chars', 'provider_counted_chars',
     'estimated_input_tokens', 'completion_allowance', 'actual_input_tokens', 'actual_output_tokens', 'reasoning_tokens', 'actual_total_tokens', 'duration_seconds',
-    'http_status', 'finish_reason', 'validation', 'provider_credits', 'failure_category', 'status', 'response_chars', 'validation_seconds')
+    'http_status', 'finish_reason', 'validation', 'provider_credits', 'failure_category', 'status', 'response_chars', 'validation_seconds', 'cost_scope', 'returned_model')
 
 
 def public_execution(outcome: SegmentedOutcome) -> dict:
@@ -617,6 +742,8 @@ def execution_markdown(execution: dict) -> str:
              '- Strategy: %s (%d provider requests, one immutable snapshot)' % (s['strategy'], s['provider_requests']),
              '- Model: %s' % s.get('model', ''), '- Total execution time: %.1f s' % s['total_seconds'],
              '- Provider credits: %s' % credits]
+    previous = s.get('previous_execution') or {}
+    if previous.get('segments'): lines.append('- Reused checkpoints from an earlier execution (costs not part of this execution): segments %s; their credits: %s' % (', '.join(previous['segments']), previous.get('credits_reported') if previous.get('credits_reported') is not None else 'not reported'))
     for r in execution['segments']:
         lines.append('- Segment %s (%s): %s, %s s, request %s characters' % (r.get('segment'), r.get('segment_id'), r.get('status'), r.get('duration_seconds'), format(r.get('provider_counted_chars') or 0, ',')))
     findings = execution.get('cross_segment_findings') or []

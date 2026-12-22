@@ -1,0 +1,599 @@
+{
+  "note": "Offline mocked-provider benchmark. No network, no credits, no live verification; says nothing about generation speed. Credit figures are illustrative.",
+  "phase": "5B.4D.1",
+  "rates_owner_reported": {
+    "input_credits_per_page": 4002,
+    "output_credits_per_page": 20010,
+    "words_per_page": 500,
+    "words_per_token": 0.75
+  },
+  "previous_live_request": {
+    "provider_counted_chars": 92329,
+    "provider_seconds": 120.33,
+    "outcome": "HTTP 504 gateway time-out"
+  },
+  "segment_allowance_rule": "ceil((2.5 x expected_output_tokens + 1500) / 500) x 500, minimum 3000; expected chars A=4500, B=1500+850xholdings, C=9000",
+  "scenarios": [
+    {
+      "scenario": "eleven_holdings",
+      "holdings": 11,
+      "single_request": {
+        "provider_counted_chars": 76438,
+        "schema_chars": 11793,
+        "limit": 100000,
+        "rejected_locally": false,
+        "remaining_chars": 23562,
+        "local_seconds": 0.45
+      },
+      "segmented": {
+        "requests_submitted": 3,
+        "accepted_locally": true,
+        "error": "",
+        "segments": [
+          {
+            "segment": "A",
+            "request_chars": 28133,
+            "schema_chars": 3988,
+            "provider_counted_chars": 32121,
+            "remaining_chars": 67879,
+            "estimated_input_tokens": 8031,
+            "expected_output_chars": 4500,
+            "completion_allowance": 4500,
+            "status": "accepted"
+          },
+          {
+            "segment": "B",
+            "request_chars": 24677,
+            "schema_chars": 4475,
+            "provider_counted_chars": 29152,
+            "remaining_chars": 70848,
+            "estimated_input_tokens": 7288,
+            "expected_output_chars": 10850,
+            "completion_allowance": 8500,
+            "status": "accepted"
+          },
+          {
+            "segment": "C",
+            "request_chars": 44767,
+            "schema_chars": 6451,
+            "provider_counted_chars": 51218,
+            "remaining_chars": 48782,
+            "estimated_input_tokens": 12805,
+            "expected_output_chars": 9000,
+            "completion_allowance": 7500,
+            "status": "accepted"
+          }
+        ],
+        "largest_request_chars": 51218,
+        "combined_request_chars": 112491,
+        "duplicated_context_overhead_chars": 36053,
+        "local_workflow_seconds": 0.774,
+        "holding_coverage": 11,
+        "section_coverage": 15,
+        "validation_seconds": [
+          0.0005,
+          0.0017,
+          0.0009
+        ],
+        "cross_segment_and_assembly_seconds": 0.0004,
+        "illustrative_credits": {
+          "low": 351537,
+          "typical": 534253,
+          "higher": 899686
+        },
+        "single_request_illustrative_credits": {
+          "low": 297431,
+          "typical": 480147,
+          "higher": 845580
+        }
+      }
+    },
+    {
+      "scenario": "forty_holdings",
+      "holdings": 40,
+      "single_request": {
+        "provider_counted_chars": 91569,
+        "schema_chars": 12257,
+        "limit": 100000,
+        "rejected_locally": false,
+        "remaining_chars": 8431,
+        "local_seconds": 0.537
+      },
+      "segmented": {
+        "requests_submitted": 3,
+        "accepted_locally": true,
+        "error": "",
+        "segments": [
+          {
+            "segment": "A",
+            "request_chars": 42739,
+            "schema_chars": 3988,
+            "provider_counted_chars": 46727,
+            "remaining_chars": 53273,
+            "estimated_input_tokens": 11682,
+            "expected_output_chars": 4500,
+            "completion_allowance": 4500,
+            "status": "accepted"
+          },
+          {
+            "segment": "B",
+            "request_chars": 39271,
+            "schema_chars": 4707,
+            "provider_counted_chars": 43978,
+            "remaining_chars": 56022,
+            "estimated_input_tokens": 10995,
+            "expected_output_chars": 35500,
+            "completion_allowance": 24000,
+            "status": "accepted"
+          },
+          {
+            "segment": "C",
+            "request_chars": 50757,
+            "schema_chars": 6915,
+            "provider_counted_chars": 57672,
+            "remaining_chars": 42328,
+            "estimated_input_tokens": 14418,
+            "expected_output_chars": 9000,
+            "completion_allowance": 7500,
+            "status": "accepted"
+          }
+        ],
+        "largest_request_chars": 57672,
+        "combined_request_chars": 148377,
+        "duplicated_context_overhead_chars": 56808,
+        "local_workflow_seconds": 0.992,
+        "holding_coverage": 40,
+        "section_coverage": 15,
+        "validation_seconds": [
+          0.0005,
+          0.0058,
+          0.001
+        ],
+        "cross_segment_and_assembly_seconds": 0.0007,
+        "illustrative_credits": {
+          "low": 590360,
+          "typical": 958044,
+          "higher": 1693411
+        },
+        "single_request_illustrative_credits": {
+          "low": 505106,
+          "typical": 872790,
+          "higher": 1608157
+        }
+      }
+    },
+    {
+      "scenario": "hundred_holdings",
+      "holdings": 100,
+      "single_request": {
+        "provider_counted_chars": 121967,
+        "schema_chars": 13217,
+        "limit": 100000,
+        "rejected_locally": true,
+        "remaining_chars": -21967,
+        "local_seconds": 0.316
+      },
+      "segmented": {
+        "requests_submitted": 0,
+        "accepted_locally": false,
+        "error": "Request B (Individual Holdings) would need more output than the provider cap (32768 tokens) allows for 100 holdings. Nothing was sent.",
+        "segments": [
+          {
+            "segment": "A",
+            "request_chars": 72516,
+            "schema_chars": 3988,
+            "provider_counted_chars": 76504,
+            "remaining_chars": 23496,
+            "estimated_input_tokens": 19126,
+            "expected_output_chars": 4500,
+            "completion_allowance": 4500,
+            "status": "planned"
+          },
+          {
+            "segment": "B",
+            "request_chars": 70480,
+            "schema_chars": 5187,
+            "provider_counted_chars": 75667,
+            "remaining_chars": 24333,
+            "estimated_input_tokens": 18917,
+            "expected_output_chars": 86500,
+            "completion_allowance": 56000,
+            "status": "rejected_locally"
+          }
+        ],
+        "largest_request_chars": 76504,
+        "combined_request_chars": 152171,
+        "duplicated_context_overhead_chars": 30204,
+        "local_workflow_seconds": 0.549,
+        "holding_coverage": null,
+        "section_coverage": 0,
+        "validation_seconds": [
+          null,
+          null
+        ],
+        "cross_segment_and_assembly_seconds": null,
+        "illustrative_credits": {
+          "low": 911212,
+          "typical": 1594053,
+          "higher": 2959736
+        },
+        "single_request_illustrative_credits": {
+          "low": 933417,
+          "typical": 1683792,
+          "higher": 3184542
+        }
+      }
+    },
+    {
+      "scenario": "extensive_history",
+      "holdings": 11,
+      "single_request": {
+        "provider_counted_chars": 76730,
+        "schema_chars": 11793,
+        "limit": 100000,
+        "rejected_locally": false,
+        "remaining_chars": 23270,
+        "local_seconds": 4.461
+      },
+      "segmented": {
+        "requests_submitted": 3,
+        "accepted_locally": true,
+        "error": "",
+        "segments": [
+          {
+            "segment": "A",
+            "request_chars": 28425,
+            "schema_chars": 3988,
+            "provider_counted_chars": 32413,
+            "remaining_chars": 67587,
+            "estimated_input_tokens": 8104,
+            "expected_output_chars": 4500,
+            "completion_allowance": 4500,
+            "status": "accepted"
+          },
+          {
+            "segment": "B",
+            "request_chars": 24677,
+            "schema_chars": 4475,
+            "provider_counted_chars": 29152,
+            "remaining_chars": 70848,
+            "estimated_input_tokens": 7288,
+            "expected_output_chars": 10850,
+            "completion_allowance": 8500,
+            "status": "accepted"
+          },
+          {
+            "segment": "C",
+            "request_chars": 44767,
+            "schema_chars": 6451,
+            "provider_counted_chars": 51218,
+            "remaining_chars": 48782,
+            "estimated_input_tokens": 12805,
+            "expected_output_chars": 9000,
+            "completion_allowance": 7500,
+            "status": "accepted"
+          }
+        ],
+        "largest_request_chars": 51218,
+        "combined_request_chars": 112783,
+        "duplicated_context_overhead_chars": 36053,
+        "local_workflow_seconds": 4.993,
+        "holding_coverage": 11,
+        "section_coverage": 15,
+        "validation_seconds": [
+          0.0005,
+          0.0017,
+          0.0011
+        ],
+        "cross_segment_and_assembly_seconds": 0.0004,
+        "illustrative_credits": {
+          "low": 351976,
+          "typical": 534692,
+          "higher": 900124
+        },
+        "single_request_illustrative_credits": {
+          "low": 297869,
+          "typical": 480585,
+          "higher": 846018
+        }
+      }
+    },
+    {
+      "scenario": "extensive_research",
+      "holdings": 40,
+      "single_request": {
+        "provider_counted_chars": 91829,
+        "schema_chars": 12257,
+        "limit": 100000,
+        "rejected_locally": false,
+        "remaining_chars": 8171,
+        "local_seconds": 0.783
+      },
+      "segmented": {
+        "requests_submitted": 3,
+        "accepted_locally": true,
+        "error": "",
+        "segments": [
+          {
+            "segment": "A",
+            "request_chars": 42999,
+            "schema_chars": 3988,
+            "provider_counted_chars": 46987,
+            "remaining_chars": 53013,
+            "estimated_input_tokens": 11747,
+            "expected_output_chars": 4500,
+            "completion_allowance": 4500,
+            "status": "accepted"
+          },
+          {
+            "segment": "B",
+            "request_chars": 39531,
+            "schema_chars": 4707,
+            "provider_counted_chars": 44238,
+            "remaining_chars": 55762,
+            "estimated_input_tokens": 11060,
+            "expected_output_chars": 35500,
+            "completion_allowance": 24000,
+            "status": "accepted"
+          },
+          {
+            "segment": "C",
+            "request_chars": 51017,
+            "schema_chars": 6915,
+            "provider_counted_chars": 57932,
+            "remaining_chars": 42068,
+            "estimated_input_tokens": 14483,
+            "expected_output_chars": 9000,
+            "completion_allowance": 7500,
+            "status": "accepted"
+          }
+        ],
+        "largest_request_chars": 57932,
+        "combined_request_chars": 149157,
+        "duplicated_context_overhead_chars": 57328,
+        "local_workflow_seconds": 1.327,
+        "holding_coverage": 40,
+        "section_coverage": 15,
+        "validation_seconds": [
+          0.0004,
+          0.006,
+          0.001
+        ],
+        "cross_segment_and_assembly_seconds": 0.0007,
+        "illustrative_credits": {
+          "low": 591531,
+          "typical": 959214,
+          "higher": 1694582
+        },
+        "single_request_illustrative_credits": {
+          "low": 505496,
+          "typical": 873180,
+          "higher": 1608547
+        }
+      }
+    },
+    {
+      "scenario": "missing_financial_inputs",
+      "holdings": 11,
+      "single_request": {
+        "provider_counted_chars": 63950,
+        "schema_chars": 11082,
+        "limit": 100000,
+        "rejected_locally": false,
+        "remaining_chars": 36050,
+        "local_seconds": 0.278
+      },
+      "segmented": {
+        "requests_submitted": 3,
+        "accepted_locally": true,
+        "error": "",
+        "segments": [
+          {
+            "segment": "A",
+            "request_chars": 34583,
+            "schema_chars": 3277,
+            "provider_counted_chars": 37860,
+            "remaining_chars": 62140,
+            "estimated_input_tokens": 9465,
+            "expected_output_chars": 4500,
+            "completion_allowance": 4500,
+            "status": "accepted"
+          },
+          {
+            "segment": "B",
+            "request_chars": 29940,
+            "schema_chars": 3764,
+            "provider_counted_chars": 33704,
+            "remaining_chars": 66296,
+            "estimated_input_tokens": 8426,
+            "expected_output_chars": 10850,
+            "completion_allowance": 8500,
+            "status": "accepted"
+          },
+          {
+            "segment": "C",
+            "request_chars": 26916,
+            "schema_chars": 5740,
+            "provider_counted_chars": 32656,
+            "remaining_chars": 67344,
+            "estimated_input_tokens": 8164,
+            "expected_output_chars": 9000,
+            "completion_allowance": 7500,
+            "status": "accepted"
+          }
+        ],
+        "largest_request_chars": 37860,
+        "combined_request_chars": 104220,
+        "duplicated_context_overhead_chars": 40270,
+        "local_workflow_seconds": 0.506,
+        "holding_coverage": 11,
+        "section_coverage": 15,
+        "validation_seconds": [
+          0.0004,
+          0.0018,
+          0.001
+        ],
+        "cross_segment_and_assembly_seconds": 0.0004,
+        "illustrative_credits": {
+          "low": 339124,
+          "typical": 521841,
+          "higher": 887273
+        },
+        "single_request_illustrative_credits": {
+          "low": 278689,
+          "typical": 461406,
+          "higher": 826838
+        }
+      }
+    },
+    {
+      "scenario": "partial_fund_coverage",
+      "holdings": 11,
+      "single_request": {
+        "provider_counted_chars": 78070,
+        "schema_chars": 11793,
+        "limit": 100000,
+        "rejected_locally": false,
+        "remaining_chars": 21930,
+        "local_seconds": 0.442
+      },
+      "segmented": {
+        "requests_submitted": 3,
+        "accepted_locally": true,
+        "error": "",
+        "segments": [
+          {
+            "segment": "A",
+            "request_chars": 28899,
+            "schema_chars": 3988,
+            "provider_counted_chars": 32887,
+            "remaining_chars": 67113,
+            "estimated_input_tokens": 8222,
+            "expected_output_chars": 4500,
+            "completion_allowance": 4500,
+            "status": "accepted"
+          },
+          {
+            "segment": "B",
+            "request_chars": 25274,
+            "schema_chars": 4475,
+            "provider_counted_chars": 29749,
+            "remaining_chars": 70251,
+            "estimated_input_tokens": 7438,
+            "expected_output_chars": 10850,
+            "completion_allowance": 8500,
+            "status": "accepted"
+          },
+          {
+            "segment": "C",
+            "request_chars": 45656,
+            "schema_chars": 6451,
+            "provider_counted_chars": 52107,
+            "remaining_chars": 47893,
+            "estimated_input_tokens": 13027,
+            "expected_output_chars": 9000,
+            "completion_allowance": 7500,
+            "status": "accepted"
+          }
+        ],
+        "largest_request_chars": 52107,
+        "combined_request_chars": 114743,
+        "duplicated_context_overhead_chars": 36673,
+        "local_workflow_seconds": 0.795,
+        "holding_coverage": 11,
+        "section_coverage": 15,
+        "validation_seconds": [
+          0.0004,
+          0.0016,
+          0.0009
+        ],
+        "cross_segment_and_assembly_seconds": 0.0004,
+        "illustrative_credits": {
+          "low": 354916,
+          "typical": 537633,
+          "higher": 903067
+        },
+        "single_request_illustrative_credits": {
+          "low": 299880,
+          "typical": 482596,
+          "higher": 848029
+        }
+      }
+    },
+    {
+      "scenario": "complete_phase2_calculations",
+      "holdings": 11,
+      "single_request": {
+        "provider_counted_chars": 76333,
+        "schema_chars": 11793,
+        "limit": 100000,
+        "rejected_locally": false,
+        "remaining_chars": 23667,
+        "local_seconds": 0.435
+      },
+      "segmented": {
+        "requests_submitted": 3,
+        "accepted_locally": true,
+        "error": "",
+        "segments": [
+          {
+            "segment": "A",
+            "request_chars": 28134,
+            "schema_chars": 3988,
+            "provider_counted_chars": 32122,
+            "remaining_chars": 67878,
+            "estimated_input_tokens": 8031,
+            "expected_output_chars": 4500,
+            "completion_allowance": 4500,
+            "status": "accepted"
+          },
+          {
+            "segment": "B",
+            "request_chars": 24678,
+            "schema_chars": 4475,
+            "provider_counted_chars": 29153,
+            "remaining_chars": 70847,
+            "estimated_input_tokens": 7289,
+            "expected_output_chars": 10850,
+            "completion_allowance": 8500,
+            "status": "accepted"
+          },
+          {
+            "segment": "C",
+            "request_chars": 44662,
+            "schema_chars": 6451,
+            "provider_counted_chars": 51113,
+            "remaining_chars": 48887,
+            "estimated_input_tokens": 12779,
+            "expected_output_chars": 9000,
+            "completion_allowance": 7500,
+            "status": "accepted"
+          }
+        ],
+        "largest_request_chars": 51113,
+        "combined_request_chars": 112388,
+        "duplicated_context_overhead_chars": 36055,
+        "local_workflow_seconds": 0.806,
+        "holding_coverage": 11,
+        "section_coverage": 15,
+        "validation_seconds": [
+          0.0006,
+          0.0018,
+          0.0012
+        ],
+        "cross_segment_and_assembly_seconds": 0.0004,
+        "illustrative_credits": {
+          "low": 351383,
+          "typical": 534099,
+          "higher": 899532
+        },
+        "single_request_illustrative_credits": {
+          "low": 297273,
+          "typical": 479989,
+          "higher": 845422
+        }
+      }
+    }
+  ],
+  "paid_ai_requests": 0
+}

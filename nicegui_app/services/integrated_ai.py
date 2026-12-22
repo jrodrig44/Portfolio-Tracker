@@ -158,6 +158,9 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         from portfolio_snapshot import stored_holding_revision
         source_revision=stored_holding_revision(service.db_path)
         snapshot=prepare_snapshot(holdings,metrics,analysis_type,model,instructions,apply_research=False,**options)
+        from portfolio_ai_acceptance import controlled_plan, apply_snapshot_policy
+        _plan=controlled_plan()
+        if _plan.active: snapshot=apply_snapshot_policy(snapshot,_plan)   # private acceptance mode only; normal runs are unaffected
         preparation_seconds=time.monotonic()-started
         portfolio_guard = publication_guard
         publication_guard = lambda: portfolio_guard() and stored_holding_revision(service.db_path)==source_revision and all(
