@@ -206,6 +206,16 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         previous_evidence=(previous.metadata or {}).get('enhanced_evidence') if previous else None
         run_ai_analysis(snapshot.payload,analysis_type,model,instructions,state=state,snapshot=snapshot,validation=validation,research=research,enhanced=enhanced,previous_assessment=previous_evidence,progress=stage,**kwargs)
         state.context_diagnostics.update(preparation_seconds=round(preparation_seconds,6),financial_validation_seconds=round(financial_validation_seconds,6))
+        if state.context_diagnostics.get('stop_type')=='authorization_stop':
+            # Intentional stop after validated, checkpointed segment(s): not a failure, nothing is published
+            # (neither a partial AI assessment nor a financial publication), the prior assessment stays untouched.
+            from portfolio_ai_presentation import event
+            state.context_diagnostics.update(request_duration_seconds=round(time.monotonic()-started,3),selected_model=model,
+                persistence_status='not_saved',publication_status='not_published',execution_status='controlled_stop')
+            state.context_diagnostics.pop('failure_category',None)
+            state.last_stage='controlled_stop'
+            event('controlled_stop',{'snapshot_id':correlation_id,'model':model,'context_diagnostics':state.context_diagnostics},execution_status='controlled_stop')
+            return state
         if financial_view:
             # A late result never publishes over holdings/Yahoo/override edits.
             # The UI supplies a current-input guard; callers may add stronger

@@ -680,7 +680,11 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             _records = state.context_diagnostics.get('segments') or []
             state.context_diagnostics['provider_ai_requests'] = sum(r.get('cost_scope') == 'current_execution' and r.get('status') in ('accepted', 'failed', 'submitted') for r in _records)
             state.context_diagnostics['publication_status'] = 'not_published'
-        log_event(_LOGGER, "ai_request_failed", "Manual AI request failed", error_type=type(exc).__name__)
+        if isinstance(exc, _STOP):
+            state.context_diagnostics['execution_status'] = 'controlled_stop'
+            log_event(_LOGGER, "ai_controlled_stop", "Controlled stop after validated segment; not a failure", completed_segments=','.join(exc.completed))
+        else:
+            log_event(_LOGGER, "ai_request_failed", "Manual AI request failed", error_type=type(exc).__name__)
     finally:
         state.busy = False
         _REQUEST_LOCK.release()

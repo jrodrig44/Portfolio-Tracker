@@ -152,6 +152,7 @@ def capture_display(payload):
 def diagnostics(stats):
     result={k:v for k in DIAGNOSTIC_NUMBERS if isinstance((v:=stats.get(k)),(int,float)) and not isinstance(v,bool) and math.isfinite(v)}
     result['actual_provider_credits']=result.get('actual_provider_credits')
+    if stats.get('execution_status')=='controlled_stop': result['execution_status']='controlled_stop'
     for key in ('failure_category','persistence_status','truncation_status'):
         if stats.get(key) in ('none','timeout','authentication','network','credits','invalid_response','truncated',
             'stale_snapshot','persistence','financial_validation','unknown','saved','failed','not_attempted','not_reported','detected'):
@@ -165,7 +166,7 @@ def event(name,metadata=None,**fields):
     stats=diagnostics(meta.get('context_diagnostics') or {})
     for key in ('duration_seconds','export_bytes','holding_count','section_count'):
         if type(fields.get(key)) in (int,float): stats[key]=fields[key]
-    for key in ('persistence_status','failure_category','export_status','stage'):
+    for key in ('persistence_status','failure_category','export_status','stage','execution_status'):
         if key in fields: stats[key]=text(fields[key]) if key=='stage' else fields[key]
     log_event(logging.getLogger('portfolio_tracker'),'ai_'+name,'AI assessment '+name,
         execution_id=meta.get('snapshot_id','unavailable'),provider='1min.AI',

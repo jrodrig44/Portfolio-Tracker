@@ -2260,7 +2260,10 @@ async def index() -> None:
 
                     stats = state.context_diagnostics
                     show_request_diagnostics(stats)
-                    if state.error_message:
+                    if state.context_diagnostics.get('execution_status')=='controlled_stop':
+                        status.set_text('Controlled stop: validated segment(s) checkpointed; nothing was published. Any previous assessment remains unchanged.')
+                        ui.notify(state.error_message, type="info")
+                    elif state.error_message:
                         from portfolio_ai_presentation import failure_message
                         previous_stamp=(current_view['value'] or {}).get('generated_at')
                         status.set_text(failure_message(state.context_diagnostics.get('failure_category'))+(' Previous successful assessment from '+str(previous_stamp)+' remains displayed.' if previous_stamp else ''))
