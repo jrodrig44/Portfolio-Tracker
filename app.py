@@ -605,7 +605,11 @@ def _normalize_columns(df: pd.DataFrame, drop_blank_tickers: bool = True) -> pd.
 
     output["ticker"] = df[lowered["ticker"]] if "ticker" in lowered else ""
     output["shares"] = df[lowered["shares"]] if "shares" in lowered else 0.0
-    output["annual_div_per_share"] = df[lowered["annual_div_per_share"]] if "annual_div_per_share" in lowered else 0.0
+    from portfolio_dividends import dividend_mode
+    raw_dividends = df[lowered['annual_div_per_share']] if 'annual_div_per_share' in lowered else pd.Series(None, index=df.index, dtype=object)
+    raw_modes = df[lowered['dividend_mode']] if 'dividend_mode' in lowered else pd.Series(None, index=df.index, dtype=object)
+    output['dividend_mode'] = [dividend_mode(dict(dividend_mode=m, annual_div_per_share=d)) for m, d in zip(raw_modes, raw_dividends)]
+    output['annual_div_per_share'] = raw_dividends.where(output['dividend_mode'].eq('manual'), None)
     output["sector"] = df[lowered["sector"]] if "sector" in lowered else ""
     output["asset_type"] = df[lowered["asset_type"]] if "asset_type" in lowered else "Stock"
 
@@ -754,7 +758,8 @@ def _normalize_columns(df: pd.DataFrame, drop_blank_tickers: bool = True) -> pd.
         "unrealized_gain",
         "portfolio_yield_pct",
     ]:
-        output[numeric_col] = pd.to_numeric(output[numeric_col], errors="coerce").fillna(0.0)
+        converted = pd.to_numeric(output[numeric_col], errors="coerce")
+        output[numeric_col] = converted if numeric_col == 'annual_div_per_share' else converted.fillna(0.0)
 
     output["espp_discount_pct"] = output["espp_discount_pct"].apply(lambda value: _normalize_percentage_value(value, 0.0))
 
@@ -844,7 +849,8 @@ def _ensure_holdings_table_schema(conn: sqlite3.Connection) -> None:
             ticker TEXT,
             shares REAL DEFAULT 0,
             amount_invested REAL DEFAULT 0,
-            annual_div_per_share REAL DEFAULT 0,
+            annual_div_per_share REAL DEFAULT NULL,
+            dividend_mode TEXT DEFAULT 'automatic',
             regular_biweekly_contribution REAL DEFAULT 0,
             espp_biweekly_contribution REAL DEFAULT 0,
             espp_contribution_biweekly REAL DEFAULT 0,
@@ -878,6 +884,7 @@ def _ensure_holdings_table_schema(conn: sqlite3.Connection) -> None:
         for row in conn.execute(f"PRAGMA table_info({HOLDINGS_TABLE})").fetchall()
     }
     required_columns = {
+        "dividend_mode": "TEXT",
         "regular_biweekly_contribution": "REAL DEFAULT 0",
         "espp_biweekly_contribution": "REAL DEFAULT 0",
         "espp_contribution_biweekly": "REAL DEFAULT 0",
@@ -911,6 +918,10 @@ def _ensure_holdings_table_schema(conn: sqlite3.Connection) -> None:
 
 def _save_holdings(df: pd.DataFrame) -> None:
     normalized = _normalize_columns(df, drop_blank_tickers=True)
+    manual = normalized['dividend_mode'].eq('manual')
+    annual = pd.to_numeric(normalized['annual_div_per_share'], errors='coerce')
+    if (manual & (annual.isna() | ~annual.map(lambda v: math.isfinite(v)) | annual.lt(0))).any():
+        raise ValueError('Manual dividend overrides require a finite non-negative annual amount; select automatic to use provider data.')
     with closing(sqlite3.connect(DEFAULT_DB_PATH)) as conn:
         with conn:
             _ensure_holdings_table_schema(conn)
@@ -1576,7 +1587,7 @@ def _compute_metrics(df: pd.DataFrame, price_map: dict[str, float], yield_map: d
     result["avg_cost"] = (result["amount_invested"] / result["shares"].replace(0, pd.NA)).fillna(0.0)
     result["est_annual_div_per_share"] = result["current_price"] * result["dividend_yield_pct"] / 100
     result["effective_annual_div_per_share"] = result["annual_div_per_share"]
-    blank_manual = result["effective_annual_div_per_share"] <= 0
+    blank_manual = result["dividend_mode"].eq("automatic")
     result.loc[blank_manual, "effective_annual_div_per_share"] = result.loc[blank_manual, "est_annual_div_per_share"]
     result["reported_annual_div_per_share"] = result["annual_div_per_share"].where(result["annual_div_per_share"] > 0, None)
 
@@ -1600,6 +1611,18 @@ def _compute_metrics(df: pd.DataFrame, price_map: dict[str, float], yield_map: d
             result.at[idx, "effective_annual_div_per_share"] = _as_float(resolved_effective_div, _as_float(row.get("effective_annual_div_per_share", 0.0)))
         if resolved_reported_div not in [None, ""]:
             result.at[idx, "reported_annual_div_per_share"] = _as_float(resolved_reported_div, _as_float(row.get("annual_div_per_share", 0.0)))
+
+    # Share the automatic resolver with NiceGUI. Raw provider evidence is
+    # deliberately separate from the derived yield displayed in this frame.
+    from nicegui_app.services.calculations import metrics_frame as shared_metrics
+    from nicegui_app.services.yahoo import current_market_data
+    automatic = result['dividend_mode'].eq('automatic')
+    dividend_quotes = None
+    if automatic.any() and not _strict_export_accuracy_mode():
+        _, dividend_quotes = current_market_data(tuple(result.loc[automatic, 'ticker']))
+    resolved = shared_metrics(result.to_dict(orient='records'), yield_map=dividend_quotes)
+    for field in ('effective_annual_div_per_share','dividend_yield_pct','dividend_source','dividend_method','dividend_status','dividend_basis','dividend_retrieved_at'):
+        result[field] = resolved[field].to_numpy() if field in resolved else None
 
     if _strict_export_accuracy_mode():
         # Strict mode disables inferred dividend estimation.
@@ -1636,7 +1659,10 @@ def _compute_metrics(df: pd.DataFrame, price_map: dict[str, float], yield_map: d
     espp_enabled_values = result.get("espp_enabled")
     espp_purchase_frequency_values = result.get("espp_purchase_frequency")
     espp_discount_pct_values = result.get("espp_discount_pct")
+    dividend_nulls = {k: result[k].copy() for k in ('annual_div_per_share', 'effective_annual_div_per_share', 'dividend_yield_pct') if k in result}
     result = result.fillna(0)
+    for key, values in dividend_nulls.items():
+        result[key] = values
     if reported_dividend_values is not None:
         result["reported_annual_div_per_share"] = reported_dividend_values.where(reported_dividend_values.notna(), None)
     if employer_stock_values is not None:
@@ -5004,7 +5030,7 @@ def _normalize_espp_acquired_shares(holdings: pd.DataFrame) -> tuple[pd.DataFram
 
 def _render_holdings_tab(current_holdings: pd.DataFrame, mobile_mode: bool = False) -> pd.DataFrame:
     st.subheader("Manage Holdings")
-    st.caption("Add, edit, or remove rows, then click Save when finished.")
+    st.caption("Add, edit, or remove rows, then click Save when finished. Automatic mode ignores the manual amount; choose manual intentionally (including zero), or automatic to restore provider resolution.")
 
     normalized = _normalize_columns(current_holdings, drop_blank_tickers=False)
     # Keep the editor stable with only user-editable fields to avoid lost first keystroke on reruns.
@@ -5014,6 +5040,7 @@ def _render_holdings_tab(current_holdings: pd.DataFrame, mobile_mode: bool = Fal
             "shares",
             "espp_acquired_shares",
             "amount_invested",
+            "dividend_mode",
             "annual_div_per_share",
             "regular_biweekly_contribution",
             "espp_contribution_biweekly",
@@ -5033,6 +5060,7 @@ def _render_holdings_tab(current_holdings: pd.DataFrame, mobile_mode: bool = Fal
             num_rows="dynamic",
             width="stretch",
             column_config={
+                "dividend_mode": st.column_config.SelectboxColumn("Dividend Mode", options=['automatic', 'manual'], default='automatic', help="Automatic ignores the manual amount. Select manual intentionally, including for zero. Select automatic to restore provider resolution."),
                 "ticker": st.column_config.TextColumn("Ticker", help="Stock symbol, e.g. KO"),
                 "shares": st.column_config.NumberColumn("Shares", min_value=0.0, step=0.000001, format="%.6f"),
                 "espp_acquired_shares": st.column_config.NumberColumn(
@@ -5165,8 +5193,14 @@ def _render_holdings_tab(current_holdings: pd.DataFrame, mobile_mode: bool = Fal
     preview["dividend_yield_pct"] = preview["ticker"].map(yield_map).fillna(0.0)
     preview["est_annual_div_per_share"] = preview["current_price"] * preview["dividend_yield_pct"] / 100
     preview["effective_annual_div_per_share"] = preview["annual_div_per_share"]
-    blank_manual = preview["effective_annual_div_per_share"] <= 0
-    preview.loc[blank_manual, "effective_annual_div_per_share"] = preview.loc[blank_manual, "est_annual_div_per_share"]
+    from nicegui_app.services.calculations import metrics_frame as shared_metrics
+    from nicegui_app.services.yahoo import current_market_data
+    dividend_quotes = None
+    if not preview.empty and not _strict_export_accuracy_mode():
+        _, dividend_quotes = current_market_data(tuple(preview.loc[preview['dividend_mode'].eq('automatic'), 'ticker']))
+    resolved = shared_metrics(preview.to_dict(orient='records'), yield_map=dividend_quotes)
+    for field in ('effective_annual_div_per_share','dividend_yield_pct','dividend_source','dividend_method','dividend_status'):
+        preview[field] = resolved[field].to_numpy() if field in resolved else None
     st.markdown("#### Live Calculated Fields")
     full_preview_view = preview[
             [
@@ -5181,6 +5215,9 @@ def _render_holdings_tab(current_holdings: pd.DataFrame, mobile_mode: bool = Fal
                 "est_annual_div_per_share",
                 "annual_div_per_share",
                 "effective_annual_div_per_share",
+                "dividend_mode",
+                "dividend_source",
+                "dividend_status",
                 "regular_biweekly_contribution",
                 "espp_biweekly_contribution",
                 "espp_contribution_biweekly",

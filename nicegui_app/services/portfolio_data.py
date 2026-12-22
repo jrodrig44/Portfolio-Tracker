@@ -95,6 +95,7 @@ def load_holdings(db_path: Path = PORTFOLIO_DB_PATH) -> list[dict[str, Any]]:
                 "asset_type": str(row.get("asset_type") or "Unclassified"),
                 "sector": str(row.get("sector") or "Unclassified"),
                 "amount_invested": amount_invested,
+                "dividend_mode": row.get('dividend_mode'),
                 # NULL is missing evidence, whereas an explicit user zero is an
                 # authoritative override. Preserve this distinction for research.
                 "annual_div_per_share": None if row.get("annual_div_per_share") is None else _number(row.get("annual_div_per_share")),

@@ -67,6 +67,21 @@ def metrics_frame(
     frame.loc[hd & frame["espp_acquired_shares"].le(0), "espp_acquired_shares"] = frame.loc[hd, "shares"]
     frame["regular_shares"] = (frame["shares"] - frame["espp_acquired_shares"]).clip(lower=0.0)
     frame["cost_basis"] = frame["amount_invested"]
+    from portfolio_dividends import resolve_dividend
+    evidence_map = getattr(yield_map, 'dividend_evidence', {})
+    resolutions = []
+    for row in frame.to_dict(orient='records'):
+        replay = not evidence_map.get(row['ticker']) and reliable_per_share_dividend(row) is not None and row.get('dividend_source')
+        if not replay and (str(row.get('dividend_mode') or '').lower() in ('automatic', 'manual') or reliable_per_share_dividend(row) is None and row.get('ticker') in evidence_map):
+            resolved = resolve_dividend(row, evidence_map.get(row['ticker']))
+            resolved['effective_annual_div_per_share'] = resolved.pop('resolved_annual_div_per_share')
+        else:
+            resolved = {}
+        resolutions.append(resolved)
+    for field in {k for r in resolutions for k in r}:
+        frame[field] = [r.get(field, row.get(field)) for r, row in zip(resolutions, frame.to_dict(orient='records'))]
+    if 'quoted_dividend_yield_pct' not in frame:
+        frame['quoted_dividend_yield_pct'] = frame['dividend_yield_pct']
     derived_rows = []
     for row in frame.to_dict(orient="records"):
         derived = derive_holding_financials(
@@ -86,20 +101,26 @@ def metrics_frame(
     yield_on_cost_values = []
     for row, derived in zip(frame.to_dict(orient="records"), derived_rows):
         dividend_per_share = reliable_per_share_dividend(row)
-        if dividend_per_share is None:
+        if dividend_per_share is None and str(row.get('dividend_mode') or '').lower() not in ('automatic', 'manual'):
             estimated = float(row.get("current_price") or 0) * float(row.get("dividend_yield_pct") or 0) / 100.0
             dividend_per_share = estimated if estimated > 0 else None
-        effective_values.append(dividend_per_share if dividend_per_share is not None else 0.0)
+        effective_values.append(dividend_per_share if dividend_per_share is not None else (None if row.get('dividend_mode') == 'automatic' else 0.0))
         annual_income_values.append(
             float(row.get("shares") or 0) * dividend_per_share
             if dividend_per_share is not None
-            else 0.0
+            else (None if row.get('dividend_mode') == 'automatic' else 0.0)
         )
         cost = float(row.get("amount_invested") or 0)
         yield_on_cost_values.append(
-            annual_income_values[-1] / cost * 100.0 if cost > 0 else 0.0
+            annual_income_values[-1] / cost * 100.0 if cost > 0 and annual_income_values[-1] is not None else (None if row.get('dividend_mode') == 'automatic' else 0.0)
         )
     frame["effective_annual_div_per_share"] = effective_values
+    explicit = frame.get('dividend_mode', pd.Series('', index=frame.index)).isin(['automatic', 'manual'])
+    if explicit.any():
+        frame.loc[explicit, 'dividend_yield_pct'] = [
+            (rate / price * 100 if rate is not None and price > 0 else float('nan'))
+            for rate, price in zip(frame.loc[explicit, 'effective_annual_div_per_share'].map(lambda v: None if pd.isna(v) else v), frame.loc[explicit, 'current_price'])
+        ]
     frame["annual_income"] = annual_income_values
     # Monthly income is a current derived value, never a historical authority.
     frame["monthly_income"] = frame["annual_income"] / 12.0

@@ -48,7 +48,7 @@ def validate_dividend_choices(original,effective,audit,research,bindings,now,as_
         declarations=[f for f in declarations if f.evidence_id not in removed]
         barriers=[s for s in recent if s.value=='suspended']
         new_after=[f for f in declarations if barriers and all(same(f,s) and f.effective_date>s.effective_date and date_of(f)>date_of(s) for s in barriers)]
-        manual=inputs[ticker].get('annual_div_per_share')
+        manual=inputs[ticker].get('annual_div_per_share') if inputs[ticker].get('dividend_mode') != 'automatic' else None
         if barriers and not new_after and not conflict:
             check(ticker+':suspension_precedence',manual is not None or Decimal(str(outputs[ticker].get('effective_annual_div_per_share')))==0)
             check(ticker+':suspension_status',summary.get('status') in ('Suspended','Stale / unresolved') or summary.get('status')=='Conflicting evidence' and summary.get('calculation_guard')=='0')
@@ -95,7 +95,10 @@ def validate_dividend_choices(original,effective,audit,research,bindings,now,as_
         if money:
             left=next((r for r in original.payload['holdings'] if r['ticker']==ticker),{})
             right=next((r for r in effective.payload['holdings'] if r['ticker']==ticker),{})
-            check(ticker+':income_summary',abs(Decimal(str(money['difference']))-(Decimal(str(right.get('annual_income',0)))-Decimal(str(left.get('annual_income',0)))))<Decimal('.000001'))
+            if left.get('annual_income',0) is None or right.get('annual_income',0) is None:
+                check(ticker+':income_summary',money['difference'] is None)
+            else:
+                check(ticker+':income_summary',money['difference'] is not None and abs(Decimal(str(money['difference']))-(Decimal(str(right.get('annual_income',0)))-Decimal(str(left.get('annual_income',0)))))<Decimal('.000001'))
             check(ticker+':income_summary_values',money['original']==left.get('annual_income',0) and money['effective']==right.get('annual_income',0))
         percent=d.get('comparable_change_percent')
         if percent is not None and d['original_value']:

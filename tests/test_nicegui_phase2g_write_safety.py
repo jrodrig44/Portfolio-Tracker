@@ -235,7 +235,9 @@ class NiceGUIPhase2GWriteSafetyTests(unittest.TestCase):
         self.holdings.update_contributions(created["_holding_id"], {"regular_biweekly_contribution": 40})
         import_validated_history([statement()], self.history_db)
         with sqlite3.connect(self.portfolio_db) as connection:
-            self.assertEqual(connection.execute("PRAGMA table_info(holdings)").fetchall(), holdings_schema)
+            schema = connection.execute("PRAGMA table_info(holdings)").fetchall()
+            self.assertEqual(schema[:-1], holdings_schema)
+            self.assertEqual(schema[-1][1:3], ("dividend_mode", "TEXT"))
             self.assertEqual(connection.execute("SELECT name FROM sqlite_master WHERE type='trigger'").fetchall(), [])
         with sqlite3.connect(self.history_db) as connection:
             self.assertEqual(connection.execute("SELECT name, sql FROM sqlite_master WHERE type='table' ORDER BY name").fetchall(), history_schema)

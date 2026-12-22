@@ -9,7 +9,8 @@ from application_metadata import APPLICATION_VERSION
 
 INPUT_FIELDS = ('ticker','shares','amount_invested','current_price','annual_div_per_share',
     'effective_annual_div_per_share','estimated_annual_distribution_per_share','asset_type','sector',
-    'regular_biweekly_contribution','espp_biweekly_contribution','special_contribution')
+    'regular_biweekly_contribution','espp_biweekly_contribution','special_contribution',
+    'dividend_mode','dividend_source','dividend_method','dividend_status','dividend_basis','dividend_retrieved_at')
 
 
 def canonical(value):

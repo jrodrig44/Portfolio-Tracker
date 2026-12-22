@@ -16,7 +16,7 @@ def calculation_rows(holdings, economic_metrics, evidence=None):
         shares, price = number(row.get('shares')), number(row.get('current_price'))
         if price == 0 and number(original.get('current_price')) is None: price = None
         dividend = reliable_per_share_dividend(row)
-        if dividend == 0 and reliable_per_share_dividend(original) is None: dividend = None
+        if dividend == 0 and reliable_per_share_dividend(original) is None and not row.get('dividend_source'): dividend = None
         value = shares*price if shares is not None and price is not None else None
         income = shares*dividend if shares is not None and dividend is not None else None
         cost = number(row.get('cost_basis'))

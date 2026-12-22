@@ -56,6 +56,9 @@ def build_adjusted(holdings,metrics,research,bindings,analysis_type='Review',mod
         source=next((r for r in raw if r['ticker']==row['ticker']),{})
         row['annual_div_per_share']=source.get('annual_div_per_share')
         if (row['ticker'],'effective_annual_div_per_share') in changed:
+            row['dividend_source']='Verified dividend events'
+            row['dividend_status']='available'
+            row['dividend_method']='Authenticated event resolution'
             row['estimated_annual_distribution_per_share']=row['effective_annual_div_per_share']
             price=row.get('current_price') or 0
             row['dividend_yield_pct']=row['effective_annual_div_per_share']/price*100 if price>0 else 0
@@ -92,7 +95,7 @@ def build_adjusted(holdings,metrics,research,bindings,analysis_type='Review',mod
         if event is not None:
             left=before_rows.get(d['ticker'],{}).get('annual_income',0)
             right=after_rows.get(d['ticker'],{}).get('annual_income',0)
-            event['income_change']=dict(original=left,effective=right,difference=right-left)
+            event['income_change']=dict(original=left,effective=right,difference=right-left if right is not None and left is not None else None)
     changes={key:dict(original=before['totals'][key],effective=after['totals'][key],difference=after['totals'][key]-before['totals'][key]) for key in ('annual_income','monthly_income','weighted_yield_pct')}
     scores={k:dict(original=before['health_score']['subscores'][k],effective=v,difference=v-before['health_score']['subscores'][k]) for k,v in after['health_score']['subscores'].items()}
     from research_analytics import look_through

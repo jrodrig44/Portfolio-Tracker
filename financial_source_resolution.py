@@ -126,7 +126,8 @@ def resolve_sources(holdings,metrics, research,bindings,*,fund_weights=None,yaho
             # A confirmed current program suspension has direct authority over
             # old estimates even when Yahoo supplies no compatible typed date.
             authoritative=events['status'] in ('Suspended','Stale / unresolved','Reinstated') or events['calculation_guard'] is not None or bool(f and annual==0)
-            manual=finite_float(row.get('annual_div_per_share'))
+            from portfolio_dividends import manual_dividend
+            manual=manual_dividend(row)
             if manual is not None:
                 decision('effective_annual_div_per_share',manual,annual,support,'Explicit user override protected; issuer discrepancy requires review' if annual is not None and manual!=annual else 'Explicit user override protected',original_source='User override')
             else:

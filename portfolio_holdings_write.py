@@ -5,13 +5,14 @@ import sqlite3
 import threading
 from pathlib import Path
 from typing import Any, Mapping, Sequence
+from portfolio_dividends import dividend_mode, manual_dividend
 
 
 HOLDINGS_TABLE = "holdings"
 ASSET_TYPES = {"Stock", "ETF", "REIT", "CEF", "BDC", "Bond Fund", "Other"}
 EDITABLE_FIELDS = (
     "ticker", "shares", "espp_acquired_shares", "amount_invested",
-    "annual_div_per_share", "regular_biweekly_contribution",
+    "annual_div_per_share", "dividend_mode", "regular_biweekly_contribution",
     "espp_contribution_biweekly", "special_contribution", "is_espp",
     "espp_discount", "espp_purchase_frequency_months", "sector", "asset_type",
 )
@@ -47,7 +48,15 @@ def normalize_holding_input(values: Mapping[str, Any], *, existing: Mapping[str,
     if not ticker:
         raise HoldingValidationError("Ticker is required.")
     output: dict[str, Any] = {"ticker": ticker}
+    explicit_mode = str(merged.get('dividend_mode') or '').strip().lower()
+    if explicit_mode and explicit_mode not in ('automatic', 'manual'):
+        raise HoldingValidationError('Dividend mode must be automatic or manual.')
+    mode = explicit_mode or (dividend_mode(merged) if existing else ('manual' if (manual_dividend(merged) or 0) > 0 else 'automatic'))
+    output['dividend_mode'] = mode
     for field in NUMERIC_FIELDS:
+        if field == 'annual_div_per_share' and mode == 'automatic':
+            output[field] = None
+            continue
         raw = merged.get(field, 0.0)
         try:
             number = float(raw)
@@ -126,7 +135,8 @@ def _editable_comparison_values(values: Mapping[str, Any]) -> dict[str, Any]:
         "shares": _comparison_number(values.get("shares")),
         "espp_acquired_shares": _comparison_number(values.get("espp_acquired_shares")),
         "amount_invested": _comparison_number(values.get("amount_invested")),
-        "annual_div_per_share": _comparison_number(values.get("annual_div_per_share")),
+        "dividend_mode": dividend_mode(values),
+        "annual_div_per_share": manual_dividend(values),
         "regular_biweekly_contribution": _comparison_number(values.get("regular_biweekly_contribution")),
         "espp_contribution_biweekly": _comparison_number(espp_contribution),
         "special_contribution": _comparison_number(values.get("special_contribution")),
@@ -211,11 +221,17 @@ class HoldingsWriteService:
         return connection
 
     @staticmethod
-    def _columns(connection: sqlite3.Connection) -> set[str]:
+    def _columns(connection: sqlite3.Connection, *, dividend_intent: bool = False) -> set[str]:
         table = connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (HOLDINGS_TABLE,)).fetchone()
         if table is None:
             raise RuntimeError("Portfolio database has no holdings table; Phase 2B does not create or migrate schemas.")
-        return {str(row[1]) for row in connection.execute(f"PRAGMA table_info({HOLDINGS_TABLE})")}
+        columns = {str(row[1]) for row in connection.execute(f"PRAGMA table_info({HOLDINGS_TABLE})")}
+        if dividend_intent and 'dividend_mode' not in columns:
+            # Add intent only during an explicit transactional write. NULL keeps
+            # every legacy override intact; reading never migrates a database.
+            connection.execute('ALTER TABLE holdings ADD COLUMN dividend_mode TEXT')
+            columns.add('dividend_mode')
+        return columns
 
     def _once(self, token: str | None, operation: Any) -> dict[str, Any] | None:
         key = (str(self.db_path.resolve()), str(token))
@@ -233,7 +249,7 @@ class HoldingsWriteService:
             connection = self._connect()
             try:
                 connection.execute("BEGIN IMMEDIATE")
-                columns = self._columns(connection)
+                columns = self._columns(connection, dividend_intent=True)
                 record = self._storage_values(normalized, columns)
                 # Adding a formerly closed ticker reopens its original identity;
                 # transaction history and legacy columns remain on that row.
@@ -271,7 +287,7 @@ class HoldingsWriteService:
             connection = self._connect()
             try:
                 connection.execute("BEGIN IMMEDIATE")
-                columns = self._columns(connection)
+                columns = self._columns(connection, dividend_intent=True)
                 current = self.get(holding_id, connection=connection)
                 normalized = normalize_holding_input(values, existing=current)
                 record = self._storage_values(normalized, columns)
@@ -360,7 +376,7 @@ class HoldingsWriteService:
             connection = self._connect()
             try:
                 connection.execute("BEGIN IMMEDIATE")
-                columns = self._columns(connection)
+                columns = self._columns(connection, dividend_intent=True)
                 current_by_id: dict[int, dict[str, Any]] = {}
                 for holding_id, expected in expected_by_id.items():
                     current = self.get(holding_id, connection=connection)

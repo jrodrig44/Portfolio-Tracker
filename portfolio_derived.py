@@ -34,6 +34,14 @@ def reliable_per_share_dividend(row: dict[str, Any]) -> float | None:
     Stored aggregate annualized income is never used as authority after shares
     change because it can describe the old holding quantity.
     """
+    if str(row.get('dividend_mode') or '').lower() == 'manual':
+        return finite_float(row.get('annual_div_per_share'))
+    if str(row.get('dividend_mode') or '').lower() == 'automatic':
+        # Only a current resolution may supply automatic income. Stored legacy
+        # effective values have no provenance and cannot become overrides.
+        if row.get('dividend_source') and row.get('dividend_status') not in ('missing', 'stale'):
+            return finite_float(row.get('effective_annual_div_per_share'))
+        return None
     for key in (
         "annual_div_per_share",
         "effective_annual_div_per_share",

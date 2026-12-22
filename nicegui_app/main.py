@@ -108,19 +108,19 @@ APPLE_TOUCH_ICON_ROUTES = (
 )
 HOLDING_EDITABLE_FIELDS = (
     "ticker", "shares", "espp_acquired_shares", "amount_invested",
-    "annual_div_per_share", "regular_biweekly_contribution",
+    "annual_div_per_share", "dividend_mode", "regular_biweekly_contribution",
     "espp_contribution_biweekly", "special_contribution", "is_espp",
     "espp_discount", "espp_purchase_frequency_months", "sector", "asset_type",
 )
 HOLDING_FIELD_LABELS = {
     "ticker": "Ticker", "shares": "Shares", "espp_acquired_shares": "ESPP-Acquired Shares",
-    "amount_invested": "Amount Invested", "annual_div_per_share": "Annual Div/Share (Manual Override)",
+    "dividend_mode": "Dividend Mode", "amount_invested": "Amount Invested", "annual_div_per_share": "Annual Div/Share (Manual Override)",
     "regular_biweekly_contribution": "Regular Bi-Weekly Contribution",
     "espp_contribution_biweekly": "ESPP Bi-Weekly Contribution", "special_contribution": "Special Contribution",
     "is_espp": "ESPP Holding", "espp_discount": "ESPP Discount (decimal)",
     "espp_purchase_frequency_months": "ESPP Purchase Frequency (months)", "sector": "Sector", "asset_type": "Asset Type",
 }
-HOLDING_NUMERIC_FIELDS = set(HOLDING_EDITABLE_FIELDS) - {"ticker", "sector", "asset_type", "is_espp"}
+HOLDING_NUMERIC_FIELDS = set(HOLDING_EDITABLE_FIELDS) - {"ticker", "sector", "asset_type", "is_espp", "dividend_mode"}
 HOLDING_NUMERIC_VALUE_PARSER = (
     "params => { const input = String(params.newValue).trim(); "
     "const parsed = Number(input); return input !== '' && Number.isFinite(parsed) ? parsed : params.oldValue; }"
@@ -451,7 +451,7 @@ async def current_aggrid_rows(grid: Any) -> list[dict[str, Any]]:
 def new_holding_grid_row() -> dict[str, Any]:
     return {
         "_holding_id": None, "_grid_key": f"new-{uuid.uuid4().hex}", "ticker": "", "shares": 0.0, "espp_acquired_shares": 0.0,
-        "amount_invested": 0.0, "annual_div_per_share": 0.0,
+        "amount_invested": 0.0, "annual_div_per_share": None, "dividend_mode": "automatic",
         "regular_biweekly_contribution": 0.0, "espp_contribution_biweekly": 0.0,
         "special_contribution": 0.0, "is_espp": False, "espp_discount": 0.0,
         "espp_purchase_frequency_months": 6.0, "sector": "", "asset_type": "Stock",
@@ -469,7 +469,14 @@ def holding_grid_column_defs() -> list[dict[str, Any]]:
             definition.update({"cellDataType": "boolean", "cellEditor": "agCheckboxCellEditor", "cellRenderer": "agCheckboxCellRenderer"})
         elif field == "asset_type":
             definition.update({"cellEditor": "agSelectCellEditor", "cellEditorParams": {"values": sorted(ASSET_TYPES)}})
+        if field == 'dividend_mode':
+            definition.update({'cellEditor': 'agSelectCellEditor', 'cellEditorParams': {'values': ['automatic', 'manual']}})
+        if field == 'annual_div_per_share':
+            definition.pop('editable', None)
+            definition[':editable'] = "params => params.data.dividend_mode === 'manual'"
         column_defs.append(definition)
+    for field, label in [('effective_annual_div_per_share', 'Resolved Annual Div/Share'), ('dividend_source', 'Dividend Source'), ('dividend_status', 'Dividend Availability'), ('dividend_method', 'Dividend Method')]:
+        column_defs.append({'field': field, 'headerName': label, 'editable': False, 'minWidth': 190})
     return column_defs
 
 
@@ -1175,12 +1182,16 @@ async def index() -> None:
         from portfolio_derived import is_active_holding
         display_holdings = [row for row in (metrics.to_dict(orient="records") if metrics is not None else holdings) if is_active_holding(row)]
         summary = portfolio_summary(display_holdings)
+        from portfolio_dividends import dividend_mode
+        resolved_by_id = {r.get('_holding_id'): r for r in display_holdings}
         editor_rows = []
         for stored in holdings:
             editor_rows.append({
                 "_holding_id": stored["_holding_id"],
                 "_grid_key": f"existing-{stored['_holding_id']}",
                 **{field: stored.get(field, "") for field in HOLDING_EDITABLE_FIELDS},
+                "dividend_mode": dividend_mode(stored),
+                **{field: resolved_by_id.get(stored['_holding_id'], {}).get(field) for field in ('effective_annual_div_per_share', 'dividend_source', 'dividend_status', 'dividend_method')},
                 "espp_contribution_biweekly": stored.get("espp_biweekly_contribution", stored.get("espp_contribution_biweekly", 0.0)),
                 "is_espp": bool(stored.get("espp_enabled", stored.get("is_espp", False))),
             })
@@ -1188,6 +1199,7 @@ async def index() -> None:
         with area:
             ui.label("Holdings").classes("text-2xl font-semibold")
             ui.label("Manage Holdings").classes("text-xl font-semibold")
+            ui.label("Dividends update automatically. Select manual only for an intentional annual override (including zero); select automatic to restore provider resolution.").classes("text-gray-500 dark:text-gray-400")
             ui.label("Add, edit, or remove rows, then click Save when finished.").classes("text-gray-500 dark:text-gray-400")
             ui.label("Closed positions remain in this editor. To reopen one, edit its existing Shares and Amount Invested, then Save.").classes("text-gray-500 dark:text-gray-400")
             ui.label("HD rows are normalized on Save: regular/special contributions are zero, ESPP is enabled with a 15% discount and six-month cadence, and a non-positive ESPP contribution uses $100.").classes("w-full rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100")

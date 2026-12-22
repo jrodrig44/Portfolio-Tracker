@@ -35,7 +35,7 @@ def validate_resolution(original,effective,audit,research,yahoo_facts,now,bindin
         check(key+':reviewed_binding',all(official_binding_matches(f,bindings or {}) for f in refs))
         check(key+':identity',len({(f.instrument_id,f.share_class,f.currency) for f in refs})==1)
         if d['field']=='effective_annual_div_per_share':
-            check(key+':override',sources[d['ticker']].get('annual_div_per_share') is None)
+            check(key+':override',sources[d['ticker']].get('dividend_mode') == 'automatic' or sources[d['ticker']].get('annual_div_per_share') is None)
             payments=[f for f in refs if f.metric in ('dividend_per_share','distribution_per_share')]
             frequencies=[f for f in refs if f.metric=='dividend_frequency']
             valid=bool(payments and frequencies)

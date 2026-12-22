@@ -11,6 +11,18 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
 
+def dividend_input_fields(row):
+    """Independent intent precedence; arithmetic below remains Decimal-based."""
+    mode = str(row.get('dividend_mode') or '').lower()
+    if mode == 'manual':
+        return ('annual_div_per_share',)
+    if mode == 'automatic':
+        if not row.get('dividend_source') or row.get('dividend_status') in ('missing', 'stale'):
+            return ()
+        return ('effective_annual_div_per_share',)
+    return ('annual_div_per_share','effective_annual_div_per_share','estimated_annual_distribution_per_share')
+
+
 def compact_validation_report(report):
     """Build AI evidence without changing the complete locally persisted report.
 
@@ -113,7 +125,7 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
     for row in active:
         ticker=row.get('ticker'); app=outputs.get(ticker,{})
         q,b,p=(number(row.get(k)) for k in ('shares','amount_invested','current_price'))
-        dividend_values=[number(row.get(k)) for k in ('annual_div_per_share','effective_annual_div_per_share','estimated_annual_distribution_per_share')]
+        dividend_values=[number(row.get(k)) for k in dividend_input_fields(row)]
         # Explicit annual zero is authoritative (including suspended dividends).
         # Effective and estimated distributions only fill missing earlier inputs.
         d=next((max(Decimal(0), value) for value in dividend_values if value is not None),None)
@@ -178,7 +190,7 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
             # alone. Adding Equate to an already-combined holding duplicates it.
             # Retain its supplied basis; do not invent a custodian basis split.
             price=number(hd_source.get('current_price'))
-            values=[number(hd_source.get(k)) for k in ('annual_div_per_share','effective_annual_div_per_share','estimated_annual_distribution_per_share')]
+            values=[number(hd_source.get(k)) for k in dividend_input_fields(hd_source)]
             dividend=next((max(Decimal(0),d) for d in values if d is not None),None)
             combined=merrill+equate
             hd_value=combined*price if price is not None else None
@@ -194,7 +206,7 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
             # quantities, allowing the documented share rounding tolerance.
             combined=quantity+equate
             price=number(hd_source.get('current_price'))
-            dividends=[number(hd_source.get(k)) for k in ('annual_div_per_share','effective_annual_div_per_share','estimated_annual_distribution_per_share')]
+            dividends=[number(hd_source.get(k)) for k in dividend_input_fields(hd_source)]
             dividend=next((max(Decimal(0),d) for d in dividends if d is not None),None)
             basis=number(hd_source.get('amount_invested'))
             external_basis=number(context.get('equate_cost_basis',hd.get('open_position',{}).get('equate_cost_basis')))

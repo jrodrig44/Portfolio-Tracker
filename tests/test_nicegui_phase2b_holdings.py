@@ -169,7 +169,7 @@ class Phase2BHoldingsTests(unittest.TestCase):
             self.service.edit(1, {**valid(), "shares": 99})
         self.assertAlmostEqual(load_holdings(self.db)[0]["shares"], 1.123456789)
 
-    def test_no_schema_migration_or_history_write(self) -> None:
+    def test_only_dividend_intent_schema_addition_and_no_history_write(self) -> None:
         with sqlite3.connect(self.db) as connection:
             before = connection.execute("PRAGMA table_info(holdings)").fetchall()
         self.service.add(valid())
@@ -177,7 +177,8 @@ class Phase2BHoldingsTests(unittest.TestCase):
             after = connection.execute("PRAGMA table_info(holdings)").fetchall()
         with sqlite3.connect(self.history) as connection:
             marker = connection.execute("SELECT value FROM marker").fetchone()[0]
-        self.assertEqual(before, after)
+        self.assertEqual(before, after[:-1])
+        self.assertEqual(after[-1][1:3], ("dividend_mode", "TEXT"))
         self.assertEqual(marker, "unchanged")
 
     def test_ui_contract_has_spreadsheet_actions_and_invalidation(self) -> None:

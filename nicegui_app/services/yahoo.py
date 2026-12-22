@@ -25,6 +25,7 @@ from portfolio_analysis import FUND_ASSET_TYPES, canonical_asset_type, resolve_f
 # independent lifetimes. Keeping cache families distinct ensures a routine or
 # forced price refresh does not silently fan out into every Yahoo endpoint.
 _cache: dict[tuple[str,str],tuple[float,Any]]={}
+_dividend_receipts = {}
 LOGGER = logging.getLogger("portfolio_tracker")
 YAHOO_PRICE_REQUEST_TIMEOUT_SECONDS = 10.0
 
@@ -42,6 +43,7 @@ def _cached(key:tuple[str,str],loader,ttl:float):
 def clear_market_data_cache() -> None:
     """Clear NiceGUI's in-process Yahoo cache for an explicit fresh preparation run."""
     _cache.clear()
+    _dividend_receipts.clear()
 
 
 def clear_price_cache() -> None:
@@ -101,10 +103,26 @@ def current_market_data(tickers:list[str]|tuple[str,...])->tuple[dict[str,float]
                    valid_count=sum(value > 0 for value in output.values()))
         return output
     prices=_cached(("|".join(normalized),"prices"),prices_loader,PRICE_CACHE_TTL_SECONDS)
-    yields={}
+    from portfolio_dividends import DividendYieldMap
+    yields=DividendYieldMap()
     for ticker in normalized:
         try:
-            info=_cached((ticker,"info"),lambda t=ticker: yf.Ticker(t).info or {},YAHOO_METADATA_CACHE_TTL_SECONDS)
+            def load_info(t=ticker):
+                result = yf.Ticker(t).info or {}
+                _dividend_receipts[t] = datetime.now(timezone.utc)
+                return result
+            info=_cached((ticker,"info"),load_info,YAHOO_METADATA_CACHE_TTL_SECONDS)
+            receipt = _dividend_receipts.get(ticker, datetime.now(timezone.utc))
+            evidence = dict(info=dict(info), retrieved_at=receipt.isoformat())
+            if str(info.get('quoteType', '')).upper() in ('ETF', 'MUTUALFUND'):
+                try:
+                    history = _cached((ticker, 'dividend_timing_history'), lambda t=ticker: yf.Ticker(t).history(period='2y', auto_adjust=False), DIVIDEND_TIMING_CACHE_TTL_SECONDS)
+                    if isinstance(history, pd.DataFrame) and not history.empty and 'Dividends' in history:
+                        evidence['history_start'] = history.index.min().date().isoformat()
+                        evidence['history'] = [dict(date=day.date().isoformat(), amount=float(amount)) for day, amount in history['Dividends'].items() if amount > 0]
+                except Exception:
+                    pass
+            yields.dividend_evidence[ticker] = evidence
             raw=info.get("trailingAnnualDividendYield")
             fallback=info.get("dividendYield")
             if raw is None or (raw in {0,0.0} and fallback not in {None,0,0.0}):raw=fallback
