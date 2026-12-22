@@ -219,3 +219,5 @@ Phase 5A.2 (v2.3.0 under development) reconstructs historical comparisons and cu
 ## AI model and transport configuration (v2.3.0 Phase 5B.4A)
 
 Model lists, transport and structured-output settings come from the single module `ai_model_config.py`; the NiceGUI settings page reads the same recommended-model list. Selection precedence is explicit selection, then `ONEMIN_AI_MODEL`, then the code default. The alternative OpenAI-compatible transport is opt-in through environment variables only (see the root README) and is not selectable from the UI in this phase. No request is made by configuration.
+
+When the segmented strategy is configured (environment only), the same Run AI Analysis button shows per-segment progress (for example "Analyzing individual holdings (2 of 3)") with the existing elapsed-time counter, and a stopped run reports the failed segment without publishing partial results.

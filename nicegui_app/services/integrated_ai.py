@@ -194,6 +194,11 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         log_event(_LOGGER,'ai_financial_validation','Local validation completed',snapshot_id=snapshot.snapshot_id,**validation['summary'])
         stage('Building AI context and requesting analysis')
         kwargs={'client_factory':client_factory} if client_factory else {}
+        if publication_guard:
+            def _before(segment_key):
+                # Avoid paying for later segments of an assessment that can no longer be published.
+                if not publication_guard(): raise ValueError('Portfolio changed before the next AI request')
+            kwargs['before_request']=_before
         previous=service.load() if enhanced else None
         previous_evidence=(previous.metadata or {}).get('enhanced_evidence') if previous else None
         run_ai_analysis(snapshot.payload,analysis_type,model,instructions,state=state,snapshot=snapshot,validation=validation,research=research,enhanced=enhanced,previous_assessment=previous_evidence,progress=stage,**kwargs)
@@ -224,7 +229,7 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
             from portfolio_ai_presentation import event,failure_category
             state.context_diagnostics.update(request_duration_seconds=round(time.monotonic()-started,3),
                 selected_model=model,persistence_status='not_saved')
-            state.context_diagnostics['failure_category']=failure_category(state.error_message+' '+state.error_detail)
+            state.context_diagnostics['failure_category']=state.context_diagnostics.get('provider_failure_category') or failure_category(state.error_message+' '+state.error_detail)
             event('failed',{'snapshot_id':correlation_id,'model':model,'context_diagnostics':state.context_diagnostics},failure_category=state.context_diagnostics['failure_category'])
             return state
         stage('Saving validated analysis')

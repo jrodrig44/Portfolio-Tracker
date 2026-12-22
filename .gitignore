@@ -137,3 +137,6 @@ dist/
 
 # Private controlled-live backups, copied data and process-local launch files.
 /data/phase5c-private/
+
+# Phase 5B.4D private AI admission ledger and execution checkpoints (never committed)
+/data/ai_runtime/

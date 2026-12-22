@@ -580,21 +580,12 @@ def _proposal(raw,bundle):
         return dict(status='REJECTED',explanation='Unsupported or incomplete allocation withheld; other valid analysis retained.',entries=[],validation=None)
 
 
-def validate_enhanced(raw,bundle):
-    expected=set(TOP_FIELDS)
-    if not isinstance(raw,dict) or set(raw)!=expected or raw['completion'] is not True:
-        raise ValueError('Incomplete enhanced assessment')
-    if raw['methodologies']!=METHODOLOGIES: raise ValueError('Milestone methodologies must remain separate')
-    if not isinstance(raw['sections'],dict) or set(raw['sections'])!=set(SECTIONS):
-        error=ValueError('Missing analytical sections')
-        if isinstance(raw['sections'],dict):
-            missing=[name for name in SECTIONS if name not in raw['sections']]
-            error.missing_sections=missing
-            if missing: error.section=missing[0]
-        raise error
-    result=dict(sections={},holdings=[],allocations={},actions=[],first_action_id=raw['first_action_id'],research_candidates=[],methodologies=list(raw['methodologies']),completion=True)
+def _validate_sections(raw_sections,bundle,names):
+    """Validate the named analytical sections (shared by the full and segment validators)."""
+    result=dict(sections={})
     base_fields=set(SECTION_FIELDS)
-    for name,section in raw['sections'].items():
+    for name,section in raw_sections.items():
+        if name not in names: continue
         fields=base_fields|(set(EXECUTIVE_FIELDS) if name=='executive_summary' else set())
         if not isinstance(section,dict) or set(section)!=fields or section['status'] not in STATUSES: raise ValueError('Invalid analytical section')
         availability=bundle['availability'][name]
@@ -615,6 +606,11 @@ def validate_enhanced(raw,bundle):
                 if len(set(cleaned[field]))!=len(cleaned[field]): raise ValueError('Repeated executive finding')
                 if section['status'] in ('ANALYZED','PARTIAL') and len(cleaned[field])!=LIMITS['executive_items']: raise ValueError('Incomplete executive priorities')
         result['sections'][name]=cleaned
+    return result['sections']
+
+
+def _validate_holdings(raw,bundle):
+    result=dict(holdings=[])
     if not isinstance(raw['holdings'],list) or len(raw['holdings'])!=len(bundle['inventory']): raise ValueError('Incomplete holding coverage')
     inventory={r['ticker']:r for r in bundle['inventory']};seen=set()
     for row in raw['holdings']:
@@ -635,6 +631,12 @@ def validate_enhanced(raw,bundle):
         if inventory[ticker]['current_price'] is None and row['action'] not in ('MONITOR','HOLD','INSUFFICIENT_DATA'): raise ValueError('Unsupported action with missing market inputs')
         result['holdings'].append(dict(ticker=ticker,action=row['action'],confidence=row['confidence'],evidence_ids=ids,notes=notes,
             strengths=_texts(row['strengths'],LIMITS['holding_items']),weaknesses=_texts(row['weaknesses'],LIMITS['holding_items']),limitations=limits))
+    return result['holdings']
+
+
+def _validate_strategy(raw,bundle):
+    """Allocations, actions, first action and research candidates."""
+    result=dict(allocations={},actions=[],first_action_id=raw['first_action_id'],research_candidates=[])
     proposals=raw['allocations']
     if not isinstance(proposals,dict) or set(proposals)!={'primary','alternatives'} or not isinstance(proposals['alternatives'],list) or len(proposals['alternatives'])>LIMITS['alternatives']: raise ValueError('Invalid allocation envelope')
     context=allocation_context(bundle)
@@ -669,6 +671,25 @@ def validate_enhanced(raw,bundle):
         ids=_ids(row['evidence_ids'],bundle)
         if not any(bundle['references'][i]['ticker']==row['ticker'] and bundle['references'][i]['kind']=='existing_evidence' for i in ids): raise ValueError('Unsupported research candidate')
         result['research_candidates'].append(dict(ticker=row['ticker'],reason=_text(row['reason'],LIMITS['candidate_reason']),evidence_ids=ids,status='Research only; not a validated allocation'))
+    return result
+
+
+def validate_enhanced(raw,bundle):
+    expected=set(TOP_FIELDS)
+    if not isinstance(raw,dict) or set(raw)!=expected or raw['completion'] is not True:
+        raise ValueError('Incomplete enhanced assessment')
+    if raw['methodologies']!=METHODOLOGIES: raise ValueError('Milestone methodologies must remain separate')
+    if not isinstance(raw['sections'],dict) or set(raw['sections'])!=set(SECTIONS):
+        error=ValueError('Missing analytical sections')
+        if isinstance(raw['sections'],dict):
+            missing=[name for name in SECTIONS if name not in raw['sections']]
+            error.missing_sections=missing
+            if missing: error.section=missing[0]
+        raise error
+    result=dict(sections=_validate_sections(raw['sections'],bundle,SECTIONS),holdings=_validate_holdings(raw,bundle))
+    strategy=_validate_strategy(raw,bundle)
+    result.update(allocations=strategy['allocations'],actions=strategy['actions'],first_action_id=strategy['first_action_id'],research_candidates=strategy['research_candidates'],methodologies=list(raw['methodologies']),completion=True)
+    seen={r['ticker'] for r in result['holdings']};inventory={r['ticker']:r for r in bundle['inventory']}
     result['coverage']=dict(holding_count=len(seen),expected_holding_count=len(inventory),sections=list(SECTIONS),complete=True)
     return result
 

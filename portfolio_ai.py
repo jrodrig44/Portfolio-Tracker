@@ -393,12 +393,14 @@ def _safe_error(exc: Exception) -> tuple[str, str]:
     from ai_model_config import AIConfigurationError
     from onemin_ai_client import OneMinAIPreflightError
     mappings = ((AIConfigurationError, "The configured AI model or transport is not supported. Nothing was sent."), (OneMinAIPreflightError, "The request was rejected locally before sending (size or sanitization limit). Nothing was sent."), (OneMinAIConfigError, "Set ONEMIN_AI_API_KEY in your local environment to run AI Analysis."), (OneMinAIAuthenticationError, "1min.AI rejected the API key. Check ONEMIN_AI_API_KEY and try again."), (OneMinAIInsufficientCreditsError, "1min.AI reports insufficient credits."), (OneMinAIRateLimitError, "1min.AI rate limited the request. Try again later."), (OneMinAIUnsupportedModelError, "The selected 1min.AI model is not supported. Choose another model."), (OneMinAITimeoutError, "The 1min.AI request timed out. Try again or reduce the analysis context."), (OneMinAIConnectionError, "Could not reach 1min.AI. Check your connection or base URL."), (OneMinAIResponseError, "1min.AI returned an invalid or empty response."), (OneMinAIError, "1min.AI provider failure."))
+    from portfolio_ai_segments import SegmentedExecutionError
+    if isinstance(exc, SegmentedExecutionError): return str(exc), 'Failure category: %s; failed segment: %s.' % (exc.category, exc.segment)
     for error_type, message in mappings:
         if isinstance(exc, error_type): return message, str(exc)
     return "Unexpected error while running AI Analysis.", "No additional provider diagnostics were available."
 
 
-def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None, research: dict | None = None, enhanced: bool = False, previous_assessment: dict | None = None, progress=None, config=None) -> AIAnalysisState:
+def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None, research: dict | None = None, enhanced: bool = False, previous_assessment: dict | None = None, progress=None, config=None, before_request=None, reuse_checkpoints: bool = False, admission_ledger=None, checkpoint_store=None) -> AIAnalysisState:
     """Run one explicitly requested analysis with duplicate-click protection."""
     state = state or AIAnalysisState()
     if state.busy: return state
@@ -415,7 +417,10 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         response_format_payload=None
         # Explicit, validated configuration. An unsupported model/transport/option stops here, before anything is built or sent.
         config = config or resolve_config(model)
-        request_limit = config.request_limit_chars
+        segmented = config.execution_strategy == 'segmented_sequential'
+        if segmented and not (enhanced and snapshot is not None): raise OneMinAIResponseError('The segmented strategy applies only to the comprehensive enhanced assessment.')
+        # Segmented runs enforce the transport limit per request inside the executor; the single-request equivalent is only measured.
+        request_limit = 10**9 if segmented else config.request_limit_chars
         if config.strict_schema and not enhanced: raise OneMinAIResponseError('Strict structured output is available only for the enhanced assessment.')
         if enhanced and snapshot is None:
             from portfolio_snapshot import capture_snapshot
@@ -569,11 +574,25 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         provider_started=time.perf_counter()
         try:
             extras={}
-            if config.transport==TRANSPORT_OPENAI:
-                if response_format_payload: extras['response_format']=response_format_payload
-                if config.reasoning_effort: extras['reasoning_effort']=config.reasoning_effort
-                if config.max_completion_tokens: extras['max_completion_tokens']=config.max_completion_tokens
-            response = client.chat_with_ai(model=config.model, prompt=request["model_prompt"], **extras)
+            if segmented:
+                from portfolio_ai_segments import execute_segments, aggregate_response
+                from portfolio_validation import compact_validation_report as _cvr
+                from portfolio_ai_enrichment import redact_text as _rt
+                diagnostics['single_request_equivalent_chars']=diagnostics.get('provider_counted_chars')
+                outcome=execute_segments(client=client,config=config,model=config.model,snapshot=snapshot,bundle=enhanced_bundle,context=request['context'],analysis_type=analysis_type,
+                    custom_question=custom_question,compact_validation=_cvr(validation),manifest=manifest,disclosure=disclosure,
+                    prompt_builder=lambda ctx,at,cq: messages_to_prompt(build_ai_analysis_messages(ctx,at,_rt(cq))),redact=_rt,diagnostics=diagnostics,
+                    ledger=admission_ledger,checkpoints=checkpoint_store,reuse_checkpoints=reuse_checkpoints,progress=progress,before_request=before_request)
+                response=aggregate_response(outcome,config.model)
+                diagnostics['actual_provider_credits']=outcome.summary['credits_reported_total']
+                diagnostics['provider_ai_requests']=outcome.summary['provider_requests']
+                segmented_outcome=outcome
+            else:
+              if config.transport==TRANSPORT_OPENAI:
+                  if response_format_payload: extras['response_format']=response_format_payload
+                  if config.reasoning_effort: extras['reasoning_effort']=config.reasoning_effort
+                  if config.max_completion_tokens: extras['max_completion_tokens']=config.max_completion_tokens
+              response = client.chat_with_ai(model=config.model, prompt=request["model_prompt"], **extras)
         finally:
             diagnostics['provider_seconds']=round(time.perf_counter()-provider_started,6)
         # Preserve safe transport measurements even when model JSON is rejected.
@@ -594,7 +613,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         content = getattr(response, "content", "")
         if not isinstance(content, str) or not content.strip(): raise OneMinAIResponseError("1min.AI returned an empty analysis result.")
         if snapshot is not None:
-            if progress: progress('Validating response')
+            if progress: progress('Validating combined assessment' if segmented else 'Validating response')
             from portfolio_ai_response import validate_response, render_report
             try:
                 structured = validate_response(content, snapshot.snapshot_id, {r.get("ticker") for r in snapshot.inputs},registry,enhanced_bundle=enhanced_bundle,require_enhanced=enhanced,metrics=diagnostics)
@@ -636,6 +655,10 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             state.integrated_result['estimated_output_tokens']=math.ceil(len(content)/4)
             state.integrated_result['market_data_timestamp']=payload.get('market_data_timestamp')
             content = render_report(structured, validation,research=state.integrated_result.get('research'),financial_audit=snapshot.payload.get('research_adjustments') if snapshot else None)
+            if segmented:
+                from portfolio_ai_segments import execution_markdown, public_execution
+                state.integrated_result['execution']=public_execution(segmented_outcome)
+                content += execution_markdown(state.integrated_result['execution'])
             structured.pop('enhanced_bundle',None)
         else:
             from portfolio_ai_response import safe_text
@@ -643,6 +666,14 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         state.result_markdown = format_ai_analysis_markdown(content.strip()); state.response_diagnostic = getattr(response, "response_diagnostic", {}) or {}; state.result_model = str(getattr(response, "model", model) or model); state.result_type = analysis_type; state.generated_at = datetime.now().isoformat(timespec="seconds"); state.last_stage = "success"
     except Exception as exc:
         state.error_message, state.error_detail = _safe_error(exc); state.last_stage = "error"
+        from onemin_failures import classify_failure
+        from portfolio_ai_segments import SegmentedExecutionError as _SEE
+        _category = exc.category if isinstance(exc, _SEE) else classify_failure(exc)
+        if _category != 'unknown': state.context_diagnostics['provider_failure_category'] = _category
+        if isinstance(exc, _SEE):
+            _records = state.context_diagnostics.get('segments') or []
+            state.context_diagnostics['provider_ai_requests'] = sum(r.get('status') in ('accepted', 'failed', 'submitted') for r in _records)
+            state.context_diagnostics['publication_status'] = 'not_published'
         log_event(_LOGGER, "ai_request_failed", "Manual AI request failed", error_type=type(exc).__name__)
     finally:
         state.busy = False

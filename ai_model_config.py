@@ -19,6 +19,9 @@ TRANSPORTS = (TRANSPORT_UNIFIED, TRANSPORT_OPENAI)
 STRUCTURED_OFF = 'prompt_only'
 STRUCTURED_STRICT = 'json_schema_strict'
 STRUCTURED_MODES = (STRUCTURED_OFF, STRUCTURED_STRICT)
+EXECUTION_SINGLE = 'single_request'
+EXECUTION_SEGMENTED = 'segmented_sequential'
+EXECUTION_STRATEGIES = (EXECUTION_SINGLE, EXECUTION_SEGMENTED)
 
 # Unverified code default, kept so an unconfigured install behaves as before. An
 # explicitly configured model (environment or selection) always wins; see resolve_config.
@@ -72,6 +75,7 @@ class AIConfig:
     reasoning_effort: str | None = None
     max_completion_tokens: int | None = None
     result_poll_seconds: float = 0.0
+    execution_strategy: str = EXECUTION_SINGLE
     model_source: str = 'environment'
     notes: tuple = field(default_factory=tuple)
 
@@ -87,7 +91,7 @@ class AIConfig:
         """Secret-free description for diagnostics and reports."""
         return dict(provider=self.provider, transport=self.transport, model=self.model, model_source=self.model_source,
                     structured_output=self.structured_output, reasoning_effort=self.reasoning_effort,
-                    max_completion_tokens=self.max_completion_tokens, request_limit_chars=self.request_limit_chars)
+                    max_completion_tokens=self.max_completion_tokens, request_limit_chars=self.request_limit_chars, execution_strategy=self.execution_strategy)
 
 
 def _starts(model: str, prefixes) -> bool:
@@ -133,6 +137,10 @@ def resolve_config(model: str | None = None, environ=None) -> AIConfig:
     max_tokens = _number(get('ONEMIN_AI_MAX_COMPLETION_TOKENS'), 'ONEMIN_AI_MAX_COMPLETION_TOKENS', integer=True, minimum=1)
     poll = _number(get('ONEMIN_AI_RESULT_POLL_SECONDS'), 'ONEMIN_AI_RESULT_POLL_SECONDS') or 0.0
     timeout = _number(get('ONEMIN_AI_TIMEOUT_SECONDS'), 'ONEMIN_AI_TIMEOUT_SECONDS', minimum=1)
+    strategy = get('ONEMIN_AI_EXECUTION_STRATEGY') or EXECUTION_SINGLE
+    if strategy not in EXECUTION_STRATEGIES: raise AIConfigurationError(f'Unsupported execution strategy; use one of: {", ".join(EXECUTION_STRATEGIES)}.')
+    if strategy == EXECUTION_SEGMENTED and (transport != TRANSPORT_OPENAI or structured != STRUCTURED_STRICT):
+        raise AIConfigurationError('segmented_sequential requires the openai_compatible transport with json_schema_strict (each segment uses its own strict schema).')
     if transport == TRANSPORT_UNIFIED:
         if structured != STRUCTURED_OFF: raise AIConfigurationError('Strict structured output requires the openai_compatible transport; the unified chat endpoint documents no structured output.')
         for name, value in (('ONEMIN_AI_REASONING_EFFORT', effort), ('ONEMIN_AI_MAX_COMPLETION_TOKENS', max_tokens)):
@@ -152,4 +160,4 @@ def resolve_config(model: str | None = None, environ=None) -> AIConfig:
     if chosen in CANDIDATE_MODELS: notes.append(CANDIDATE_MODELS[chosen])
     if source.startswith('default'): notes.append('Model is the unverified code default.')
     return AIConfig(provider=PROVIDER, transport=transport, model=chosen, structured_output=structured, timeout_seconds=timeout,
-                    reasoning_effort=effort, max_completion_tokens=max_tokens, result_poll_seconds=poll, model_source=source, notes=tuple(notes))
+                    reasoning_effort=effort, max_completion_tokens=max_tokens, result_poll_seconds=poll, execution_strategy=strategy, model_source=source, notes=tuple(notes))

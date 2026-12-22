@@ -54,9 +54,35 @@ class OneMinAIPreflightError(OneMinAIError):
 class OneMinAIConnectionError(OneMinAIError):
     """Raised when the request cannot reach 1min.AI."""
 
+    def __init__(self, message: str, diagnostic: dict[str, Any] | None = None) -> None:
+        super().__init__(message)
+        self.diagnostic = diagnostic or {}
+
 
 class OneMinAITimeoutError(OneMinAIError):
-    """Raised when a 1min.AI request times out."""
+    """Raised when a 1min.AI request times out (client-side read/connect timeout)."""
+
+    def __init__(self, message: str, diagnostic: dict[str, Any] | None = None) -> None:
+        super().__init__(message)
+        self.diagnostic = diagnostic or {}
+
+
+class OneMinAIGatewayTimeoutError(OneMinAITimeoutError):
+    """HTTP 504/524 from the provider's gateway. It does not prove the model exceeded its generation time, and it
+    does not prove the request was free: billing for the attempt is unknown unless the provider reports it."""
+
+
+GATEWAY_TIMEOUT_STATUSES = frozenset({504, 524})
+
+
+def transport_failure(exc: httpx.RequestError) -> OneMinAIError:
+    """Sanitized classification of an httpx transport failure (no URLs, headers or bodies)."""
+    import socket
+    if isinstance(exc, httpx.ConnectTimeout): return OneMinAITimeoutError("1min.AI connection timed out.", {"failure": "connection_timeout"})
+    if isinstance(exc, httpx.TimeoutException): return OneMinAITimeoutError("1min.AI request timed out waiting for a response.", {"failure": "client_read_timeout"})
+    cause = exc.__cause__ or exc.__context__
+    dns = isinstance(cause, socket.gaierror) or "getaddrinfo" in str(exc).lower() or "name or service not known" in str(exc).lower()
+    return OneMinAIConnectionError("Could not resolve the 1min.AI host." if dns else "Could not reach 1min.AI.", {"failure": "dns_failure" if dns else "connection_failure"})
 
 
 class OneMinAIResponseError(OneMinAIError):
@@ -141,10 +167,8 @@ class OneMinAIClient:
                     timeout=timeout,
                 )
                 diagnostic("onemin_ai_http_status", http_status=response.status_code)
-        except httpx.TimeoutException as exc:
-            raise OneMinAITimeoutError("1min.AI request timed out.") from exc
         except httpx.RequestError as exc:
-            raise OneMinAIConnectionError("Could not reach 1min.AI.") from exc
+            raise transport_failure(exc) from exc
 
         if not response.content:
             if response.is_error:
@@ -183,10 +207,8 @@ class OneMinAIClient:
             time.sleep(min(5.0, remaining))
             try:
                 reply = httpx.get(f"{self.base_url}/api/results/{safe_id}", headers={"API-KEY": str(self.api_key)}, timeout=timeout)
-            except httpx.TimeoutException as exc:
-                raise OneMinAITimeoutError("1min.AI result request timed out.") from exc
             except httpx.RequestError as exc:
-                raise OneMinAIConnectionError("Could not reach 1min.AI.") from exc
+                raise transport_failure(exc) from exc
             if reply.is_error:
                 raise _map_http_error(reply.status_code, _response_error_payload(reply), self.api_key)
             try:
@@ -357,6 +379,8 @@ def _map_http_error(status_code: int, payload: dict[str, Any], api_key: str | No
         return OneMinAIRateLimitError("1min.AI rate limited the request.")
     if status_code in {400, 404, 422} and "model" in combined:
         return OneMinAIUnsupportedModelError("The configured 1min.AI model is not supported.")
+    if status_code in GATEWAY_TIMEOUT_STATUSES:
+        return OneMinAIGatewayTimeoutError(f"1min.AI gateway timed out (HTTP {status_code}).", {"failure": "gateway_timeout", "http_status": status_code})
     if 500 <= status_code <= 599:
         return OneMinAIError(f"1min.AI provider failure (HTTP {status_code}).")
     if status_code in {400, 404, 422}:

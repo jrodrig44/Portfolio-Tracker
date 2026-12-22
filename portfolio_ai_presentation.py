@@ -175,7 +175,7 @@ def event(name,metadata=None,**fields):
 def failure_category(message):
     value=str(message).lower()
     for category,words in (
-        ('truncated',('truncat',)),('timeout',('timeout','timed out')),('authentication',('authentication','api key','unauthorized')),
+        ('truncated',('truncat',)),('gateway_timeout',('gateway timed out',)),('rate_limit',('rate limited',)),('timeout',('timeout','timed out')),('authentication',('authentication','api key','unauthorized')),
         ('credits',('insufficient credits','insufficient balance')),('network',('network','connection')),
         ('stale_snapshot',('changed during','changed before','outdated')),('financial_validation',('calculations failed',)),
         ('invalid_response',('validation','incomplete','invalid response','empty analysis','structured'))):
@@ -186,6 +186,8 @@ def failure_category(message):
 def failure_message(category):
     return {
         'timeout':'The provider timed out. No automatic retry was made.',
+        'gateway_timeout':'The AI provider gateway timed out before returning a response. No automatic retry was made; whether the attempt was billed is unknown.',
+        'rate_limit':'The provider rate limited the request. No automatic retry was made.',
         'authentication':'The provider rejected authentication. Check the local AI configuration.',
         'network':'The provider connection failed. No automatic retry was made.',
         'credits':'The provider reported insufficient credits.',

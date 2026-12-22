@@ -151,7 +151,11 @@ ONEMIN_AI_REASONING_EFFORT=low
 ONEMIN_AI_MAX_COMPLETION_TOKENS=16000
 ```
 
-`gpt-6.2-sol` is an **unverified** candidate identifier until confirmed by the provider's model list. That transport allows 100,000 characters per request (schema included); oversize requests are rejected locally with the components that consumed capacity. See [`docs/AI_ENHANCEMENT_PHASE5B4A_API_AUDIT.md`](docs/AI_ENHANCEMENT_PHASE5B4A_API_AUDIT.md) and [`docs/AI_ENHANCEMENT_PHASE5B4A_COMPLETION.md`](docs/AI_ENHANCEMENT_PHASE5B4A_COMPLETION.md).
+`gpt-6.2-sol` is listed by the provider documentation and was returned by the account's model list; strict-schema acceptance, the reasoning setting and generation time are still unverified (the first single-request live attempt ended in an HTTP 504 gateway time-out). That transport allows 100,000 characters per request (schema included); oversize requests are rejected locally with the components that consumed capacity. #### Segmented sequential strategy (Phase 5B.4D, opt-in)
+
+`ONEMIN_AI_EXECUTION_STRATEGY=segmented_sequential` (requires the transport and strict structured-output settings above) makes the same single **Run AI Analysis** click perform three smaller, sequential, individually validated requests against one immutable snapshot (portfolio, individual investments, strategy), assemble them locally, run the full validator and publish one assessment. No retries, fallback or concurrency; each snapshot/segment has a durable one-submission admission record under the gitignored `data/ai_runtime/`. Default remains `single_request`. See [`docs/AI_ENHANCEMENT_PHASE5B4D_ARCHITECTURE.md`](docs/AI_ENHANCEMENT_PHASE5B4D_ARCHITECTURE.md).
+
+See [`docs/AI_ENHANCEMENT_PHASE5B4A_API_AUDIT.md`](docs/AI_ENHANCEMENT_PHASE5B4A_API_AUDIT.md) and [`docs/AI_ENHANCEMENT_PHASE5B4A_COMPLETION.md`](docs/AI_ENHANCEMENT_PHASE5B4A_COMPLETION.md).
 
 ### Supplemental Research
 

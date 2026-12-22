@@ -20,7 +20,7 @@ from onemin_ai_client import (
     OneMinAIAuthenticationError, OneMinAIChatResult, OneMinAIConfigError, OneMinAIConnectionError,
     OneMinAIInsufficientCreditsError, OneMinAIRateLimitError, OneMinAIResponseError, OneMinAITimeoutError,
     OneMinAIUnsupportedModelError, OneMinAIError, normalize_base_url, sanitize_timeout_seconds,
-    _sanitize_provider_message,
+    _sanitize_provider_message, OneMinAIGatewayTimeoutError, GATEWAY_TIMEOUT_STATUSES, transport_failure,
 )
 
 SYSTEM_LABEL = 'SYSTEM INSTRUCTIONS:\n'
@@ -95,8 +95,7 @@ class OneMinOpenAIClient:
                 # Exactly one POST. No loop, no SDK, no fallback model/transport.
                 response = httpx.post(self.chat_url, headers={'Content-Type': 'application/json', 'Authorization': f'Bearer {self.api_key}'}, json=body, timeout=timeout)
                 diagnostic('onemin_openai_http_status', http_status=response.status_code)
-        except httpx.TimeoutException as exc: raise OneMinAITimeoutError('1min.AI request timed out.') from exc
-        except httpx.RequestError as exc: raise OneMinAIConnectionError('Could not reach 1min.AI.') from exc
+        except httpx.RequestError as exc: raise transport_failure(exc) from exc
         request_id = str(response.headers.get('x-request-id') or '')[:100]
         if response.is_error: raise _map_error(response.status_code, _error_payload(response), self.api_key, request_id)
         if len(response.content) > 1_000_000: raise OneMinAIResponseError('1min.AI response exceeded the local transport size limit.')
@@ -157,7 +156,8 @@ def _map_error(status: int, payload: dict, api_key: str | None, request_id: str)
     if status == 429: return OneMinAIRateLimitError('1min.AI rate limited the request.' + suffix)
     if status in (400, 404, 422) and ('model' in combined and ('not' in combined or 'unsupported' in combined or 'found' in combined) or code in ('model_not_found', 'invalid_model')):
         return OneMinAIUnsupportedModelError('The configured 1min.AI model is not supported by this endpoint.' + suffix)
+    if status in GATEWAY_TIMEOUT_STATUSES: return OneMinAIGatewayTimeoutError(f'1min.AI gateway timed out (HTTP {status}).' + suffix, {'failure': 'gateway_timeout', 'http_status': status, 'provider_request_id': request_id})
     if 500 <= status <= 599: return OneMinAIError(f'1min.AI provider failure (HTTP {status}).' + suffix)
     if status in (400, 404, 413, 422):
-        return OneMinAIResponseError(f'1min.AI rejected the request (HTTP {status}){": " + message if message else ""}.', diagnostic={'http_status': status, 'provider_error_code': code, 'provider_error_message': message, 'provider_request_id': request_id})
+        return OneMinAIResponseError(f'1min.AI rejected the request (HTTP {status}){": " + message if message else ""}.', diagnostic={'http_status': status, 'provider_error_param': _sanitize_provider_message(error.get('param'), api_key), 'provider_error_code': code, 'provider_error_message': message, 'provider_request_id': request_id})
     return OneMinAIError(f'1min.AI request failed (HTTP {status}).' + suffix)
