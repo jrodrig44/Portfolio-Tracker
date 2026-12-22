@@ -19,12 +19,8 @@ FAILED_RETRY_DELAY = timedelta(hours=24)
 STALE_JOB_LEASE = timedelta(minutes=30)
 WORKER_CHECK_INTERVAL = timedelta(hours=6)
 DEFAULT_RESEARCH_MODEL = "gpt-4.1-mini"
-SUPPORTED_RESEARCH_MODELS = (
-    "gpt-4.1-mini",
-    "gemini-2.5-flash",
-    "claude-haiku-4-5-20251001",
-    "gpt-4o-mini",
-)
+from ai_model_config import RECOMMENDED_MODELS as _RECOMMENDED_MODELS
+SUPPORTED_RESEARCH_MODELS = tuple(_RECOMMENDED_MODELS)
 MAX_RESEARCH_BATCH_SIZE = 3
 
 PROHIBITED_RESEARCH_FIELDS = {

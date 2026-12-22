@@ -37,18 +37,7 @@ from hd_espp_integration import compact_hd_historical_context
 _REQUEST_LOCK = threading.Lock()
 _LOGGER = logging.getLogger("portfolio_tracker")
 
-ONEMIN_AI_RECOMMENDED_MODELS = [
-    "gpt-4.1-mini",
-    "gemini-2.5-flash",
-    "claude-haiku-4-5-20251001",
-    "gpt-4o-mini",
-]
-ONEMIN_AI_MODEL_DETAILS = {
-    "gpt-4.1-mini": ("GPT-4.1 Mini", "Recommended balance of analysis quality, speed, and credit usage."),
-    "gemini-2.5-flash": ("Gemini 2.5 Flash", "Fast analysis for larger portfolio contexts."),
-    "claude-haiku-4-5-20251001": ("Claude Haiku 4.5", "Careful explanations and detailed portfolio/ESPP instructions."),
-    "gpt-4o-mini": ("GPT-4o Mini", "Economical fallback for basic summaries and simple questions."),
-}
+from ai_model_config import RECOMMENDED_MODELS as ONEMIN_AI_RECOMMENDED_MODELS, MODEL_DETAILS as ONEMIN_AI_MODEL_DETAILS
 
 
 def ai_options() -> dict[str, Any]:
@@ -379,14 +368,37 @@ class AIAnalysisState:
         self.__dict__.update(AIAnalysisState().__dict__)
 
 
+_USAGE_KEYS=('actual_input_tokens','actual_output_tokens','actual_total_tokens','reasoning_tokens','provider_finish_reason','provider_request_id')
+def _transport_usage(diag):
+    return {k:diag[k] for k in _USAGE_KEYS if isinstance(diag,dict) and diag.get(k) is not None}
+
+
+def _capacity_report(diagnostics, prompt, config):
+    """Measure request capacity by component (characters; tokens are estimates, never credit claims)."""
+    schema=diagnostics.get('schema_chars',0)
+    counted=len(prompt)+schema
+    components={k:diagnostics[k] for k in ('system_prompt_chars','analysis_contract_chars','analysis_evidence_chars','enhanced_contract_chars','type_definition_chars','allocation_rules_chars','section_requirement_chars','completion_checklist_chars','response_template_chars','schema_chars','validation_after_chars') if diagnostics.get(k)}
+    components['portfolio_context_and_other_chars']=max(0,counted-sum(components.values()))
+    return dict(provider_counted_chars=counted,request_limit_chars=config.request_limit_chars,remaining_chars=config.request_limit_chars-counted,
+        prompt_chars=len(prompt),prompt_utf8_bytes=len(prompt.encode('utf-8')),schema_chars=schema,estimated_request_tokens=math.ceil(counted/4),
+        components=components,largest_components=sorted(components.items(),key=lambda kv:-kv[1])[:3])
+
+
+def _oversize_message(report, config):
+    top=', '.join('%s=%d'%kv for kv in report['largest_components'])
+    return "Prepared context exceeds the %s request limit of %d characters (%d prepared, %d over); no request sent, nothing dropped or split. Largest components: %s."%(config.transport,report['request_limit_chars'],report['provider_counted_chars'],-report['remaining_chars'],top)
+
+
 def _safe_error(exc: Exception) -> tuple[str, str]:
-    mappings = ((OneMinAIConfigError, "Set ONEMIN_AI_API_KEY in your local environment to run AI Analysis."), (OneMinAIAuthenticationError, "1min.AI rejected the API key. Check ONEMIN_AI_API_KEY and try again."), (OneMinAIInsufficientCreditsError, "1min.AI reports insufficient credits."), (OneMinAIRateLimitError, "1min.AI rate limited the request. Try again later."), (OneMinAIUnsupportedModelError, "The selected 1min.AI model is not supported. Choose another model."), (OneMinAITimeoutError, "The 1min.AI request timed out. Try again or reduce the analysis context."), (OneMinAIConnectionError, "Could not reach 1min.AI. Check your connection or base URL."), (OneMinAIResponseError, "1min.AI returned an invalid or empty response."), (OneMinAIError, "1min.AI provider failure."))
+    from ai_model_config import AIConfigurationError
+    from onemin_ai_client import OneMinAIPreflightError
+    mappings = ((AIConfigurationError, "The configured AI model or transport is not supported. Nothing was sent."), (OneMinAIPreflightError, "The request was rejected locally before sending (size or sanitization limit). Nothing was sent."), (OneMinAIConfigError, "Set ONEMIN_AI_API_KEY in your local environment to run AI Analysis."), (OneMinAIAuthenticationError, "1min.AI rejected the API key. Check ONEMIN_AI_API_KEY and try again."), (OneMinAIInsufficientCreditsError, "1min.AI reports insufficient credits."), (OneMinAIRateLimitError, "1min.AI rate limited the request. Try again later."), (OneMinAIUnsupportedModelError, "The selected 1min.AI model is not supported. Choose another model."), (OneMinAITimeoutError, "The 1min.AI request timed out. Try again or reduce the analysis context."), (OneMinAIConnectionError, "Could not reach 1min.AI. Check your connection or base URL."), (OneMinAIResponseError, "1min.AI returned an invalid or empty response."), (OneMinAIError, "1min.AI provider failure."))
     for error_type, message in mappings:
         if isinstance(exc, error_type): return message, str(exc)
     return "Unexpected error while running AI Analysis.", "No additional provider diagnostics were available."
 
 
-def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None, research: dict | None = None, enhanced: bool = False, previous_assessment: dict | None = None, progress=None) -> AIAnalysisState:
+def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, custom_question: str, *, state: AIAnalysisState | None = None, client_factory: Callable[..., OneMinAIClient] = OneMinAIClient, snapshot: Any = None, validation: dict | None = None, research: dict | None = None, enhanced: bool = False, previous_assessment: dict | None = None, progress=None, config=None) -> AIAnalysisState:
     """Run one explicitly requested analysis with duplicate-click protection."""
     state = state or AIAnalysisState()
     if state.busy: return state
@@ -398,6 +410,13 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         return state
     state.busy = True; state.last_attempt_at = datetime.now().isoformat(timespec="seconds"); state.last_stage = "preparing"; state.error_message = ""; state.error_detail = ""; state.response_diagnostic = {}
     try:
+        from ai_model_config import resolve_config, TRANSPORT_OPENAI
+        from onemin_ai_client import OneMinAIPreflightError
+        response_format_payload=None
+        # Explicit, validated configuration. An unsupported model/transport/option stops here, before anything is built or sent.
+        config = config or resolve_config(model)
+        request_limit = config.request_limit_chars
+        if config.strict_schema and not enhanced: raise OneMinAIResponseError('Strict structured output is available only for the enhanced assessment.')
         if enhanced and snapshot is None:
             from portfolio_snapshot import capture_snapshot
             from portfolio_validation import validate_financials
@@ -454,7 +473,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             if enhanced:
                 # Instructions and evidence precede the type-only schema; a compact
                 # checklist closes the prompt (nearest the generated output).
-                schema_json=json.dumps(response_template(snapshot.snapshot_id,enhanced=True,schema_bundle=enhanced_bundle),separators=(',',':'))
+                schema_json=json.dumps(response_template(snapshot.snapshot_id,enhanced=True,schema_bundle=enhanced_bundle),separators=(',',':')) if not config.strict_schema else ''
             else:
                 request["model_prompt"] += envelope + json.dumps(response_template(snapshot.snapshot_id,enhanced=enhanced))
             from portfolio_validation import compact_validation_report
@@ -464,7 +483,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             compact_review=json.dumps(compact_validation_report(validation),allow_nan=False,separators=(',',':'))
             diagnostics['validation_before_chars']=len(json.dumps(previous_review,allow_nan=False))
             diagnostics['validation_after_chars']=len(compact_review)
-            diagnostics['response_template_chars']=len(schema_json) if enhanced else len(json.dumps(response_template(snapshot.snapshot_id,enhanced=enhanced)))
+            diagnostics['response_template_chars']=(0 if config.strict_schema else len(schema_json)) if enhanced else len(json.dumps(response_template(snapshot.snapshot_id,enhanced=enhanced)))
             request["model_prompt"] += "\nLocal validation findings:\n" + compact_review
             # IDs are minted from captured sources; models may reference them,
             # never create authoritative sources or access records through IDs.
@@ -479,19 +498,34 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             request['model_prompt']+='\nHealth contract: '+HEALTH_INSTRUCTIONS
             if enhanced:
                 from portfolio_enhanced_ai import type_definitions, allocation_rules, completion_checklist
-                definitions_json=json.dumps(type_definitions(enhanced_bundle),allow_nan=False,separators=(',',':'))
                 rules=allocation_rules(enhanced_bundle)
-                request['model_prompt']+='\nEnhanced interpretation contract: '+CONTRACT_INSTRUCTIONS+'\nField type definitions (not output): '+definitions_json+'\n'+rules+envelope+schema_json+'\n'+completion_checklist(enhanced_bundle)
-                diagnostics.update(type_definition_chars=len(definitions_json),allocation_rules_chars=len(rules),enhanced_contract_chars=len(CONTRACT_INSTRUCTIONS),completion_checklist_chars=len(completion_checklist(enhanced_bundle)))
+                if config.strict_schema:
+                    # Structure, enumerations and tickers are carried by the strict JSON Schema sent as response_format.
+                    from portfolio_enhanced_ai import section_requirement_lines
+                    from portfolio_enhanced_schema import response_format as _response_format, serialized as _serialized
+                    response_format_payload=_response_format(enhanced_bundle,snapshot.snapshot_id)
+                    schema_text=_serialized(response_format_payload)
+                    from portfolio_ai_enrichment import redact_text as _redact
+                    if _redact(schema_text)!=schema_text:
+                        raise OneMinAIPreflightError('Outbound sanitization would alter the response schema; no request sent.',{'component':'schema'})
+                    checklist=completion_checklist(enhanced_bundle,compact=True)
+                    requirements=section_requirement_lines(enhanced_bundle)
+                    request['model_prompt']+='\nEnhanced interpretation contract: '+CONTRACT_INSTRUCTIONS+'\nPer-section requirements:\n'+requirements+'\n'+rules+'\nReturn ONLY JSON conforming to the response format supplied with this request. '+disclosure+' Preserve deterministic failures.\nSnapshot id (use exactly): '+snapshot.snapshot_id+'\n'+checklist
+                    diagnostics.update(type_definition_chars=0,allocation_rules_chars=len(rules),enhanced_contract_chars=len(CONTRACT_INSTRUCTIONS),completion_checklist_chars=len(checklist),section_requirement_chars=len(requirements),schema_chars=len(schema_text))
+                else:
+                    definitions_json=json.dumps(type_definitions(enhanced_bundle),allow_nan=False,separators=(',',':'))
+                    request['model_prompt']+='\nEnhanced interpretation contract: '+CONTRACT_INSTRUCTIONS+'\nField type definitions (not output): '+definitions_json+'\n'+rules+envelope+schema_json+'\n'+completion_checklist(enhanced_bundle)
+                    diagnostics.update(type_definition_chars=len(definitions_json),allocation_rules_chars=len(rules),enhanced_contract_chars=len(CONTRACT_INSTRUCTIONS),completion_checklist_chars=len(completion_checklist(enhanced_bundle)))
             diagnostics['analysis_evidence_chars']=len(evidence_json)
             diagnostics["request_chars"]=len(request["model_prompt"])
             diagnostics["estimated_request_tokens"]=math.ceil(diagnostics["request_chars"]/4)
-            if diagnostics["request_chars"] > 120_000:
+            budget_chars=request_limit-diagnostics.get('schema_chars',0)
+            if diagnostics["request_chars"] > budget_chars:
                 from portfolio_ai_enrichment import fit_enrichment,redact_text
                 supplement=request['context'].get('context_enrichment')
                 if supplement:
                     original_size=len(json.dumps(supplement,separators=(',',':')))
-                    budget=max(0,original_size-(diagnostics['request_chars']-120_000)-1024)
+                    budget=max(0,original_size-(diagnostics['request_chars']-budget_chars)-1024)
                     request['context']['context_enrichment']=fit_enrichment(supplement,budget)
                     suffix=request['model_prompt'][len(initial_prompt):]
                     request['model_prompt']=messages_to_prompt(build_ai_analysis_messages(request['context'],analysis_type,redact_text(custom_question)))+suffix
@@ -502,19 +536,29 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                     diagnostics['after_tokens']=math.ceil(diagnostics['after_chars']/4)
                     diagnostics['reduction_pct']=round((diagnostics['before_chars']-diagnostics['after_chars'])/diagnostics['before_chars']*100,1) if diagnostics['before_chars'] else 0
             diagnostics['request_chars']=len(request['model_prompt'])
-            if len(request['model_prompt']) > 120_000:
-                raise OneMinAIResponseError("Prepared context exceeds the local request budget; no request sent.")
+            if len(request['model_prompt']) > budget_chars:
+                report=_capacity_report(diagnostics,request['model_prompt'],config);diagnostics.update(report)
+                raise OneMinAIPreflightError(_oversize_message(report,config),report)
         # Measure the complete assembled provider prompt, including instructions,
         # template and local evidence. Tokens are estimates, never credit claims.
         from portfolio_ai_enrichment import redact_text
         request['model_prompt']=redact_text(request['model_prompt'])
         diagnostics['request_chars']=len(request['model_prompt'])
         diagnostics['estimated_request_tokens']=math.ceil(diagnostics['request_chars']/4)
-        if diagnostics['request_chars']>120_000:raise OneMinAIResponseError("Prepared context exceeds the local request budget; no request sent.")
+        diagnostics.update(_capacity_report(diagnostics,request['model_prompt'],config))
+        if diagnostics['provider_counted_chars']>request_limit:
+            raise OneMinAIPreflightError(_oversize_message(diagnostics,config),diagnostics)
         log_event(_LOGGER, "ai_context_prepared", "Compact AI context prepared", **diagnostics)
         timeout = _finite(os.environ.get("ONEMIN_AI_TIMEOUT_SECONDS"), ONEMIN_AI_TIMEOUT_SECONDS)
         if timeout <= 0: timeout = ONEMIN_AI_TIMEOUT_SECONDS
-        client = client_factory(api_key=os.environ.get("ONEMIN_AI_API_KEY"), base_url=str(os.environ.get("ONEMIN_AI_BASE_URL", "")).strip().rstrip("/") or ONEMIN_AI_DEFAULT_BASE_URL, timeout_seconds=timeout, connect_timeout_seconds=ONEMIN_AI_DEFAULT_CONNECT_TIMEOUT_SECONDS)
+        if config.timeout_seconds: timeout=config.timeout_seconds
+        factory_kwargs={}
+        if config.transport==TRANSPORT_OPENAI and client_factory is OneMinAIClient:
+            from onemin_openai_client import OneMinOpenAIClient
+            client_factory=OneMinOpenAIClient
+        elif config.result_poll_seconds and client_factory is OneMinAIClient: factory_kwargs['result_poll_seconds']=config.result_poll_seconds
+        client = client_factory(api_key=os.environ.get("ONEMIN_AI_API_KEY"), base_url=str(os.environ.get("ONEMIN_AI_BASE_URL", "")).strip().rstrip("/") or ONEMIN_AI_DEFAULT_BASE_URL, timeout_seconds=timeout, connect_timeout_seconds=ONEMIN_AI_DEFAULT_CONNECT_TIMEOUT_SECONDS, **factory_kwargs)
+        diagnostics['transport']=config.transport; diagnostics['structured_output']=config.structured_output
         state.last_stage = "requesting"
         log_event(_LOGGER, "ai_provider_request", "One manual provider request started")
         # Count provider attempts separately from public HTTP requests and paid
@@ -524,7 +568,12 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         if progress: progress('Waiting for AI response')
         provider_started=time.perf_counter()
         try:
-            response = client.chat_with_ai(model=str(model or "").strip(), prompt=request["model_prompt"])
+            extras={}
+            if config.transport==TRANSPORT_OPENAI:
+                if response_format_payload: extras['response_format']=response_format_payload
+                if config.reasoning_effort: extras['reasoning_effort']=config.reasoning_effort
+                if config.max_completion_tokens: extras['max_completion_tokens']=config.max_completion_tokens
+            response = client.chat_with_ai(model=config.model, prompt=request["model_prompt"], **extras)
         finally:
             diagnostics['provider_seconds']=round(time.perf_counter()-provider_started,6)
         # Preserve safe transport measurements even when model JSON is rejected.
@@ -533,6 +582,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
         raw_response = getattr(response, 'raw_response', {})
         record = raw_response.get('aiRecord') if isinstance(raw_response, dict) else None
         diagnostics.update(_usage_diagnostic(record if isinstance(record, dict) else {}))
+        diagnostics.update(_transport_usage(state.response_diagnostic))
         content = getattr(response, "content", "")
         if isinstance(content, str):
             diagnostics.update(response_characters=len(content),response_bytes=len(content.encode()),estimated_output_tokens=math.ceil(len(content)/4))

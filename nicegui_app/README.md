@@ -215,3 +215,7 @@ Examples include largest-holding dependence, income contribution versus value, i
 Phase 5A.1 (v2.3.0 under development) adds versioned financial domains, metric-specific conventions and current evidence revalidation. Source disagreements alone cannot authorize application corrections. Research stays disabled; no portfolio or Health formula changes. See [completion and metric reference](../docs/AI_PHASE5A1_COMPLETION.md).
 
 Phase 5A.2 (v2.3.0 under development) reconstructs historical comparisons and current report/export research from immutable evidence. Isolated live tests verified limited iShares TFLO/AGG weights and IEFA equity allocation aggregates; production research stays disabled. SEC remains available, with live testing pending configuration. See [setup](../docs/AI_RESEARCH_SETUP.md), [holding coverage](../docs/AI_RESEARCH_COVERAGE.md) and [completion](../docs/AI_PHASE5A2_COMPLETION.md).
+
+## AI model and transport configuration (v2.3.0 Phase 5B.4A)
+
+Model lists, transport and structured-output settings come from the single module `ai_model_config.py`; the NiceGUI settings page reads the same recommended-model list. Selection precedence is explicit selection, then `ONEMIN_AI_MODEL`, then the code default. The alternative OpenAI-compatible transport is opt-in through environment variables only (see the root README) and is not selectable from the UI in this phase. No request is made by configuration.

@@ -18,4 +18,4 @@ HISTORICAL_CONTEXT_CACHE_TTL_SECONDS = 10 * 60.0
 TICKER_CHART_CACHE_TTL_SECONDS = 15 * 60.0
 from fund_exposure_policy import TTL_SECONDS
 FUND_SECTOR_WEIGHTS_CACHE_TTL_SECONDS = float(TTL_SECONDS)
-ONEMIN_AI_RECOMMENDED_MODELS = ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-4.1-mini", "gpt-4o-mini"]
+from ai_model_config import RECOMMENDED_MODELS as ONEMIN_AI_RECOMMENDED_MODELS

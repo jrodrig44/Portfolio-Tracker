@@ -5,13 +5,14 @@ from dataclasses import dataclass
 import json
 import math
 import os
+import time
 from typing import Any
 
 import httpx
 from network_diagnostics import diagnostic, network_operation
 
 ONEMIN_AI_DEFAULT_BASE_URL = "https://api.1min.ai"
-ONEMIN_AI_DEFAULT_MODEL = "gpt-5.6-sol"
+from ai_model_config import ONEMIN_AI_DEFAULT_MODEL  # single authoritative definition
 ONEMIN_AI_DEFAULT_CONNECT_TIMEOUT_SECONDS = 15.0
 ONEMIN_AI_DEFAULT_READ_TIMEOUT_SECONDS = 180.0
 ONEMIN_AI_TIMEOUT_SECONDS = ONEMIN_AI_DEFAULT_READ_TIMEOUT_SECONDS
@@ -40,6 +41,14 @@ class OneMinAIInsufficientCreditsError(OneMinAIError):
 
 class OneMinAIUnsupportedModelError(OneMinAIError):
     """Raised when the requested model is unsupported."""
+
+
+class OneMinAIPreflightError(OneMinAIError):
+    """Raised before transport when a local preflight check (size limit, outbound sanitization) fails."""
+
+    def __init__(self, message: str, diagnostic: dict[str, Any] | None = None) -> None:
+        super().__init__(message)
+        self.diagnostic = diagnostic or {}
 
 
 class OneMinAIConnectionError(OneMinAIError):
@@ -74,6 +83,9 @@ class OneMinAIClient:
     base_url: str = ONEMIN_AI_DEFAULT_BASE_URL
     timeout_seconds: float = ONEMIN_AI_TIMEOUT_SECONDS
     connect_timeout_seconds: float = ONEMIN_AI_DEFAULT_CONNECT_TIMEOUT_SECONDS
+    # Documented: a request still running after ~90 s returns status PROCESSING (and is billed); the result is
+    # fetched with GET /api/results/{uuid}, never by resubmitting. 0 disables polling (legacy behaviour).
+    result_poll_seconds: float = 0.0
 
     def __post_init__(self) -> None:
         self.base_url = normalize_base_url(self.base_url)
@@ -153,7 +165,39 @@ class OneMinAIClient:
                 "1min.AI returned invalid JSON.",
                 diagnostic={"http_status": response.status_code},
             ) from exc
+        record = response_data.get("aiRecord") if isinstance(response_data, dict) else None
+        if self.result_poll_seconds > 0 and isinstance(record, dict) and record.get("status") == "PROCESSING" and record.get("uuid"):
+            response_data = self._poll_result(str(record["uuid"]))
         return _parse_success_response(response_data, model_id, response.status_code)
+
+    def _poll_result(self, record_id: str) -> object:
+        """Read-only polling of one already-submitted request (documented Get Result API). Never resubmits."""
+        deadline = time.monotonic() + self.result_poll_seconds
+        timeout = httpx.Timeout(timeout=self.timeout_seconds, connect=self.connect_timeout_seconds)
+        safe_id = "".join(ch for ch in record_id if ch.isalnum() or ch == "-")[:80]
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise OneMinAIResponseError("The provider is still processing this request (it may still be billed). It was not resubmitted.",
+                                            diagnostic={"record_status": "PROCESSING", "record_id": safe_id})
+            time.sleep(min(5.0, remaining))
+            try:
+                reply = httpx.get(f"{self.base_url}/api/results/{safe_id}", headers={"API-KEY": str(self.api_key)}, timeout=timeout)
+            except httpx.TimeoutException as exc:
+                raise OneMinAITimeoutError("1min.AI result request timed out.") from exc
+            except httpx.RequestError as exc:
+                raise OneMinAIConnectionError("Could not reach 1min.AI.") from exc
+            if reply.is_error:
+                raise _map_http_error(reply.status_code, _response_error_payload(reply), self.api_key)
+            try:
+                data = reply.json()
+            except (json.JSONDecodeError, ValueError) as exc:
+                raise OneMinAIResponseError("1min.AI returned invalid JSON.", diagnostic={"http_status": reply.status_code}) from exc
+            polled = data.get("aiRecord") if isinstance(data, dict) else None
+            if not isinstance(polled, dict):
+                raise OneMinAIResponseError("1min.AI could not find the submitted request.", diagnostic={"record_id": safe_id})
+            if polled.get("status") != "PROCESSING":
+                return data
 
 
 def messages_to_prompt(messages: list[dict[str, Any]]) -> str:
@@ -201,7 +245,8 @@ def _parse_success_response(response_data: object, requested_model: str, http_st
     status = str(ai_record.get("status") or "").strip()
     if status != "SUCCESS":
         raise OneMinAIResponseError(
-            "1min.AI did not complete the analysis successfully.",
+            "The provider is still processing this request (it may still be billed); it was not resubmitted." if status == "PROCESSING"
+            else "1min.AI did not complete the analysis successfully.",
             diagnostic={
                 "http_status": http_status,
                 "top_level_keys": top_level_keys,

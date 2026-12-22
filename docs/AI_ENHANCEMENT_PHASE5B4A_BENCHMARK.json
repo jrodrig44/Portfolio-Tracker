@@ -1,0 +1,817 @@
+{
+  "note": "Offline mocked-provider benchmark. No network, no credits, no live verification. Credit figures are illustrative planning estimates, not charges.",
+  "phase": "5B.4A",
+  "rates_owner_reported": {
+    "input_credits_per_page": 4002,
+    "output_credits_per_page": 20010,
+    "words_per_page": 500,
+    "words_per_token": 0.75
+  },
+  "credit_basis": "tokens ~ chars/4; words ~ tokens*0.75; credits = words/500 * rate per page. Reasoning tokens billed as output. Reservation uses max_completion_tokens.",
+  "scenarios": [
+    {
+      "scenario": "eleven_holdings",
+      "holdings": 11,
+      "simulated_response_chars": 19192,
+      "simulated_response_utf8_bytes": 19192,
+      "transports": {
+        "unified_chat": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 69602,
+          "schema_chars": 0,
+          "provider_counted_chars": 69602,
+          "request_limit_chars": 120000,
+          "remaining_chars": 50398,
+          "prompt_utf8_bytes": 69618,
+          "estimated_input_tokens": 17401,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 5025,
+            "enhanced_contract_chars": 4395,
+            "type_definition_chars": 3196,
+            "allocation_rules_chars": 773,
+            "completion_checklist_chars": 1405,
+            "response_template_chars": 7435,
+            "validation_after_chars": 7054,
+            "portfolio_context_and_other_chars": 35784
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.433,
+          "within_preferred_85k": true,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 104455,
+              "output_credits": 182716,
+              "total_credits": 287172,
+              "analyses_per_million_credits": 3.48
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 104455,
+              "output_credits": 365433,
+              "total_credits": 469888,
+              "analyses_per_million_credits": 2.13
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 104455,
+              "output_credits": 730865,
+              "total_credits": 835320,
+              "analyses_per_million_credits": 1.2
+            }
+          }
+        },
+        "openai_compatible": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 64645,
+          "schema_chars": 11793,
+          "provider_counted_chars": 76438,
+          "request_limit_chars": 100000,
+          "remaining_chars": 23562,
+          "prompt_utf8_bytes": 64661,
+          "estimated_input_tokens": 19110,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 5025,
+            "enhanced_contract_chars": 4395,
+            "allocation_rules_chars": 773,
+            "section_requirement_chars": 6044,
+            "completion_checklist_chars": 993,
+            "schema_chars": 11793,
+            "validation_after_chars": 7054,
+            "portfolio_context_and_other_chars": 35826
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.411,
+          "within_preferred_85k": true,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 114714,
+              "output_credits": 182716,
+              "total_credits": 297431,
+              "analyses_per_million_credits": 3.36
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 114714,
+              "output_credits": 365433,
+              "total_credits": 480147,
+              "analyses_per_million_credits": 2.08
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 114714,
+              "output_credits": 730865,
+              "total_credits": 845580,
+              "analyses_per_million_credits": 1.18
+            }
+          },
+          "illustrative_reservation_at_16000_max_tokens": 594954
+        }
+      }
+    },
+    {
+      "scenario": "forty_holdings",
+      "holdings": 40,
+      "simulated_response_chars": 44132,
+      "simulated_response_utf8_bytes": 44132,
+      "transports": {
+        "unified_chat": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 84472,
+          "schema_chars": 0,
+          "provider_counted_chars": 84472,
+          "request_limit_chars": 120000,
+          "remaining_chars": 35528,
+          "prompt_utf8_bytes": 84488,
+          "estimated_input_tokens": 21118,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 4922,
+            "enhanced_contract_chars": 4395,
+            "type_definition_chars": 3196,
+            "allocation_rules_chars": 976,
+            "completion_checklist_chars": 1811,
+            "response_template_chars": 7435,
+            "validation_after_chars": 17386,
+            "portfolio_context_and_other_chars": 39816
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.516,
+          "within_preferred_85k": true,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 126771,
+              "output_credits": 367684,
+              "total_credits": 494455,
+              "analyses_per_million_credits": 2.02
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 126771,
+              "output_credits": 735368,
+              "total_credits": 862139,
+              "analyses_per_million_credits": 1.16
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 126771,
+              "output_credits": 1470735,
+              "total_credits": 1597506,
+              "analyses_per_million_credits": 0.63
+            }
+          }
+        },
+        "openai_compatible": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 79312,
+          "schema_chars": 12257,
+          "provider_counted_chars": 91569,
+          "request_limit_chars": 100000,
+          "remaining_chars": 8431,
+          "prompt_utf8_bytes": 79328,
+          "estimated_input_tokens": 22893,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 4922,
+            "enhanced_contract_chars": 4395,
+            "allocation_rules_chars": 976,
+            "section_requirement_chars": 6044,
+            "completion_checklist_chars": 1196,
+            "schema_chars": 12257,
+            "validation_after_chars": 17386,
+            "portfolio_context_and_other_chars": 39858
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.506,
+          "within_preferred_85k": false,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 137422,
+              "output_credits": 367684,
+              "total_credits": 505106,
+              "analyses_per_million_credits": 1.98
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 137422,
+              "output_credits": 735368,
+              "total_credits": 872790,
+              "analyses_per_million_credits": 1.15
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 137422,
+              "output_credits": 1470735,
+              "total_credits": 1608157,
+              "analyses_per_million_credits": 0.62
+            }
+          },
+          "illustrative_reservation_at_16000_max_tokens": 617662
+        }
+      }
+    },
+    {
+      "scenario": "hundred_holdings",
+      "holdings": 100,
+      "simulated_response_chars": 95732,
+      "simulated_response_utf8_bytes": 95732,
+      "transports": {
+        "unified_chat": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 114333,
+          "schema_chars": 0,
+          "provider_counted_chars": 114333,
+          "request_limit_chars": 120000,
+          "remaining_chars": 5667,
+          "prompt_utf8_bytes": 114349,
+          "estimated_input_tokens": 28584,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 4927,
+            "enhanced_contract_chars": 4395,
+            "type_definition_chars": 3197,
+            "allocation_rules_chars": 1396,
+            "completion_checklist_chars": 2651,
+            "response_template_chars": 7436,
+            "validation_after_chars": 39550,
+            "portfolio_context_and_other_chars": 46246
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.691,
+          "within_preferred_85k": false,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 171585,
+              "output_credits": 750375,
+              "total_credits": 921960,
+              "analyses_per_million_credits": 1.08
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 171585,
+              "output_credits": 1500750,
+              "total_credits": 1672335,
+              "analyses_per_million_credits": 0.6
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 171585,
+              "output_credits": 3001500,
+              "total_credits": 3173085,
+              "analyses_per_million_credits": 0.32
+            }
+          }
+        },
+        "openai_compatible": {
+          "sent_to_mock_provider": false,
+          "locally_rejected_before_transport": true,
+          "error": "The request was rejected locally before sending (size or sanitization limit). Nothing was sent. Prepared context exceeds the openai_compatible request limit of 100000 characters (121967 prepared, 21967 over); no request sent, nothing dropped or split. Largest components: portfolio_context_and_other_chars=46287, validation_after_chars=39550, schema_chars=13217.",
+          "prompt_chars": 108750,
+          "schema_chars": 0,
+          "provider_counted_chars": null,
+          "request_limit_chars": 100000,
+          "remaining_chars": null,
+          "prompt_utf8_bytes": null,
+          "estimated_input_tokens": null,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 4927,
+            "enhanced_contract_chars": 4395,
+            "allocation_rules_chars": 1396,
+            "section_requirement_chars": 6044,
+            "completion_checklist_chars": 1616,
+            "schema_chars": 13217,
+            "validation_after_chars": 39550,
+            "portfolio_context_and_other_chars": 46287
+          },
+          "accepted_after_local_validation": false,
+          "elapsed_seconds": 0.323,
+          "within_preferred_85k": false
+        }
+      }
+    },
+    {
+      "scenario": "extensive_history",
+      "holdings": 11,
+      "simulated_response_chars": 19192,
+      "simulated_response_utf8_bytes": 19192,
+      "transports": {
+        "unified_chat": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 69894,
+          "schema_chars": 0,
+          "provider_counted_chars": 69894,
+          "request_limit_chars": 120000,
+          "remaining_chars": 50106,
+          "prompt_utf8_bytes": 69910,
+          "estimated_input_tokens": 17474,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 5025,
+            "enhanced_contract_chars": 4395,
+            "type_definition_chars": 3196,
+            "allocation_rules_chars": 773,
+            "completion_checklist_chars": 1405,
+            "response_template_chars": 7435,
+            "validation_after_chars": 7054,
+            "portfolio_context_and_other_chars": 36076
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 4.205,
+          "within_preferred_85k": true,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 104893,
+              "output_credits": 182716,
+              "total_credits": 287610,
+              "analyses_per_million_credits": 3.48
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 104893,
+              "output_credits": 365433,
+              "total_credits": 470326,
+              "analyses_per_million_credits": 2.13
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 104893,
+              "output_credits": 730865,
+              "total_credits": 835759,
+              "analyses_per_million_credits": 1.2
+            }
+          }
+        },
+        "openai_compatible": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 64937,
+          "schema_chars": 11793,
+          "provider_counted_chars": 76730,
+          "request_limit_chars": 100000,
+          "remaining_chars": 23270,
+          "prompt_utf8_bytes": 64953,
+          "estimated_input_tokens": 19183,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 5025,
+            "enhanced_contract_chars": 4395,
+            "allocation_rules_chars": 773,
+            "section_requirement_chars": 6044,
+            "completion_checklist_chars": 993,
+            "schema_chars": 11793,
+            "validation_after_chars": 7054,
+            "portfolio_context_and_other_chars": 36118
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 4.217,
+          "within_preferred_85k": true,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 115153,
+              "output_credits": 182716,
+              "total_credits": 297869,
+              "analyses_per_million_credits": 3.36
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 115153,
+              "output_credits": 365433,
+              "total_credits": 480585,
+              "analyses_per_million_credits": 2.08
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 115153,
+              "output_credits": 730865,
+              "total_credits": 846018,
+              "analyses_per_million_credits": 1.18
+            }
+          },
+          "illustrative_reservation_at_16000_max_tokens": 595393
+        }
+      }
+    },
+    {
+      "scenario": "extensive_research",
+      "holdings": 40,
+      "simulated_response_chars": 44132,
+      "simulated_response_utf8_bytes": 44132,
+      "transports": {
+        "unified_chat": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 84732,
+          "schema_chars": 0,
+          "provider_counted_chars": 84732,
+          "request_limit_chars": 120000,
+          "remaining_chars": 35268,
+          "prompt_utf8_bytes": 84748,
+          "estimated_input_tokens": 21183,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 4922,
+            "enhanced_contract_chars": 4395,
+            "type_definition_chars": 3196,
+            "allocation_rules_chars": 976,
+            "completion_checklist_chars": 1811,
+            "response_template_chars": 7435,
+            "validation_after_chars": 17386,
+            "portfolio_context_and_other_chars": 40076
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.761,
+          "within_preferred_85k": true,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 127162,
+              "output_credits": 367684,
+              "total_credits": 494845,
+              "analyses_per_million_credits": 2.02
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 127162,
+              "output_credits": 735368,
+              "total_credits": 862529,
+              "analyses_per_million_credits": 1.16
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 127162,
+              "output_credits": 1470735,
+              "total_credits": 1597897,
+              "analyses_per_million_credits": 0.63
+            }
+          }
+        },
+        "openai_compatible": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 79572,
+          "schema_chars": 12257,
+          "provider_counted_chars": 91829,
+          "request_limit_chars": 100000,
+          "remaining_chars": 8171,
+          "prompt_utf8_bytes": 79588,
+          "estimated_input_tokens": 22958,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 4922,
+            "enhanced_contract_chars": 4395,
+            "allocation_rules_chars": 976,
+            "section_requirement_chars": 6044,
+            "completion_checklist_chars": 1196,
+            "schema_chars": 12257,
+            "validation_after_chars": 17386,
+            "portfolio_context_and_other_chars": 40118
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.761,
+          "within_preferred_85k": false,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 137812,
+              "output_credits": 367684,
+              "total_credits": 505496,
+              "analyses_per_million_credits": 1.98
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 137812,
+              "output_credits": 735368,
+              "total_credits": 873180,
+              "analyses_per_million_credits": 1.15
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 137812,
+              "output_credits": 1470735,
+              "total_credits": 1608547,
+              "analyses_per_million_credits": 0.62
+            }
+          },
+          "illustrative_reservation_at_16000_max_tokens": 618052
+        }
+      }
+    },
+    {
+      "scenario": "missing_financial_inputs",
+      "holdings": 11,
+      "simulated_response_chars": 19090,
+      "simulated_response_utf8_bytes": 19090,
+      "transports": {
+        "unified_chat": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 57825,
+          "schema_chars": 0,
+          "provider_counted_chars": 57825,
+          "request_limit_chars": 120000,
+          "remaining_chars": 62175,
+          "prompt_utf8_bytes": 57841,
+          "estimated_input_tokens": 14457,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 3066,
+            "enhanced_contract_chars": 4395,
+            "type_definition_chars": 3196,
+            "allocation_rules_chars": 773,
+            "completion_checklist_chars": 1405,
+            "response_template_chars": 5618,
+            "validation_after_chars": 14213,
+            "portfolio_context_and_other_chars": 20624
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.267,
+          "within_preferred_85k": true,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 86781,
+              "output_credits": 182716,
+              "total_credits": 269497,
+              "analyses_per_million_credits": 3.71
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 86781,
+              "output_credits": 365433,
+              "total_credits": 452213,
+              "analyses_per_million_credits": 2.21
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 86781,
+              "output_credits": 730865,
+              "total_credits": 817646,
+              "analyses_per_million_credits": 1.22
+            }
+          }
+        },
+        "openai_compatible": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 52868,
+          "schema_chars": 11082,
+          "provider_counted_chars": 63950,
+          "request_limit_chars": 100000,
+          "remaining_chars": 36050,
+          "prompt_utf8_bytes": 52884,
+          "estimated_input_tokens": 15988,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 3066,
+            "enhanced_contract_chars": 4395,
+            "allocation_rules_chars": 773,
+            "section_requirement_chars": 4227,
+            "completion_checklist_chars": 993,
+            "schema_chars": 11082,
+            "validation_after_chars": 14213,
+            "portfolio_context_and_other_chars": 20666
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.269,
+          "within_preferred_85k": true,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 95973,
+              "output_credits": 182716,
+              "total_credits": 278689,
+              "analyses_per_million_credits": 3.59
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 95973,
+              "output_credits": 365433,
+              "total_credits": 461406,
+              "analyses_per_million_credits": 2.17
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 95973,
+              "output_credits": 730865,
+              "total_credits": 826838,
+              "analyses_per_million_credits": 1.21
+            }
+          },
+          "illustrative_reservation_at_16000_max_tokens": 576213
+        }
+      }
+    },
+    {
+      "scenario": "partial_fund_coverage",
+      "holdings": 11,
+      "simulated_response_chars": 19192,
+      "simulated_response_utf8_bytes": 19192,
+      "transports": {
+        "unified_chat": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 71234,
+          "schema_chars": 0,
+          "provider_counted_chars": 71234,
+          "request_limit_chars": 120000,
+          "remaining_chars": 48766,
+          "prompt_utf8_bytes": 71250,
+          "estimated_input_tokens": 17809,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 5881,
+            "enhanced_contract_chars": 4395,
+            "type_definition_chars": 3196,
+            "allocation_rules_chars": 773,
+            "completion_checklist_chars": 1405,
+            "response_template_chars": 7435,
+            "validation_after_chars": 7671,
+            "portfolio_context_and_other_chars": 35943
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.443,
+          "within_preferred_85k": true,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 106904,
+              "output_credits": 182716,
+              "total_credits": 289621,
+              "analyses_per_million_credits": 3.45
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 106904,
+              "output_credits": 365433,
+              "total_credits": 472337,
+              "analyses_per_million_credits": 2.12
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 106904,
+              "output_credits": 730865,
+              "total_credits": 837770,
+              "analyses_per_million_credits": 1.19
+            }
+          }
+        },
+        "openai_compatible": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 66277,
+          "schema_chars": 11793,
+          "provider_counted_chars": 78070,
+          "request_limit_chars": 100000,
+          "remaining_chars": 21930,
+          "prompt_utf8_bytes": 66293,
+          "estimated_input_tokens": 19518,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 5881,
+            "enhanced_contract_chars": 4395,
+            "allocation_rules_chars": 773,
+            "section_requirement_chars": 6044,
+            "completion_checklist_chars": 993,
+            "schema_chars": 11793,
+            "validation_after_chars": 7671,
+            "portfolio_context_and_other_chars": 35985
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.429,
+          "within_preferred_85k": true,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 117164,
+              "output_credits": 182716,
+              "total_credits": 299880,
+              "analyses_per_million_credits": 3.33
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 117164,
+              "output_credits": 365433,
+              "total_credits": 482596,
+              "analyses_per_million_credits": 2.07
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 117164,
+              "output_credits": 730865,
+              "total_credits": 848029,
+              "analyses_per_million_credits": 1.18
+            }
+          },
+          "illustrative_reservation_at_16000_max_tokens": 597404
+        }
+      }
+    },
+    {
+      "scenario": "complete_phase2_calculations",
+      "holdings": 11,
+      "simulated_response_chars": 19192,
+      "simulated_response_utf8_bytes": 19192,
+      "transports": {
+        "unified_chat": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 69497,
+          "schema_chars": 0,
+          "provider_counted_chars": 69497,
+          "request_limit_chars": 120000,
+          "remaining_chars": 50503,
+          "prompt_utf8_bytes": 69513,
+          "estimated_input_tokens": 17375,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 5025,
+            "enhanced_contract_chars": 4395,
+            "type_definition_chars": 3196,
+            "allocation_rules_chars": 773,
+            "completion_checklist_chars": 1405,
+            "response_template_chars": 7376,
+            "validation_after_chars": 7054,
+            "portfolio_context_and_other_chars": 35738
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.425,
+          "within_preferred_85k": true,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 104298,
+              "output_credits": 182716,
+              "total_credits": 287014,
+              "analyses_per_million_credits": 3.48
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 104298,
+              "output_credits": 365433,
+              "total_credits": 469730,
+              "analyses_per_million_credits": 2.13
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 104298,
+              "output_credits": 730865,
+              "total_credits": 835163,
+              "analyses_per_million_credits": 1.2
+            }
+          }
+        },
+        "openai_compatible": {
+          "sent_to_mock_provider": true,
+          "locally_rejected_before_transport": false,
+          "error": "",
+          "prompt_chars": 64540,
+          "schema_chars": 11793,
+          "provider_counted_chars": 76333,
+          "request_limit_chars": 100000,
+          "remaining_chars": 23667,
+          "prompt_utf8_bytes": 64556,
+          "estimated_input_tokens": 19084,
+          "components": {
+            "system_prompt_chars": 3188,
+            "analysis_contract_chars": 1347,
+            "analysis_evidence_chars": 5025,
+            "enhanced_contract_chars": 4395,
+            "allocation_rules_chars": 773,
+            "section_requirement_chars": 5985,
+            "completion_checklist_chars": 993,
+            "schema_chars": 11793,
+            "validation_after_chars": 7054,
+            "portfolio_context_and_other_chars": 35780
+          },
+          "accepted_after_local_validation": true,
+          "elapsed_seconds": 0.427,
+          "within_preferred_85k": true,
+          "illustrative_credit_estimates_gpt_6_2_sol": {
+            "low_visible_output_only": {
+              "input_credits": 114557,
+              "output_credits": 182716,
+              "total_credits": 297273,
+              "analyses_per_million_credits": 3.36
+            },
+            "typical_reasoning_1x": {
+              "input_credits": 114557,
+              "output_credits": 365433,
+              "total_credits": 479989,
+              "analyses_per_million_credits": 2.08
+            },
+            "higher_reasoning_3x": {
+              "input_credits": 114557,
+              "output_credits": 730865,
+              "total_credits": 845422,
+              "analyses_per_million_credits": 1.18
+            }
+          },
+          "illustrative_reservation_at_16000_max_tokens": 594797
+        }
+      }
+    }
+  ],
+  "paid_ai_requests": 0
+}

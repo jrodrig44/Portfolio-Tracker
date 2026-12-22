@@ -138,6 +138,21 @@ ONEMIN_AI_TIMEOUT_SECONDS=180
 
 Restart after changing `.env`. The repository ignores `.env`; never commit real credentials or place them in `.env.example`.
 
+#### Model and transport configuration (Phase 5B.4A, offline-prepared)
+
+All AI model/transport settings resolve in one module, `ai_model_config.py` (selection in the app > `ONEMIN_AI_MODEL` > code default). The default remains the existing unified chat transport with prompt-only JSON; nothing changes unless you opt in. An unsupported combination stops with a clear configuration error before any request; models and transports are never switched automatically and there are no automatic retries.
+
+For a future, separately authorized isolated test of the OpenAI-compatible 1min.AI endpoint (still your 1min.AI key and credits, `Authorization: Bearer`), set in the isolated environment only:
+
+```text
+ONEMIN_AI_TRANSPORT=openai_compatible
+ONEMIN_AI_STRUCTURED_OUTPUT=json_schema_strict
+ONEMIN_AI_REASONING_EFFORT=low
+ONEMIN_AI_MAX_COMPLETION_TOKENS=16000
+```
+
+`gpt-6.2-sol` is an **unverified** candidate identifier until confirmed by the provider's model list. That transport allows 100,000 characters per request (schema included); oversize requests are rejected locally with the components that consumed capacity. See [`docs/AI_ENHANCEMENT_PHASE5B4A_API_AUDIT.md`](docs/AI_ENHANCEMENT_PHASE5B4A_API_AUDIT.md) and [`docs/AI_ENHANCEMENT_PHASE5B4A_COMPLETION.md`](docs/AI_ENHANCEMENT_PHASE5B4A_COMPLETION.md).
+
 ### Supplemental Research
 
 Supplemental Research has its own dedicated tab. Yahoo remains the primary source for prices, dividends, fundamentals, classifications, market values, cost basis, income, projections, and portfolio calculations. Research supplies missing descriptive/contextual information and never overwrites Yahoo or user-entered financial values.
