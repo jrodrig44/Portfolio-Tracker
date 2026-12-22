@@ -57,6 +57,8 @@ LABELS = {
     'NEXT_12_MONTHS':'Next 12 Months','LONG_TERM':'Long-Term Strategy',
 }
 FRACTION_RATES = {'capital_appreciation','dividend_growth','inflation','contribution_growth'}
+SCORE_FIELDS = {'health_score','overall_score','official_health_score','diversification','concentration',
+                'income_stability','dividend_growth_potential','total_return','total_return_potential','risk','data_quality'}
 
 
 def readable_label(value):
@@ -87,6 +89,7 @@ def formatted(value,field='',currency='USD'):
     if isinstance(value,bool): return 'Yes' if value else 'No'
     if isinstance(value,(int,float)):
         if not math.isfinite(value): return 'Unavailable'
+        if field in SCORE_FIELDS: return f'{value:,.2f}'
         if field in FRACTION_RATES: return f'{value*100:,.2f}%'
         if any(k in field for k in ('pct','percent','completion','coverage')): return f'{value:,.2f}%'
         amount=f'{value:,.4f}'.rstrip('0').rstrip('.')

@@ -167,13 +167,22 @@ def build_export_markdown(payload: dict[str, Any]) -> str:
         sections.extend(["", "## HD / ESPP Historical Economics", f"- {_display((hd_context.get('summary') or {}).get('reason', 'No HD historical data imported'))}"])
     calculations = payload.get('financial_calculations')
     if calculations:
+        from portfolio_ai_presentation import assumptions_markdown, detail_markdown
+        presentation = {'display': {'financial_calculations': calculations},
+                        'bundle': {'profile': payload.get('investor_profile', {}), 'request_data': {}},
+                        'currency': payload.get('currency', 'USD')}
         for title, key in (('Calculation Coverage and Limitations','metadata'), ('Projection Assumptions','configuration'),
                            ('Stress Testing','stress_testing'), ('Long-Term Projections','long_term_projections'),
                            ('Contribution Comparisons','contribution_comparisons'), ('ESPP Projections','espp_projections'),
                            ('Dividend Income Milestones','dividend_income_milestones')):
-            sections.extend(['', '## '+title, '```json', json.dumps(calculations[key], indent=2, allow_nan=False), '```'])
+            rendered = assumptions_markdown(presentation) if key == 'configuration' else detail_markdown(calculations.get(key), presentation['currency'])
+            sections.extend(['', '## '+title, rendered])
     for title, content in json_sections:
-        sections.extend(["", f"## {title}", "```json", json.dumps(content, indent=2, allow_nan=False), "```"])
+        if title == 'Investor Profile':
+            from portfolio_ai_presentation import detail_markdown
+            sections.extend(['', f'## {title}', detail_markdown(content, payload.get('currency', 'USD'))])
+        else:
+            sections.extend(["", f"## {title}", "```json", json.dumps(content, indent=2, allow_nan=False), "```"])
     sections.extend(["", "## Data Limitations", *[f"- {note}" for note in payload["data_limitations"]]])
     if payload.get('research_adjustments'):
         from nicegui_app.services.integrated_ai import json_change_summary
