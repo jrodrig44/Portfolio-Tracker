@@ -6,6 +6,31 @@ non-null overrides (including zero) remain manual until explicitly changed.
 from datetime import date, datetime, timedelta, timezone
 from portfolio_derived import finite_float
 
+# Canonical calendar for dividend freshness: UTC. Every machine-generated retrieval receipt is a timezone-aware UTC instant
+# (nicegui_app/services/yahoo.py stores datetime.now(timezone.utc).isoformat()), so the receipt's calendar date and the
+# evaluation date are both taken in UTC. The operating-system timezone is never consulted: a host in US Eastern time must not
+# see a fresh receipt as "future-dated" between 7:00 PM and midnight. The two-calendar-day policy itself is unchanged.
+STALE_AFTER_DAYS = 2
+
+
+def utc_today():
+    """Today's date in the canonical (UTC) calendar. Tests replace this single function to control the clock."""
+    return datetime.now(timezone.utc).date()
+
+
+def calendar_date(value):
+    """Calendar date of a date, datetime or ISO string in the canonical calendar; raises ValueError if it is not one.
+
+    Aware timestamps (a 'Z' suffix or any explicit offset) are converted to UTC first. A date-only value is already a calendar
+    date. A naive timestamp has no source producing it for dividend receipts, so it is read as UTC (the canonical convention)."""
+    if isinstance(value, datetime):
+        return (value.astimezone(timezone.utc) if value.tzinfo is not None else value).date()
+    if isinstance(value, date): return value
+    if not isinstance(value, str): raise ValueError('Not a date or timestamp')
+    text = value.strip()
+    try: return date.fromisoformat(text) if len(text) == 10 else calendar_date(datetime.fromisoformat(text.replace('Z', '+00:00')))
+    except TypeError: raise ValueError('Not a date or timestamp') from None
+
 
 def dividend_mode(row):
     mode = str(row.get('dividend_mode') or '').strip().lower()
@@ -55,12 +80,13 @@ def resolve_dividend(row, evidence=None, *, events=None, as_of=None):
             return selected(value if value is not None else guard, 'Verified dividend events',
                             'Authenticated recurring program resolution and suspension safeguards',
                             'forward', 'guarded' if value is None else 'available')
-    now = as_of or date.today()
+    try: now = calendar_date(as_of) if as_of is not None else utc_today()
+    except ValueError: return result
     receipt = evidence.get('retrieved_at')
     if receipt:
         try:
-            received = datetime.fromisoformat(receipt.replace('Z', '+00:00')).date()
-            if (now - received).days > 2 or received > now:
+            received = calendar_date(receipt)
+            if (now - received).days > STALE_AFTER_DAYS or received > now:
                 result['dividend_status'] = 'stale'
                 return result
         except (TypeError, ValueError):

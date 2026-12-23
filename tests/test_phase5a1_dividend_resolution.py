@@ -22,7 +22,8 @@ def payload(**updates):
 
 
 def quote(**info):
-    return dict(info=info, retrieved_at=date.today().isoformat())
+    from portfolio_dividends import utc_today
+    return dict(info=info, retrieved_at=utc_today().isoformat())
 
 
 class AutomaticDividendTests(unittest.TestCase):
