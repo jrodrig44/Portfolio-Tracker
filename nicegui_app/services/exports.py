@@ -86,19 +86,45 @@ class YahooExportEnrichmentState:
         current=resolve_fund_lookthrough(metrics,weights)
         return {**self.package,'fund_lookthrough':current,'lookthrough':current['records'],'unresolved_lookthrough':current['unresolved_records']}
 
-    def sector_sources_stale(self, metrics, now=None) -> bool:
-        """True when explicit fund sector evidence is absent or past its one-hour receipt lifetime (read-only; no fetching).
+    def sector_source_report(self, metrics, now=None) -> dict[str, str]:
+        """Classify every fund's sector evidence without fetching: current | expired | missing | unavailable | failed.
 
-        Background market refreshes never request sector weights, so this is what an explicit user action (a manual AI run or the Yahoo
-        intelligence button) uses to decide whether to renew them first. Funds Yahoo has no sector data for stay unresolved either way."""
+        ``unavailable`` means Yahoo answered that it has no sector weights (bond funds such as AGG/TFLO) and is rechecked on a bounded
+        schedule; ``failed`` is a temporary retrieval error; ``expired`` evidence is retained with its original receipt and never shown as current."""
         from portfolio_analysis import FUND_ASSET_TYPES, canonical_asset_type
-        funds = [r for r in metrics.to_dict(orient='records') if canonical_asset_type(r.get('asset_type')) in FUND_ASSET_TYPES] if metrics is not None and not metrics.empty else []
-        if not funds: return False
-        package = self.available(metrics)
-        if package is None: return True
+        from nicegui_app.services.yahoo import sector_outcomes
+        funds = [str(r.get('ticker', '')).upper() for r in metrics.to_dict(orient='records') if canonical_asset_type(r.get('asset_type')) in FUND_ASSET_TYPES] if metrics is not None and not metrics.empty else []
+        package = self.available(metrics) or {}
         from fund_exposure_policy import ScopedFundWeights
         _, statuses = ScopedFundWeights(package.get('fund_weights'), package.get('fund_weight_metadata')).eligible(now)
-        return not statuses or any(r['eligibility'] != 'current' for r in statuses.values())
+        outcomes = sector_outcomes(); report = {}
+        for ticker in funds:
+            outcome = (outcomes.get(ticker) or {}).get('status')
+            if outcome == 'failed': report[ticker] = 'failed'
+            elif ticker in statuses: report[ticker] = 'current' if statuses[ticker]['eligibility'] == 'current' else 'expired'
+            elif outcome == 'unavailable': report[ticker] = 'unavailable'
+            else: report[ticker] = 'missing'
+        return report
+
+    def sector_sources_stale(self, metrics, now=None) -> bool:
+        """True when a fund's sector evidence is missing or expired AND a renewal request is permitted (read-only; no fetching).
+
+        Funds confirmed unavailable, or failed inside their bounded backoff, never trigger a request, so repeated manual runs stay quiet."""
+        from nicegui_app.services.yahoo import sector_lookup_allowed
+        return any(state in ('missing', 'expired', 'failed') and sector_lookup_allowed(ticker, now) for ticker, state in self.sector_source_report(metrics, now).items())
+
+    def sector_warning(self, metrics, now=None) -> str | None:
+        """One concise user-facing sentence for evidence problems, or None when everything that can be current is current."""
+        report = self.sector_source_report(metrics, now)
+        groups = {k: sorted(t for t, v in report.items() if v == k) for k in ('failed', 'expired', 'missing', 'unavailable')}
+        parts = []
+        if groups['failed']: parts.append('could not be refreshed (temporary Yahoo failure): ' + ', '.join(groups['failed']))
+        if groups['expired']: parts.append('expired and not used as current: ' + ', '.join(groups['expired']))
+        if groups['missing']: parts.append('not loaded: ' + ', '.join(groups['missing']))
+        if not parts: return None
+        text = 'Fund sector data ' + '; '.join(parts) + '.'
+        if groups['unavailable']: text += ' Yahoo supplies no sector data for ' + ', '.join(groups['unavailable']) + ' (unresolved).'
+        return text
 
     def eligibility_changed(self,metrics,now=None):
         """Invalidate views once on expiry using the existing read-only timer.

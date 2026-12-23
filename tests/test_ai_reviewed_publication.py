@@ -146,7 +146,7 @@ class Publication(Fixture,unittest.TestCase):
         for freshness,now,expected in (('current',before,'current'),('market_movement',before,'current'),('outdated',before,'historical'),('unknown',before,'historical'),('current',after,'historical')):
             with self.subTest(freshness=freshness,now=now):self.assertEqual(build_view(saved.metadata,saved.result_markdown,freshness=freshness,now=now)['reviewed_notice']['state'],expected)
         current=build_view(saved.metadata,saved.result_markdown,freshness='current',now=before)['reviewed_notice']
-        self.assertEqual(current['status'],'CURRENT');self.assertIn('5:36 PM EST' if expiry.astimezone(timezone.utc).hour==22 else 'EST',current['status_detail'])
+        self.assertEqual(current['status'],'CURRENT');self.assertIn(expiry.astimezone(__import__('zoneinfo').ZoneInfo('America/New_York')).strftime('%I:%M %p').lstrip('0')+' E',current['status_detail'])   # derived from the expiry, not a wall-clock constant
         self.assertIn('Jeffrey Rodriguez',current['body']);self.assertLess(len(current['headline']+current['body']+current['status_detail']),420)       # concise
     def test_concise_notice_and_full_provenance_export(self):
         self.approve();self.publish();saved=AIAnalysisSnapshotService(self.db).load();now=datetime.now(timezone.utc)

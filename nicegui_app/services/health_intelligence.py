@@ -34,7 +34,7 @@ def build_health_intelligence(snapshot, metadata=None):
                     evidence_ids=row['evidence_ids'],limitations=limit_text))
         observations.extend(enhanced_observations(structured,'health',section,state,saved))   # accepted enhanced content, no legacy fields required
         limits=[]
-        if not observations: limits.append('No accepted AI observations for this section. Use the global Run AI Analysis control for a manual assessment.')
+        if not observations: limits.append('The saved assessment has no observation for this section.' if structured else 'No accepted AI observations for this section. Use the global Run AI Analysis control for a manual assessment.')
         error=structured.get('health_validation_errors',{}).get(section)
         if error and not error.startswith(('No accepted','Empty optional')): limits.append(error)
         if state=='outdated' and observations: limits.append('The portfolio changed after these observations were captured; treat them as reference only.')

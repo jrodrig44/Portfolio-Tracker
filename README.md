@@ -4,41 +4,7 @@ Dividend Portfolio Tracker is a self-contained local NiceGUI application for man
 
 ## v2.3.0 — under development
 
-AI enhancement Phase 4A polishes the shared financial presentation: readable scenario assumption tables, percentage/currency/period formatting, human-readable financial identifiers and organized verification appendices. Captured values, evidence IDs, formulas and AI contracts remain unchanged. See [before/after examples, regenerated exports and validation](docs/AI_ENHANCEMENT_PHASE4A_COMPLETION.md).
-
-AI enhancement Phase 4 presents the captured assessment through fifteen navigable sections, a filterable/sortable holding table, local scenario charts, saved-history selection and snapshot-consistent Markdown downloads. Detailed sections render lazily; financial calculations, response validation and the single manual request remain unchanged. See the [interface/export guide](docs/AI_ENHANCEMENT_PHASE4_UI.md) and [completion, screenshots and offline measurements](docs/AI_ENHANCEMENT_PHASE4_COMPLETION.md).
-
-AI enhancement Phase 3 adds a snapshot-bound, fifteen-section structured assessment with exactly one assessment per active holding, evidence-addressed numerical claims, local financial tables and independently validated contribution proposals. Both existing manual UI actions use the shared enhanced contract; prior assessments and Analysis/Insights/Health evidence remain compatible. No live AI requests or formula changes were made. See the [response contract](docs/AI_ENHANCEMENT_PHASE3_RESPONSE_CONTRACT.md) and [completion, offline benchmarks and limitations](docs/AI_ENHANCEMENT_PHASE3_COMPLETION.md). Phase 4 adds the presentation described above.
-
-AI enhancement Phase 2 adds local hypothetical stress tests, separate capital/dividend/ESPP projections, contribution comparisons, income milestones and allocation validation to shared JSON/Markdown reports and bounded AI context. Missing sensitivity data stays explicit; existing Snowball, Health and historical ESPP formulas remain unchanged. No new provider requests or response/UI redesign. See the [calculation specification](docs/AI_ENHANCEMENT_PHASE2_CALCULATIONS.md) and [completion/benchmarks](docs/AI_ENHANCEMENT_PHASE2_COMPLETION.md).
-
-Enhanced AI analysis Phase 1 adds allowlisted report context to the existing manual request: every holding, supplied profile, cached Yahoo fundamentals and commentary, dividend seasonality, nominal history, documented ESPP economics, and existing Snowball/projection outputs. Optional reductions and unavailable data are disclosed; private identifiers are filtered. Provider/model and calculation rules remain unchanged. See the [audit](docs/AI_ENHANCEMENT_PHASE1_AUDIT.md) and [Phase 1 results and limitations](docs/AI_ENHANCEMENT_PHASE1_COMPLETION.md). Phase 3 extends the response contract as described above.
-
-Phase 1A adds the **Investor Profile** person icon in the NiceGUI header. Save objective, risk, horizon and separate regular/ESPP assumptions in the existing local portfolio database; Cancel discards edits. Blank fields remain unavailable. Saved changes preserve the previous assessment and require a manual AI run to update it. Streamlit and JSON/Markdown reports share these settings. See [configuration, privacy coverage and validation](docs/AI_ENHANCEMENT_PHASE1A_COMPLETION.md).
-
-Controlled live validation now distinguishes Merrill-only HD quantities from legacy holdings that already record reconciled combined beneficial ownership. Snapshots and JSON exports preserve the quantity scope; independent valuation checks both custodians without double-counting or changing holdings/basis. Missing or inconsistent reconciliation still withholds validation. Fund look-through remains unresolved until valid sector evidence is supplied; a first AI assessment is not itself a coverage guarantee.
-
-Phase 5B.3 resolves dividend program events before selecting recurring income, preserving pending/paid history, explicit overrides and immutable original inputs. Production research and adjustments remain disabled. See the [completion report](docs/AI_PHASE5B3_COMPLETION.md) and [dividend event policy](docs/AI_DIVIDEND_EVENT_POLICY.md).
-
-Phase 5A adds an opt-in public-source evidence foundation to the existing manual assessment. It remains disabled by default; verified evidence, missing coverage, stale sources and conflicts are distinct from financial validation and Health scores. No researched correction is applied. Native provider search remains disabled, and no live credits were used for validation. See [completion and validation](docs/AI_PHASE5A_COMPLETION.md) and [capabilities, source policy and activation prerequisites](docs/AI_RESEARCH_POLICY.md). Earlier phase descriptions below describe their original scope.
-
-The global **Run AI Analysis** button sits beside **Refresh Data** and runs one consolidated assessment only on a deliberate click. Refreshing data, changing holdings, navigating tabs and restarting do not request integrated AI. Existing Supplemental Research retains its separate configuration.
-
-Phase 1 adds an immutable financial snapshot, independent local Decimal validation, strict structured response validation, saved result history and portfolio freshness checks. Yahoo and deterministic Python calculations retain ownership of financial data. Live research is disabled; cached Yahoo/research context is distinguished from verified retrieval. Failed attempts preserve the last successful report and never retry automatically.
-
-See [architecture, provider verification, formulas, tolerances, statuses, storage, troubleshooting and testing](docs/AI_PHASE1_ARCHITECTURE.md) and the [Phase 4 Health scoring reference and verification report](docs/AI_PHASE4_COMPLETION.md).
-
-Phase 4 extends that same manual request to Portfolio Health: independent reconstruction of all seven tracker components and the weighted overall score, deterministic tied rankings, confirmed alerts, controlled score-driver explanations and evidence-supported improvement observations. Health scores, mathematical accuracy, source coverage and AI freshness remain separate. Saved Health interpretations retain their original evidence and are revalidated for display/export. No extra AI button, live research, automatic request or accounting change is introduced. The Phase 3A empty-limitations false warning is also corrected.
-
-Phase 2 integrates saved AI findings inside the existing Analysis summary, allocation/economic exposure, direct sector, income quality and projections/milestones sections. Independent Python verification labels accompany the original summary figures; supported cached evidence can supply separate classification and look-through comparisons. Baseline figures, assumptions and Snowball remain authoritative. No new AI button or automatic request is added. The Concentration/ESPP, Contribution Allocation and Yahoo context sections retain their existing interfaces and calculations. See the [Phase 2 completion report](docs/AI_PHASE2_COMPLETION.md) for evidence gates, provider limitations, offline benchmarks and testing.
-
-Phase 2A checks complete expected/actual category sets, including missing sectors, and routes sector discrepancies to Direct Sector Exposure. Local arithmetic can be Verified before AI or while an assessment is outdated. Direct classification coverage, fund look-through coverage, unresolved value and underlying-security overlap are separate indicators; partial fund evidence does not invalidate correct direct calculations. Classification comparisons show signed percentage-point changes separately from moved-investment magnitude. See the [Phase 2A report](docs/AI_PHASE2A_COMPLETION.md).
-
-Phase 3 adds saved AI context and independent validation inside the existing Insights allocation/diversification, yield/income and fund look-through sections. The same single manual toolbar request serves Analysis and Insights. Calculation status, source coverage and AI freshness remain separate. Numeric AI claims require matching independently verified snapshot evidence; unsupported or malformed Insights content is withheld without discarding valid Analysis. Fund count with information, eligible fund value with information, portfolio value with fund information and resolved underlying exposure use distinct denominators. Explicit zero dividends remain distinct from missing distributions, and HD beneficial exposure stays included. Local math remains authoritative; no live research, automatic requests, new provider or production database migration is introduced. See the [Phase 3 implementation and verification report](docs/AI_PHASE3_COMPLETION.md).
-
-Phase 3A corrects a prose-validation bypass and restores meaningful Insights interpretation. Uncertainty words cannot authorize financial claims. The AI selects and prioritizes controlled interpretation types; local code checks the actual snapshot relationship, required metrics, coverage, subject and severity, then renders the explanation and numbers. Limitations use identifiers tied to real evidence conditions. Old Insights prose is revalidated or withheld on display and Markdown/JSON export views without changing historical records. See the [Phase 3A corrections, supported catalog and verification report](docs/AI_PHASE3A_COMPLETION.md); Health integration follows in Phase 4 above.
-
-Phase 1A validates current HD beneficial exposure using current Merrill/Equate reconciliation, independently for each metric. Unknown Equate basis limits complete gains, while value, income, concentration and known-basis gains remain testable. Explicit zero dividends take precedence over positive estimates. Successful manual analysis updates the visible freshness warning immediately; failures preserve the saved report. Compact validation evidence reduces transmitted context while the full report stays local. Diagnostics measure the complete request and label token estimates separately from unavailable provider credits. See the [Phase 1A completion report and offline benchmark](docs/AI_PHASE1A_COMPLETION.md).
+Version 2.3.0 is under development (release candidate; not yet deployed). It adds the manual, snapshot-bound **AI Analysis** described below: three sequential, individually validated requests produce one fifteen-section assessment with a recommendation for every holding. The Analysis, Insights and Health tabs show the relevant parts of the saved assessment next to their independently calculated values, and every assessment is kept in a browsable history and can be downloaded as Markdown. Per-phase development notes are in [docs/DEVELOPMENT_HISTORY_NOTES.md](docs/DEVELOPMENT_HISTORY_NOTES.md) and the [CHANGELOG](CHANGELOG.md).
 
 ## Core Features
 
@@ -123,41 +89,41 @@ Personal production evidence lives at `data/hd_espp_evidence.json`, is ignored b
 
 ## AI Analysis, Supplemental Research, and Exports
 
-### Built-in AI Analysis
+### Built-in AI Analysis (manual only)
 
-AI Analysis is optional and runs only after **Analyze Portfolio** is selected. It sends compact portfolio-analysis context already loaded in memory to 1min.AI; it does not upload an exported file. Model selection alone does not make an API request. Its **Download Markdown** output is the saved/generated AI result and is separate from the comprehensive **Portfolio report** Markdown export.
+**Run AI Analysis** (beside **Refresh Data**) is the only thing that ever sends portfolio data to 1min.AI. Refreshing data, opening a tab, choosing a model, the background market worker and page rendering never generate anything and never spend credits.
 
-Create or update the project-root `.env` with generic local values:
+**What one click does.** It captures one immutable snapshot of your holdings, calculations and Investor Profile, then sends three sequential requests (portfolio, individual investments, strategy). Each response must pass strict JSON Schema, evidence and financial validation before the next request is made; if any step fails, later requests are not sent and your previous accepted assessment is kept untouched. Only a complete, validated assessment is published, as one new history entry.
+
+**Duration and credits.** A complete run took about 2 to 2.5 minutes in acceptance testing and makes exactly three paid requests. The provider does not report the credits a request used, so the application shows "Actual credits: Unavailable"; check your 1min.AI account for usage. Plan on three requests per click.
+
+**Configuration** (project-root `.env`, never committed; restart after changing). Required values:
 
 ```text
 ONEMIN_AI_API_KEY=your_key_here
-ONEMIN_AI_MODEL=gpt-5.6-sol
-ONEMIN_AI_BASE_URL=https://api.1min.ai
-ONEMIN_AI_TIMEOUT_SECONDS=180
-```
-
-Restart after changing `.env`. The repository ignores `.env`; never commit real credentials or place them in `.env.example`.
-
-#### Model and transport configuration (Phase 5B.4A, offline-prepared)
-
-All AI model/transport settings resolve in one module, `ai_model_config.py` (selection in the app > `ONEMIN_AI_MODEL` > code default). The default remains the existing unified chat transport with prompt-only JSON; nothing changes unless you opt in. An unsupported combination stops with a clear configuration error before any request; models and transports are never switched automatically and there are no automatic retries.
-
-For a future, separately authorized isolated test of the OpenAI-compatible 1min.AI endpoint (still your 1min.AI key and credits, `Authorization: Bearer`), set in the isolated environment only:
-
-```text
+ONEMIN_AI_MODEL=gpt-6.2-sol
 ONEMIN_AI_TRANSPORT=openai_compatible
 ONEMIN_AI_STRUCTURED_OUTPUT=json_schema_strict
+ONEMIN_AI_EXECUTION_STRATEGY=segmented_sequential
 ONEMIN_AI_REASONING_EFFORT=low
-ONEMIN_AI_MAX_COMPLETION_TOKENS=16000
+ONEMIN_AI_MAX_COMPLETION_TOKENS=8500
+ONEMIN_AI_TIMEOUT_SECONDS=150
 ```
 
-`gpt-6.2-sol` is listed by the provider documentation and was returned by the account's model list; strict-schema acceptance, the reasoning setting and generation time are still unverified (the first single-request live attempt ended in an HTTP 504 gateway time-out). That transport allows 100,000 characters per request (schema included); oversize requests are rejected locally with the components that consumed capacity. #### Segmented sequential strategy (Phase 5B.4D, opt-in)
+Run `python release_config_check.py` to verify these values; it prints PASS/FAIL per requirement and never prints the key. Leave `ONEMIN_AI_AUTHORIZED_SEGMENTS` and `ONEMIN_AI_CONTINUE_SNAPSHOT` unset. All settings resolve in `ai_model_config.py`; an unsupported combination stops with a clear error before any request.
 
-Phase 5B.4D.1 adds a private, environment-only way to authorize segments A, B and C one at a time with durable admission records; see `docs/AI_ENHANCEMENT_PHASE5B4D1_COMPLETION.md`. The normal button is unchanged.
+**Freshness.** Each saved assessment is labelled against your current portfolio: *Current*, *Prices have moved since capture* (ordinary market movement; the AI text stays visible and current figures are calculated separately), or *Portfolio changed since capture* (shares, cost basis, dividends, holdings, contributions or Investor Profile changed; treat the text as reference only). AI text is always marked as a captured observation and never replaces an application calculation.
 
-`ONEMIN_AI_EXECUTION_STRATEGY=segmented_sequential` (requires the transport and strict structured-output settings above) makes the same single **Run AI Analysis** click perform three smaller, sequential, individually validated requests against one immutable snapshot (portfolio, individual investments, strategy), assemble them locally, run the full validator and publish one assessment. No retries, fallback or concurrency; each snapshot/segment has a durable one-submission admission record under the gitignored `data/ai_runtime/`. Default remains `single_request`. See [`docs/AI_ENHANCEMENT_PHASE5B4D_ARCHITECTURE.md`](docs/AI_ENHANCEMENT_PHASE5B4D_ARCHITECTURE.md).
+**Yahoo fund sector data.** Look-through coverage uses Yahoo sector weights, which are valid for one hour. They are loaded by explicit actions only (the Yahoo intelligence section, exports, and at the start of a manual AI run, which renews missing or expired data first; never by the background worker). If a refresh fails you see a warning and the earlier data keeps its original timestamp; expired data is never treated as current. Funds for which Yahoo supplies no sector data (for example AGG and TFLO) stay unresolved and are not re-requested for 24 hours; failed requests are retried after 5 minutes.
 
-See [`docs/AI_ENHANCEMENT_PHASE5B4A_API_AUDIT.md`](docs/AI_ENHANCEMENT_PHASE5B4A_API_AUDIT.md) and [`docs/AI_ENHANCEMENT_PHASE5B4A_COMPLETION.md`](docs/AI_ENHANCEMENT_PHASE5B4A_COMPLETION.md).
+**Assessment history.** The AI Analysis page lists every saved assessment, newest first, including reviewed and legacy ones; selecting one shows it as captured without regenerating anything.
+
+**Markdown export.** **Download Markdown** exports the displayed assessment: all fifteen sections, every holding, contribution recommendations with ESPP shown separately, evidence references, limitations, and generation/snapshot timestamps and provider details. Stored values keep full precision; only the displayed text is rounded.
+
+**Known limitations.** AI interpretations never verify financial facts; the provider reports no credit usage; some narrative sentences exceed the preferred length (non-blocking warnings); fund look-through is limited to provider-reported sector weights (no security-level overlap); no live external research or SEC retrieval is performed unless separately enabled.
+
+**Recovery and rollback.** See [docs/PHASE5C_RELEASE_CANDIDATE.md](docs/PHASE5C_RELEASE_CANDIDATE.md): back up both databases before upgrading, restore them if needed, and the Streamlit launcher remains a maintenance fallback.
+
 
 ### Supplemental Research
 
@@ -469,62 +435,4 @@ assumptions remain in effect. Interactive release verification is documented in
 workflow readiness.
 
 
-### Isolated sale/reversal test mode (v2.2.0 Phase 1H)
-
-Use **Start Portfolio Tracker Test Mode.bat** to launch the real NiceGUI UI with
-synthetic JEPI and SCHD holdings. The console displays an available loopback URL
-and opens the default browser. The header and browser title say **TEST MODE**.
-This launcher reuses an existing validated Python environment; it does not alter
-production startup, install production dependencies, or change production data.
-
-Test mode uses marked temporary portfolio/history databases, fixed prices and
-dividends, no external Yahoo/AI requests and no research/market workers. An
-outside-root SQLite guard rejects accidental production database access. A
-synthetic saved analysis allows testing the stale-analysis warning without credits.
-
-Close the test server with Ctrl+C in its console, or run the test launcher with
-`-Stop` in another console to request its normal graceful shutdown. Relaunching preserves the last
-synthetic session for deliberate restart checks. Options (append to the batch
-filename when running in a console):
-
-- `-Reset`: reset the last marked synthetic session to the original two holdings.
-- `-Fresh`: create a separate new temporary session.
-- `-NoBrowser`: print the URL without opening a browser.
-
-The Python utility also accepts `--root <printed temporary directory>` to resume,
-`--reset` to reset that marked directory, and `--port` for an explicit available
-nonproduction port. Port 8501 and unmarked/outside-temp reset roots are rejected.
-Synthetic files are retained under the OS temp directory for persistence testing;
-use Reset/Fresh or normal OS temp cleanup after stopping the test server.
-
-Concise manual checklist:
-
-1. Initial Holdings landing view: 2 investments, $8,850 value, $7,700 basis,
-   $1,150 unrealized gain, $500 annual income, 5.65% yield; JEPI largest at 66.10%.
-2. Sell JEPI: 25 shares at $58.50; proceeds $1,462.50. Preview: 75 shares,
-   $3,900 basis, $4,387.50 value, $300 annual income, $162.50 realized gain.
-3. Confirm once. Without Refresh Data or browser reload: portfolio $7,387.50,
-   basis $6,400, unrealized $987.50, annual income $400 (monthly $33.33), yield 5.41%.
-4. Check Analysis allocation/income, Snowball $400 current annual income,
-   Health/Insights JEPI concentration 59.39%, live History $7,387.50, CSV/JSON/Markdown,
-   stale saved-analysis warning, and exactly one active sale. Do not click Analyze.
-5. Reverse JEPI in Transactions; verify original totals. Open Record Sale: selection
-   starts empty. Search/select JEPI, enter the partial sale, override proceeds,
-   reset them, select SCHD and verify inputs/confirmation clear. Re-select JEPI,
-   record the same partial sale, verify matching results, then reverse it.
-6. Sell all JEPI: only SCHD active, $3,000 value, $2,500 basis, $100 annual income,
-   SCHD weight 100%, realized $650. Sell all SCHD: no active investments, zero
-   value/basis/income, N/A largest, $1,150 realized and $8,850 historical proceeds.
-   Check empty Analysis, Health and Insights; keep Transactions/editor available.
-7. Reverse SCHD then JEPI. Verify original totals. Stop/restart the test server;
-   restored holdings and reversed transactions must persist.
-
-There is no separate Dashboard tab in this version; Holdings is the landing view.
-The [Phase 1H release report](PHASE_1H_RELEASE_READINESS.md) distinguishes browser,
-automated regression and inspection evidence. Optional Playwright automation is
-in `tests/browser_closed_positions.py`; Playwright/Chromium are test-only tools,
-not additions to production requirements.
-
-Phase 5A.1 (v2.3.0 under development) adds versioned financial domains, metric-specific conventions and current evidence revalidation. Source disagreements alone cannot authorize application corrections. Research stays disabled; no portfolio or Health formula changes. See [completion and metric reference](docs/AI_PHASE5A1_COMPLETION.md).
-
-Phase 5A.2 (v2.3.0 under development) reconstructs historical comparisons and current report/export research from immutable evidence. Isolated live tests verified limited iShares TFLO/AGG weights and IEFA equity allocation aggregates; production research stays disabled. SEC remains available, with live testing pending configuration. See [setup](docs/AI_RESEARCH_SETUP.md), [holding coverage](docs/AI_RESEARCH_COVERAGE.md) and [completion](docs/AI_PHASE5A2_COMPLETION.md).
+Developer test-mode instructions (the synthetic sale/reversal launcher) are in [docs/DEVELOPMENT_HISTORY_NOTES.md](docs/DEVELOPMENT_HISTORY_NOTES.md).

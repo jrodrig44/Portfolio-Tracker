@@ -70,6 +70,7 @@ class Presenters(Base):
         health = build_health_intelligence(self.snapshot, self.metadata)
         self.assertTrue(health.sections['overall'].observations); self.assertTrue(health.sections['risk'].observations)
         self.assertFalse(any('No accepted AI observations' in l for l in health.sections['overall'].limitations))
+        self.assertTrue(any('saved assessment has no observation' in l for l in health.sections['dividend_growth_potential'].limitations))   # honest, not 'run AI'
         insights = build_insights_intelligence(self.snapshot, self.metadata)
         for name in ('allocation_diversification', 'yield_income', 'fund_lookthrough'):
             self.assertTrue(insights.sections[name].observations, name)
@@ -129,6 +130,10 @@ class SectorSourceFreshness(Base):
         weights = {funds[0]['ticker']: {'Technology': 1.0}}
         meta = {funds[0]['ticker']: dict(source='Yahoo Finance', retrieved_at=(now - timedelta(minutes=10)).isoformat(), weight_unit='fraction')}
         state.retain(metrics, dict(fund_weights=weights, fund_weight_metadata=meta))
+        from nicegui_app.services import yahoo
+        yahoo.clear_market_data_cache(); self.addCleanup(yahoo.clear_market_data_cache)
+        self.assertTrue(state.sector_sources_stale(metrics, now))                  # the second fund was never loaded
+        yahoo.record_sector_outcome(funds[1]['ticker'], 'unavailable')              # Yahoo confirmed it supplies nothing: no repeated request
         self.assertFalse(state.sector_sources_stale(metrics, now))
         self.assertTrue(state.sector_sources_stale(metrics, now + timedelta(hours=2)))
 

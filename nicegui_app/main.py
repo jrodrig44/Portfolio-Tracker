@@ -2258,8 +2258,12 @@ async def index() -> None:
                         try:
                             renewed = await run.io_bound(yahoo_intelligence_package, captured_metrics)
                             yahoo_export_state.retain(captured_metrics, renewed)
-                        except Exception:
-                            pass
+                        except Exception as exc:
+                            logging.getLogger("portfolio_tracker").warning("Fund sector refresh before the manual AI run failed (%s); existing evidence keeps its original receipt.", type(exc).__name__)
+                    sector_warning = yahoo_export_state.sector_warning(captured_metrics)
+                    if sector_warning:
+                        logging.getLogger("portfolio_tracker").warning("Sector evidence for the manual AI run: %s", sector_warning)
+                        ui.notify(sector_warning, type="warning", multi_line=True)
                     fund_weights, external_context = yahoo_export_state.export_inputs(captured_metrics, research_rows)
                     await critical_io("integrated_ai_analysis", execute_manual_analysis,
                         captured_holdings, captured_metrics, analysis_type.value, model.value, instructions.value or "",
