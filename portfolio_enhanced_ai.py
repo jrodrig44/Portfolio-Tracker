@@ -280,6 +280,15 @@ def _family_allowed(section, identity, bundle):
     return not (section=='employer_espp' and identity.startswith('holding:') and employer and identity!='holding:'+str(employer))
 
 
+def research_candidate_evidence_index(bundle):
+    """Ticker-specific existing evidence accepted by the strategy validator."""
+    result = {}
+    for identity, record in sorted(bundle['references'].items()):
+        if record.get('kind') == 'existing_evidence' and record.get('ticker'):
+            result.setdefault(record['ticker'], []).append(identity)
+    return result
+
+
 def reference_candidates(bundle, section):
     """(evidence_id, field) pairs eligible for a section, in stable order."""
     return [(identity,field) for identity in sorted(bundle['references'])
@@ -674,7 +683,7 @@ def _validate_strategy(raw,bundle):
     for row in raw['research_candidates']:
         if not isinstance(row,dict) or set(row)!=set(CANDIDATE_FIELDS): raise ValueError('Invalid research candidate')
         ids=_ids(row['evidence_ids'],bundle)
-        if not any(bundle['references'][i]['ticker']==row['ticker'] and bundle['references'][i]['kind']=='existing_evidence' for i in ids): raise ValueError('Unsupported research candidate')
+        if not any(i in research_candidate_evidence_index(bundle).get(row['ticker'], []) for i in ids): raise ValueError('Unsupported research candidate')
         result['research_candidates'].append(dict(ticker=row['ticker'],reason=_text(row['reason'],LIMITS['candidate_reason']),evidence_ids=ids,status='Research only; not a validated allocation'))
     return result
 

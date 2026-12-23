@@ -24,7 +24,7 @@ from typing import Any, Callable
 import portfolio_enhanced_schema as S
 from portfolio_enhanced_ai import (
     ACTIONS, LIMITS, METHODOLOGIES, SECTIONS, allocation_context, allocation_rules, completion_checklist, reference_candidates,
-    section_requirement_lines, _validate_holdings, _validate_sections, _validate_strategy,
+    section_requirement_lines, research_candidate_evidence_index, _validate_holdings, _validate_sections, _validate_strategy,
 )
 
 STRATEGY_SINGLE = 'single_request'
@@ -150,6 +150,10 @@ def segment_json_schema(bundle: dict, snapshot_id: str, key: str) -> dict:
         defs[name] = full['$defs'][name]
         more = set(); _refs(defs[name], more); queue.extend(more - set(defs))
     schema['$defs'] = {name: full['$defs'][name] for name in full['$defs'] if name in defs}
+    if key == 'C':
+        index = research_candidate_evidence_index(bundle)
+        schema['$defs']['Candidate'] = S._obj({'ticker': S._enum(sorted(index) or ['']), 'reason': S._ref('Text'),
+                                              'evidence_ids': S._array(S._enum(sorted({i for ids in index.values() for i in ids}) or ['']))})
     return schema
 
 
@@ -215,6 +219,42 @@ def segment_checklist(bundle: dict, key: str) -> str:
     return '\n'.join(lines)
 
 
+def numerical_reference_options(bundle, key):
+    """Lossless compact index: sections -> groups -> exact IDs and non-null field sets."""
+    fields = {}; groups = {}; sections = {}; field_keys = {}; group_keys = {}
+    for name in BY_KEY[key]['sections']:
+        by_identity = {}
+        for identity, field_name in reference_candidates(bundle, name):
+            by_identity.setdefault(identity, []).append(field_name)
+        by_fields = {}
+        for identity, options in by_identity.items():
+            by_fields.setdefault(tuple(options), []).append(identity)
+        sections[name] = []
+        for options, identities in by_fields.items():
+            if options not in field_keys:
+                fid = 'F%d' % len(fields); field_keys[options] = fid; fields[fid] = list(options)
+            fid = field_keys[options]; signature = (fid, tuple(identities))
+            if signature not in group_keys:
+                gid = 'R%d' % len(groups); group_keys[signature] = gid
+                groups[gid] = dict(ids=identities, fields=fid)
+            sections[name].append(group_keys[signature])
+    return dict(fields=fields, groups=groups, sections=sections)
+
+
+def strategy_field_contract(bundle):
+    """Bounds the conservative provider schema cannot express, from validator constants."""
+    from portfolio_enhanced_ai import type_definitions
+    definitions = type_definitions(bundle)
+    names = ('section_object', 'allocation_proposal', 'allocations', 'action_object', 'actions',
+             'first_action_id', 'research_candidates', 'methodologies', 'completion')
+    contract = {name: definitions[name] for name in names}
+    contract['action_object'] = dict(contract['action_object'], dependencies='string[0..%d], each <=%d characters, no digits' % (LIMITS['dependencies'], LIMITS['list_item']))
+    contract['research_candidate_object'] = dict(ticker='Only tickers in the eligible research-candidate evidence index',
+        reason='Nonempty string <=%d characters, target under 200, no digits' % LIMITS['candidate_reason'],
+        evidence_ids='One or more unique eligible IDs for that ticker, at most %d' % LIMITS['evidence_ids'])
+    return contract
+
+
 REASON_MAX_CHARS = 260
 
 
@@ -276,7 +316,14 @@ def build_segment_prompt(*, key, context, analysis_type, custom_question, bundle
     prompt += '\n' + SEGMENT_INSTRUCTIONS[key]
     lines = ['- %s: %s' % (name, _token(bundle, name)) for name in BY_KEY[key]['sections']]
     prompt += '\nPer-section requirements:\n' + '\n'.join(lines)
-    if key == 'C': prompt += '\n' + allocation_rules(bundle) + prior
+    if key == 'C':
+        prompt += '\n' + allocation_rules(bundle) + prior
+        prompt += '\nField type definitions and hard bounds (not output): ' + json.dumps(strategy_field_contract(bundle), separators=(',', ':'))
+        prompt += '\nExact numerical reference options (section -> group -> IDs + field set; separate from research evidence): ' + json.dumps(numerical_reference_options(bundle, key), separators=(',', ':'))
+        prompt += '\nEligible research-candidate evidence index (ticker -> exact existing_evidence IDs):\n' + json.dumps(research_candidate_evidence_index(bundle), sort_keys=True)
+        prompt += ('\nResearch candidates are optional; an empty candidate array is valid. Prefer at most five high-priority candidates; never exceed ten. '
+                   'Target candidate reasons under 200 characters; never exceed 300. Omit tickers absent from this index. '
+                   'Use only supplied eligible ticker-specific evidence for candidates. Numerical references are separate and are never research candidate evidence.')
     prompt += '\n' + disclosure + ' Preserve deterministic failures.\nSnapshot id (use exactly): ' + snapshot_id + '\nSegment id (use exactly): ' + BY_KEY[key]['id']
     prompt += '\n' + segment_checklist(bundle, key)
     return prompt
@@ -431,9 +478,11 @@ class AdmissionLedger:
 
     def _path(self, snapshot_id, key): return self.directory / ('%s.%s.json' % (hashlib.sha256(snapshot_id.encode()).hexdigest()[:24], key))
 
-    def reserve(self, *, execution_id, snapshot_id, key, model, transport):
+    def reserve(self, *, execution_id, snapshot_id, key, model, transport, attempt_context=None):
         with _LEDGER_LOCK:
             self.directory.mkdir(parents=True, exist_ok=True)
+            if attempt_context and attempt_context.get('authorization_id') and key == 'C':
+                return self._reserve_attempt2(execution_id, snapshot_id, model, transport, attempt_context)
             done = [k for k in BY_KEY if self._path(snapshot_id, k).exists()]
             if len(done) >= self.MAX_TOTAL: raise AdmissionError('The generation request budget for this snapshot is exhausted.')
             record = dict(execution_id=execution_id, snapshot_id_hash=hashlib.sha256(snapshot_id.encode()).hexdigest()[:16], segment=key, model=model, transport=transport,
@@ -448,7 +497,71 @@ class AdmissionLedger:
     def record_outcome(self, snapshot_id, key, status, detail=None):
         """Append-only outcome note beside the admission record (the admission itself is never modified or removed)."""
         path = self._path(snapshot_id, key).with_suffix('.outcome.json')
-        path.write_text(json.dumps(dict(segment=key, status=status, detail=detail or {}, recorded_at=datetime.now(timezone.utc).isoformat())), encoding='utf-8')
+        if key == 'C' and self._attempt_path(snapshot_id, 'admission').exists():
+            path = self._attempt_path(snapshot_id, 'outcome')
+        with path.open('x', encoding='utf-8') as handle:
+            json.dump(dict(segment=key, status=status, detail=detail or {}, recorded_at=datetime.now(timezone.utc).isoformat()), handle)
+            handle.flush(); os.fsync(handle.fileno())
+
+    def _attempt_path(self, snapshot_id, kind):
+        return self._path(snapshot_id, 'C').with_suffix('.attempt2.' + kind + '.json')
+
+    def arm_attempt2(self, *, snapshot_id, authorization_id, owner_reference, rejected_content, bundle, checkpoints, prompt_hash, contract_hash):
+        """Explicit owner-side action. Exclusive creation permanently limits this snapshot to attempt two."""
+        if not re.fullmatch(r'[A-Za-z0-9_-]{6,64}', authorization_id or '') or not str(owner_reference or '').strip():
+            raise AdmissionError('Explicit owner authorization and a unique identifier are required.')
+        if not prompt_hash or not contract_hash: raise AdmissionError('Corrected prompt and contract identities are required.')
+        record = dict(authorization_id=authorization_id, owner_reference=owner_reference, snapshot_id=snapshot_id,
+                      segment='C', attempt=2, prompt_hash=prompt_hash, contract_hash=contract_hash,
+                      rejected_content=rejected_content, response_hash=_hash(rejected_content))
+        self._verify_attempt2(record, snapshot_id, bundle, checkpoints)
+        record['original_admission_hash'] = _hash(json.loads(self._path(snapshot_id, 'C').read_text()))
+        record['original_outcome_hash'] = _hash(json.loads(self._path(snapshot_id, 'C').with_suffix('.outcome.json').read_text()))
+        record['authorized_at'] = datetime.now(timezone.utc).isoformat()
+        self.directory.mkdir(parents=True, exist_ok=True)
+        try:
+            with self._attempt_path(snapshot_id, 'authorization').open('x', encoding='utf-8') as handle:
+                json.dump(record, handle); handle.flush(); os.fsync(handle.fileno())
+        except FileExistsError:
+            raise AdmissionError('Attempt two is already authorized; a third attempt is prohibited.') from None
+        return record
+
+    def _verify_attempt2(self, record, snapshot_id, bundle, checkpoints):
+        if record.get('snapshot_id') != snapshot_id or record.get('segment') != 'C' or record.get('attempt') != 2:
+            raise AdmissionError('Attempt identity mismatch.')
+        if checkpoints.exists(snapshot_id, 'C'):
+            raise AdmissionError('A C checkpoint already exists.')
+        try:
+            original = json.loads(self._path(snapshot_id, 'C').read_text())
+            outcome = json.loads(self._path(snapshot_id, 'C').with_suffix('.outcome.json').read_text())
+        except (OSError, ValueError):
+            raise AdmissionError('Original failed attempt records are required.') from None
+        if original.get('segment') != 'C' or outcome.get('status') != 'failed' or outcome.get('detail', {}).get('category') != 'financial_validation_failure':
+            raise AdmissionError('The previous attempt was not a verified validation failure.')
+        for name, value in [('original_admission_hash', original), ('original_outcome_hash', outcome)]:
+            if name in record and record[name] != _hash(value): raise AdmissionError('Original records changed.')
+        if record.get('response_hash') != _hash(record.get('rejected_content')): raise AdmissionError('Rejected response changed.')
+        try: validate_segment(record['rejected_content'], 'C', bundle, snapshot_id)
+        except SegmentValidationError as exc:
+            if not exc.section: raise AdmissionError('Previous response does not demonstrate a financial validation failure.') from None
+        else: raise AdmissionError('Previous response passes validation.')
+
+    def _reserve_attempt2(self, execution_id, snapshot_id, model, transport, context):
+        try: record = json.loads(self._attempt_path(snapshot_id, 'authorization').read_text())
+        except (OSError, ValueError): raise AdmissionError('No attempt-two owner authorization.') from None
+        if any(record.get(k) != context.get(k) for k in ('authorization_id', 'prompt_hash', 'contract_hash')):
+            raise AdmissionError('Authorization does not match the corrected request.')
+        self._verify_attempt2(record, snapshot_id, context['bundle'], context['checkpoints'])
+        admitted = dict(execution_id=execution_id, snapshot_id=snapshot_id, segment='C', attempt=2,
+                        authorization_id=record['authorization_id'], authorization_hash=_hash(record),
+                        original_admission=str(self._path(snapshot_id, 'C').name), model=model, transport=transport,
+                        prompt_hash=context['prompt_hash'], contract_hash=context['contract_hash'],
+                        admitted_at=datetime.now(timezone.utc).isoformat(), max_submissions=1, retries=0)
+        try:
+            with self._attempt_path(snapshot_id, 'admission').open('x', encoding='utf-8') as handle:
+                json.dump(admitted, handle); handle.flush(); os.fsync(handle.fileno())
+        except FileExistsError: raise AdmissionError('Attempt two was already consumed; no further attempts are allowed.') from None
+        return admitted
 
     def submitted(self, snapshot_id) -> list[str]:
         return [k for k in BY_KEY if self._path(snapshot_id, k).exists()]
@@ -668,7 +781,7 @@ def execute_segments(*, client, config, model, snapshot, bundle, context, analys
             except Exception:
                 record.update(status='not_submitted', validation='not_run')
                 raise SegmentedExecutionError(key, 'stale_snapshot', 'Portfolio assessment stopped before %s because the portfolio changed during the assessment. No further requests were submitted; the outdated result was not published.' % BY_KEY[key]['noun'], record) from None
-        try: ledger.reserve(execution_id=execution_id, snapshot_id=snapshot_id, key=key, model=model, transport=config.transport)
+        try: ledger.reserve(execution_id=execution_id, snapshot_id=snapshot_id, key=key, model=model, transport=config.transport, attempt_context=dict(authorization_id=os.environ.get('ONEMIN_AI_C_ATTEMPT2_AUTHORIZATION'), bundle=bundle, checkpoints=checkpoints, prompt_hash=_hash(prompt), contract_hash=_hash(rf)))
         except AdmissionError:
             record.update(status='admission_refused'); raise SegmentedExecutionError(key, 'admission_refused', stop_message(key, 'admission_refused'), record) from None
         extras = dict(response_format=rf, max_completion_tokens=allowance)
