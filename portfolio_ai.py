@@ -634,6 +634,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             enhanced_source=structured.pop('enhanced_source',None)
             state.integrated_result = dict(schema_version=structured['schema_version'], snapshot_id=snapshot.snapshot_id,
                 fingerprint=snapshot.fingerprint, material_fingerprint=snapshot.material_fingerprint,
+                **__import__('portfolio_snapshot').comparison_metadata(snapshot),
                 generated_at=snapshot.generated_at, provider="1min.AI", model=str(getattr(response,"model",model) or model),
                 application_version=__import__('application_metadata').APPLICATION_VERSION,
                 research_capabilities={"live_research_performed":False,"web_search_enabled":False},

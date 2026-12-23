@@ -93,9 +93,14 @@ def apply_snapshot_policy(current, plan: AcceptancePlan, store: SnapshotStore | 
     if not plan.active: return current
     if not plan.continue_snapshot_id:
         store.save(current); return current
-    from portfolio_snapshot import freshness
+    from portfolio_snapshot import freshness, verified_comparison, SnapshotReconstructionError, COMPARISON_VERSION
     stored = store.load(plan.continue_snapshot_id)
-    state = freshness(dict(material_fingerprint=stored.material_fingerprint, fingerprint=stored.fingerprint), current)
+    # The stored snapshot is immutable and keeps its original fingerprints for checkpoint binding. Its normalized comparison is
+    # rebuilt in memory, and only after the original fingerprints are reproduced from its stored data (otherwise: fail closed).
+    try: full, material = verified_comparison(stored)
+    except SnapshotReconstructionError as exc: raise AcceptancePlanError('The stored snapshot cannot be reliably compared with the current portfolio (%s); a complete new execution is required.' % exc) from None
+    state = freshness(dict(material_fingerprint=stored.material_fingerprint, fingerprint=stored.fingerprint, comparison_version=COMPARISON_VERSION,
+                           comparison_material_fingerprint=material, comparison_fingerprint=full), current)
     if state not in ('current', 'market_movement'):
         raise AcceptancePlanError('The portfolio is outdated relative to the stored snapshot (%s); continuation refused and a complete new execution is required.' % state)
     return stored
