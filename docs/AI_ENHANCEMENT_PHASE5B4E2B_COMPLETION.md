@@ -1,5 +1,7 @@
 # Phase 5B.4E.2B — Dividend Timezone Correction and Evidence Freshness Hardening
 
+> **Correction (Phase 5B.4E.2C):** the yield originally printed in section 5 as "0.1421 %" was the first row's (AGG) holding-level contribution, a verification-script labeling error, not the portfolio yield. The portfolio income yield is **5.5021 %** ($937.84 / $17,045.28). The six fund distributions in the replay were synthetic; the EDT row is a status-only what-if, not financial parity. No application defect. See `AI_ENHANCEMENT_PHASE5B4E2C_COMPLETION.md`.
+
 Version remains **2.3.0 under development**. Offline only. **No live AI request, no authorization armed, no credits, no Yahoo/SEC/external research request, no balance or discovery request.** The isolated application was stopped for the whole phase (an application start performs a Yahoo retrieval) and was not restarted. Nothing committed or pushed. Phase 5B.4E.2A (fingerprint correction) is unchanged.
 
 **Classification: READY FOR CONTROLLED REFRESH AND SEGMENT B REVIEW** (preconditions in section 8).
@@ -55,15 +57,15 @@ Locked environment (Python 3.12.10): **1,965 tests, OK** (1,946 existing + 19 ne
 
 ## 5. Actual isolated portfolio (disposable copies, replayed captured evidence)
 
-Real `metrics_frame` pipeline, all eleven holdings automatic, receipts stamped at the evaluation instant, host-local calendar emulated as US Eastern for the original implementation. Replay evidence uses the captured Yahoo quote values; for the six history-based funds, four equal distributions summing to the captured trailing amount (no value invented).
+Real `metrics_frame` pipeline, all eleven holdings automatic, receipts stamped at the evaluation instant, host-local calendar emulated as US Eastern for the original implementation. Replay evidence used the captured Yahoo quote values; for the six history-based funds it used four SYNTHETIC equal distributions whose total equals the captured amount (not actual payment history — see the Phase 5B.4E.2C correction).
 
 | Evaluation instant | Original: stale / annual / monthly / yield | Corrected: stale / annual / monthly / yield |
 |---|---|---|
-| Noon EST (daytime) | 0 / $937.84 / $78.15 / 0.1421 % | 0 / $937.84 / $78.15 / 0.1421 % |
-| 7:00 PM EST | 11 / $0 / $0 / n/a | 0 / $937.84 / $78.15 / 0.1421 % |
-| 9:00 PM EST | 11 / $0 / $0 / n/a | 0 / $937.84 / $78.15 / 0.1421 % |
-| 11:59 PM EST | 11 / $0 / $0 / n/a | 0 / $937.84 / $78.15 / 0.1421 % |
-| 9:00 PM EDT | 11 / $0 / $0 / n/a | 0 (fixture-date caveat below) |
+| Noon EST (daytime) | 0 / $937.84 / $78.15 / 5.5021 % | 0 / $937.84 / $78.15 / 5.5021 % |
+| 7:00 PM EST | 11 / $0 / $0 / n/a | 0 / $937.84 / $78.15 / 5.5021 % |
+| 9:00 PM EST | 11 / $0 / $0 / n/a | 0 / $937.84 / $78.15 / 5.5021 % |
+| 11:59 PM EST | 11 / $0 / $0 / n/a | 0 / $937.84 / $78.15 / 5.5021 % |
+| 9:00 PM EDT | 11 / $0 / $0 / n/a | 0 stale (status-only what-if; see correction) |
 
 The corrected evening results are identical to the daytime results and to the captured values for every holding: amounts, sources, bases, automatic mode. (The EDT row's amounts differ only because my replay fixture's fund distribution dates are December 2026 and fall outside a July evaluation window; statuses are the point of that row.)
 
