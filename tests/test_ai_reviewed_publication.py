@@ -101,6 +101,22 @@ class Publication(Fixture,unittest.TestCase):
         with self.assertRaises(U.PublicationRefused) as raised:self.publish(now=late)
         self.assertIn('expired',' '.join(raised.exception.reasons));self.assertFalse(self.db.exists())
         self.assertEqual(self.review.load(self.identity)['status'],R.APPROVED)                                   # preserved for historical inspection
+    def test_expiration_between_preflight_and_final_save_is_refused(self):
+        """Preflight passes at 'now'; the clock then crosses the effective expiration before persistence: nothing may be saved."""
+        self.approve();before=tree(self.source);expires=U.effective_expiration(self.source,self.snapshot.snapshot_id)
+        readings=iter([expires+timedelta(seconds=1)])
+        with self.assertRaises(U.PublicationRefused) as raised:self.publish(now=expires-timedelta(seconds=1),clock=lambda:next(readings))
+        self.assertIn('expired',' '.join(raised.exception.reasons))
+        self.assertFalse(self.db.exists() and AIAnalysisSnapshotService(self.db).count());self.assertEqual(tree(self.source),before)
+        self.assertEqual(self.review.load(self.identity)['status'],R.APPROVED)
+    def test_final_save_exactly_at_expiration_is_refused(self):
+        self.approve();expires=U.effective_expiration(self.source,self.snapshot.snapshot_id)
+        with self.assertRaises(U.PublicationRefused):self.publish(now=expires-timedelta(seconds=1),clock=lambda:expires)
+        self.assertFalse(self.db.exists() and AIAnalysisSnapshotService(self.db).count())
+    def test_final_save_just_before_expiration_still_publishes(self):
+        self.approve();expires=U.effective_expiration(self.source,self.snapshot.snapshot_id)
+        state,service=self.publish(now=expires-timedelta(hours=1),clock=lambda:expires-timedelta(seconds=1))
+        self.assertEqual(state.last_stage,'success');self.assertEqual(service.count(),1)
     def test_material_change_blocks_publication(self):
         self.approve();_,_,changed=fixture(10)                                                              # a genuinely different portfolio
         decision=U.eligibility(self.review.load(self.identity),source_runtime=self.source,runtime=self.runtime,current_snapshot=changed)

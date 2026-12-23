@@ -15,7 +15,7 @@ from nicegui_app.services.ai_snapshot import AIAnalysisSnapshotService
 class AdjustmentTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.path=Path(self.tmp.name)/'portfolio.db'
-        for target in ('research_calculations.utc_now','financial_source_resolution.utc_now','research_evidence.utc_now','financial_research.utc_now','research_temporal.utc_now'):
+        for target in ('research_calculations.utc_now','financial_source_resolution.utc_now','research_evidence.utc_now','financial_research.utc_now','research_temporal.utc_now','fund_exposure_policy.utc_now'):
             clock=patch(target,return_value=NOW);clock.start();self.addCleanup(clock.stop)
         self.rows=[dict(ticker='AA',shares=100,current_price=50,amount_invested=4000,annual_div_per_share=None,effective_annual_div_per_share=4,asset_type='Stock',sector='Technology')]
         self.spec=source(metrics=('dividend_per_share','dividend_frequency','sector','asset_class','sector_weight','geographic_weight','holding_weight','sec_yield'))
@@ -127,3 +127,25 @@ class AdjustmentTests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+
+class FundEligibilityClockTests(unittest.TestCase):
+    """The eligibility path reads one substitutable clock; the wall clock can never leak into a fixture."""
+    META={'FUND':dict(source='Yahoo Finance',retrieved_at=NOW.isoformat(),weight_unit='fraction')}
+    def weights(self):
+        from fund_exposure_policy import ScopedFundWeights
+        return ScopedFundWeights({'FUND':{'Technology':.8}},self.META)   # no captured instant: the clock decides
+    def test_fresh_evidence_is_eligible_under_controlled_clock(self):
+        with patch('fund_exposure_policy.utc_now',return_value=NOW+timedelta(minutes=59)):
+            valid,status=self.weights().eligible()
+        self.assertEqual(valid,{'FUND':{'Technology':.8}});self.assertEqual(status['FUND']['eligibility'],'current')
+    def test_expired_evidence_is_ineligible_under_controlled_clock(self):
+        for age in (timedelta(hours=1),timedelta(days=7)):
+            with patch('fund_exposure_policy.utc_now',return_value=NOW+age):
+                valid,status=self.weights().eligible()
+            self.assertEqual(valid,{});self.assertEqual(status['FUND']['eligibility'],'ineligible')
+    def test_assessment_time_uses_captured_instant_else_controlled_clock(self):
+        from fund_exposure_policy import assessment_time
+        with patch('fund_exposure_policy.utc_now',return_value=NOW):
+            self.assertEqual(assessment_time({}),NOW)
+            self.assertEqual(assessment_time({'fund_exposure_eligibility':{'evaluated_at':(NOW+timedelta(hours=3)).isoformat()}}),NOW+timedelta(hours=3))

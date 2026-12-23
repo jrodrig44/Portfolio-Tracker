@@ -140,8 +140,9 @@ class ReplayClient:
 class PublishingService(AIAnalysisSnapshotService):
     """The ordinary persistence service plus reviewed-derivative provenance and an exactly-once guarantee."""
 
-    def __init__(self, db_path, derivative: dict, facts: dict):
+    def __init__(self, db_path, derivative: dict, facts: dict, *, expiration=None, clock=None):
         super().__init__(db_path); self.derivative, self.facts = derivative, facts
+        self.expiration, self.clock = expiration, clock or (lambda: datetime.now(timezone.utc))     # expiration: callable -> effective expiry (None for read-only probes)
 
     def published_ids(self) -> set:
         if not self.db_path.is_file(): return set()
@@ -157,7 +158,11 @@ class PublishingService(AIAnalysisSnapshotService):
     def save(self, analysis_type, model, result_markdown, *, completed_at=None, metadata=None):
         if not metadata or metadata.get('reviewed_derivative'): raise PublicationRefused(['A reviewed publication requires fresh orchestrated metadata.'])
         if self.derivative['derivative_id'] in self.published_ids(): raise PublicationRefused(['This reviewed assessment is already published.'])
-        if R.publication_blockers(self.derivative, snapshot_expired=False): raise PublicationRefused(R.publication_blockers(self.derivative, snapshot_expired=False))
+        # Expiration is re-evaluated against a fresh clock reading immediately before persistence: it may have passed since preflight.
+        if self.expiration is None: raise PublicationRefused(['A reviewed publication requires an expiration check immediately before saving.'])
+        expired = self.clock() >= self.expiration()
+        blockers = R.publication_blockers(self.derivative, snapshot_expired=expired)
+        if blockers: raise PublicationRefused(blockers)
         metadata = R.mark_integrated_result(metadata, self.derivative, self.facts)
         diagnostics = metadata.setdefault('context_diagnostics', {})
         diagnostics.update(provider_ai_requests=0, actual_provider_credits=None, publication_status='published_reviewed_derivative')
@@ -196,7 +201,7 @@ def failure_reasons(state) -> list:
 
 
 def publish_reviewed_derivative(*, review_store: R.ReviewStore, derivative_id: str, db_path, source_runtime: Path, runtime: Path, holdings, metrics, current_snapshot=None,
-                                now: datetime | None = None, execute=None, **options):
+                                now: datetime | None = None, clock=None, execute=None, **options):
     """Publish exactly one approved reviewed assessment. Returns (state, service). Raises PublicationRefused with the reasons if ineligible."""
     from nicegui_app.services.integrated_ai import execute_manual_analysis
     execute = execute or execute_manual_analysis
@@ -217,7 +222,7 @@ def publish_reviewed_derivative(*, review_store: R.ReviewStore, derivative_id: s
                  provider_requests=0, workflow=WORKFLOW, original_snapshot_sha256=_sha(paths['snapshot']),
                  original_segments={k: dict(checkpoint_sha256=v['sha256'], created_at_utc=_utc(v['created_at']).isoformat(timespec='seconds'), usage=v['usage']) for k, v in originals.items()},
                  revalidation='Segments A and B (original validated responses) were re-validated in full under the current validator; their checkpoint schema/instruction bindings were superseded by the validation-architecture correction.')
-    service = PublishingService(db_path, derivative, facts)
+    service = PublishingService(db_path, derivative, facts, expiration=lambda: effective_expiration(source_runtime, snapshot_id), clock=clock)
     payloads = {'A': originals['A']['content'], 'B': originals['B']['content'], derivative['segment']: derivative['derived_content']}
     client = ReplayClient(payloads, str(configuration.get('model') or ''))
     ledger, checkpoints = P.AdmissionLedger(Path(runtime) / 'admissions'), P.CheckpointStore(Path(runtime) / 'checkpoints', clock=lambda: now.timestamp())
