@@ -6,6 +6,8 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- AI enhancement Phase 5B.5 attempt two (live; Segments A and B were accepted, C was never sent): the portfolio-changed guard compared live prices, so an ordinary background quote refresh between paid segments refused Segment C. The guard now uses a material revision (`input_revision(..., material=True)`: market movement and regenerated timestamps ignored; shares, cost, dividends, classification and contributions still count).
+
 - AI structured-output contract (offline; no AI request): the strict schemas now enumerate every evidence identifier (shared enumerations, ticker-specific holding/allocation/candidate variants, per-section statuses, budget-aware allocation statuses) so an invented identifier is rejected by the schema itself; the redundant prompt lists were removed (Segment C worst case 90.0k characters); see `docs/AI_STRUCTURED_OUTPUT_CONTRACT_AUDIT.md`. Local validation is unchanged.
 
 - AI enhancement Phase 5B.5 (one authorized complete live execution; Segment A consumed one paid request and was stopped by local validation because the model invented the evidence identifier `holding:<placeholder>` for the data-quality section; B and C were never sent): every segment prompt now lists the complete allowed evidence identifiers and forbids constructing or guessing one. Validation is unchanged; the invented identifier is still rejected and blocks publication.

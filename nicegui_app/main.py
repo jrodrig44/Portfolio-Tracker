@@ -2244,14 +2244,14 @@ async def index() -> None:
                     captured_holdings = copy.deepcopy(holdings)
                     captured_metrics = metrics.copy(deep=True)
                     from financial_source_resolution import input_revision
-                    captured_revision=input_revision(captured_holdings,captured_metrics)
+                    captured_revision=input_revision(captured_holdings,captured_metrics,material=True)
                     captured_history = copy.deepcopy(history)
                     research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in captured_holdings])
                     fund_weights, external_context = yahoo_export_state.export_inputs(captured_metrics, research_rows)
                     await critical_io("integrated_ai_analysis", execute_manual_analysis,
                         captured_holdings, captured_metrics, analysis_type.value, model.value, instructions.value or "",
                         service=snapshot_service, state=state, history=captured_history, enhanced=True,
-                        publication_guard=lambda:input_revision(holdings,metrics)==captured_revision,
+                        publication_guard=lambda:input_revision(holdings,metrics,material=True)==captured_revision,
                         progress=lambda name: progress_state.update(stage=name),
                         portfolio_db_path=coordinator.portfolio_path,
                         fund_weights=fund_weights, external_context=external_context)
@@ -2350,12 +2350,12 @@ async def index() -> None:
                                 import copy
                                 from financial_source_resolution import input_revision
                                 captured_holdings = copy.deepcopy(holdings); captured_metrics = metrics.copy(deep=True)
-                                captured_revision = input_revision(captured_holdings, captured_metrics)
+                                captured_revision = input_revision(captured_holdings, captured_metrics, material=True)
                                 research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in captured_holdings])
                                 fw, external = yahoo_export_state.export_inputs(captured_metrics, research_rows)
                                 await critical_io("reviewed_assessment_publication", publish_reviewed_derivative, review_store=ReviewStore(config['store']), derivative_id=config['derivative_id'],
                                     db_path=coordinator.portfolio_path, source_runtime=config['source_runtime'], runtime=runtime_dir(), holdings=captured_holdings, metrics=captured_metrics,
-                                    current_snapshot=current, history=copy.deepcopy(history), publication_guard=lambda: input_revision(holdings, metrics) == captured_revision,
+                                    current_snapshot=current, history=copy.deepcopy(history), publication_guard=lambda: input_revision(holdings, metrics, material=True) == captured_revision,
                                     portfolio_db_path=coordinator.portfolio_path, fund_weights=fw, external_context=external)
                                 saved_now = await run.io_bound(snapshot_service.load)
                                 research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in holdings])

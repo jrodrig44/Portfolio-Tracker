@@ -148,9 +148,9 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         stage('Preparing portfolio data')
         from financial_source_resolution import input_revision
         admitted_holdings=holdings;admitted_metrics=metrics
-        admitted_revision=input_revision(holdings,metrics)
+        admitted_revision=input_revision(holdings,metrics,material=True)
         if publication_guard is None:
-            publication_guard=lambda:input_revision(admitted_holdings,admitted_metrics)==admitted_revision
+            publication_guard=lambda:input_revision(admitted_holdings,admitted_metrics,material=True)==admitted_revision
         holdings=copy.deepcopy(holdings);metrics=metrics.copy(deep=True)
         from investor_profile import InvestorProfileService
         profile_service = InvestorProfileService(options.get('portfolio_db_path') or service.db_path)

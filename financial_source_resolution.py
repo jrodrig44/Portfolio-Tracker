@@ -23,13 +23,18 @@ def adjustments_enabled():
     return os.environ.get('PORTFOLIO_RESEARCH_ADJUSTMENTS_ENABLED','').lower()=='true'
 
 
-def input_revision(holdings,metrics):
-    """Local optimistic token; public research never receives these inputs."""
+def input_revision(holdings,metrics,*,material=False):
+    """Local optimistic token; public research never receives these inputs.
+
+    ``material=True`` is the publication/continuation guard: ordinary market movement (``current_price``) and regenerated timestamps never count as a
+    portfolio change, consistent with the snapshot freshness model that separates ``market_movement`` from ``outdated`` (Phase 5B.5: a background
+    quote refresh between two paid segments blocked the third request). Shares, cost, dividends, classification and contributions still count."""
     import hashlib
     from portfolio_export import _sanitize
-    from portfolio_snapshot import INPUT_FIELDS,canonical
-    rows=[{k:r.get(k) for k in INPUT_FIELDS} for r in holdings]
-    resolved=[{k:r.get(k) for k in INPUT_FIELDS} for r in metrics.to_dict(orient='records')]
+    from portfolio_snapshot import INPUT_FIELDS,REGENERATED_INPUT_FIELDS,canonical
+    fields=[k for k in INPUT_FIELDS if not (material and (k=='current_price' or k in REGENERATED_INPUT_FIELDS))]
+    rows=[{k:r.get(k) for k in fields} for r in holdings]
+    resolved=[{k:r.get(k) for k in fields} for r in metrics.to_dict(orient='records')]
     return hashlib.sha256(canonical(_sanitize([sorted(rows,key=lambda r:r['ticker']),sorted(resolved,key=lambda r:r['ticker'])])).encode()).hexdigest()
 
 
