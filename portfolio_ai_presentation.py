@@ -227,6 +227,8 @@ def build_view(metadata=None,markdown='',*,freshness='unknown',completed_at=None
         display=display,currency=bundle.get('currency','USD'),generated_at=completed_at or meta.get('completed_at_utc') or meta.get('generated_at'),
         snapshot_at=meta.get('generated_at'),diagnostics=diagnostics(meta.get('context_diagnostics') or {}))
     model['validation_findings']=((enhanced or {}).get('validation_findings',meta.get('validation_findings',[])))
+    derivative=meta.get('reviewed_derivative')
+    model['reviewed_derivative']=derivative if isinstance(derivative,dict) and derivative.get('kind')=='reviewed_derivative' else None
     if not valid: return model
     model['validation_findings']=enhanced.get('validation_findings',meta.get('validation_findings',[]))
     model['assessment']=enhanced
@@ -352,6 +354,9 @@ def export_markdown(model):
         'Actual provider credits: '+text(model['diagnostics'].get('actual_provider_credits')),
         'Assessment freshness: '+text(model['freshness']),
         'Financial values below belong to the selected captured assessment, not current live holdings.']
+    if model.get('reviewed_derivative'):
+        from portfolio_ai_review import provenance_lines
+        lines += ['\n'+'\n'.join(text(l) for l in provenance_lines(model['reviewed_derivative'],freshness=str(model.get('freshness'))))]
     if model.get('validation_findings'):
         title='Validation findings — publication blocked' if any(f.get('publication_blocked') for f in model['validation_findings']) else 'Presentation and analytical-quality warnings (nonblocking)'
         lines += ['\n## '+title, table(model['validation_findings'])]

@@ -18,6 +18,12 @@ def render_assessment(model,state=None):
         ui.markdown(model.get('legacy') or 'Not yet analyzed. Run AI manually to create an assessment.').classes(RICH)
         return
     currency=model['currency'];meta=model['metadata'];result=model['assessment']
+    if model.get('reviewed_derivative'):
+        from portfolio_ai_review import provenance_lines
+        with ui.card().classes('w-full min-w-0 border-l-4 border-red-600').props('data-testid=reviewed-derivative-banner'):
+            # Plain labels, not Markdown: evidence identifiers and field names contain underscores that Markdown would turn into emphasis.
+            for index,line in enumerate(provenance_lines(model['reviewed_derivative'],freshness=str(model.get('freshness')))):
+                ui.label(line.lstrip('#- ').strip() if index==0 else line.strip()).classes('font-semibold text-red-700' if index==0 else 'text-sm break-words w-full min-w-0')
     if model.get('validation_findings'):
         with ui.expansion('Presentation and analytical-quality warnings — financial validation passed').classes('w-full'):
             ui.markdown(table(model['validation_findings'])).classes(RICH)
