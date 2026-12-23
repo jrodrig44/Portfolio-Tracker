@@ -77,15 +77,33 @@ def validate_response(content,snapshot_id,tickers,evidence=None,*,enhanced_bundl
     try:
         data=json.loads(text,object_pairs_hook=pairs,parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite value')))
     except json.JSONDecodeError as exc:
+        from portfolio_ai_validation import finding
+        exc.findings=[finding('ALL','response_contract','$','B','Well-formed JSON with unique keys and finite values',str(exc))]
+        exc.section='response_contract'
         if metrics is not None:
             # Never retain the exception's private document in diagnostics.
             metrics['json_error_location']={'line':exc.lineno,'column':exc.colno,'position':exc.pos}
+        raise
+    except (ValueError,TypeError,RecursionError) as exc:
+        from portfolio_ai_validation import finding
+        exc.findings=[finding('ALL','response_contract','$','B','Well-formed JSON with unique keys and finite values',str(exc))]
+        exc.section='response_contract'
         raise
     finally:
         if metrics is not None: metrics['response_parsing_seconds']=time.perf_counter()-started
     parsed=time.perf_counter()
     if metrics is not None: metrics['response_parsing_seconds']=parsed-started
     enhanced_raw=None
+    if isinstance(data,dict) and data.get('schema_version')=='2.0' and isinstance(enhanced_bundle,dict):
+        from portfolio_ai_validation import collect_findings, finding, AssessmentValidationError
+        findings=collect_findings(data.get('enhanced_assessment'),enhanced_bundle)
+        if data.get('comprehensive_assessment') or data.get('calculation_review') or any(data.get(k) for k in LISTS):
+            findings.append(finding('ALL','response_contract','legacy_narrative','A','Enhanced prose belongs only in bound structured sections','Unbound legacy narrative in enhanced response'))
+        if isinstance(data.get('portfolio_analysis'),dict) and any(data['portfolio_analysis'].values()):
+            findings.append(finding('ALL','response_contract','portfolio_analysis','A','No unbound legacy Analysis prose','Unbound legacy Analysis prose in enhanced response'))
+        if data.get('snapshot_id')!=snapshot_id or enhanced_bundle.get('snapshot_id')!=snapshot_id:
+            findings.append(finding('ALL','response_contract','snapshot_id','A','Exact original snapshot identity','Snapshot association mismatch'))
+        if any(f['publication_blocked'] for f in findings):raise AssessmentValidationError(findings)
     if isinstance(data,dict) and data.get('schema_version')=='2.0':
         if enhanced_bundle is None or enhanced_bundle.get('snapshot_id')!=snapshot_id or 'enhanced_assessment' not in data: raise ValueError('Missing captured enhanced evidence')
         enhanced_raw=data.pop('enhanced_assessment')

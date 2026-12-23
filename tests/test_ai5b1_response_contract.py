@@ -105,7 +105,7 @@ class AssembledPromptTests(unittest.TestCase):
         self.assertLess(prompt.index('Captured evidence manifest:'), contract)
         self.assertLess(contract, prompt.index('Field type definitions'))
         self.assertLess(prompt.index('Field type definitions'), prompt.index('Return ONLY JSON matching this template.'))
-        self.assertTrue(prompt.rstrip().endswith('first_action_id is a highest-priority action.'))
+        self.assertTrue(prompt.rstrip().endswith('first_action_id names an existing action, preferably a highest-priority action.'))
         self.assertLess(len(prompt), 120_000)
         self.assertEqual(state.context_diagnostics['provider_ai_requests'], 1)
 
@@ -202,8 +202,9 @@ class AllocationTests(Base):
         entry = self.primary()['entries'][0]
         entry.pop('amount'); entry['percent'] = 60
         self.primary()['mode'] = 'percent'
-        result = self.check()['enhanced_assessment']['allocations']['primary']
-        self.assertEqual(result['status'], 'REJECTED'); self.assertEqual(result['entries'], [])
+        before=copy.deepcopy(self.raw)
+        self.rejected()
+        self.assertEqual(self.raw,before)
 
     def test_employer_unknown_duplicate_negative_and_unreconciled_rejected(self):
         base = self.primary()['entries'][0]
@@ -213,16 +214,16 @@ class AllocationTests(Base):
             with self.subTest(name):
                 data = copy.deepcopy(self.data)
                 data['enhanced_assessment']['allocations']['primary']['entries'] = [entry]
-                self.assertEqual(self.check(data=data)['enhanced_assessment']['allocations']['primary']['status'], 'REJECTED')
+                self.rejected(data=data)
         data = copy.deepcopy(self.data)
         data['enhanced_assessment']['allocations']['primary']['entries'] = [base, copy.deepcopy(base)]
-        self.assertEqual(self.check(data=data)['enhanced_assessment']['allocations']['primary']['status'], 'REJECTED')
+        self.rejected(data=data)
 
     def test_allocation_entry_citing_other_holding_rejected(self):
         entry = self.primary()['entries'][0]
         other = next(t for t in self.tickers if t not in (entry['ticker'], 'EMP'))
         entry['evidence_ids'] = [*entry['evidence_ids'], 'holding:' + other]
-        self.assertEqual(self.check()['enhanced_assessment']['allocations']['primary']['status'], 'REJECTED')
+        self.rejected()
 
     def test_zero_budget_behavior_preserved(self):
         bundle = copy.deepcopy(self.bundle)
@@ -233,7 +234,7 @@ class AllocationTests(Base):
 
     def test_unavailable_with_positive_budget_not_a_success(self):
         self.raw['allocations']['primary'] = dict(status='UNAVAILABLE', mode='dollars', explanation='Evidence is insufficient.', entries=[])
-        self.assertEqual(self.check()['enhanced_assessment']['allocations']['primary']['status'], 'REJECTED')
+        self.rejected()
 
 
 class ObservedFailureReplayTests(Base):
@@ -252,7 +253,7 @@ class ObservedFailureReplayTests(Base):
         text = json.dumps(data)
         with self.assertRaises(json.JSONDecodeError): self.check(text=text[:-1])
         self.rejected(data=data)
-        self.assertEqual(self.rejected(data=data).args[0].startswith('Unbound legacy'), True)
+        self.assertTrue(any('Unbound legacy' in f['actual_violation'] for f in self.rejected(data=data).findings))
         data['portfolio_analysis']['summary'] = ''
         self.assertEqual(self.rejected(data=data).missing_sections, ['data_quality_limitations'])
         data['enhanced_assessment']['sections']['data_quality_limitations'] = dict(status='PARTIAL', summary='Diagnostic copy only.',

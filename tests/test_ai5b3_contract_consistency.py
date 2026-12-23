@@ -72,7 +72,7 @@ class SchemaMatchesConstants(Base):
             self.assertIn('JSON array', h[field]); self.assertIn('never a bare string', h[field])
         self.assertIn('string[3]', d['executive_summary_extra']['strengths'])
         self.assertIn('string[3]', d['executive_summary_extra']['concerns'])
-        self.assertIn('action_object[%d..%d]' % (E.LIMITS['actions_min'], E.LIMITS['actions_max']), d['actions'])
+        self.assertIn('minimum %d; preferred maximum %d' % (E.LIMITS['actions_min'], E.LIMITS['actions_max']), d['actions'])
         self.assertIn('0..%d' % E.LIMITS['alternatives'], d['allocations'])
         self.assertIn('boolean true', d['completion']); self.assertIn('LINEAR_SNOWBALL', d['methodologies'])
         self.assertIn('holding:<this ticker>', h['evidence_ids'])
@@ -88,7 +88,7 @@ class SchemaMatchesConstants(Base):
         with patch.object(E, 'PRIORITIES', (*E.PRIORITIES, 'SOMETIMES')):
             self.assertIn('SOMETIMES', json.dumps(E.type_definitions(self.bundle)))
         with patch.dict(E.LIMITS, {'actions_min': 6}):
-            self.assertIn('action_object[6..', json.dumps(E.type_definitions(self.bundle)))
+            self.assertIn('minimum 6;', json.dumps(E.type_definitions(self.bundle)))
             self.rejected(complete_response(self.snapshot, self.bundle) if len(self.raw['actions']) < 6 else None)
         with patch.object(E, 'NOTES', (*E.NOTES, 'extra_aspect')):
             self.assertIn('extra_aspect', json.dumps(E.type_definitions(self.bundle)))
@@ -115,7 +115,9 @@ class ValidatorEnforcesWhatSchemaStates(Base):
         for field in E.EXECUTIVE_FIELDS:
             for value in ([], ['One finding.'], ['A finding.', 'A finding.', 'Another finding.'], ['A.', 'B.', 'C.', 'D.']):
                 with self.subTest(field=field, value=len(value)):
-                    self.setUp(); self.raw['sections']['executive_summary'][field] = value; self.rejected()
+                    self.setUp(); self.raw['sections']['executive_summary'][field] = value
+                    if len(value)<3:self.rejected()
+                    else:self.assertTrue(E.validate_enhanced(self.raw,self.bundle)['validation_findings'])
 
     def test_empty_evidence_ids_rejected_for_analysed_and_partial(self):
         for name in E.SECTIONS:
@@ -225,7 +227,8 @@ class AllocationEligibility(Base):
             primary.update(mode='percent', entries=[entry])
             return validate(data, self.snapshot, self.bundle)['enhanced_assessment']['allocations']['primary']['status']
         for ticker in context['eligible_tickers']: self.assertEqual(check(ticker), 'VALIDATED')
-        for ticker, _ in context['excluded']: self.assertEqual(check(ticker), 'REJECTED')
+        for ticker, _ in context['excluded']:
+            with self.assertRaises(ValueError):check(ticker)
 
     def test_zero_and_unknown_budget_rules(self):
         for value, phrase in ((0, 'NOT_APPLICABLE'), (None, 'UNAVAILABLE')):
@@ -236,8 +239,8 @@ class AllocationEligibility(Base):
         primary = self.raw['allocations']['primary']
         tickers = ['EMP', 'SYN01']
         primary.update(mode='percent', entries=[dict(ticker=t, percent=50, reason='Reasoning.', expected_benefit='Benefit.', risks='Risk.', evidence_ids=['holding:' + t]) for t in tickers])
-        result = validate(self.data, self.snapshot, self.bundle)['enhanced_assessment']['allocations']['primary']
-        self.assertEqual(result['status'], 'REJECTED'); self.assertEqual(result['entries'], [])
+        with self.assertRaises(ValueError):
+            validate(self.data, self.snapshot, self.bundle)
 
 
 class ObservedLiveFailureReproductions(Base):
@@ -269,7 +272,7 @@ class ObservedLiveFailureReproductions(Base):
             with self.subTest(entries=len(entries)):
                 data = copy.deepcopy(self.data); primary = data['enhanced_assessment']['allocations']['primary']
                 primary.update(mode='percent' if 'percent' in entries[0] else 'dollars', entries=entries)
-                self.assertEqual(validate(data, self.snapshot, self.bundle)['enhanced_assessment']['allocations']['primary']['status'], 'REJECTED')
+                with self.assertRaises(ValueError):validate(data, self.snapshot, self.bundle)
 
 
 class BoundariesPreserved(Base):

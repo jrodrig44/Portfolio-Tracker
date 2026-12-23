@@ -617,6 +617,9 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
             raise OneMinAIResponseError('Provider indicated truncated output; previous successful assessment preserved.')
         content = getattr(response, "content", "")
         if not isinstance(content, str) or not content.strip(): raise OneMinAIResponseError("1min.AI returned an empty analysis result.")
+        if enhanced and not segmented:
+            from portfolio_ai_validation import preserve_provider_response
+            diagnostics['response_archive']=preserve_provider_response(content,'ALL')
         if snapshot is not None:
             if progress: progress('Validating combined assessment' if segmented else 'Validating response')
             from portfolio_ai_response import validate_response, render_report
@@ -629,6 +632,7 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 from portfolio_enhanced_ai import SECTIONS as ENHANCED_SECTIONS
                 if section not in (*ENHANCED_SECTIONS,'response_contract'): section='response_contract'
                 diagnostics['response_validation_failure']={'section':section,'error_type':type(exc).__name__}
+                diagnostics['validation_findings']=getattr(exc,'findings',[])
                 if getattr(exc,'missing_sections',None): diagnostics['response_validation_failure']['missing_sections']=list(exc.missing_sections)
                 raise OneMinAIResponseError('Structured analysis failed local validation in '+section+'; prior successful report preserved.') from exc
             enhanced_source=structured.pop('enhanced_source',None)
@@ -644,9 +648,11 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 analysis_evidence=manifest)
             if enhanced:
                 from portfolio_ai_presentation import capture_display
-                state.integrated_result.update(assessment_contract='enhanced-v2',enhanced_source=enhanced_source,enhanced_evidence=enhanced_bundle)
+                state.integrated_result.update(assessment_contract='enhanced-v2',enhanced_source=enhanced_source,enhanced_evidence=enhanced_bundle,original_provider_content=content)
                 state.integrated_result['assessment_display']=capture_display(snapshot.payload)
                 diagnostics['enhanced_coverage']=structured['enhanced_assessment']['coverage']
+                diagnostics['validation_findings']=structured['enhanced_assessment'].get('validation_findings',[])
+                state.integrated_result['validation_findings']=diagnostics['validation_findings']
             else: state.integrated_result['assessment_contract']='legacy'
             if research is not None:
                 from financial_research import research_summary

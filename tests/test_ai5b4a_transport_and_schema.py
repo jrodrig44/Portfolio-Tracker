@@ -208,10 +208,10 @@ class SchemaTests(unittest.TestCase):
         for forbidden in ('280', '"HD"', "'HD'"): self.assertNotIn(forbidden, src)
 
     def test_schema_size_is_bounded(self):
-        self.assertLess(len(S.serialized(S.response_format(self.bundle, self.snapshot.snapshot_id))), 20_000)
+        self.assertLess(len(S.serialized(S.response_format(self.bundle, self.snapshot.snapshot_id))), 30_000)
         _, _, big = fixture(100)
         bundle = build_bundle(big.payload, big.snapshot_id)
-        self.assertLess(len(S.serialized(S.response_format(bundle, big.snapshot_id))), 20_000)
+        self.assertLess(len(S.serialized(S.response_format(bundle, big.snapshot_id))), 30_000)
         self.assertEqual(list(jsonschema.Draft202012Validator(S.response_json_schema(bundle, big.snapshot_id)).iter_errors(complete_response(big, bundle))), [])
 
 

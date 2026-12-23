@@ -1,0 +1,1675 @@
+{
+  "categories": {
+    "A": "Financial and evidence integrity (blocking)",
+    "B": "Required structural integrity and hard safety bounds (blocking)",
+    "C": "Presentation/readability (warning)",
+    "D": "Advisory analytical quality (warning)"
+  },
+  "rules": [
+    {
+      "id": "R001",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 512,
+      "function": "_text",
+      "category": "B",
+      "predicate": "not isinstance(value, str) or len(value) > HARD_TEXT_CHARS or (not empty and (not value.strip()))",
+      "outcome": "raise ValueError('Invalid enhanced narrative')"
+    },
+    {
+      "id": "R002",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 514,
+      "function": "_text",
+      "category": "B",
+      "predicate": "value.strip().startswith('<') or re.sub('\\\\W', '', value).lower() in PLACEHOLDER_TEXTS",
+      "outcome": "raise error"
+    },
+    {
+      "id": "R003",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 518,
+      "function": "_text",
+      "category": "A",
+      "predicate": "re.search('\\\\d', value)",
+      "outcome": "raise error"
+    },
+    {
+      "id": "R004",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 520,
+      "function": "_text",
+      "category": "A",
+      "predicate": "re.search('!?\\\\[[^\\\\]]*\\\\]\\\\([^)]*\\\\)', value)",
+      "outcome": "raise ValueError('Active links are unsupported in financial narratives')"
+    },
+    {
+      "id": "R005",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 526,
+      "function": "_texts",
+      "category": "B",
+      "predicate": "not isinstance(value, list) or len(value) > HARD_LIST_ITEMS",
+      "outcome": "raise ValueError('Invalid enhanced narrative list')"
+    },
+    {
+      "id": "R006",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 532,
+      "function": "_ids",
+      "category": "A",
+      "predicate": "not isinstance(value, list) or len(value) > LIMITS['evidence_ids'] or len(value) != len(set(value)) or (required and (not value))",
+      "outcome": "raise ValueError('Missing or duplicate evidence references')"
+    },
+    {
+      "id": "R007",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 533,
+      "function": "_ids",
+      "category": "A",
+      "predicate": "any((not isinstance(x, str) or x not in bundle['references'] for x in value))",
+      "outcome": "raise ValueError('Unknown enhanced evidence reference')"
+    },
+    {
+      "id": "R008",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 538,
+      "function": "_reference_values",
+      "category": "A",
+      "predicate": "not isinstance(value, list) or len(value) > LIMITS['references']",
+      "outcome": "raise ValueError('Invalid numerical references')"
+    },
+    {
+      "id": "R009",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 542,
+      "function": "_reference_values",
+      "category": "A",
+      "predicate": "not isinstance(row, dict) or set(row) not in (set(REFERENCE_FIELDS), {*REFERENCE_FIELDS, 'value'})",
+      "outcome": "raise ValueError('Invalid numerical reference fields')"
+    },
+    {
+      "id": "R010",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 545,
+      "function": "_reference_values",
+      "category": "A",
+      "predicate": "not isinstance(identity, str) or not isinstance(field, str) or identity not in evidence_ids",
+      "outcome": "raise ValueError('Uncited numerical reference')"
+    },
+    {
+      "id": "R011",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 546,
+      "function": "_reference_values",
+      "category": "A",
+      "predicate": "section is not None and (not _family_allowed(section, identity, bundle))",
+      "outcome": "raise ValueError('Numerical reference irrelevant to its section')"
+    },
+    {
+      "id": "R012",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 547,
+      "function": "_reference_values",
+      "category": "A",
+      "predicate": "(identity, field) not in reference_candidates(bundle, section)",
+      "outcome": "raise ValueError('Unavailable numerical evidence')"
+    },
+    {
+      "id": "R013",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 551,
+      "function": "_reference_values",
+      "category": "A",
+      "predicate": "expected is None or record['status'] in ('Invalid input', 'Insufficient data', 'Not applicable', 'Unverified context')",
+      "outcome": "raise ValueError('Unavailable numerical evidence')"
+    },
+    {
+      "id": "R014",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 552,
+      "function": "_reference_values",
+      "category": "A",
+      "predicate": "(identity, field) in seen",
+      "outcome": "raise ValueError('Duplicate numerical reference')"
+    },
+    {
+      "id": "R015",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 556,
+      "function": "_reference_values",
+      "category": "A",
+      "predicate": "'value' in row AND type(row['value']) not in (int, float)",
+      "outcome": "raise ValueError('Numerical echo must be a number')"
+    },
+    {
+      "id": "R016",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 559,
+      "function": "_reference_values",
+      "category": "A",
+      "predicate": "'value' in row AND actual is None or abs(Decimal(str(actual)) - Decimal(str(expected))) > tolerance",
+      "outcome": "raise ValueError('Numerical contradiction in enhanced assessment')"
+    },
+    {
+      "id": "R017",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 568,
+      "function": "_references",
+      "category": "B",
+      "predicate": "Unconditional boundary/error propagation",
+      "outcome": "raise"
+    },
+    {
+      "id": "R018",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 575,
+      "function": "_proposal",
+      "category": "B",
+      "predicate": "not isinstance(raw, dict) or set(raw) != set(PROPOSAL_FIELDS)",
+      "outcome": "raise ValueError('Invalid proposal structure')"
+    },
+    {
+      "id": "R019",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 583,
+      "function": "_proposal",
+      "category": "B",
+      "predicate": "raw['status'] != 'PROPOSED' or raw['mode'] not in ALLOCATION_MODES or (not isinstance(raw['entries'], list)) or (len(raw['entries']) > len(bundle['inventory']))",
+      "outcome": "raise ValueError('Invalid proposal fields')"
+    },
+    {
+      "id": "R020",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 580,
+      "function": "_proposal",
+      "category": "A",
+      "predicate": "raw['status'] in ('UNAVAILABLE', 'NOT_APPLICABLE') AND raw['entries'] or (raw['status'] == 'UNAVAILABLE' and budget is not None) or (raw['status'] == 'NOT_APPLICABLE' and budget != 0)",
+      "outcome": "raise ValueError('Unsupported unavailable allocation')"
+    },
+    {
+      "id": "R021",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 587,
+      "function": "_proposal",
+      "category": "B",
+      "predicate": "not isinstance(row, dict) or set(row) != {numeric, *ENTRY_FIELDS}",
+      "outcome": "raise ValueError('Invalid allocation entry')"
+    },
+    {
+      "id": "R022",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 588,
+      "function": "_proposal",
+      "category": "A",
+      "predicate": "type(row[numeric]) not in (int, float) or not math.isfinite(row[numeric])",
+      "outcome": "raise ValueError('Invalid allocation number type')"
+    },
+    {
+      "id": "R023",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 590,
+      "function": "_proposal",
+      "category": "A",
+      "predicate": "'holding:' + str(row['ticker']) not in ids or any((bundle['references'][i]['ticker'] not in (None, str(row['ticker'])) for i in ids))",
+      "outcome": "raise ValueError('Allocation lacks its own holding evidence')"
+    },
+    {
+      "id": "R024",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 611,
+      "function": "_validate_sections",
+      "category": "B",
+      "predicate": "not isinstance(section, dict) or set(section) != fields or section['status'] not in STATUSES",
+      "outcome": "raise ValueError('Invalid analytical section')"
+    },
+    {
+      "id": "R025",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 615,
+      "function": "_validate_sections",
+      "category": "A",
+      "predicate": "not _status_allowed(section['status'], availability)",
+      "outcome": "raise error"
+    },
+    {
+      "id": "R026",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 618,
+      "function": "_validate_sections",
+      "category": "B",
+      "predicate": "section['status'] in ('UNAVAILABLE', 'NOT_APPLICABLE', 'PARTIAL') and (not limits)",
+      "outcome": "raise ValueError('Missing limitation explanation')"
+    },
+    {
+      "id": "R027",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 623,
+      "function": "_validate_sections",
+      "category": "A",
+      "predicate": "name in REFERENCE_REQUIRED and section['status'] in ('ANALYZED', 'PARTIAL') and (not cleaned['numerical_references']) and reference_candidates(bundle, name)",
+      "outcome": "raise error"
+    },
+    {
+      "id": "R028",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 628,
+      "function": "_validate_sections",
+      "category": "B",
+      "predicate": "name == 'executive_summary' AND section['status'] in ('ANALYZED', 'PARTIAL') and len(cleaned[field]) < LIMITS['executive_items']",
+      "outcome": "raise ValueError('Incomplete executive priorities')"
+    },
+    {
+      "id": "R029",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 635,
+      "function": "_validate_holdings",
+      "category": "B",
+      "predicate": "not isinstance(raw['holdings'], list) or len(raw['holdings']) != len(bundle['inventory'])",
+      "outcome": "raise ValueError('Incomplete holding coverage')"
+    },
+    {
+      "id": "R030",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 638,
+      "function": "_validate_holdings",
+      "category": "B",
+      "predicate": "not isinstance(row, dict) or set(row) != set(HOLDING_FIELDS)",
+      "outcome": "raise ValueError('Invalid holding assessment fields')"
+    },
+    {
+      "id": "R031",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 640,
+      "function": "_validate_holdings",
+      "category": "B",
+      "predicate": "not isinstance(ticker, str) or ticker not in inventory or ticker in seen",
+      "outcome": "raise ValueError('Unknown or duplicate holding assessment')"
+    },
+    {
+      "id": "R032",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 642,
+      "function": "_validate_holdings",
+      "category": "A",
+      "predicate": "row['action'] not in ACTIONS or row['confidence'] not in CONFIDENCE",
+      "outcome": "raise ValueError('Invalid holding action/confidence')"
+    },
+    {
+      "id": "R033",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 643,
+      "function": "_validate_holdings",
+      "category": "A",
+      "predicate": "CONFIDENCE.index(row['confidence']) > CONFIDENCE.index(inventory[ticker]['confidence_ceiling'])",
+      "outcome": "raise ValueError('Unsupported confidence')"
+    },
+    {
+      "id": "R034",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 645,
+      "function": "_validate_holdings",
+      "category": "A",
+      "predicate": "row['confidence'] == 'HIGH' and (not set(ids).intersection(inventory[ticker].get('high_confidence_evidence', [])))",
+      "outcome": "raise ValueError('High confidence lacks current fundamental evidence')"
+    },
+    {
+      "id": "R035",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 646,
+      "function": "_validate_holdings",
+      "category": "A",
+      "predicate": "'holding:' + ticker not in ids",
+      "outcome": "raise ValueError('Missing holding evidence')"
+    },
+    {
+      "id": "R036",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 647,
+      "function": "_validate_holdings",
+      "category": "A",
+      "predicate": "any((bundle['references'][i]['ticker'] not in (None, ticker) for i in ids))",
+      "outcome": "raise error"
+    },
+    {
+      "id": "R037",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 648,
+      "function": "_validate_holdings",
+      "category": "B",
+      "predicate": "not isinstance(row['notes'], dict) or set(row['notes']) != set(NOTES)",
+      "outcome": "raise ValueError('Incomplete holding analysis')"
+    },
+    {
+      "id": "R038",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 651,
+      "function": "_validate_holdings",
+      "category": "A",
+      "predicate": "row['confidence'] in ('LOW', 'INSUFFICIENT_DATA') and (not limits)",
+      "outcome": "raise ValueError('Unexplained low confidence')"
+    },
+    {
+      "id": "R039",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 652,
+      "function": "_validate_holdings",
+      "category": "A",
+      "predicate": "inventory[ticker]['current_price'] is None and row['action'] not in ('MONITOR', 'HOLD', 'INSUFFICIENT_DATA')",
+      "outcome": "raise ValueError('Unsupported action with missing market inputs')"
+    },
+    {
+      "id": "R040",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 662,
+      "function": "_validate_strategy",
+      "category": "B",
+      "predicate": "not isinstance(proposals, dict) or set(proposals) != {'primary', 'alternatives'} or (not isinstance(proposals['alternatives'], list)) or (len(proposals['alternatives']) > __import__('portfolio_ai_validation').HARD_LIST_ITEMS)",
+      "outcome": "raise ValueError('Invalid allocation envelope')"
+    },
+    {
+      "id": "R041",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 670,
+      "function": "_validate_strategy",
+      "category": "B",
+      "predicate": "not isinstance(raw['actions'], list) or not LIMITS['actions_min'] <= len(raw['actions']) <= __import__('portfolio_ai_validation').HARD_LIST_ITEMS",
+      "outcome": "raise ValueError('Incomplete action plan')"
+    },
+    {
+      "id": "R042",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 686,
+      "function": "_validate_strategy",
+      "category": "B",
+      "predicate": "groups != set(GROUPS) or result['first_action_id'] not in identities",
+      "outcome": "raise ValueError('Missing action review periods/first priority')"
+    },
+    {
+      "id": "R043",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 689,
+      "function": "_validate_strategy",
+      "category": "B",
+      "predicate": "not isinstance(raw['research_candidates'], list) or len(raw['research_candidates']) > __import__('portfolio_ai_validation').HARD_LIST_ITEMS",
+      "outcome": "raise ValueError('Invalid research candidates')"
+    },
+    {
+      "id": "R044",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 668,
+      "function": "_validate_strategy",
+      "category": "A",
+      "predicate": "isinstance(proposal, dict) and proposal.get('status') == 'PROPOSED' and (proposal.get('entries') == []) and context['proposal_required']",
+      "outcome": "raise error"
+    },
+    {
+      "id": "R045",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 673,
+      "function": "_validate_strategy",
+      "category": "B",
+      "predicate": "not isinstance(row, dict) or set(row) != set(ACTION_FIELDS)",
+      "outcome": "raise ValueError('Invalid action fields')"
+    },
+    {
+      "id": "R046",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 674,
+      "function": "_validate_strategy",
+      "category": "B",
+      "predicate": "not isinstance(row['id'], str) or not re.fullmatch(ACTION_ID_PATTERN, row['id']) or row['id'] in identities",
+      "outcome": "raise ValueError('Invalid action identity')"
+    },
+    {
+      "id": "R047",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 676,
+      "function": "_validate_strategy",
+      "category": "B",
+      "predicate": "row['group'] not in GROUPS or row['priority'] not in PRIORITIES",
+      "outcome": "raise ValueError('Invalid action priority/group')"
+    },
+    {
+      "id": "R048",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 678,
+      "function": "_validate_strategy",
+      "category": "A",
+      "predicate": "row['priority'] == 'CRITICAL' and (not any((bundle['references'][i]['material'] for i in ids)))",
+      "outcome": "raise ValueError('Unsupported critical priority')"
+    },
+    {
+      "id": "R049",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 691,
+      "function": "_validate_strategy",
+      "category": "B",
+      "predicate": "not isinstance(row, dict) or set(row) != set(CANDIDATE_FIELDS)",
+      "outcome": "raise ValueError('Invalid research candidate')"
+    },
+    {
+      "id": "R050",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 693,
+      "function": "_validate_strategy",
+      "category": "A",
+      "predicate": "not any((i in research_candidate_evidence_index(bundle).get(row['ticker'], []) for i in ids))",
+      "outcome": "raise ValueError('Unsupported research candidate')"
+    },
+    {
+      "id": "R051",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 701,
+      "function": "_validate_enhanced_core",
+      "category": "B",
+      "predicate": "not isinstance(raw, dict) or set(raw) != expected or raw['completion'] is not True",
+      "outcome": "raise ValueError('Incomplete enhanced assessment')"
+    },
+    {
+      "id": "R052",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 702,
+      "function": "_validate_enhanced_core",
+      "category": "A",
+      "predicate": "raw['methodologies'] != METHODOLOGIES",
+      "outcome": "raise ValueError('Milestone methodologies must remain separate')"
+    },
+    {
+      "id": "R053",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 709,
+      "function": "_validate_enhanced_core",
+      "category": "B",
+      "predicate": "not isinstance(raw['sections'], dict) or set(raw['sections']) != set(SECTIONS)",
+      "outcome": "raise error"
+    },
+    {
+      "id": "R054",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 724,
+      "function": "validate_enhanced",
+      "category": "B",
+      "predicate": "Unconditional boundary/error propagation",
+      "outcome": "raise AssessmentValidationError(findings) from exc"
+    },
+    {
+      "id": "R055",
+      "source": "portfolio_enhanced_ai.py",
+      "line": 723,
+      "function": "validate_enhanced",
+      "category": "A",
+      "predicate": "Unconditional boundary/error propagation",
+      "outcome": "findings.append(finding('ALL', getattr(exc, 'section', None) or 'response_contract', '$', 'A', 'Complete financial and structural validation', str(exc)))"
+    },
+    {
+      "id": "R056",
+      "source": "portfolio_ai_segments.py",
+      "line": 346,
+      "function": "parse_segment",
+      "category": "B",
+      "predicate": "not isinstance(text, str) or len(text.encode('utf-8')) > HARD_RESPONSE_BYTES",
+      "outcome": "raise SegmentValidationError(key, 'Response exceeds the hard safety limit')"
+    },
+    {
+      "id": "R057",
+      "source": "portfolio_ai_segments.py",
+      "line": 358,
+      "function": "parse_segment",
+      "category": "B",
+      "predicate": "not isinstance(data, dict)",
+      "outcome": "raise SegmentValidationError(key, 'Segment fields do not match the response contract')"
+    },
+    {
+      "id": "R058",
+      "source": "portfolio_ai_segments.py",
+      "line": 356,
+      "function": "parse_segment",
+      "category": "B",
+      "predicate": "Unconditional boundary/error propagation",
+      "outcome": "raise error from None"
+    },
+    {
+      "id": "R059",
+      "source": "portfolio_ai_segments.py",
+      "line": 350,
+      "function": "parse_segment",
+      "category": "B",
+      "predicate": "k in out",
+      "outcome": "raise SegmentValidationError(key, 'Duplicate JSON property')"
+    },
+    {
+      "id": "R060",
+      "source": "portfolio_ai_segments.py",
+      "line": 370,
+      "function": "validate_segment",
+      "category": "B",
+      "predicate": "data['segment'] != segment['id']",
+      "outcome": "raise SegmentValidationError(key, 'Wrong segment identity')"
+    },
+    {
+      "id": "R061",
+      "source": "portfolio_ai_segments.py",
+      "line": 371,
+      "function": "validate_segment",
+      "category": "A",
+      "predicate": "data['snapshot_id'] != snapshot_id",
+      "outcome": "raise SegmentValidationError(key, 'Snapshot association mismatch')"
+    },
+    {
+      "id": "R062",
+      "source": "portfolio_ai_segments.py",
+      "line": 372,
+      "function": "validate_segment",
+      "category": "B",
+      "predicate": "data['completion'] is not True",
+      "outcome": "raise SegmentValidationError(key, 'Segment is not marked complete')"
+    },
+    {
+      "id": "R063",
+      "source": "portfolio_ai_segments.py",
+      "line": 378,
+      "function": "validate_segment",
+      "category": "B",
+      "predicate": "not isinstance(data['sections'], dict) or set(data['sections']) != set(segment['sections'])",
+      "outcome": "raise error"
+    },
+    {
+      "id": "R064",
+      "source": "portfolio_ai_segments.py",
+      "line": 369,
+      "function": "validate_segment",
+      "category": "B",
+      "predicate": "Unconditional boundary/error propagation",
+      "outcome": "raise error from exc"
+    },
+    {
+      "id": "R065",
+      "source": "portfolio_ai_segments.py",
+      "line": 385,
+      "function": "validate_segment",
+      "category": "B",
+      "predicate": "Unconditional boundary/error propagation",
+      "outcome": "raise"
+    },
+    {
+      "id": "R066",
+      "source": "portfolio_ai_segments.py",
+      "line": 387,
+      "function": "validate_segment",
+      "category": "B",
+      "predicate": "Unconditional boundary/error propagation",
+      "outcome": "raise SegmentValidationError(key, str(exc) or type(exc).__name__, getattr(exc, 'section', None)) from exc"
+    },
+    {
+      "id": "R067",
+      "source": "portfolio_ai_segments.py",
+      "line": 383,
+      "function": "validate_segment",
+      "category": "A",
+      "predicate": "key == 'C' AND data['methodologies'] != METHODOLOGIES",
+      "outcome": "raise ValueError('Milestone methodologies must remain separate')"
+    },
+    {
+      "id": "R068",
+      "source": "portfolio_ai_segments.py",
+      "line": 415,
+      "function": "cross_check",
+      "category": "B",
+      "predicate": "missing",
+      "outcome": "blocking.append('Missing analytical sections: %s.' % ', '.join(missing))"
+    },
+    {
+      "id": "R069",
+      "source": "portfolio_ai_segments.py",
+      "line": 418,
+      "function": "cross_check",
+      "category": "B",
+      "predicate": "len(held) != len(set(held)) or set(held) != set(inventory)",
+      "outcome": "blocking.append('Holding assessments do not match the captured inventory exactly once.')"
+    },
+    {
+      "id": "R070",
+      "source": "portfolio_ai_segments.py",
+      "line": 447,
+      "function": "cross_check",
+      "category": "D",
+      "predicate": "employer and any((r.get('ticker') == employer for r in c.get('research_candidates', [])))",
+      "outcome": "findings.append(dict(kind='employer_research_candidate', severity='warning', ticker=employer, detail='Strategy lists the employer stock as a research candidate.'))"
+    },
+    {
+      "id": "R071",
+      "source": "portfolio_ai_segments.py",
+      "line": 409,
+      "function": "cross_check",
+      "category": "A",
+      "predicate": "data.get('snapshot_id') != snapshot_id",
+      "outcome": "blocking.append('Segment %s references a different snapshot.' % key)"
+    },
+    {
+      "id": "R072",
+      "source": "portfolio_ai_segments.py",
+      "line": 443,
+      "function": "cross_check",
+      "category": "A",
+      "predicate": "employer and employer in inventory and (actions.get(employer) == 'ACCUMULATE') AND isinstance(weight, (int, float)) and weight >= EMPLOYER_ACCUMULATE_BLOCK_PCT",
+      "outcome": "blocking.append('Contradiction: the employer holding is recommended for ACCUMULATE while it is a material concentration (%.1f%% of the portfolio).' % weight)"
+    },
+    {
+      "id": "R073",
+      "source": "portfolio_ai_segments.py",
+      "line": 445,
+      "function": "cross_check",
+      "category": "D",
+      "predicate": "employer and employer in inventory and (actions.get(employer) == 'ACCUMULATE') AND isinstance(weight, (int, float)) and weight >= EMPLOYER_ACCUMULATE_BLOCK_PCT",
+      "outcome": "findings.append(dict(kind='employer_accumulate', severity='warning', ticker=employer, detail='The employer holding is classified ACCUMULATE; purchases are limited to the separate ESPP stream.'))"
+    },
+    {
+      "id": "R074",
+      "source": "portfolio_ai_segments.py",
+      "line": 450,
+      "function": "cross_check",
+      "category": "D",
+      "predicate": "actions.get(row.get('ticker')) in REDUCE_ACTIONS",
+      "outcome": "findings.append(dict(kind='recommendation_conflict', severity='warning', ticker=row['ticker'], detail='Research candidate conflicts with a reduce/replace holding classification.'))"
+    },
+    {
+      "id": "R075",
+      "source": "portfolio_ai_segments.py",
+      "line": 411,
+      "function": "cross_check",
+      "category": "B",
+      "predicate": "name in owners",
+      "outcome": "blocking.append('Section %s appears in more than one segment.' % name)"
+    },
+    {
+      "id": "R076",
+      "source": "portfolio_ai_segments.py",
+      "line": 413,
+      "function": "cross_check",
+      "category": "B",
+      "predicate": "name not in BY_KEY[key]['sections']",
+      "outcome": "blocking.append('Segment %s returned a section it does not own: %s.' % (key, name))"
+    },
+    {
+      "id": "R077",
+      "source": "portfolio_ai_segments.py",
+      "line": 427,
+      "function": "cross_check",
+      "category": "A",
+      "predicate": "employer and ticker == employer",
+      "outcome": "blocking.append('A regular-contribution proposal includes the employer stock.')"
+    },
+    {
+      "id": "R078",
+      "source": "portfolio_ai_segments.py",
+      "line": 429,
+      "function": "cross_check",
+      "category": "A",
+      "predicate": "actions.get(ticker) in REDUCE_ACTIONS",
+      "outcome": "blocking.append('Contradiction: %s is classified %s but receives new regular contributions.' % (ticker, actions[ticker]))"
+    },
+    {
+      "id": "R079",
+      "source": "portfolio_ai_segments.py",
+      "line": 437,
+      "function": "cross_check",
+      "category": "A",
+      "predicate": "proposal.get('status') == 'PROPOSED' and entries AND any((e.get('percent') is not None and float(e['percent']) < 0 or (e.get('amount') is not None and float(e['amount']) < 0) for e in entries))",
+      "outcome": "blocking.append('A proposal contains a negative allocation.')"
+    },
+    {
+      "id": "R080",
+      "source": "portfolio_ai_segments.py",
+      "line": 439,
+      "function": "cross_check",
+      "category": "B",
+      "predicate": "proposal.get('status') == 'PROPOSED' and entries AND len(tickers) != len(set(tickers))",
+      "outcome": "blocking.append('A proposal contains a duplicate ticker.')"
+    },
+    {
+      "id": "R081",
+      "source": "portfolio_ai_segments.py",
+      "line": 433,
+      "function": "cross_check",
+      "category": "A",
+      "predicate": "proposal.get('status') == 'PROPOSED' and entries AND proposal.get('mode') == 'percent' AND abs(total - 100.0) > 0.01",
+      "outcome": "blocking.append('A percent proposal does not sum to 100.')"
+    },
+    {
+      "id": "R082",
+      "source": "portfolio_ai_segments.py",
+      "line": 436,
+      "function": "cross_check",
+      "category": "A",
+      "predicate": "proposal.get('status') == 'PROPOSED' and entries AND proposal.get('mode') == 'percent' AND proposal.get('mode') == 'amount' and isinstance(budget, (int, float)) AND abs(total - float(budget)) > 0.005",
+      "outcome": "blocking.append('An amount proposal does not reconcile to the regular contribution budget.')"
+    },
+    {
+      "id": "R083",
+      "source": "portfolio_ai_response.py",
+      "line": 56,
+      "function": "safe_text",
+      "category": "B",
+      "predicate": "not isinstance(value, str) or len(value) > 80000",
+      "outcome": "raise ValueError('Invalid response text')"
+    },
+    {
+      "id": "R084",
+      "source": "portfolio_ai_response.py",
+      "line": 58,
+      "function": "safe_text",
+      "category": "B",
+      "predicate": "re.search('<\\\\s*(script|iframe|object)|javascript:|```\\\\s*(python|sql|javascript|powershell)|\\\\b(?:exec|eval)\\\\s*\\\\(', value, re.I)",
+      "outcome": "raise ValueError('Executable content is unsupported')"
+    },
+    {
+      "id": "R085",
+      "source": "portfolio_ai_response.py",
+      "line": 66,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "not isinstance(content, str) or len(content.encode()) > MAX_RESPONSE_BYTES",
+      "outcome": "raise ValueError('Response size exceeded')"
+    },
+    {
+      "id": "R086",
+      "source": "portfolio_ai_response.py",
+      "line": 138,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "not isinstance(data, dict) or set(data) != set(template)",
+      "outcome": "raise ValueError('Unexpected or missing response fields')"
+    },
+    {
+      "id": "R087",
+      "source": "portfolio_ai_response.py",
+      "line": 139,
+      "function": "validate_response",
+      "category": "A",
+      "predicate": "data['schema_version'] not in ('1.0', '1.1', '1.2', '1.3', SCHEMA_VERSION) or data['snapshot_id'] != snapshot_id",
+      "outcome": "raise ValueError('Response snapshot/schema mismatch')"
+    },
+    {
+      "id": "R088",
+      "source": "portfolio_ai_response.py",
+      "line": 147,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "not data['comprehensive_assessment'].strip()",
+      "outcome": "raise ValueError('Missing assessment')"
+    },
+    {
+      "id": "R089",
+      "source": "portfolio_ai_response.py",
+      "line": 156,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "data['supporting_sources']",
+      "outcome": "raise ValueError('No retrieved sources available to validate citations')"
+    },
+    {
+      "id": "R090",
+      "source": "portfolio_ai_response.py",
+      "line": 86,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "Unconditional boundary/error propagation",
+      "outcome": "raise"
+    },
+    {
+      "id": "R091",
+      "source": "portfolio_ai_response.py",
+      "line": 91,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "Unconditional boundary/error propagation",
+      "outcome": "raise"
+    },
+    {
+      "id": "R092",
+      "source": "portfolio_ai_response.py",
+      "line": 106,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "isinstance(data, dict) and data.get('schema_version') == '2.0' and isinstance(enhanced_bundle, dict) AND any((f['publication_blocked'] for f in findings))",
+      "outcome": "raise AssessmentValidationError(findings)"
+    },
+    {
+      "id": "R093",
+      "source": "portfolio_ai_response.py",
+      "line": 108,
+      "function": "validate_response",
+      "category": "A",
+      "predicate": "isinstance(data, dict) and data.get('schema_version') == '2.0' AND enhanced_bundle is None or enhanced_bundle.get('snapshot_id') != snapshot_id or 'enhanced_assessment' not in data",
+      "outcome": "raise ValueError('Missing captured enhanced evidence')"
+    },
+    {
+      "id": "R094",
+      "source": "portfolio_ai_response.py",
+      "line": 111,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "isinstance(data, dict) and data.get('schema_version') == '2.0' AND data.get('comprehensive_assessment') or data.get('calculation_review') or any((data.get(k) for k in LISTS))",
+      "outcome": "raise ValueError('Enhanced narrative must use the structured sections')"
+    },
+    {
+      "id": "R095",
+      "source": "portfolio_ai_response.py",
+      "line": 112,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "isinstance(data, dict) and data.get('schema_version') == '2.0' AND any(data.get('portfolio_analysis', {}).values())",
+      "outcome": "raise ValueError('Unbound legacy Analysis prose in enhanced response')"
+    },
+    {
+      "id": "R096",
+      "source": "portfolio_ai_response.py",
+      "line": 117,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "isinstance(data, dict) and data.get('schema_version') == '2.0' AND require_enhanced",
+      "outcome": "raise ValueError('Requested enhanced response was incomplete or legacy')"
+    },
+    {
+      "id": "R097",
+      "source": "portfolio_ai_response.py",
+      "line": 142,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "data['schema_version'] != '1.0' AND not isinstance(data['analysis_findings'], list) or len(data['analysis_findings']) > 100",
+      "outcome": "raise ValueError('Invalid Analysis findings')"
+    },
+    {
+      "id": "R098",
+      "source": "portfolio_ai_response.py",
+      "line": 145,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "data['schema_version'] != '1.0' AND len(identities) != len(set(identities))",
+      "outcome": "raise ValueError('Duplicate Analysis finding identifiers')"
+    },
+    {
+      "id": "R099",
+      "source": "portfolio_ai_response.py",
+      "line": 150,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "not isinstance(data[key], dict) or set(data[key]) - sections",
+      "outcome": "raise ValueError('Unsupported section')"
+    },
+    {
+      "id": "R100",
+      "source": "portfolio_ai_response.py",
+      "line": 153,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "not isinstance(data[key], list) or len(data[key]) > 100",
+      "outcome": "raise ValueError('Invalid response list')"
+    },
+    {
+      "id": "R101",
+      "source": "portfolio_ai_response.py",
+      "line": 74,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "key in result",
+      "outcome": "raise ValueError('Duplicate JSON property')"
+    },
+    {
+      "id": "R102",
+      "source": "portfolio_ai_response.py",
+      "line": 101,
+      "function": "validate_response",
+      "category": "A",
+      "predicate": "isinstance(data, dict) and data.get('schema_version') == '2.0' and isinstance(enhanced_bundle, dict) AND data.get('comprehensive_assessment') or data.get('calculation_review') or any((data.get(k) for k in LISTS))",
+      "outcome": "findings.append(finding('ALL', 'response_contract', 'legacy_narrative', 'A', 'Enhanced prose belongs only in bound structured sections', 'Unbound legacy narrative in enhanced response'))"
+    },
+    {
+      "id": "R103",
+      "source": "portfolio_ai_response.py",
+      "line": 103,
+      "function": "validate_response",
+      "category": "A",
+      "predicate": "isinstance(data, dict) and data.get('schema_version') == '2.0' and isinstance(enhanced_bundle, dict) AND isinstance(data.get('portfolio_analysis'), dict) and any(data['portfolio_analysis'].values())",
+      "outcome": "findings.append(finding('ALL', 'response_contract', 'portfolio_analysis', 'A', 'No unbound legacy Analysis prose', 'Unbound legacy Analysis prose in enhanced response'))"
+    },
+    {
+      "id": "R104",
+      "source": "portfolio_ai_response.py",
+      "line": 105,
+      "function": "validate_response",
+      "category": "A",
+      "predicate": "isinstance(data, dict) and data.get('schema_version') == '2.0' and isinstance(enhanced_bundle, dict) AND data.get('snapshot_id') != snapshot_id or enhanced_bundle.get('snapshot_id') != snapshot_id",
+      "outcome": "findings.append(finding('ALL', 'response_contract', 'snapshot_id', 'A', 'Exact original snapshot identity', 'Snapshot association mismatch'))"
+    },
+    {
+      "id": "R105",
+      "source": "portfolio_ai_response.py",
+      "line": 168,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "not isinstance(row, dict) or set(row) - allowed or (not isinstance(row.get('observation'), str))",
+      "outcome": "raise ValueError('Invalid finding')"
+    },
+    {
+      "id": "R106",
+      "source": "portfolio_ai_response.py",
+      "line": 169,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "row.get('ticker') is not None and row['ticker'] not in tickers",
+      "outcome": "raise ValueError('Unknown ticker')"
+    },
+    {
+      "id": "R107",
+      "source": "portfolio_ai_response.py",
+      "line": 170,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "row.get('section') is not None and row['section'] not in sections",
+      "outcome": "raise ValueError('Unknown section')"
+    },
+    {
+      "id": "R108",
+      "source": "portfolio_ai_response.py",
+      "line": 171,
+      "function": "validate_response",
+      "category": "B",
+      "predicate": "row.get('source')",
+      "outcome": "raise ValueError('Generated source is not verified retrieval')"
+    },
+    {
+      "id": "R109",
+      "source": "portfolio_ai_response.py",
+      "line": 174,
+      "function": "validate_response",
+      "category": "A",
+      "predicate": "name not in ('score', 'percentage', 'confidence') and value is not None and (not isinstance(value, str))",
+      "outcome": "raise ValueError('Finding text fields must be strings')"
+    },
+    {
+      "id": "R110",
+      "source": "portfolio_ai_response.py",
+      "line": 178,
+      "function": "validate_response",
+      "category": "A",
+      "predicate": "name in row AND type(value) not in (int, float) or not math.isfinite(value) or (not 0 <= value <= (1 if name == 'confidence' else 100))",
+      "outcome": "raise ValueError('Invalid numeric range')"
+    },
+    {
+      "id": "R111",
+      "source": "portfolio_ai_validation.py",
+      "line": 111,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'$'",
+      "outcome": "add('$', 'B', 'JSON object', 'Non-object response')"
+    },
+    {
+      "id": "R112",
+      "source": "portfolio_ai_validation.py",
+      "line": 119,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'completion'",
+      "outcome": "add('completion', 'B', 'completion=true', 'Incomplete assessment')"
+    },
+    {
+      "id": "R113",
+      "source": "portfolio_ai_validation.py",
+      "line": 121,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'sections'",
+      "outcome": "add('sections', 'B', 'Required analytical sections', 'Missing analytical sections')"
+    },
+    {
+      "id": "R114",
+      "source": "portfolio_ai_validation.py",
+      "line": 65,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path",
+      "outcome": "add(path, 'B', 'Nonempty narrative string', 'Missing or malformed narrative')"
+    },
+    {
+      "id": "R115",
+      "source": "portfolio_ai_validation.py",
+      "line": 66,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path",
+      "outcome": "add(path, 'B', 'Hard text safety limit %d' % HARD_TEXT_CHARS, 'Excessively large narrative')"
+    },
+    {
+      "id": "R116",
+      "source": "portfolio_ai_validation.py",
+      "line": 67,
+      "function": "collect_findings",
+      "category": "C",
+      "predicate": "path",
+      "outcome": "add(path, 'C', 'Prefer at most %d characters; hard safety limit %d' % (limit, HARD_TEXT_CHARS), 'Narrative contains %d characters; retained in full' % len(value), False)"
+    },
+    {
+      "id": "R117",
+      "source": "portfolio_ai_validation.py",
+      "line": 72,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path",
+      "outcome": "add(path, 'B', 'JSON array of narrative strings', 'Expected an array')"
+    },
+    {
+      "id": "R118",
+      "source": "portfolio_ai_validation.py",
+      "line": 73,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path",
+      "outcome": "add(path, 'B', 'At most %d items' % HARD_LIST_ITEMS, 'Excessively large list')"
+    },
+    {
+      "id": "R119",
+      "source": "portfolio_ai_validation.py",
+      "line": 74,
+      "function": "collect_findings",
+      "category": "C",
+      "predicate": "path",
+      "outcome": "add(path, 'C', 'Prefer at most %d items; hard safety limit %d' % (limit, HARD_LIST_ITEMS), 'List contains %d items; all retained' % len(value), False)"
+    },
+    {
+      "id": "R120",
+      "source": "portfolio_ai_validation.py",
+      "line": 77,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path",
+      "outcome": "add(path, 'B', 'Bounded evidence-ID array', 'Invalid evidence-ID array')"
+    },
+    {
+      "id": "R121",
+      "source": "portfolio_ai_validation.py",
+      "line": 78,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path",
+      "outcome": "add(path, 'B', 'String evidence identifiers', 'Malformed evidence identifier')"
+    },
+    {
+      "id": "R122",
+      "source": "portfolio_ai_validation.py",
+      "line": 79,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path",
+      "outcome": "add(path, 'B', 'Unique evidence identifiers', 'Duplicate evidence identifiers')"
+    },
+    {
+      "id": "R123",
+      "source": "portfolio_ai_validation.py",
+      "line": 80,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path",
+      "outcome": "add(path, 'A', 'At least one supporting evidence ID', 'Missing evidence support')"
+    },
+    {
+      "id": "R124",
+      "source": "portfolio_ai_validation.py",
+      "line": 85,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path",
+      "outcome": "add(path, 'B', 'Bounded numerical-reference array', 'Invalid numerical-reference array')"
+    },
+    {
+      "id": "R125",
+      "source": "portfolio_ai_validation.py",
+      "line": 108,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path",
+      "outcome": "add(path, 'B', 'Exactly these fields: ' + ', '.join(expected), 'Missing or unexpected fields')"
+    },
+    {
+      "id": "R126",
+      "source": "portfolio_ai_validation.py",
+      "line": 110,
+      "function": "bounded collection boundary",
+      "category": "B",
+      "predicate": "'$'",
+      "outcome": "finding(segment, 'response_contract', '$', 'B', 'Finite JSON within two hundred thousand bytes, depth twenty, thirty thousand nodes and bounded lists', 'Oversized, non-finite, cyclic or malformed response', True)"
+    },
+    {
+      "id": "R127",
+      "source": "portfolio_ai_validation.py",
+      "line": 117,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "'snapshot_id'",
+      "outcome": "add('snapshot_id', 'A', 'Original snapshot ID', 'Snapshot association mismatch')"
+    },
+    {
+      "id": "R128",
+      "source": "portfolio_ai_validation.py",
+      "line": 118,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'segment'",
+      "outcome": "add('segment', 'B', 'Correct segment identity', 'Wrong segment identity')"
+    },
+    {
+      "id": "R129",
+      "source": "portfolio_ai_validation.py",
+      "line": 123,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'sections.' + name",
+      "outcome": "add('sections.' + name, 'B', 'Required analytical section', 'Missing analytical section: ' + name)"
+    },
+    {
+      "id": "R130",
+      "source": "portfolio_ai_validation.py",
+      "line": 125,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'sections.' + name",
+      "outcome": "add('sections.' + name, 'B', 'Only required analytical sections', 'Unexpected analytical section: ' + name)"
+    },
+    {
+      "id": "R131",
+      "source": "portfolio_ai_validation.py",
+      "line": 130,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path + '.status'",
+      "outcome": "add(path + '.status', 'B', 'Enumerated analytical status', 'Invalid analytical status')"
+    },
+    {
+      "id": "R132",
+      "source": "portfolio_ai_validation.py",
+      "line": 134,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path + '.limitations'",
+      "outcome": "add(path + '.limitations', 'B', 'At least one limitation for incomplete analysis', 'Missing limitation explanation')"
+    },
+    {
+      "id": "R133",
+      "source": "portfolio_ai_validation.py",
+      "line": 136,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path + '.numerical_references'",
+      "outcome": "add(path + '.numerical_references', 'A', 'At least one eligible numerical reference', 'Quantitative section lacks structured numerical references')"
+    },
+    {
+      "id": "R134",
+      "source": "portfolio_ai_validation.py",
+      "line": 145,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'holdings'",
+      "outcome": "add('holdings', 'B', 'One assessment per active holding', 'Incomplete holding coverage')"
+    },
+    {
+      "id": "R135",
+      "source": "portfolio_ai_validation.py",
+      "line": 147,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'holdings'",
+      "outcome": "add('holdings', 'B', 'Every active holding exactly once', 'Missing, duplicate or unknown holding')"
+    },
+    {
+      "id": "R136",
+      "source": "portfolio_ai_validation.py",
+      "line": 167,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "'methodologies'",
+      "outcome": "add('methodologies', 'A', 'Separate LINEAR_SNOWBALL and COMPOUNDED methodologies', 'Milestone methodologies must remain separate')"
+    },
+    {
+      "id": "R137",
+      "source": "portfolio_ai_validation.py",
+      "line": 197,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'actions'",
+      "outcome": "add('actions', 'B', 'At least five actions covering every review group, within hard safety bound', 'Incomplete action plan')"
+    },
+    {
+      "id": "R138",
+      "source": "portfolio_ai_validation.py",
+      "line": 198,
+      "function": "collect_findings",
+      "category": "C",
+      "predicate": "'actions'",
+      "outcome": "add('actions', 'C', 'Prefer at most twenty actions', 'Additional actions retained', False)"
+    },
+    {
+      "id": "R139",
+      "source": "portfolio_ai_validation.py",
+      "line": 214,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'actions.group'",
+      "outcome": "add('actions.group', 'B', 'All required review periods', 'Missing action review periods')"
+    },
+    {
+      "id": "R140",
+      "source": "portfolio_ai_validation.py",
+      "line": 215,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'first_action_id'",
+      "outcome": "add('first_action_id', 'B', 'An existing action ID', 'Unknown first action')"
+    },
+    {
+      "id": "R141",
+      "source": "portfolio_ai_validation.py",
+      "line": 220,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'research_candidates'",
+      "outcome": "add('research_candidates', 'B', 'Research-candidate array', 'Invalid research candidates')"
+    },
+    {
+      "id": "R142",
+      "source": "portfolio_ai_validation.py",
+      "line": 221,
+      "function": "collect_findings",
+      "category": "C",
+      "predicate": "'research_candidates'",
+      "outcome": "add('research_candidates', 'C', 'Prefer at most ten optional research candidates', 'Extra candidates retained', False)"
+    },
+    {
+      "id": "R143",
+      "source": "portfolio_ai_validation.py",
+      "line": 63,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path",
+      "outcome": "add(path, category, expected, str(exc))"
+    },
+    {
+      "id": "R144",
+      "source": "portfolio_ai_validation.py",
+      "line": 63,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path",
+      "outcome": "add(path, category, expected, str(exc))"
+    },
+    {
+      "id": "R145",
+      "source": "portfolio_ai_validation.py",
+      "line": 70,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path",
+      "outcome": "add(path, 'B' if 'Placeholder' in str(exc) else 'A', 'Safe substantive narrative without unsupported numerical claims', str(exc))"
+    },
+    {
+      "id": "R146",
+      "source": "portfolio_ai_validation.py",
+      "line": 70,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path",
+      "outcome": "add(path, 'B' if 'Placeholder' in str(exc) else 'A', 'Safe substantive narrative without unsupported numerical claims', str(exc))"
+    },
+    {
+      "id": "R147",
+      "source": "portfolio_ai_validation.py",
+      "line": 82,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path",
+      "outcome": "add(path, 'A', 'Supplied evidence identifier', 'Unknown enhanced evidence reference: ' + identity)"
+    },
+    {
+      "id": "R148",
+      "source": "portfolio_ai_validation.py",
+      "line": 90,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "here",
+      "outcome": "add(here, 'B', 'evidence_id, field and optional checked numeric echo', 'Invalid numerical reference fields')"
+    },
+    {
+      "id": "R149",
+      "source": "portfolio_ai_validation.py",
+      "line": 92,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "here",
+      "outcome": "add(here, 'B', 'String evidence ID and field', 'Invalid numerical reference types')"
+    },
+    {
+      "id": "R150",
+      "source": "portfolio_ai_validation.py",
+      "line": 93,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "here + '.evidence_id'",
+      "outcome": "add(here + '.evidence_id', 'A', 'Numerical evidence also cited in evidence_ids', 'Uncited numerical reference')"
+    },
+    {
+      "id": "R151",
+      "source": "portfolio_ai_validation.py",
+      "line": 95,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "here + '.evidence_id'",
+      "outcome": "add(here + '.evidence_id', 'A', 'Supplied evidence identifier', 'Unknown numerical evidence identifier')"
+    },
+    {
+      "id": "R152",
+      "source": "portfolio_ai_validation.py",
+      "line": 96,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "here + '.evidence_id'",
+      "outcome": "add(here + '.evidence_id', 'A', 'Evidence family eligible for this section', 'Numerical reference irrelevant to its section')"
+    },
+    {
+      "id": "R153",
+      "source": "portfolio_ai_validation.py",
+      "line": 97,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "here + '.field'",
+      "outcome": "add(here + '.field', 'A', 'Available numerical field on an eligible numerical record', 'Unavailable numerical evidence: ' + identity + ' / ' + field)"
+    },
+    {
+      "id": "R154",
+      "source": "portfolio_ai_validation.py",
+      "line": 98,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "here",
+      "outcome": "add(here, 'B', 'Unique numerical reference', 'Duplicate numerical reference')"
+    },
+    {
+      "id": "R155",
+      "source": "portfolio_ai_validation.py",
+      "line": 131,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path + '.status'",
+      "outcome": "add(path + '.status', 'A', 'Status supported by captured availability', 'Section status contradicts supplied data availability')"
+    },
+    {
+      "id": "R156",
+      "source": "portfolio_ai_validation.py",
+      "line": 156,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path + '.ticker'",
+      "outcome": "add(path + '.ticker', 'B', 'Known active ticker', 'Unknown holding')"
+    },
+    {
+      "id": "R157",
+      "source": "portfolio_ai_validation.py",
+      "line": 158,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path + '.action'",
+      "outcome": "add(path + '.action', 'B', 'Enumerated action', 'Invalid holding action')"
+    },
+    {
+      "id": "R158",
+      "source": "portfolio_ai_validation.py",
+      "line": 159,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path + '.confidence'",
+      "outcome": "add(path + '.confidence', 'B', 'Enumerated confidence', 'Invalid holding confidence')"
+    },
+    {
+      "id": "R159",
+      "source": "portfolio_ai_validation.py",
+      "line": 161,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path + '.confidence'",
+      "outcome": "add(path + '.confidence', 'A', 'Current fundamental evidence for HIGH confidence', 'High confidence lacks current fundamental evidence')"
+    },
+    {
+      "id": "R160",
+      "source": "portfolio_ai_validation.py",
+      "line": 162,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path + '.evidence_ids'",
+      "outcome": "add(path + '.evidence_ids', 'A', 'Own holding evidence', 'Missing holding evidence')"
+    },
+    {
+      "id": "R161",
+      "source": "portfolio_ai_validation.py",
+      "line": 163,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path + '.evidence_ids'",
+      "outcome": "add(path + '.evidence_ids', 'A', 'Evidence about this security', 'Holding evidence belongs to another security')"
+    },
+    {
+      "id": "R162",
+      "source": "portfolio_ai_validation.py",
+      "line": 164,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path + '.limitations'",
+      "outcome": "add(path + '.limitations', 'B', 'Explain low confidence', 'Unexplained low confidence')"
+    },
+    {
+      "id": "R163",
+      "source": "portfolio_ai_validation.py",
+      "line": 165,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path + '.action'",
+      "outcome": "add(path + '.action', 'A', 'Conservative action with missing market input', 'Unsupported action with missing market inputs')"
+    },
+    {
+      "id": "R164",
+      "source": "portfolio_ai_validation.py",
+      "line": 171,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "'allocations.alternatives'",
+      "outcome": "add('allocations.alternatives', 'B', 'Bounded array of alternative allocations', 'Invalid allocation envelope')"
+    },
+    {
+      "id": "R165",
+      "source": "portfolio_ai_validation.py",
+      "line": 172,
+      "function": "collect_findings",
+      "category": "C",
+      "predicate": "'allocations.alternatives'",
+      "outcome": "add('allocations.alternatives', 'C', 'Prefer at most two alternatives', 'Additional alternatives retained', False)"
+    },
+    {
+      "id": "R166",
+      "source": "portfolio_ai_validation.py",
+      "line": 191,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path",
+      "outcome": "check(path, 'A', 'Eligible securities, own evidence, nonnegative amounts, correct budget and no employer stock', lambda r=row: E._proposal(r, bundle))"
+    },
+    {
+      "id": "R167",
+      "source": "portfolio_ai_validation.py",
+      "line": 203,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path + '.id'",
+      "outcome": "add(path + '.id', 'B', 'Unique bounded action ID', 'Invalid action identity')"
+    },
+    {
+      "id": "R168",
+      "source": "portfolio_ai_validation.py",
+      "line": 205,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path + '.priority'",
+      "outcome": "add(path + '.priority', 'B', 'Enumerated priority and review group', 'Invalid action priority/group')"
+    },
+    {
+      "id": "R169",
+      "source": "portfolio_ai_validation.py",
+      "line": 208,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path + '.priority'",
+      "outcome": "add(path + '.priority', 'A', 'Critical priority supported by material evidence', 'Unsupported critical priority')"
+    },
+    {
+      "id": "R170",
+      "source": "portfolio_ai_validation.py",
+      "line": 211,
+      "function": "collect_findings",
+      "category": "D",
+      "predicate": "path + '.consideration'",
+      "outcome": "add(path + '.consideration', 'D', 'Distinct action considerations', 'Repeated generic action', False)"
+    },
+    {
+      "id": "R171",
+      "source": "portfolio_ai_validation.py",
+      "line": 227,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path + '.evidence_ids'",
+      "outcome": "add(path + '.evidence_ids', 'A', 'Ticker-specific existing research evidence', 'Unsupported research candidate: ' + str(row.get('ticker')))"
+    },
+    {
+      "id": "R172",
+      "source": "portfolio_ai_validation.py",
+      "line": 234,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "'allocations'",
+      "outcome": "add('allocations', 'A', 'No material recommendation contradictions or budget violations', message)"
+    },
+    {
+      "id": "R173",
+      "source": "portfolio_ai_validation.py",
+      "line": 235,
+      "function": "collect_findings",
+      "category": "D",
+      "predicate": "'actions'",
+      "outcome": "add('actions', 'D', 'Consistent analytical recommendations', row['detail'], False)"
+    },
+    {
+      "id": "R174",
+      "source": "portfolio_ai_validation.py",
+      "line": 106,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "here + '.value'",
+      "outcome": "add(here + '.value', 'A', 'Numeric echo equals the captured value within field tolerance', 'Numerical contradiction in enhanced assessment')"
+    },
+    {
+      "id": "R175",
+      "source": "portfolio_ai_validation.py",
+      "line": 160,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path + '.confidence'",
+      "outcome": "add(path + '.confidence', 'A', 'Confidence within evidence ceiling', 'Unsupported confidence')"
+    },
+    {
+      "id": "R176",
+      "source": "portfolio_ai_validation.py",
+      "line": 176,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path + '.status'",
+      "outcome": "add(path + '.status', 'B', 'Enumerated allocation status and mode', 'Invalid allocation status or mode')"
+    },
+    {
+      "id": "R177",
+      "source": "portfolio_ai_validation.py",
+      "line": 195,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path",
+      "outcome": "add(path, 'A', 'Nonempty allocation for positive budget', 'Empty proposed allocation despite a positive regular budget')"
+    },
+    {
+      "id": "R178",
+      "source": "portfolio_ai_validation.py",
+      "line": 218,
+      "function": "collect_findings",
+      "category": "D",
+      "predicate": "'first_action_id'",
+      "outcome": "add('first_action_id', 'D', 'Highest-priority action first', 'First action is not highest priority', False)"
+    },
+    {
+      "id": "R179",
+      "source": "portfolio_ai_validation.py",
+      "line": 246,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path",
+      "outcome": "add(path, 'A', 'No private identifiers, paths or raw statements', 'Privacy violation')"
+    },
+    {
+      "id": "R180",
+      "source": "portfolio_ai_validation.py",
+      "line": 141,
+      "function": "collect_findings",
+      "category": "D",
+      "predicate": "path + '.' + field",
+      "outcome": "add(path + '.' + field, 'D', 'Distinct executive priorities', 'Repeated executive finding', False)"
+    },
+    {
+      "id": "R181",
+      "source": "portfolio_ai_validation.py",
+      "line": 142,
+      "function": "collect_findings",
+      "category": "B",
+      "predicate": "path + '.' + field",
+      "outcome": "add(path + '.' + field, 'B', 'At least three executive priorities', 'Incomplete executive priorities')"
+    },
+    {
+      "id": "R182",
+      "source": "portfolio_ai_validation.py",
+      "line": 194,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "path",
+      "outcome": "add(path, 'A', 'Valid complete allocation reconciling to regular budget', message)"
+    },
+    {
+      "id": "R183",
+      "source": "portfolio_ai_validation.py",
+      "line": 185,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "entry_path + '.' + numeric",
+      "outcome": "add(entry_path + '.' + numeric, 'A', 'Finite nonnegative allocation amount or percent', 'Invalid allocation number')"
+    },
+    {
+      "id": "R184",
+      "source": "portfolio_ai_validation.py",
+      "line": 186,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "entry_path + '.ticker'",
+      "outcome": "add(entry_path + '.ticker', 'A', 'An eligible regular-stream security; employer stock excluded', 'Excluded or unknown allocation ticker: ' + str(ticker))"
+    },
+    {
+      "id": "R185",
+      "source": "portfolio_ai_validation.py",
+      "line": 190,
+      "function": "collect_findings",
+      "category": "A",
+      "predicate": "entry_path + '.evidence_ids'",
+      "outcome": "add(entry_path + '.evidence_ids', 'A', 'Own holding evidence without another security evidence', 'Allocation lacks its own holding evidence')"
+    }
+  ]
+}

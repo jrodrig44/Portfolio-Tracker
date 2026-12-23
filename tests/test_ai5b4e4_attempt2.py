@@ -27,27 +27,39 @@ class CandidateContract(ContractFixture,unittest.TestCase):
         self.assertEqual(schema['$defs']['Candidate']['properties']['ticker']['enum'],sorted(actual) or [''])
     def test_rejects_eleven_candidates_independently(self):
         d=self.valid();t,ids=next(iter(E.research_candidate_evidence_index(self.bundle).items()));d['research_candidates']=[dict(ticker=t,reason='Review',evidence_ids=ids)]*11
-        with self.assertRaises(P.SegmentValidationError):self.validate(d)
+        self.validate(d)
+        from portfolio_ai_validation import collect_findings
+        findings=collect_findings(d,self.bundle,'C',self.snapshot.snapshot_id)
+        self.assertTrue(any(f['category']=='presentation' and not f['publication_blocked'] for f in findings))
     def test_rejects_wrong_ticker_evidence_independently(self):
         d=self.valid();t=self.bundle['inventory'][0]['ticker'];d['research_candidates']=[dict(ticker=t,reason='Review',evidence_ids=['holding:'+t])]
         with self.assertRaises(P.SegmentValidationError):self.validate(d)
     def test_rejects_long_reason_independently(self):
         d=self.valid();t,ids=next(iter(E.research_candidate_evidence_index(self.bundle).items()));d['research_candidates']=[dict(ticker=t,reason='x'*301,evidence_ids=ids)]
-        with self.assertRaises(P.SegmentValidationError):self.validate(d)
+        self.validate(d)
+        from portfolio_ai_validation import collect_findings
+        findings=collect_findings(d,self.bundle,'C',self.snapshot.snapshot_id)
+        self.assertTrue(any(f['category']=='presentation' and not f['publication_blocked'] for f in findings))
     def test_rejects_wrong_section_family_independently(self):
         with self.assertRaises(P.SegmentValidationError):self.validate(self.wrong_family())
     def test_empty_candidates_pass(self):
         d=self.valid();d['research_candidates']=[];self.validate(d)
     def test_section_limitation_count_independently(self):
         d=self.valid();d['sections']['investment_opportunities']['limitations']=['Review']*11
-        with self.assertRaises(P.SegmentValidationError):self.validate(d)
+        self.validate(d)
+        from portfolio_ai_validation import collect_findings
+        findings=collect_findings(d,self.bundle,'C',self.snapshot.snapshot_id)
+        self.assertTrue(any(f['category']=='presentation' and not f['publication_blocked'] for f in findings))
     def test_section_limitation_length_independently(self):
         d=self.valid();d['sections']['investment_opportunities']['limitations']=['x'*241]
-        with self.assertRaises(P.SegmentValidationError):self.validate(d)
+        self.validate(d)
+        from portfolio_ai_validation import collect_findings
+        findings=collect_findings(d,self.bundle,'C',self.snapshot.snapshot_id)
+        self.assertTrue(any(f['category']=='presentation' and not f['publication_blocked'] for f in findings))
     def test_exact_numerical_options_and_bounds_in_c_prompt(self):
         text=P.build_segment_prompt(key='C',context={},analysis_type='review',custom_question='',bundle=self.bundle,snapshot_id=self.snapshot.snapshot_id,compact_validation={},manifest={},disclosure='',system_prompt_builder=lambda *a:'')
         self.assertIn(json.dumps(P.strategy_field_contract(self.bundle),separators=(',',':')),text)
-        self.assertIn('string[0..10] each <=240 chars',text)
+        self.assertIn('preferred 0..10 items and <=240 chars each',text)
         options=P.numerical_reference_options(self.bundle,'C');self.assertIn(json.dumps(options,separators=(',',':')),text)
         for name,groups in options['sections'].items():
             actual={(i,f) for g in groups for i in options['groups'][g]['ids'] for f in options['fields'][options['groups'][g]['fields']]}

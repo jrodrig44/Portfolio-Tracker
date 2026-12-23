@@ -113,7 +113,7 @@ class PresentationTests(unittest.TestCase):
         meta=copy.deepcopy(self.result.integrated_result)
         meta['enhanced_source']['allocations']['primary']['entries'][0]['amount']=1
         view=build_view(meta,self.result.result_markdown)
-        self.assertTrue(view['enhanced']);self.assertIn('REJECTED',section_markdown(view,'contribution_optimization'))
+        self.assertFalse(view['enhanced']);self.assertTrue(any(f['publication_blocked'] for f in view['validation_findings']))
 
     def test_missing_info_and_exposure_are_not_zero(self):
         result,_=assessment(3,missing=True);view=build_view(result.integrated_result,result.result_markdown)

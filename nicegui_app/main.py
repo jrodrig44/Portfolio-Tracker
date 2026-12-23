@@ -2118,9 +2118,13 @@ async def index() -> None:
             status = ui.label("").classes("w-full text-sm text-gray-600 dark:text-gray-300 break-words")
             with ui.expansion('Latest request diagnostics',value=False).classes('w-full min-w-0'):
                 context_size = ui.label("").classes("w-full text-xs text-gray-500 dark:text-gray-400 break-words")
+                validation_details = ui.markdown('').classes(SAFE_RICH_OUTPUT)
             def show_request_diagnostics(stats):
                 """Display persisted complete-request estimates without private prompts."""
                 if stats:
+                    from portfolio_ai_presentation import table
+                    findings=stats.get('validation_findings',[])
+                    validation_details.set_content(('### Validation findings — blocking errors and nonblocking warnings\n'+table(findings)) if findings else '')
                     context_size.set_text(
                         f"Complete AI request: {int(stats.get('request_chars', 0)):,} chars "
                         f"(~{int(stats.get('estimated_request_tokens', 0)):,} estimated input tokens). "

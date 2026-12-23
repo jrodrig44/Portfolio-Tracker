@@ -11,10 +11,16 @@ def render_assessment(model,state=None):
     """No DB, network, response parsing or financial calculation in interactions."""
     state=state if state is not None else {}
     if not model.get('enhanced'):
+        if model.get('validation_findings'):
+            ui.label('Financial or structural validation failed — assessment withheld').classes('font-semibold text-red-700')
+            ui.markdown(table(model['validation_findings'])).classes(RICH)
         ui.label('Historical assessment — enhanced sections unavailable').classes('font-semibold')
         ui.markdown(model.get('legacy') or 'Not yet analyzed. Run AI manually to create an assessment.').classes(RICH)
         return
     currency=model['currency'];meta=model['metadata'];result=model['assessment']
+    if model.get('validation_findings'):
+        with ui.expansion('Presentation and analytical-quality warnings — financial validation passed').classes('w-full'):
+            ui.markdown(table(model['validation_findings'])).classes(RICH)
     with ui.card().classes('w-full min-w-0 gap-2'):
         ui.label('Assessment overview').classes('text-lg font-semibold')
         ui.label('Captured assessment values · '+str(model.get('generated_at') or 'timestamp unavailable')).classes('text-sm break-words')

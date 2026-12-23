@@ -47,13 +47,15 @@ When the enhanced JSON contract is supplied, follow it exactly. Use numeric refe
 
 CONTRACT_INSTRUCTIONS = '''Enhanced schema 2.0 extends the existing tab contracts; do not change their rules. This contract takes precedence over any earlier instruction to populate legacy portfolio_analysis prose: leave comprehensive_assessment, calculation_review, portfolio_analysis values and all legacy free-form lists empty. analysis_findings, insights_findings and health_findings default to [] and may be supplied only under their unchanged source-bound contracts.
 Return ONLY one complete JSON object, no fences, following the response format given with this request (the template, field type definitions or JSON Schema supplied for it). Angle-bracket tokens, where present, describe what to write; never output them, example values or placeholder text. Use only the enumerated values, JSON arrays where an array is defined, and finish the whole object before stopping.
-Quality bar for every narrative: portfolio-specific (what the supplied evidence shows, why it matters for the saved objectives, what action or monitoring follows, what information limits the conclusion); name the material findings; separate verified application facts, cached/unverified data, hypotheses and unavailable evidence; state uncertainty honestly. Generic text that fits any portfolio is rejected. Differentiate holdings by asset class, income type, risk and position size; identical actions or confidence are acceptable only when each holding's own reasoning justifies them. Do not invent variety.
+Quality bar for every narrative: portfolio-specific (what the supplied evidence shows, why it matters for the saved objectives, what action or monitoring follows, what information limits the conclusion); name the material findings; separate verified application facts, cached/unverified data, hypotheses and unavailable evidence; state uncertainty honestly. Generic or repetitive analysis is an advisory quality finding; actual placeholders and missing substantive text remain invalid. Differentiate holdings by asset class, income type, risk and position size; identical actions or confidence are acceptable only when each holding's own reasoning justifies them. Do not invent variety.
 data_quality_limitations is always required: name the actual missing evidence (for example FFO/AFFO, distribution composition, contribution-adjusted returns, rate sensitivity, fund holdings) and distinguish incomplete evidence from incorrect arithmetic. A section status must obey the allowed statuses shown with that section.
 Asset guidance: employer stock - use the resolved annual dividend evidence, never the inconsistent trailing provider yield; separate discounted ESPP participation from retaining shares; discuss employment plus investment concentration; assume no tax or plan terms. REITs - no earnings P/E reasoning and no dividend-sustainability claim without coverage evidence; state when FFO/AFFO is unavailable. Option-income and high-distribution funds - distribution income is not total return; discuss variability only when supported; never invent distribution composition or return of capital. Bond and Treasury funds - no invented duration or rate sensitivity. History - account-value change includes deposits and is not investment return without contribution-adjusted evidence. Stress - interpret the supplied scenarios, separate price declines from dividend reductions, state unavailable rate sensitivity; all seven independent cases are shown in local tables. Projections - hypothetical, never guaranteed; compare scenarios, contribution streams, reinvestment, inflation and assumption sensitivity. Snowball - name both LINEAR_SNOWBALL and COMPOUNDED methodologies; invent no dates.
-Executive summary: exactly three strengths and three concerns, alignment, financial position, income/long-term outlook and comparable changes (if no comparable previous snapshot is supplied, say comparison is unavailable). Holding names, classification, performance, allocation, income and dividend-event status are rendered locally; missing fundamentals/valuation stay explicit, never inferred.
+Executive summary: at least three strengths and three concerns, preferably exactly three distinct items each, alignment, financial position, income/long-term outlook and comparable changes (if no comparable previous snapshot is supplied, say comparison is unavailable). Holding names, classification, performance, allocation, income and dividend-event status are rendered locally; missing fundamentals/valuation stay explicit, never inferred.
 Numerical evidence: numerical_references entries are {evidence_id,field} only; local code resolves values. Each section's requirement states its minimum and the exact eligible ids and fields; an empty list is not support for a quantitative conclusion and every cited id must also be in that section's evidence_ids. Only genuinely unavailable evidence may stay uncited, with PARTIAL/UNAVAILABLE status and a limitation. Narratives contain no digits; use structured ticker fields for names containing digits.
-Allocations follow the Allocation eligibility paragraph exactly; at most two alternatives, each independently valid. Every proposal is independently validated and never repaired; never provide your own income/weight/yield calculations or verification badge.
-Actions: every review group must appear with a relevant action; avoid duplicate considerations; first_action_id names a highest-priority action. research_candidates are separate from allocations and need supplied evidence about that security. Never invent market data.'''
+Allocations follow the Allocation eligibility paragraph exactly; prefer at most two alternatives for readability, each independently valid. Every proposal is independently validated and never repaired; never provide your own income/weight/yield calculations or verification badge.
+Actions: every review group must appear with a relevant action; avoid duplicate considerations; first_action_id names an existing action, preferably a highest-priority action. research_candidates are separate from allocations and need supplied evidence about that security. Never invent market data.'''
+CONTRACT_INSTRUCTIONS += ('\nPresentation policy: narrative character limits and prose-list counts are preferred readability targets; reasonable excess is retained with nonblocking warnings. Hard safety limits are 8000 characters per narrative, 100 items per list and 200000 UTF-8 response bytes. Required sections, holdings, minimum coverage, evidence binding, financial integrity and privacy remain strict. Do not truncate financial content to meet a preferred length.')
+
 
 
 def _nums(data):
@@ -425,8 +427,8 @@ def _status_allowed(status, availability):
 def type_definitions(bundle=None):
     """Exact JSON types, enumerations and cardinalities, generated from the validator's own constants."""
     enum=lambda values:'enum('+'|'.join(values)+')'
-    string=lambda n:f'string<={n} chars'
-    strings=lambda n,items,minimum=0:f'string[{minimum}..{items}] each <={n} chars'
+    string=lambda n:f'string, preferred <={n} chars; hard safety limit 8000 chars'
+    strings=lambda n,items,minimum=0:f'string array, preferred {minimum}..{items} items and <={n} chars each; hard safety limits 100 items and 8000 chars each'
     reference='object{evidence_id:string,field:string} (no other keys; value is resolved locally)'
     section=dict(status=enum(STATUSES),summary=string(LIMITS['summary'])+', no digits, portfolio-specific',
         evidence_ids=f'string[0..{LIMITS["evidence_ids"]}] unique supplied ids; at least 1 unless status is UNAVAILABLE/NOT_APPLICABLE',
@@ -434,7 +436,7 @@ def type_definitions(bundle=None):
         limitations=strings(LIMITS['list_item'],LIMITS['section_limitations'])+'; at least 1 unless status is ANALYZED')
     return dict(
         section_object=section,
-        executive_summary_extra={f:f'string[{LIMITS["executive_items"]}] exactly {LIMITS["executive_items"]} distinct items (when status is ANALYZED/PARTIAL), each <={LIMITS["list_item"]} chars' for f in EXECUTIVE_FIELDS},
+        executive_summary_extra={f:f'string[{LIMITS["executive_items"]}] at least {LIMITS["executive_items"]} items when ANALYZED/PARTIAL; prefer exactly three distinct items, each <={LIMITS["list_item"]} chars' for f in EXECUTIVE_FIELDS},
         holding_object=dict(ticker='string, each inventory ticker exactly once',action=enum(ACTIONS),
             confidence=enum(CONFIDENCE)+'; never above that ticker\'s confidence_ceiling in tables.holdings; HIGH needs current fundamental evidence',
             evidence_ids=f'string[1..{LIMITS["evidence_ids"]}] must include holding:<this ticker> and no other holding\'s ids',
@@ -443,14 +445,14 @@ def type_definitions(bundle=None):
             limitations=f'string[0..{LIMITS["holding_limitations"]}] (a JSON array, never a bare string); at least 1 when confidence is LOW or INSUFFICIENT_DATA'),
         allocation_proposal=dict(status=enum(ALLOCATION_STATUSES),mode=enum(ALLOCATION_MODES),explanation=string(LIMITS['explanation']),
             entries=f'object[0..{len(bundle["inventory"]) if bundle else "N"}] (at least one entry when status is PROPOSED with a positive budget; [] otherwise); entry keys: ticker:string, percent|amount:number (percent in mode percent, amount in mode dollars), reason<={LIMITS["entry_reason"]}, expected_benefit<={LIMITS["entry_benefit"]}, risks<={LIMITS["entry_risks"]}, evidence_ids:string[]'),
-        allocations=f'object{{primary: allocation_proposal, alternatives: allocation_proposal[0..{LIMITS["alternatives"]}]}}',
+        allocations=f'object{{primary: allocation_proposal, alternatives: allocation_proposal array; preferred 0..{LIMITS["alternatives"]}, hard safety maximum 100}}',
         action_object=dict(id=f'string matching {ACTION_ID_PATTERN}, unique',group=enum(GROUPS)+'; every group must be used at least once',
             consideration=string(LIMITS['consideration']),reasoning=string(LIMITS['reasoning']),expected_benefit=string(LIMITS['action_benefit']),downside=string(LIMITS['downside']),
             priority=enum(PRIORITIES)+'; CRITICAL only for a supplied material concern',dependencies=f'string[0..{LIMITS["dependencies"]}]',
             evidence_ids=f'string[1..{LIMITS["evidence_ids"]}]',numerical_references=f'{reference}[0..{LIMITS["references"]}] using ids cited in evidence_ids'),
-        actions=f'action_object[{LIMITS["actions_min"]}..{LIMITS["actions_max"]}]',
-        first_action_id='string, the id of an action with the highest priority present',
-        research_candidates=f'object{{{",".join(CANDIDATE_FIELDS)}}}[0..{LIMITS["candidates"]}]; [] unless supplied evidence about that security supports it',
+        actions=f'action_object array, minimum {LIMITS["actions_min"]}; preferred maximum {LIMITS["actions_max"]}; hard safety maximum 100',
+        first_action_id='string, an existing action id; prefer the highest priority present',
+        research_candidates=f'object{{{",".join(CANDIDATE_FIELDS)}}} array, preferred 0..{LIMITS["candidates"]}, hard safety maximum 100; [] unless supplied evidence about that security supports it',
         methodologies=f'exactly {json.dumps(METHODOLOGIES)}',completion='boolean true')
 
 
@@ -480,12 +482,12 @@ def completion_checklist(bundle, compact=False):
         '1. One complete valid JSON object, correct closing delimiters, completion=true, no text outside it.',
         '2. sections contains exactly these '+str(len(SECTIONS))+' ids'+('' if compact else ': '+', '.join(SECTIONS))+'.',
         '3. holdings has exactly one entry for each inventory ticker'+('' if compact else ': '+tickers)+'; strengths, weaknesses and limitations are JSON arrays.',
-        '4. Every section that states a minimum numerical_references count meets it with listed ids/fields, and evidence_ids is never empty for ANALYZED/PARTIAL sections; executive_summary has exactly 3 strengths and 3 concerns.',
+        '4. Every section that states a minimum numerical_references count meets it with listed ids/fields, and evidence_ids is never empty for ANALYZED/PARTIAL sections; executive_summary has at least three strengths and concerns; prefer exactly 3 strengths and 3 concerns.',
         '5. action/confidence/priority/group use only the enumerated values; no placeholder, schema or example text; narratives have no digits.']
     if context['regular_budget']=='POSITIVE':
         lines.append('6. allocations.primary: '+('PROPOSED, mode percent, at least one entry, percents sum to exactly 100, tickers only from: '+', '.join(context['eligible_tickers'])+'; never: '+', '.join(t for t,_ in context['excluded'])+'.' if context['proposal_required'] else 'no eligible security exists; state UNAVAILABLE honestly.'))
     else: lines.append('6. allocations.primary: regular budget is '+context['regular_budget'].lower()+'; '+('NOT_APPLICABLE with no entries.' if context['regular_budget']=='ZERO' else 'UNAVAILABLE with a supported explanation.'))
-    lines.append('7. actions cover '+', '.join(GROUPS)+'; first_action_id is a highest-priority action.')
+    lines.append('7. actions cover '+', '.join(GROUPS)+'; first_action_id names an existing action, preferably a highest-priority action.')
     return '\n'.join(lines)
 
 
@@ -505,7 +507,8 @@ def template(snapshot_id):
 
 def _text(value, maximum=LIMITS['summary'], *, empty=False, section=None):
     from portfolio_ai_response import safe_text
-    if not isinstance(value,str) or len(value)>maximum or not empty and not value.strip():
+    from portfolio_ai_validation import HARD_TEXT_CHARS
+    if not isinstance(value,str) or len(value)>HARD_TEXT_CHARS or not empty and not value.strip():
         raise ValueError('Invalid enhanced narrative')
     if value.strip().startswith('<') or re.sub(r'\W','',value).lower() in PLACEHOLDER_TEXTS:
         error=ValueError('Placeholder or schema text is not an assessment');error.section=section or 'response_contract';raise error
@@ -513,11 +516,14 @@ def _text(value, maximum=LIMITS['summary'], *, empty=False, section=None):
     # amounts, never in free-form claims that can masquerade as verified facts.
     if re.search(r'\d',value):
         error=ValueError('Numerical narrative requires an application reference');error.section=section or 'response_contract';raise error
-    return safe_text(value)
+    safe_text(value)  # retain the established executable-content safety check
+    if re.search(r'!?\[[^\]]*\]\([^)]*\)', value): raise ValueError('Active links are unsupported in financial narratives')
+    return __import__('html').escape(value, quote=False)
 
 
 def _texts(value, maximum=LIMITS['holding_limitations'], chars=LIMITS['list_item']):
-    if not isinstance(value,list) or len(value)>maximum: raise ValueError('Invalid enhanced narrative list')
+    from portfolio_ai_validation import HARD_LIST_ITEMS
+    if not isinstance(value,list) or len(value)>HARD_LIST_ITEMS: raise ValueError('Invalid enhanced narrative list')
     return [_text(x,chars) for x in value]
 
 
@@ -538,6 +544,7 @@ def _reference_values(value,bundle,evidence_ids,section=None):
         if not isinstance(identity,str) or not isinstance(field,str) or identity not in evidence_ids:
             raise ValueError('Uncited numerical reference')
         if section is not None and not _family_allowed(section,identity,bundle): raise ValueError('Numerical reference irrelevant to its section')
+        if (identity,field) not in reference_candidates(bundle,section): raise ValueError('Unavailable numerical evidence')
         record=bundle['references'][identity]
         expected=number(record['values'].get(field))
         if expected is None or record['status'] in ('Invalid input','Insufficient data','Not applicable','Unverified context'):
@@ -617,8 +624,8 @@ def _validate_sections(raw_sections,bundle,names):
         if name=='executive_summary':
             for field in EXECUTIVE_FIELDS:
                 cleaned[field]=_texts(section[field],LIMITS['executive_items'])
-                if len(set(cleaned[field]))!=len(cleaned[field]): raise ValueError('Repeated executive finding')
-                if section['status'] in ('ANALYZED','PARTIAL') and len(cleaned[field])!=LIMITS['executive_items']: raise ValueError('Incomplete executive priorities')
+                # Repetition is an analytical-quality warning, collected independently.
+                if section['status'] in ('ANALYZED','PARTIAL') and len(cleaned[field])<LIMITS['executive_items']: raise ValueError('Incomplete executive priorities')
         result['sections'][name]=cleaned
     return result['sections']
 
@@ -652,7 +659,7 @@ def _validate_strategy(raw,bundle):
     """Allocations, actions, first action and research candidates."""
     result=dict(allocations={},actions=[],first_action_id=raw['first_action_id'],research_candidates=[])
     proposals=raw['allocations']
-    if not isinstance(proposals,dict) or set(proposals)!={'primary','alternatives'} or not isinstance(proposals['alternatives'],list) or len(proposals['alternatives'])>LIMITS['alternatives']: raise ValueError('Invalid allocation envelope')
+    if not isinstance(proposals,dict) or set(proposals)!={'primary','alternatives'} or not isinstance(proposals['alternatives'],list) or len(proposals['alternatives'])>__import__('portfolio_ai_validation').HARD_LIST_ITEMS: raise ValueError('Invalid allocation envelope')
     context=allocation_context(bundle)
     for proposal in [proposals['primary'],*proposals['alternatives']]:
         # A PROPOSED allocation with no entries is not a recommendation. It is rejected
@@ -660,7 +667,7 @@ def _validate_strategy(raw,bundle):
         if isinstance(proposal,dict) and proposal.get('status')=='PROPOSED' and proposal.get('entries')==[] and context['proposal_required']:
             error=ValueError('Empty proposed allocation despite a positive regular budget');error.section='contribution_optimization';raise error
     result['allocations']=dict(primary=_proposal(proposals['primary'],bundle),alternatives=[_proposal(p,bundle) for p in proposals['alternatives']])
-    if not isinstance(raw['actions'],list) or not LIMITS['actions_min']<=len(raw['actions'])<=LIMITS['actions_max']: raise ValueError('Incomplete action plan')
+    if not isinstance(raw['actions'],list) or not LIMITS['actions_min']<=len(raw['actions'])<=__import__('portfolio_ai_validation').HARD_LIST_ITEMS: raise ValueError('Incomplete action plan')
     identities=set();considerations=set();groups=set()
     for row in raw['actions']:
         if not isinstance(row,dict) or set(row)!=set(ACTION_FIELDS): raise ValueError('Invalid action fields')
@@ -671,15 +678,15 @@ def _validate_strategy(raw,bundle):
         if row['priority']=='CRITICAL' and not any(bundle['references'][i]['material'] for i in ids): raise ValueError('Unsupported critical priority')
         consideration=_text(row['consideration'],LIMITS['consideration'])
         normalized=re.sub(r'\W','',consideration).lower()
-        if normalized in considerations: raise ValueError('Repeated generic action')
+        # Repeated consideration text is advisory; identities and review coverage remain strict.
         considerations.add(normalized)
         result['actions'].append(dict(id=row['id'],group=row['group'],priority=row['priority'],consideration=consideration,
             reasoning=_text(row['reasoning'],LIMITS['reasoning']),expected_benefit=_text(row['expected_benefit'],LIMITS['action_benefit']),downside=_text(row['downside'],LIMITS['downside']),
             dependencies=_texts(row['dependencies'],LIMITS['dependencies']),evidence_ids=ids,numerical_references=_references(row['numerical_references'],bundle,ids,section='prioritized_action_plan')))
     if groups!=set(GROUPS) or result['first_action_id'] not in identities: raise ValueError('Missing action review periods/first priority')
     first=next(r for r in result['actions'] if r['id']==result['first_action_id'])
-    if PRIORITIES.index(first['priority'])!=min(PRIORITIES.index(r['priority']) for r in result['actions']): raise ValueError('First action is not a highest priority')
-    if not isinstance(raw['research_candidates'],list) or len(raw['research_candidates'])>LIMITS['candidates']: raise ValueError('Invalid research candidates')
+    # Priority ordering is advisory; first_action_id must still identify an action.
+    if not isinstance(raw['research_candidates'],list) or len(raw['research_candidates'])>__import__('portfolio_ai_validation').HARD_LIST_ITEMS: raise ValueError('Invalid research candidates')
     for row in raw['research_candidates']:
         if not isinstance(row,dict) or set(row)!=set(CANDIDATE_FIELDS): raise ValueError('Invalid research candidate')
         ids=_ids(row['evidence_ids'],bundle)
@@ -688,7 +695,7 @@ def _validate_strategy(raw,bundle):
     return result
 
 
-def validate_enhanced(raw,bundle):
+def _validate_enhanced_core(raw,bundle):
     expected=set(TOP_FIELDS)
     if not isinstance(raw,dict) or set(raw)!=expected or raw['completion'] is not True:
         raise ValueError('Incomplete enhanced assessment')
@@ -708,10 +715,25 @@ def validate_enhanced(raw,bundle):
     return result
 
 
+def validate_enhanced(raw,bundle):
+    from portfolio_ai_validation import require_valid, AssessmentValidationError, finding
+    findings = require_valid(raw,bundle)
+    try: result = _validate_enhanced_core(raw,bundle)
+    except (ValueError,TypeError,KeyError) as exc:
+        findings.append(finding('ALL',getattr(exc,'section',None) or 'response_contract','$','A','Complete financial and structural validation',str(exc)))
+        raise AssessmentValidationError(findings) from exc
+    result['validation_findings'] = findings
+    return result
+
+
 def render_enhanced(result,bundle):
     """Only captured application values become financial tables/verified numbers."""
     from portfolio_ai_response import safe_text
     lines=['# Enhanced portfolio assessment','AI interpretations are separate from application calculations and source verification.']
+    findings=result.get('validation_findings',[])
+    if findings:
+        lines += ['\n## Presentation and analytical-quality warnings (nonblocking)']
+        lines += ['- '+f['field']+': '+f['actual_violation'] for f in findings if not f['publication_blocked']]
     inventory={r['ticker']:r for r in bundle['inventory']}
     def display(value, field=''):
         if value is None: return 'Unavailable'
@@ -800,10 +822,13 @@ def revalidate_saved(metadata):
             raise ValueError('Enhanced saved snapshot association mismatch')
         if source is None: source=structured.get('enhanced_source')
         structured['enhanced_assessment']=validate_enhanced(source,bundle)
+        saved['validation_findings']=structured['enhanced_assessment'].get('validation_findings',[])
         structured['enhanced_bundle']=bundle
         structured['enhanced_boundary_version']=VERSION
         structured.pop('enhanced_validation_error',None)
-    except (ValueError,TypeError,KeyError,AttributeError,ArithmeticError):
+    except (ValueError,TypeError,KeyError,AttributeError,ArithmeticError) as exc:
+        from portfolio_ai_validation import finding
+        saved['validation_findings']=getattr(exc,'findings',[finding('ALL','response_contract','$','A','Intact snapshot-bound captured evidence',str(exc))])
         structured.pop('enhanced_assessment',None)
         structured.pop('enhanced_bundle',None)
         structured['enhanced_validation_error']='Enhanced interpretation withheld: captured evidence/completeness could not be revalidated. Previous stored bytes are unchanged.'

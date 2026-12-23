@@ -34,6 +34,27 @@ def _legacy(sample):
     raise TypeError('Unsupported legacy template member')
 
 
+def numerical_reference_schema(bundle, section, definitions):
+    """Provider-compatible exact ID/field pairs, grouped without a Cartesian-product leak."""
+    from portfolio_enhanced_ai import reference_candidates
+    import hashlib
+    by_identity = {}
+    for identity, field in reference_candidates(bundle, section):
+        by_identity.setdefault(identity, []).append(field)
+    grouped = {}
+    for identity, fields in by_identity.items(): grouped.setdefault(tuple(fields), []).append(identity)
+    variants = []
+    for fields, identities in grouped.items():
+        signature = hashlib.sha256(json.dumps([fields,identities]).encode()).hexdigest()[:12]
+        name = 'N' + signature[:8]
+        field_name = 'F' + hashlib.sha256(json.dumps(fields).encode()).hexdigest()[:8]
+        definitions[field_name] = _enum(fields)
+        definitions[name] = _obj({'evidence_id': _enum(identities), 'field': _ref(field_name)})
+        variants.append(_ref(name))
+    if not variants: return _obj({'evidence_id':_enum(['']), 'field':_enum([''])})
+    return variants[0] if len(variants)==1 else {'anyOf':variants}
+
+
 def response_json_schema(bundle: dict, snapshot_id: str) -> dict:
     from portfolio_ai_response import response_template
     template = response_template(snapshot_id, enhanced=True)
@@ -72,10 +93,19 @@ def response_json_schema(bundle: dict, snapshot_id: str) -> dict:
                            'downside': _ref('Text'), 'priority': _enum(PRIORITIES), 'dependencies': _array(_ref('Text')), 'evidence_ids': _array(_ref('EvidenceId')),
                            'numerical_references': _array(_ref('Reference'))})
     assert tuple(defs['Action']['properties']) == ACTION_FIELDS
+    defs['Action']['properties']['numerical_references'] = _array(numerical_reference_schema(bundle,'prioritized_action_plan',defs))
     defs['Candidate'] = _obj({'ticker': _ref('Ticker'), 'reason': _ref('Text'), 'evidence_ids': _array(_ref('EvidenceId'))})
     assert tuple(defs['Candidate']['properties']) == CANDIDATE_FIELDS
+    section_schemas = {}; section_cache = {}
+    for name in SECTIONS:
+        source = defs['ExecutiveSection' if name==SECTIONS[0] else 'Section']['properties']
+        properties = {**source,'numerical_references':_array(numerical_reference_schema(bundle,name,defs))}
+        signature=json.dumps(properties,sort_keys=True)
+        if signature not in section_cache:
+            section_name='S'+str(len(section_cache));section_cache[signature]=section_name;defs[section_name]=_obj(properties)
+        section_schemas[name] = _ref(section_cache[signature])
     enhanced = _obj({
-        'sections': _obj({name: _ref('ExecutiveSection' if name == SECTIONS[0] else 'Section') for name in SECTIONS}),
+        'sections': _obj(section_schemas),
         'holdings': _array(_ref('Holding')),
         'allocations': _obj({'primary': _ref('Proposal'), 'alternatives': _array(_ref('Proposal'))}),
         'actions': _array(_ref('Action')), 'first_action_id': _ref('Text'), 'research_candidates': _array(_ref('Candidate')),
@@ -86,7 +116,19 @@ def response_json_schema(bundle: dict, snapshot_id: str) -> dict:
         elif key == 'snapshot_id': top[key] = _enum([snapshot_id])
         elif key == 'enhanced_assessment': top[key] = enhanced
         else: top[key] = _legacy(sample)
-    schema = _obj(top); schema['$defs'] = defs
+    schema = _obj(top)
+    def references(node):
+        if isinstance(node,dict):
+            result={node['$ref'].rsplit('/',1)[-1]} if '$ref' in node else set()
+            for value in node.values():result |= references(value)
+            return result
+        if isinstance(node,list):return set().union(*(references(v) for v in node)) if node else set()
+        return set()
+    needed=references(schema);pending=list(needed)
+    while pending:
+        name=pending.pop()
+        for other in references(defs[name])-needed:needed.add(other);pending.append(other)
+    schema['$defs']={name:value for name,value in defs.items() if name in needed}
     violations = lint_strict_subset(schema)
     if violations: raise ValueError('Generated schema left the supported strict subset: ' + '; '.join(violations[:3]))
     return schema

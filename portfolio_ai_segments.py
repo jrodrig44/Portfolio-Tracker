@@ -70,7 +70,7 @@ DETERMINISTIC_KEYS = {
 ENHANCED_TABLES = {
     'A': ('portfolio', 'profile', 'health', 'history', 'holdings'),
     'B': ('portfolio', 'profile', 'holdings', 'cached_fundamentals'),
-    'C': ('portfolio', 'profile', 'holdings', 'linear_snowball', 'stress', 'projections', 'comparisons', 'milestones'),
+    'C': ('portfolio', 'profile', 'health', 'holdings', 'linear_snowball', 'stress', 'projections', 'comparisons', 'milestones'),
 }
 VALIDATION_KEYS = {
     'A': None,  # complete compact report
@@ -94,6 +94,9 @@ SEGMENT_INSTRUCTIONS = {
 class SegmentValidationError(ValueError):
     def __init__(self, segment, message, section=None):
         super().__init__(message); self.segment = segment; self.section = section
+        from portfolio_ai_validation import finding
+        self.findings=[finding(segment,section or 'response_contract','$','B','Complete valid segment JSON and required structure',str(message))]
+        self.missing_sections=[]
 
 
 class SegmentedExecutionError(RuntimeError):
@@ -211,11 +214,11 @@ def segment_checklist(bundle: dict, key: str) -> str:
         lines.append('%d. holdings has exactly one entry for each inventory ticker; strengths, weaknesses and limitations are JSON arrays; every holding cites holding:<its ticker> in evidence_ids.' % n); n += 1
     lines.append('%d. Every section that states a minimum numerical_references count meets it with listed ids/fields; evidence_ids is never empty for ANALYZED/PARTIAL sections; use only enumerated values; narratives contain no digits.' % n); n += 1
     if key == 'A':
-        lines.append('%d. executive_summary has exactly 3 strengths and 3 concerns.' % n)
+        lines.append('%d. executive_summary has at least three strengths and concerns; prefer exactly 3 strengths and 3 concerns.' % n)
     if key == 'C':
         full = completion_checklist(bundle, compact=True).splitlines()
         lines += [l for l in full if l[:2] in ('6.', '7.')]
-        lines.append('%d. methodologies lists LINEAR_SNOWBALL then COMPOUNDED; every research candidate lists at least one evidence id about that same ticker that is not a holding:, fundamentals: or verified: id (for example intelligence:, yahoo: or fund: ids), its reason is at most %d characters, and the list has at most %d entries (choose the highest-priority securities; omitting a security is allowed).' % (n, LIMITS['candidate_reason'], LIMITS['candidates']))
+        lines.append('%d. methodologies lists LINEAR_SNOWBALL then COMPOUNDED; every research candidate lists at least one evidence id about that same ticker that is not a holding:, fundamentals: or verified: id (for example intelligence:, yahoo: or fund: ids), readability targets (nonblocking warnings): its reason is at most %d characters, and the list has at most %d entries (choose the highest-priority securities; omitting a security is allowed).' % (n, LIMITS['candidate_reason'], LIMITS['candidates']))
     return '\n'.join(lines)
 
 
@@ -250,7 +253,7 @@ def strategy_field_contract(bundle):
     contract = {name: definitions[name] for name in names}
     contract['action_object'] = dict(contract['action_object'], dependencies='string[0..%d], each <=%d characters, no digits' % (LIMITS['dependencies'], LIMITS['list_item']))
     contract['research_candidate_object'] = dict(ticker='Only tickers in the eligible research-candidate evidence index',
-        reason='Nonempty string <=%d characters, target under 200, no digits' % LIMITS['candidate_reason'],
+        reason='Nonempty string, preferred <=%d characters, target under 200, hard safety limit 8000, no digits' % LIMITS['candidate_reason'],
         evidence_ids='One or more unique eligible IDs for that ticker, at most %d' % LIMITS['evidence_ids'])
     return contract
 
@@ -318,11 +321,11 @@ def build_segment_prompt(*, key, context, analysis_type, custom_question, bundle
     prompt += '\nPer-section requirements:\n' + '\n'.join(lines)
     if key == 'C':
         prompt += '\n' + allocation_rules(bundle) + prior
-        prompt += '\nField type definitions and hard bounds (not output): ' + json.dumps(strategy_field_contract(bundle), separators=(',', ':'))
+        prompt += '\nField type definitions, preferred readability bounds and hard safety limits (not output): ' + json.dumps(strategy_field_contract(bundle), separators=(',', ':'))
         prompt += '\nExact numerical reference options (section -> group -> IDs + field set; separate from research evidence): ' + json.dumps(numerical_reference_options(bundle, key), separators=(',', ':'))
         prompt += '\nEligible research-candidate evidence index (ticker -> exact existing_evidence IDs):\n' + json.dumps(research_candidate_evidence_index(bundle), sort_keys=True)
-        prompt += ('\nResearch candidates are optional; an empty candidate array is valid. Prefer at most five high-priority candidates; never exceed ten. '
-                   'Target candidate reasons under 200 characters; never exceed 300. Omit tickers absent from this index. '
+        prompt += ('\nResearch candidates are optional; an empty candidate array is valid. Prefer at most five high-priority candidates and no more than ten for readability; hard safety maximum one hundred. '
+                   'Target candidate reasons under 200 characters; prefer no more than 300; hard safety maximum 8000. Omit tickers absent from this index. '
                    'Use only supplied eligible ticker-specific evidence for candidates. Numerical references are separate and are never research candidate evidence.')
     prompt += '\n' + disclosure + ' Preserve deterministic failures.\nSnapshot id (use exactly): ' + snapshot_id + '\nSegment id (use exactly): ' + BY_KEY[key]['id']
     prompt += '\n' + segment_checklist(bundle, key)
@@ -339,6 +342,8 @@ def _token(bundle, name):
 # ----------------------------------------------------------------------------------------------------------------------
 def parse_segment(text: str, key: str) -> dict:
     segment = BY_KEY[key]
+    from portfolio_ai_validation import HARD_RESPONSE_BYTES
+    if not isinstance(text,str) or len(text.encode('utf-8'))>HARD_RESPONSE_BYTES: raise SegmentValidationError(key,'Response exceeds the hard safety limit')
     def pairs(items):
         out = {}
         for k, v in items:
@@ -350,7 +355,7 @@ def parse_segment(text: str, key: str) -> dict:
     except json.JSONDecodeError as exc:
         error = SegmentValidationError(key, 'Response is not valid JSON'); error.location = (exc.lineno, exc.colno); raise error from None
     expected = {'segment', 'snapshot_id', 'sections', *segment['parts'], 'completion'}
-    if not isinstance(data, dict) or set(data) != expected: raise SegmentValidationError(key, 'Segment fields do not match the response contract')
+    if not isinstance(data, dict): raise SegmentValidationError(key, 'Segment fields do not match the response contract')
     return data
 
 
@@ -358,6 +363,10 @@ def validate_segment(text: str, key: str, bundle: dict, snapshot_id: str) -> dic
     """Independent acceptance of one segment; returns the raw (provider-shaped) object only after full validation."""
     segment = BY_KEY[key]
     data = parse_segment(text, key)
+    from portfolio_ai_validation import require_valid, AssessmentValidationError
+    try: require_valid(data,bundle,key,snapshot_id)
+    except AssessmentValidationError as exc:
+        error=SegmentValidationError(key,str(exc),exc.section); error.findings=exc.findings; error.missing_sections=exc.missing_sections; raise error from exc
     if data['segment'] != segment['id']: raise SegmentValidationError(key, 'Wrong segment identity')
     if data['snapshot_id'] != snapshot_id: raise SegmentValidationError(key, 'Snapshot association mismatch')
     if data['completion'] is not True: raise SegmentValidationError(key, 'Segment is not marked complete')
@@ -808,12 +817,18 @@ def execute_segments(*, client, config, model, snapshot, bundle, context, analys
             record.update(status='failed', validation='not_run', failure_category='unexpected_model')
             ledger.record_outcome(snapshot_id, key, 'failed', dict(category='unexpected_model'))
             raise SegmentedExecutionError(key, 'unexpected_model', stop_message(key, 'unexpected_model'), record)
+        from portfolio_ai_validation import preserve_provider_response
+        record['response_archive']=preserve_provider_response(getattr(response,'content',''),key)
         t = time.perf_counter()
         try: parts[key] = validate_segment(getattr(response, 'content', ''), key, bundle, snapshot_id)
         except SegmentValidationError as exc:
-            record.update(status='failed', validation='failed', failure_category='financial_validation_failure' if exc.section else 'invalid_response', validation_seconds=round(time.perf_counter() - t, 4), failed_section=exc.section)
-            ledger.record_outcome(snapshot_id, key, 'failed', dict(category=record['failure_category'], section=exc.section))
+            record['validation_findings'] = getattr(exc,'findings',[])
+            diagnostics['validation_findings'] = record['validation_findings']
+            record.update(status='failed', validation='failed', failure_category='financial_validation_failure' if (any(f.get('category')=='financial_evidence_integrity' and f.get('publication_blocked') for f in record['validation_findings']) if record['validation_findings'] else bool(exc.section)) else 'invalid_response', validation_seconds=round(time.perf_counter() - t, 4), failed_section=exc.section)
+            ledger.record_outcome(snapshot_id, key, 'failed', dict(category=record['failure_category'], section=exc.section, findings=record['validation_findings']))
             raise SegmentedExecutionError(key, record['failure_category'], stop_message(key, record['failure_category'], exc.section or ''), record) from exc
+        from portfolio_ai_validation import collect_findings
+        record['validation_findings'] = collect_findings(parts[key],bundle,key,snapshot_id)
         record.update(status='accepted', validation='passed', validation_seconds=round(time.perf_counter() - t, 4))
         usage = {k: record.get(k) for k in ('actual_input_tokens', 'actual_output_tokens', 'actual_total_tokens', 'reasoning_tokens', 'provider_credits', 'finish_reason', 'duration_seconds', 'returned_model')}
         usages[key] = usage

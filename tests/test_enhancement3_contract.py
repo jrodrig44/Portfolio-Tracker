@@ -151,13 +151,13 @@ class EnhancedContractTests(unittest.TestCase):
         self.raw['actions'][-1]['group']='IMMEDIATE'
         with self.assertRaises(ValueError): self.validate()
         self.setUp();self.raw['first_action_id']='action_b'
-        with self.assertRaises(ValueError): self.validate()
+        self.assertTrue(self.validate()['enhanced_assessment']['validation_findings'])
 
     def test_repeated_actions_and_executive_findings_rejected(self):
         self.raw['actions'][1]['consideration']=self.raw['actions'][0]['consideration']
-        with self.assertRaises(ValueError): self.validate()
+        self.assertTrue(self.validate()['enhanced_assessment']['validation_findings'])
         self.setUp();self.raw['sections']['executive_summary']['strengths']=['Repeated']*3
-        with self.assertRaises(ValueError): self.validate()
+        self.assertTrue(self.validate()['enhanced_assessment']['validation_findings'])
 
     def test_research_candidate_requires_supplied_security_evidence(self):
         self.raw['research_candidates']=[dict(ticker='NEW',reason='Investigate',evidence_ids=['app:portfolio'])]
@@ -188,9 +188,9 @@ class EnhancedContractTests(unittest.TestCase):
 
     def test_invalid_primary_proposal_is_isolated(self):
         self.raw['allocations']['primary']['entries'][0]['amount']=100
-        clean=self.validate()['enhanced_assessment']
-        self.assertEqual(clean['allocations']['primary']['status'],'REJECTED')
-        self.assertEqual(clean['coverage']['holding_count'],3)
+        before=copy.deepcopy(self.raw)
+        with self.assertRaises(ValueError):self.validate()
+        self.assertEqual(self.raw,before)
 
     def test_duplicate_unknown_negative_employer_and_invalid_amount_proposals(self):
         for change in ('duplicate','unknown','negative','employer','bool','string'):
@@ -202,14 +202,14 @@ class EnhancedContractTests(unittest.TestCase):
                 if change=='employer': entry['ticker']='EMP';entry['evidence_ids']=['holding:EMP']
                 if change=='bool': entry['amount']=True
                 if change=='string': entry['amount']='120'
-                self.assertEqual(self.validate(data)['enhanced_assessment']['allocations']['primary']['status'],'REJECTED')
+                with self.assertRaises(ValueError):self.validate(data)
 
     def test_invalid_alternative_does_not_change_valid_primary(self):
         alternative=copy.deepcopy(self.raw['allocations']['primary']);alternative['entries'][0]['amount']=30
         self.raw['allocations']['alternatives']=[alternative]
-        clean=self.validate()['enhanced_assessment']['allocations']
-        self.assertEqual(clean['primary']['status'],'VALIDATED')
-        self.assertEqual(clean['alternatives'][0]['status'],'REJECTED')
+        before=copy.deepcopy(self.raw['allocations'])
+        with self.assertRaises(ValueError):self.validate()
+        self.assertEqual(self.raw['allocations'],before)
 
     def test_missing_dividends_are_partial_not_verified_or_zero(self):
         bundle=copy.deepcopy(self.bundle)
