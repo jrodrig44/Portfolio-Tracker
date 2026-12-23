@@ -6,6 +6,8 @@ import logging
 import math
 import re
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+from zoneinfo import ZoneInfo
 
 from application_metadata import APPLICATION_VERSION
 from logging_setup import log_event
@@ -32,8 +34,73 @@ def text(value):
     return html.escape(value,quote=True).replace('`','&#96;')
 
 
+def identifier(value):
+    """Evidence identifiers and field names for Markdown: underscores are escaped so pairs such as stress:employer_decline and
+    verified:insights:yield_income are not turned into italics (display only; the identifier text is unchanged)."""
+    return text(value).replace('_','\\_')
+
+
 def cell(value):
     return text(value).replace('|','&#124;').replace('\r',' ').replace('\n',' ')
+
+
+USER_TIMEZONE = 'America/New_York'
+
+
+def parse_utc(value):
+    """Parse a stored ISO timestamp (UTC internally; a naive value is treated as UTC). None when unavailable."""
+    if isinstance(value, datetime): parsed = value
+    else:
+        try: parsed = datetime.fromisoformat(str(value).strip().replace('Z', '+00:00'))
+        except (TypeError, ValueError): return None
+    return (parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed).astimezone(timezone.utc)
+
+
+def eastern_timestamp(value, fallback='Unavailable'):
+    """User-facing time in America/New_York with the correct EST/EDT designation. Storage and comparisons stay UTC."""
+    parsed = parse_utc(value)
+    if parsed is None: return fallback if value in (None, '') else str(value)
+    local = parsed.astimezone(ZoneInfo(USER_TIMEZONE))
+    return '%s %d, %d at %d:%02d %s %s' % (local.strftime('%B'), local.day, local.year, local.hour % 12 or 12, local.minute, 'AM' if local.hour < 12 else 'PM', local.tzname())
+
+
+def duration_text(value):
+    """'12.3 seconds' only for a real finite non-negative measurement; otherwise None so no wording is shown."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0: return None
+    return ('%.1f' % value).rstrip('0').rstrip('.') + (' second' if value == 1 else ' seconds')
+
+
+_DECIMAL_STRING = re.compile(r'-?\d+(?:\.\d+)?')
+_SHARE_FIELDS = ('shares',)
+_MONEY_FIELDS = ('value', 'benefit', 'price', 'gain', 'basis', 'income', 'amount', 'proceeds', 'cost', 'dividend', 'contribution', 'balance', 'cash')
+
+
+def decimal_text(value, field='', currency='USD'):
+    """Display-only rounding of a serialized Decimal (ESPP, custody and basis detail). The stored value is never altered.
+
+    Ratio fields whose name ends in _pct hold fractions in these Decimal records (1 means 100%). Returns None when the
+    string is not a plain decimal number worth reformatting."""
+    if not isinstance(value, str) or not _DECIMAL_STRING.fullmatch(value.strip()): return None
+    text_value = value.strip(); fraction = text_value.partition('.')[2]
+    if len(fraction) < 3 and not field.endswith(('_pct', '_percent')): return None
+    try: number = Decimal(text_value)
+    except InvalidOperation: return None
+    if field.endswith(('_pct', '_percent')): return f'{number * 100:,.2f}%'
+    if any(key in field for key in _SHARE_FIELDS): return f'{number:,.6f}'.rstrip('0').rstrip('.')
+    if any(key in field for key in _MONEY_FIELDS):
+        return f'{"-" if number < 0 else ""}{"$" if currency == "USD" else currency + " "}{abs(number):,.2f}'
+    return f'{number:,.4f}'.rstrip('0').rstrip('.') if number != number.to_integral_value() else f'{number:,.0f}'
+
+
+_LONG_NUMBER = re.compile(r'(?<![\w.])(-?\d+\.\d{7,})(?![\d])')
+
+
+def round_long_numbers(value):
+    """Display-only: very long raw numbers inside validator finding text are rounded to four decimals (stored text is unchanged)."""
+    def short(match):
+        number = Decimal(match.group(1)).quantize(Decimal('0.0001'))
+        return f'{number:f}'.rstrip('0').rstrip('.') if number != number.to_integral_value() else f'{number:.0f}'
+    return _LONG_NUMBER.sub(short, str(value))
 
 
 LABELS = {
@@ -102,6 +169,8 @@ def formatted(value,field='',currency='USD'):
             return f'{"-" if value<0 else ""}{"$" if currency=="USD" else currency+" "}{abs(value):,.2f}'
         return f'{value:,.0f}' if value==int(value) else f'{value:,.4f}'.rstrip('0').rstrip('.')
     if isinstance(value,(dict,list,tuple)): return 'See structured detail'
+    reformatted=decimal_text(value,field,currency)
+    if reformatted is not None: return reformatted
     if field in ('id','scenario','strategy','methodology','dividend_cash_policy','espp_purchase_frequency','group','action','status','outcome') or str(value) in LABELS or re.fullmatch(r'(?:approximately_every_)?\d+_months',str(value)):
         return readable_label(value)
     return str(value)
@@ -211,7 +280,7 @@ def unpack(source):
     return [dict(zip(source.get('columns',[]),row)) for row in source.get('rows',[])] if isinstance(source,dict) else []
 
 
-def build_view(metadata=None,markdown='',*,freshness='unknown',completed_at=None):
+def build_view(metadata=None,markdown='',*,freshness='unknown',completed_at=None,now=None):
     """Validate captured source once; UI interactions reuse this detached model."""
     from portfolio_insights_evidence import safe_saved_report
     safe,meta=safe_saved_report(markdown,metadata or {})
@@ -223,12 +292,17 @@ def build_view(metadata=None,markdown='',*,freshness='unknown',completed_at=None
     display=meta.get('assessment_display') or {} if valid else {}
     marker='\n## Financial calculation verification'
     verification=marker+safe.split(marker,1)[1] if marker in safe else ''
-    model=dict(metadata=meta,enhanced=valid,freshness=freshness,legacy=text(safe),verification_markdown=text(verification),holdings=[],sections={},tables=tables,
+    model=dict(metadata=meta,enhanced=valid,freshness=freshness,legacy=text(safe),verification_markdown=round_long_numbers(text(verification)),holdings=[],sections={},tables=tables,
         display=display,currency=bundle.get('currency','USD'),generated_at=completed_at or meta.get('completed_at_utc') or meta.get('generated_at'),
         snapshot_at=meta.get('generated_at'),diagnostics=diagnostics(meta.get('context_diagnostics') or {}))
     model['validation_findings']=((enhanced or {}).get('validation_findings',meta.get('validation_findings',[])))
     derivative=meta.get('reviewed_derivative')
     model['reviewed_derivative']=derivative if isinstance(derivative,dict) and derivative.get('kind')=='reviewed_derivative' else None
+    model['now']=now
+    if model['reviewed_derivative']:
+        from portfolio_ai_review import concise_notice, provenance_sections
+        model['reviewed_notice']=concise_notice(model['reviewed_derivative'],freshness=str(freshness),now=now)
+        model['reviewed_sections']=provenance_sections(model['reviewed_derivative'],freshness=str(freshness),now=now)
     if not valid: return model
     model['validation_findings']=enhanced.get('validation_findings',meta.get('validation_findings',[]))
     model['assessment']=enhanced
@@ -263,7 +337,7 @@ def section_markdown(model,key):
                 table([row],['asset_class','shares','market_value','cost_basis','unrealized_gain','allocation_pct','annual_income','yield_pct'],currency)])
             lines.extend('- '+k.replace('_',' ').title()+': '+text(html.unescape(v)) for k,v in row['notes'].items())
             for field in ('strengths','weaknesses','limitations'): lines.extend('- '+field.title()+': '+text(html.unescape(v)) for v in row[field])
-            lines.append('Supporting evidence: '+', '.join(text(i) for i in row['evidence_ids']))
+            lines.append('Supporting evidence: '+', '.join(identifier(i) for i in row['evidence_ids']))
     if key=='portfolio_health':
         lines.extend(['\n### Official captured application scores',table([model['health']],currency=currency),
             'Mathematical verification:',table([(model['metadata'].get('validation') or {}).get('summary',{})]),
@@ -305,7 +379,7 @@ def section_markdown(model,key):
             lines.extend(['\n### '+('First consideration — ' if action['id']==first else '')+text(readable_label(action['group']))+' / '+text(action['priority']),
                 *[text(k.replace('_',' ').title())+': '+text(html.unescape(action[k])) for k in ('consideration','reasoning','expected_benefit','downside')],
                 'Dependencies: '+', '.join(text(html.unescape(s)) for s in action['dependencies']),
-                'Evidence: '+', '.join(text(i) for i in action['evidence_ids'])])
+                'Evidence: '+', '.join(identifier(i) for i in action['evidence_ids'])])
     if key=='investment_opportunities':
         for candidate in model['assessment']['research_candidates']: lines.append('Research only: '+text(candidate['ticker'])+' — '+text(html.unescape(candidate['reason'])))
     detail_keys={'diversification_exposure':('exposure','allocation','concentration'), 'employer_espp':('contributions',), 'historical_performance':()}
@@ -317,8 +391,8 @@ def section_markdown(model,key):
         if enrichment.get(field): lines.extend(['\n### '+field.replace('_',' ').title(),detail_markdown(enrichment[field],currency)])
         else: lines.append(field.replace('_',' ').title()+': unavailable in this captured assessment; missing coverage is not zero.')
     for ref in section['numerical_references']:
-        lines.append('- Evidence '+text(ref['evidence_id'])+' / '+text(ref['field'])+': '+cell(formatted(ref['value'],ref['field'],currency)))
-    lines.append('Evidence references: '+', '.join(text(i) for i in section['evidence_ids']))
+        lines.append('- Evidence '+identifier(ref['evidence_id'])+' / '+identifier(ref['field'])+': '+cell(formatted(ref['value'],ref['field'],currency)))
+    lines.append('Evidence references: '+', '.join(identifier(i) for i in section['evidence_ids']))
     return '\n\n'.join(lines)
 
 
@@ -347,16 +421,18 @@ def detail_markdown(value,currency='USD',level=0,_seen=None):
 
 def export_markdown(model):
     meta=model['metadata'];currency=model.get('currency','USD')
+    duration=duration_text(meta.get('request_duration_seconds'))
     lines=['# Portfolio Tracker AI Analysis',f'Application version: {APPLICATION_VERSION} (under development)',
-        'Analysis generated: '+text(model['generated_at']), 'Portfolio snapshot: '+text(model['snapshot_at']),
-        'Provider: '+text(meta.get('provider','Unavailable'))+'; model: '+text(meta.get('model','Unavailable')),
-        'Duration (seconds): '+text(meta.get('request_duration_seconds')),
-        'Actual provider credits: '+text(model['diagnostics'].get('actual_provider_credits')),
+        ('Reviewed assessment published: ' if model.get('reviewed_derivative') else 'Analysis generated: ')+text(eastern_timestamp(model['generated_at'])), 'Portfolio snapshot: '+text(eastern_timestamp(model['snapshot_at'])),
+        'Provider: '+text(meta.get('provider','Unavailable'))+'; model: '+text(meta.get('model','Unavailable'))]
+    if duration: lines.append('Duration: '+duration)
+    lines+=['Actual provider credits: '+text(model['diagnostics'].get('actual_provider_credits')),
         'Assessment freshness: '+text(model['freshness']),
+        'All times are shown in '+USER_TIMEZONE+' (Eastern); stored values and audit hashes use UTC.',
         'Financial values below belong to the selected captured assessment, not current live holdings.']
     if model.get('reviewed_derivative'):
         from portfolio_ai_review import provenance_lines
-        lines += ['\n'+'\n'.join(text(l) for l in provenance_lines(model['reviewed_derivative'],freshness=str(model.get('freshness'))))]
+        lines += ['\n'+'\n'.join(text(l).replace('**','') if not l.startswith('**') else l for l in provenance_lines(model['reviewed_derivative'],freshness=str(model.get('freshness')),now=model.get('now')))]
     if model.get('validation_findings'):
         title='Validation findings — publication blocked' if any(f.get('publication_blocked') for f in model['validation_findings']) else 'Presentation and analytical-quality warnings (nonblocking)'
         lines += ['\n## '+title, table(model['validation_findings'])]

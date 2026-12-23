@@ -85,6 +85,12 @@ def friendly_utc_timestamp(value: str) -> str:
     return parsed.strftime("%B %d, %Y at %I:%M %p UTC").replace(" 0", " ")
 
 
+def friendly_eastern_timestamp(value: str) -> str:
+    """User-facing America/New_York time with EST/EDT. Stored and compared values remain UTC."""
+    from portfolio_ai_presentation import eastern_timestamp
+    return eastern_timestamp(value, '')
+
+
 class AIAnalysisSnapshotService:
     """Persist exactly one display-ready AI Analysis result in the portfolio database."""
 
@@ -262,7 +268,10 @@ class AIAnalysisSnapshotService:
         for identity,raw in rows:
             try: meta=json.loads(raw)
             except (ValueError,TypeError): continue
-            result[identity]=str(meta.get('completed_at_utc') or meta.get('generated_at') or 'Historical')+' · '+str(meta.get('model','Legacy'))
+            stamp=meta.get('completed_at_utc') or meta.get('generated_at')
+            label=(friendly_eastern_timestamp(stamp) if stamp else '') or 'Historical'
+            if isinstance(meta.get('reviewed_derivative'),dict): label+=' · Reviewed assessment'
+            result[identity]=label+' · '+str(meta.get('model','Legacy'))
         return result
 
     def load_history(self,identity):

@@ -392,42 +392,128 @@ class ReviewStore:
 # ----------------------------------------------------------------------------------------------------------------------
 # Provenance presentation (used by the viewer, the export and any future publication path)
 # ----------------------------------------------------------------------------------------------------------------------
-def provenance_metadata(derivative: dict) -> dict:
+def provenance_metadata(derivative: dict, publication: dict | None = None) -> dict:
     """Compact, persistable provenance. Never contains the provider response itself, only hashes and the corrections."""
-    return dict(kind=KIND, review_version=derivative['review_version'], derivative_id=derivative['derivative_id'], status=derivative['status'], statement=STATEMENT,
+    record = dict(kind=KIND, review_version=derivative['review_version'], derivative_id=derivative['derivative_id'], status=derivative['status'], statement=STATEMENT,
         segment=derivative['segment'], snapshot_id=derivative['snapshot_id'], created_at=derivative['created_at'],
         original_source_sha256=derivative['original']['source_sha256'], original_content_sha256=derivative['original']['content_sha256'], derived_content_sha256=derivative['derived_content_sha256'],
         original_outcome=copy.deepcopy(derivative['original'].get('outcome') or {}), original_blocking_findings=copy.deepcopy(derivative['original']['blocking_findings']),
         corrections=[dict(correction_id=c['correction_id'], section=c['section'], location=c['location'], original=c['original'], proposed=c['proposed'], evidence_ids_edit=c['evidence_ids_edit'],
                           justification=c['justification'], state=c['state'], approval=c['approval'], digest=c['digest']) for c in derivative['corrections']],
         untouched_provider_response=False, independently_validated_live_generation=False)
+    if publication: record['publication'] = copy.deepcopy(publication)
+    return record
 
 
-def provenance_lines(provenance: dict, *, freshness: str | None = None) -> list:
-    """Markdown lines shown at the top of a viewed or exported reviewed derivative."""
+def _et(value) -> str:
+    """Eastern display time followed by the stored UTC value, so exports keep the audit-grade timestamp."""
+    from portfolio_ai_presentation import eastern_timestamp, parse_utc
+    parsed = parse_utc(value)
+    return eastern_timestamp(value) if parsed is None else '%s (UTC %s)' % (eastern_timestamp(value), parsed.isoformat(timespec='seconds'))
+
+
+def reviewed_status(provenance: dict, freshness: str | None, now=None) -> dict:
+    """Current versus historical standing of a reviewed assessment. Expiration is never extended; UTC internally."""
+    from portfolio_ai_presentation import parse_utc
+    now = parse_utc(now) if now is not None else datetime.now(timezone.utc)
+    state = provenance.get('status')
+    if state == REJECTED: return dict(state='rejected', reason='The review was rejected.')
+    if state != APPROVED: return dict(state='proposed', reason='Not every correction has explicit human approval.')
+    publication = provenance.get('publication') or {}
+    expires = parse_utc(publication.get('snapshot_expires_at'))
+    if expires is not None and now >= expires:
+        return dict(state='historical', reason='The original snapshot expired.', expires_at=expires.isoformat(timespec='seconds'))
+    fresh = str(freshness or 'unknown')
+    if fresh in ('current', 'market_movement'): return dict(state='current', reason='', expires_at=expires.isoformat(timespec='seconds') if expires else None)
+    if fresh == 'outdated': return dict(state='historical', reason='Portfolio or supporting-data information (for example a holding, a setting, or fund sector-data eligibility) changed after this assessment.', expires_at=expires.isoformat(timespec='seconds') if expires else None)
+    return dict(state='historical', reason='Whether the portfolio still matches this assessment could not be verified.' if fresh == 'unknown' else 'Viewed as a historical selection.', expires_at=expires.isoformat(timespec='seconds') if expires else None)
+
+
+def concise_notice(provenance: dict, *, freshness: str | None = None, now=None) -> dict:
+    """The short, always-visible reviewed-assessment notice (everything else lives in the expandable provenance panel)."""
+    standing = reviewed_status(provenance, freshness, now)
+    corrections = provenance.get('corrections', [])
+    approvals = [c.get('approval') or {} for c in corrections if c.get('state') == APPROVED]
+    reviewers = ', '.join(dict.fromkeys(a.get('reviewer', '') for a in approvals if a.get('reviewer')))
+    when = _et(approvals[-1].get('approved_at')).split(' (UTC')[0] if approvals else ''
+    count = len(corrections)
+    noun = '%d citation correction%s' % (count, '' if count == 1 else 's')
+    if standing['state'] == 'proposed':
+        headline = 'Proposed reviewed assessment — awaiting approval'
+        body = '%s proposed, not yet approved. Owner inspection only; this is not a published assessment.' % noun[0].upper() + noun[1:]
+    elif standing['state'] == 'rejected':
+        headline = 'Reviewed assessment — rejected'
+        body = 'The proposed correction was rejected. This is not a published assessment.'
+    else:
+        headline = 'Reviewed assessment — not an untouched live AI generation'
+        body = '%s approved by %s on %s. Analysis, numbers and recommendations are unchanged; only the evidence citation was corrected.' % (noun[0].upper() + noun[1:], reviewers or 'a named reviewer', when)
+    status = {'current': 'CURRENT', 'historical': 'HISTORICAL', 'proposed': 'NOT PUBLISHED', 'rejected': 'REJECTED'}[standing['state']]
+    detail = ''
+    if standing['state'] == 'current' and standing.get('expires_at'): detail = 'Valid until %s (captured snapshot values, not live holdings).' % _et(standing['expires_at']).split(' (UTC')[0]
+    elif standing['state'] == 'current': detail = 'Captured snapshot values, not live holdings.'
+    elif standing['state'] == 'historical': detail = '%s For historical inspection only; do not treat as current.' % standing['reason']
+    return dict(headline=headline, body=body, status=status, state=standing['state'], status_detail=detail)
+
+
+def provenance_sections(provenance: dict, *, freshness: str | None = None, now=None) -> list:
+    """Ordered (title, lines) groups for the expandable panel and the export. Nothing is omitted or shortened."""
+    status = provenance.get('status')
+    publication = provenance.get('publication') or {}
+    corrections = provenance.get('corrections', [])
+    standing = reviewed_status(provenance, freshness, now)
+    review = [provenance.get('statement', STATEMENT),
+              'Derivative identity: %s (segment %s, snapshot %s)' % (provenance.get('derivative_id'), provenance.get('segment'), provenance.get('snapshot_id')),
+              'Review status: %s; created %s' % (status, _et(provenance.get('created_at')))]
+    if publication:
+        review += ['Published for inspection: %s' % _et(publication.get('published_at')),
+                   'Original snapshot captured: %s; expiration: %s' % (_et(publication.get('snapshot_generated_at')), _et(publication.get('snapshot_expires_at')))]
+    decisions = []
+    for c in corrections:
+        approval = c.get('approval') or {}
+        decision = ('approved by %s at %s' % (approval.get('reviewer'), _et(approval.get('approved_at')))) if c['state'] == APPROVED else ('rejected by %s' % approval.get('reviewer')) if c['state'] == REJECTED else 'awaiting explicit human approval'
+        decisions += ['Correction %s in %s: original %s / %s → proposed %s / %s (%s)' % (c['correction_id'], c['location'], c['original']['evidence_id'], c['original']['field'], c['proposed']['evidence_id'], c['proposed']['field'], decision),
+                      'Justification: ' + c['justification'], 'Correction digest (SHA-256): %s' % c.get('digest')]
+        if c.get('evidence_ids_edit'): decisions.append('Evidence binding edit: append %s to %s' % (c['evidence_ids_edit']['append'], c['evidence_ids_edit']['path']))
+    rejection = ['Original rejection: %s' % ('; '.join('%s — %s' % (f.get('field'), f.get('actual_violation')) for f in provenance.get('original_blocking_findings', [])) or 'none recorded')]
+    outcome = provenance.get('original_outcome') or {}
+    if outcome:
+        detail = outcome.get('detail')
+        detail_text = ', '.join('%s: %s' % (k.replace('_', ' '), v) for k, v in sorted(detail.items()) if v is not None) if isinstance(detail, dict) else str(detail or '')
+        rejection.append('Original attempt outcome: %s%s%s' % (outcome.get('status'), (' at ' + _et(outcome['recorded_at'])) if outcome.get('recorded_at') else '', (' — ' + detail_text) if detail_text else ''))
+    hashes = ['Original provider response SHA-256: %s' % provenance.get('original_source_sha256'), 'Original content SHA-256: %s' % provenance.get('original_content_sha256'),
+              'Derivative content SHA-256: %s' % provenance.get('derived_content_sha256')]
+    technical = ['Review format: %s' % provenance.get('review_version'), 'Untouched provider response: %s; independently validated live generation: %s' % ('yes' if provenance.get('untouched_provider_response') else 'no', 'yes' if provenance.get('independently_validated_live_generation') else 'no')]
+    if publication:
+        technical += ['Provider requests made for this assessment: %s' % publication.get('provider_requests', 0), 'Publication workflow: %s' % publication.get('workflow', 'unspecified')]
+        if publication.get('revalidation'): technical.append('Re-validation: %s' % publication['revalidation'])
+        for key, record in sorted((publication.get('original_segments') or {}).items()):
+            technical.append('Original Segment %s checkpoint SHA-256: %s (created %s)' % (key, record.get('checkpoint_sha256'), _et(record.get('created_at_utc'))))
+        if publication.get('original_snapshot_sha256'): technical.append('Original stored snapshot record SHA-256: %s' % publication['original_snapshot_sha256'])
+    if freshness:
+        technical.append('Snapshot freshness: %s. %s' % (freshness, 'Values are captured snapshot values, not live holdings.' if standing['state'] == 'current' or str(freshness) in ('current', 'market_movement') and standing['state'] != 'historical' else 'This is a historical assessment and must not be treated as current.'))
+    return [('Review decision', review), ('Correction details', decisions), ('Rejection history', rejection), ('Content hashes', hashes), ('Technical provenance', technical)]
+
+
+def provenance_lines(provenance: dict, *, freshness: str | None = None, now=None) -> list:
+    """Complete Markdown provenance for exports (the viewer shows the concise notice and the same sections in an expandable panel)."""
     status = provenance.get('status')
     headline = {PROPOSED: 'REVIEWED DERIVATIVE — PROPOSED, NOT APPROVED (owner inspection only; not a published assessment)',
                 APPROVED: 'REVIEWED DERIVATIVE — corrections approved by a human reviewer',
                 REJECTED: 'REVIEWED DERIVATIVE — REJECTED'}.get(status, 'REVIEWED DERIVATIVE')
-    lines = ['## ' + headline, provenance.get('statement', STATEMENT),
-             '- Derivative identity: %s (segment %s, snapshot %s)' % (provenance.get('derivative_id'), provenance.get('segment'), provenance.get('snapshot_id')),
-             '- Original provider response SHA-256: %s (content %s); derivative content SHA-256: %s' % (provenance.get('original_source_sha256'), provenance.get('original_content_sha256'), provenance.get('derived_content_sha256')),
-             '- Original rejection: %s' % ('; '.join('%s — %s' % (f.get('field'), f.get('actual_violation')) for f in provenance.get('original_blocking_findings', [])) or 'none recorded')]
-    for c in provenance.get('corrections', []):
-        approval = c.get('approval') or {}
-        decision = ('approved by %s at %s' % (approval.get('reviewer'), approval.get('approved_at'))) if c['state'] == APPROVED else ('rejected by %s' % approval.get('reviewer')) if c['state'] == REJECTED else 'awaiting explicit human approval'
-        lines.append('- Correction %s in %s: original %s / %s → proposed %s / %s (%s)' % (c['correction_id'], c['location'], c['original']['evidence_id'], c['original']['field'], c['proposed']['evidence_id'], c['proposed']['field'], decision))
-        lines.append('  - Justification: ' + c['justification'])
-    if freshness:
-        current = freshness in ('current', 'market_movement')
-        lines.append('- Snapshot freshness: %s. %s' % (freshness, 'Values are captured snapshot values, not live holdings.' if current else 'This is a historical assessment and must not be treated as current.'))
+    notice = concise_notice(provenance, freshness=freshness, now=now)
+    lines = ['## ' + headline, '%s Status: %s. %s' % (notice['body'], notice['status'], notice['status_detail']) if notice['status_detail'] else '%s Status: %s.' % (notice['body'], notice['status'])]
+    for title, rows in provenance_sections(provenance, freshness=freshness, now=now):
+        lines.append('**%s**' % title)
+        lines.extend('- ' + row for row in rows)
     return lines
 
 
-def mark_integrated_result(integrated: dict, derivative: dict) -> dict:
+def mark_integrated_result(integrated: dict, derivative: dict, publication: dict | None = None) -> dict:
     """Make persisted metadata describe a reviewed derivative honestly (the assembled content is not original provider content)."""
-    integrated['reviewed_derivative'] = provenance_metadata(derivative)
-    integrated['request_duration_seconds'] = 'Unavailable (offline review; no new generation)'
+    integrated['reviewed_derivative'] = provenance_metadata(derivative, publication)
+    # No generation happened in this publication: there is no meaningful duration, so none is recorded (the UI and export omit it).
+    integrated['request_duration_seconds'] = None
+    (integrated.get('context_diagnostics') or {}).pop('request_duration_seconds', None)
     if 'original_provider_content' in integrated:
         integrated['assembled_content_with_reviewed_derivative'] = integrated.pop('original_provider_content')
     execution = integrated.get('execution') or {}

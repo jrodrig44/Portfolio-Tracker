@@ -42,7 +42,7 @@ from nicegui_app.market_refresh_worker import start_market_refresh_worker, stop_
 from nicegui_app.services.ai_context import AIAnalysisState,ai_options,run_ai_analysis
 from nicegui_app.services.integrated_ai import execute_manual_analysis, prepare_snapshot
 from portfolio_snapshot import freshness
-from nicegui_app.services.ai_snapshot import AIAnalysisSnapshotService, friendly_utc_timestamp, resolve_analysis_download, save_successful_analysis_snapshot
+from nicegui_app.services.ai_snapshot import AIAnalysisSnapshotService, friendly_eastern_timestamp, resolve_analysis_download, save_successful_analysis_snapshot
 from nicegui_app.services.appearance import APPEARANCE_OPTIONS, APPEARANCE_STORAGE_KEY, restore_appearance
 from nicegui_app.services.analysis import analysis_package
 from nicegui_app.services.analysis_intelligence import build_analysis_intelligence
@@ -2088,13 +2088,14 @@ async def index() -> None:
                 )
             stale_warning.set_visibility(ai_context_stale["value"])
             freshness_label = ui.label(f"Analysis freshness: {current_freshness.upper()}").classes("text-sm text-gray-500")
+            review_area = ui.column().classes('w-full min-w-0')
             if not options["configured"]:
                 ui.label("1min.AI is not configured. ONEMIN_AI_API_KEY is missing from the local environment.").classes("text-amber-700 dark:text-amber-300")
             with ui.element("div").classes("w-full grid grid-cols-1 md:grid-cols-2 gap-3"):
                 analysis_type = ui.select(options["analysis_types"], value=options["analysis_types"][0], label="Analysis type").classes(FULL_WIDTH_CONTROL)
                 model = ui.select(options["models"], value=options["default_model"], label="Model").classes(FULL_WIDTH_CONTROL)
             instructions = ui.textarea(label="Optional instructions").classes("w-full").props("autogrow")
-            with ui.card().classes("w-full min-w-0 min-h-32 overflow-hidden"):
+            with ui.card().classes("w-full min-w-0 min-h-32 overflow-hidden") as latest_card:
                 ui.label("Latest analysis").classes("text-lg font-semibold")
                 output = ui.markdown("No analysis has been run yet. Choose settings and use Run AI Analysis in the toolbar when ready.").classes(SAFE_RICH_OUTPUT)
                 # Section invalidation must not replace the last successful
@@ -2111,6 +2112,7 @@ async def index() -> None:
                 view=await run.io_bound(build_view,metadata,markdown,freshness=view_freshness,completed_at=completed_at)
                 current_view['value']=view
                 output.set_visibility(False)
+                latest_card.set_visibility(False)   # the structured assessment replaces the plain-text card (no empty placeholder box)
                 assessment_area.clear()
                 with assessment_area: render_assessment(view,presentation_state)
             if saved:
@@ -2125,15 +2127,18 @@ async def index() -> None:
                     from portfolio_ai_presentation import table
                     findings=stats.get('validation_findings',[])
                     validation_details.set_content(('### Validation findings — blocking errors and nonblocking warnings\n'+table(findings)) if findings else '')
+                    from portfolio_ai_presentation import duration_text
+                    duration_phrase=(f"duration: {duration_text(stats.get('request_duration_seconds'))}; " if duration_text(stats.get('request_duration_seconds')) else "")
+                    reviewed_note=("No AI request was made for this reviewed assessment; the sizes below describe the original, already completed generation. " if stats.get('publication_status')=='published_reviewed_derivative' else "")
                     context_size.set_text(
-                        f"Complete AI request: {int(stats.get('request_chars', 0)):,} chars "
+                        f"{reviewed_note}Complete AI request: {int(stats.get('request_chars', 0)):,} chars "
                         f"(~{int(stats.get('estimated_request_tokens', 0)):,} estimated input tokens). "
                         f"Portfolio context: {int(stats.get('before_chars', 0)):,} → {int(stats.get('after_chars', 0)):,} chars; "
                         f"validation: {int(stats.get('validation_before_chars', 0)):,} → {int(stats.get('validation_after_chars', 0)):,} chars; "
                         f"response template: {int(stats.get('response_template_chars', 0)):,} chars. "
                         f"Analysis contract: {int(stats.get('analysis_contract_chars', 0)):,} chars; source manifest: {int(stats.get('analysis_evidence_chars', 0)):,} chars. "
                         f"Estimated output tokens: {stats.get('estimated_output_tokens', 'unavailable')}; "
-                        f"duration: {stats.get('request_duration_seconds', 'unavailable')} seconds; "
+                        f"{duration_phrase}"
                         f"model: {stats.get('selected_model', 'unavailable')}; "
                         f"provider credits: {stats.get('actual_provider_credits') if stats.get('actual_provider_credits') is not None else 'unavailable'}.")
             if saved and saved.metadata:
@@ -2141,15 +2146,6 @@ async def index() -> None:
             state = AIAnalysisState()
             request_active = {"value": False}
             snapshot_area = ui.column().classes("w-full min-w-0 gap-2")
-
-            def localize_snapshot_timestamp(label: Any, timestamp: str) -> None:
-                ui.run_javascript(
-                    f"""const target = document.getElementById('c{label.id}');
-                    if (target) {{
-                        const value = new Date({json.dumps(timestamp)});
-                        target.textContent = new Intl.DateTimeFormat(undefined, {{dateStyle: 'medium', timeStyle: 'short'}}).format(value);
-                    }}"""
-                )
 
             def render_snapshot(snapshot) -> None:
                 if snapshot is not None:
@@ -2200,8 +2196,7 @@ async def index() -> None:
                                     ui.label(snapshot.analysis_type).classes("font-medium break-words")
                                 with ui.column().classes("min-w-0 gap-1"):
                                     ui.label("Run Date/Time").classes("text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400")
-                                    viewer_run_label = ui.label(friendly_utc_timestamp(snapshot.completed_at_utc)).classes("break-words")
-                                    localize_snapshot_timestamp(viewer_run_label, snapshot.completed_at_utc)
+                                    ui.label(friendly_eastern_timestamp(snapshot.completed_at_utc)).classes("break-words")
                                 with ui.column().classes("min-w-0 gap-1"):
                                     ui.label("Model").classes("text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400")
                                     ui.label(snapshot.model).classes("break-words")
@@ -2223,8 +2218,7 @@ async def index() -> None:
                                 ui.label(snapshot.analysis_type).classes("font-medium break-words")
                             with ui.column().classes("min-w-0 gap-0"):
                                 ui.label("Run Date/Time").classes("md:hidden text-xs uppercase text-gray-500 dark:text-gray-400")
-                                run_label = ui.label(friendly_utc_timestamp(snapshot.completed_at_utc)).classes("text-sm break-words")
-                                localize_snapshot_timestamp(run_label, snapshot.completed_at_utc)
+                                ui.label(friendly_eastern_timestamp(snapshot.completed_at_utc)).classes("text-sm break-words")
                             with ui.column().classes("min-w-0 gap-0"):
                                 ui.label("Model").classes("md:hidden text-xs uppercase text-gray-500 dark:text-gray-400")
                                 ui.label(snapshot.model).classes("text-sm break-words")
@@ -2312,10 +2306,88 @@ async def index() -> None:
                     refresh_research_status()
                     global_ai_button.enable()
                     global_ai_button.props(remove="loading")
+            async def render_review_panel() -> None:
+                """Owner-approved reviewed assessment: show its eligibility and publish exactly one through the normal validated workflow.
+                Present only when the application was started with a reviewed derivative; never contacts the AI provider."""
+                from portfolio_ai_publication import configured_review, eligibility, publish_reviewed_derivative, PublicationRefused, PublishingService
+                from portfolio_ai_review import ReviewStore
+                from portfolio_ai_segments import runtime_dir
+                from portfolio_ai_presentation import eastern_timestamp
+                review_area.clear()
+                config = configured_review()
+                if config is None or metrics is None: return
+                try:
+                    derivative = await run.io_bound(ReviewStore(config['store']).load, config['derivative_id'])
+                    published = await run.io_bound(PublishingService(coordinator.portfolio_path, derivative, {}).published_ids)
+                except Exception:
+                    with review_area: ui.label('The reviewed assessment record could not be verified; nothing can be published.').classes('text-sm text-red-700')
+                    return
+                if derivative['derivative_id'] in published: return
+                from portfolio_ai_acceptance import SnapshotStore
+                configuration = {}
+                current = None
+                try:
+                    stored = await run.io_bound(lambda: SnapshotStore(config['source_runtime'] / 'acceptance', ttl=10**9).load(derivative['snapshot_id']))
+                    configuration = json.loads(stored.configuration_json)
+                    research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in holdings])
+                    fw, external = yahoo_export_state.export_inputs(metrics, research_rows)
+                    current = await run.io_bound(prepare_snapshot, holdings, metrics, configuration.get('analysis_type'), configuration.get('model'), configuration.get('instructions', ''),
+                        history=history, portfolio_db_path=coordinator.portfolio_path, fund_weights=fw, external_context=external,
+                        hd_historical_context=load_hd_historical_integration_context(metrics), analysis_configuration=configuration)
+                except Exception: current = None
+                decision = eligibility(derivative, source_runtime=config['source_runtime'], runtime=runtime_dir(), current_snapshot=current, published_ids=published)
+                approval = next((c['approval'] for c in derivative['corrections'] if c.get('approval')), None) or {}
+                with review_area:
+                    with ui.card().classes('w-full min-w-0 gap-1 border-l-4 border-sky-600').props('data-testid=reviewed-publication-panel'):
+                        ui.label('Approved reviewed assessment ready for publication' if decision['eligible'] else 'Approved reviewed assessment — not publishable as current').classes('font-semibold break-words')
+                        ui.label('Approved by %s on %s. Segment C citation correction only; no AI request will be made.' % (approval.get('reviewer', 'unknown'), eastern_timestamp(approval.get('approved_at')))).classes('text-sm break-words')
+                        if decision.get('expires_at'): ui.label('Original snapshot expiration: ' + eastern_timestamp(decision['expires_at'])).classes('text-sm')
+                        for reason in decision['reasons']: ui.label(reason).classes('text-sm text-amber-800 dark:text-amber-300 break-words')
+                        async def publish() -> None:
+                            if request_active["value"]: return
+                            request_active["value"] = True; publish_button.disable()
+                            try:
+                                import copy
+                                from financial_source_resolution import input_revision
+                                captured_holdings = copy.deepcopy(holdings); captured_metrics = metrics.copy(deep=True)
+                                captured_revision = input_revision(captured_holdings, captured_metrics)
+                                research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in captured_holdings])
+                                fw, external = yahoo_export_state.export_inputs(captured_metrics, research_rows)
+                                await critical_io("reviewed_assessment_publication", publish_reviewed_derivative, review_store=ReviewStore(config['store']), derivative_id=config['derivative_id'],
+                                    db_path=coordinator.portfolio_path, source_runtime=config['source_runtime'], runtime=runtime_dir(), holdings=captured_holdings, metrics=captured_metrics,
+                                    current_snapshot=current, history=copy.deepcopy(history), publication_guard=lambda: input_revision(holdings, metrics) == captured_revision,
+                                    portfolio_db_path=coordinator.portfolio_path, fund_weights=fw, external_context=external)
+                                saved_now = await run.io_bound(snapshot_service.load)
+                                research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in holdings])
+                                current_fw, current_external = yahoo_export_state.export_inputs(metrics, research_rows)
+                                after = await run.io_bound(prepare_snapshot, holdings, metrics, saved_now.analysis_type, saved_now.model, configuration.get('instructions', ''), history=history,
+                                    portfolio_db_path=coordinator.portfolio_path, fund_weights=current_fw, external_context=current_external,
+                                    analysis_configuration=saved_now.metadata.get("analysis_configuration"))
+                                fresh_now = freshness(saved_now.metadata, after)
+                                freshness_label.set_text(f"Analysis freshness: {fresh_now.upper()}")
+                                ai_context_stale["value"] = fresh_now == "outdated"; stale_warning.set_visibility(ai_context_stale["value"])
+                                await show_assessment(saved_now.metadata, saved_now.result_markdown, saved_now.completed_at_utc, fresh_now)
+                                show_request_diagnostics(saved_now.metadata.get('context_diagnostics', {}))
+                                render_snapshot(saved_now)
+                                analysis_ai['dirty'] = True; insights_ai['dirty'] = True
+                                review_area.clear()
+                                status.set_text('Reviewed assessment published. No AI request was made.')
+                                ui.notify('Reviewed assessment published (no AI request).', type='positive')
+                            except PublicationRefused as exc:
+                                status.set_text('Publication refused: ' + '; '.join(exc.reasons)); ui.notify('Publication refused. Nothing was changed.', type='warning', timeout=0)
+                                publish_button.enable()
+                            except Exception:
+                                status.set_text('The reviewed assessment could not be published. Nothing was changed.'); ui.notify('Publication failed. Nothing was changed.', type='negative', timeout=0)
+                                publish_button.enable()
+                            finally:
+                                request_active["value"] = False
+                        publish_button = ui.button('Publish approved reviewed assessment', icon='publish', on_click=publish).classes('w-full sm:w-auto min-h-11').props('data-testid=publish-reviewed')
+                        if not decision['eligible']: publish_button.disable()
             def clear_analysis() -> None:
                 state.clear()
                 assessment_area.clear()
                 current_view['value']=None
+                latest_card.set_visibility(True)
                 output.set_visibility(True)
                 output.set_content("No analysis has been run yet. Choose settings and use Run AI Analysis in the toolbar when ready.")
                 status.set_text("")
@@ -2351,6 +2423,7 @@ async def index() -> None:
                 ui.button("Clear analysis", icon="clear", on_click=clear_analysis).classes("w-full sm:w-auto min-h-11")
                 ui.button("Download Markdown", icon="download", on_click=download_analysis).classes("w-full sm:w-auto min-h-11")
             render_snapshot(saved)
+            await render_review_panel()
         loaded["AI Analysis"] = True
 
     async def refresh_insights_intelligence() -> None:

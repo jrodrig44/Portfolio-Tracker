@@ -71,6 +71,17 @@ class SnapshotStore:
         path = self._path(snapshot.snapshot_id); temp = path.with_suffix('.tmp')
         temp.write_text(json.dumps(record), encoding='utf-8'); os.replace(temp, path)
 
+    def created_at(self, snapshot_id) -> float:
+        """Integrity-checked creation time (epoch seconds) of a stored snapshot; the TTL is reported by the caller, never enforced here."""
+        try: record = json.loads(self._path(snapshot_id).read_text(encoding='utf-8'))
+        except FileNotFoundError: raise AcceptancePlanError('No stored snapshot exists for that identifier.') from None
+        except (ValueError, OSError): raise AcceptancePlanError('The stored snapshot is unreadable or corrupt.') from None
+        if not isinstance(record, dict) or set(record) != {'snapshot', 'created_at', 'digest'} or record['digest'] != _digest(record): raise AcceptancePlanError('The stored snapshot failed its integrity check.')
+        if isinstance(record['created_at'], bool) or not isinstance(record['created_at'], (int, float)) or not math.isfinite(record['created_at']): raise AcceptancePlanError('The stored snapshot has an invalid timestamp.')
+        return float(record['created_at'])
+
+    def expires_at(self, snapshot_id) -> float: return self.created_at(snapshot_id) + self.ttl
+
     def load(self, snapshot_id):
         from portfolio_snapshot import FinancialSnapshot
         try: record = json.loads(self._path(snapshot_id).read_text(encoding='utf-8'))
@@ -87,20 +98,25 @@ class SnapshotStore:
         return snapshot
 
 
+def continuation_state(stored, current) -> str:
+    """The existing freshness decision for continuing a stored immutable snapshot against the current portfolio (no requests, no changes)."""
+    from portfolio_snapshot import freshness, verified_comparison, SnapshotReconstructionError, COMPARISON_VERSION
+    # The stored snapshot is immutable and keeps its original fingerprints for checkpoint binding. Its normalized comparison is
+    # rebuilt in memory, and only after the original fingerprints are reproduced from its stored data (otherwise: fail closed).
+    try: full, material = verified_comparison(stored)
+    except SnapshotReconstructionError as exc: raise AcceptancePlanError('The stored snapshot cannot be reliably compared with the current portfolio (%s); a complete new execution is required.' % exc) from None
+    return freshness(dict(material_fingerprint=stored.material_fingerprint, fingerprint=stored.fingerprint, comparison_version=COMPARISON_VERSION,
+                          comparison_material_fingerprint=material, comparison_fingerprint=full), current)
+
+
 def apply_snapshot_policy(current, plan: AcceptancePlan, store: SnapshotStore | None = None):
     """Controlled runs persist their snapshot; a continuation returns the stored snapshot only if the portfolio has not materially changed."""
     store = store or SnapshotStore()
     if not plan.active: return current
     if not plan.continue_snapshot_id:
         store.save(current); return current
-    from portfolio_snapshot import freshness, verified_comparison, SnapshotReconstructionError, COMPARISON_VERSION
     stored = store.load(plan.continue_snapshot_id)
-    # The stored snapshot is immutable and keeps its original fingerprints for checkpoint binding. Its normalized comparison is
-    # rebuilt in memory, and only after the original fingerprints are reproduced from its stored data (otherwise: fail closed).
-    try: full, material = verified_comparison(stored)
-    except SnapshotReconstructionError as exc: raise AcceptancePlanError('The stored snapshot cannot be reliably compared with the current portfolio (%s); a complete new execution is required.' % exc) from None
-    state = freshness(dict(material_fingerprint=stored.material_fingerprint, fingerprint=stored.fingerprint, comparison_version=COMPARISON_VERSION,
-                           comparison_material_fingerprint=material, comparison_fingerprint=full), current)
+    state = continuation_state(stored, current)
     if state not in ('current', 'market_movement'):
         raise AcceptancePlanError('The portfolio is outdated relative to the stored snapshot (%s); continuation refused and a complete new execution is required.' % state)
     return stored
