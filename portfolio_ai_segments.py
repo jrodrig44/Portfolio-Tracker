@@ -212,7 +212,7 @@ def segment_checklist(bundle: dict, key: str) -> str:
     n = 3
     if key == 'B':
         lines.append('%d. holdings has exactly one entry for each inventory ticker; strengths, weaknesses and limitations are JSON arrays; every holding cites holding:<its ticker> in evidence_ids.' % n); n += 1
-    lines.append('%d. Every section that states a minimum numerical_references count meets it with listed ids/fields; evidence_ids is never empty for ANALYZED/PARTIAL sections; use only enumerated values; narratives contain no digits.' % n); n += 1
+    lines.append('%d. Every section that states a minimum numerical_references count meets it with listed ids/fields; evidence_ids is never empty for ANALYZED/PARTIAL sections; use only enumerated values; every evidence_ids entry is copied exactly from the allowed evidence identifiers (an unlisted identifier is never invented); narratives contain no digits.' % n); n += 1
     if key == 'A':
         lines.append('%d. executive_summary has at least three strengths and concerns; prefer exactly 3 strengths and 3 concerns.' % n)
     if key == 'C':
@@ -256,6 +256,22 @@ def strategy_field_contract(bundle):
         reason='Nonempty string, preferred <=%d characters, target under 200, hard safety limit 8000, no digits' % LIMITS['candidate_reason'],
         evidence_ids='One or more unique eligible IDs for that ticker, at most %d' % LIMITS['evidence_ids'])
     return contract
+
+
+def evidence_identifier_rule(bundle: dict, key: str) -> str:
+    """Complete, locally derived set of identifiers a section may cite (Phase 5B.5: a live Segment A response invented 'holding:<placeholder>' for the
+    data-quality section because that requirement line listed no identifiers). Small families are listed exactly; large ones name their table."""
+    from portfolio_enhanced_ai import _family_allowed
+    found = {}
+    for identity in sorted(bundle['references']):
+        if bundle['references'][identity].get('kind') == 'existing_evidence': continue
+        if any(_family_allowed(name, identity, bundle) for name in BY_KEY[key]['sections']):
+            found.setdefault(identity.split(':', 1)[0], []).append(identity)
+    parts = []
+    for family, ids in found.items():
+        parts.append('%s %s' % (family, ', '.join(ids) if len(ids) <= 14 else '(%d ids; copy exactly from the supplied %s table)' % (len(ids), family)))
+    return ('Allowed evidence identifiers: every evidence_ids entry must be copied exactly from these lists or the per-section lists above. Never construct, abbreviate, guess or '
+            'use a placeholder identifier; holding: ids exist only for the inventory tickers. When no more specific identifier applies, cite app:portfolio. ' + '; '.join(parts) + '.')
 
 
 REASON_MAX_CHARS = 260
@@ -319,6 +335,7 @@ def build_segment_prompt(*, key, context, analysis_type, custom_question, bundle
     prompt += '\n' + SEGMENT_INSTRUCTIONS[key]
     lines = ['- %s: %s' % (name, _token(bundle, name)) for name in BY_KEY[key]['sections']]
     prompt += '\nPer-section requirements:\n' + '\n'.join(lines)
+    prompt += '\n' + evidence_identifier_rule(bundle, key)
     if key == 'C':
         prompt += '\n' + allocation_rules(bundle) + prior
         prompt += '\nField type definitions, preferred readability bounds and hard safety limits (not output): ' + json.dumps(strategy_field_contract(bundle), separators=(',', ':'))
