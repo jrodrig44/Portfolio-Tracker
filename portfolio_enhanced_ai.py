@@ -376,6 +376,9 @@ def section_requirements(bundle):
     for name in SECTIONS:
         allowed=[st for st in STATUSES if _status_allowed(st,bundle['availability'][name])]
         row=dict(statuses=allowed,min_references=0,sources=[])
+        # A section the validator restricts to evidence families must say so even when its references are optional; otherwise the
+        # model cannot know that e.g. verified:* ids may be listed as evidence_ids but not cited as numerical references there.
+        if name in SECTION_FAMILIES and name not in REFERENCE_REQUIRED: row['optional_families']=list(SECTION_FAMILIES[name])
         if name in REFERENCE_REQUIRED and reference_candidates(bundle,name):
             row['min_references']=1
             prefixes=SECTION_FAMILIES.get(name) or ('app:portfolio','app:health','holding:')
@@ -397,6 +400,8 @@ def _section_token(name, row):
     if row['min_references']:
         parts.append('numerical_references: at least %d {evidence_id,field} from [%s]'%(row['min_references'],' || '.join(row['sources'])))
     elif name=='data_quality_limitations': parts.append('numerical_references []; summary and limitations name the actual missing evidence')
+    elif row.get('optional_families'):
+        parts.append('numerical_references optional, and only from supplied ids/fields whose id starts with one of ['+' || '.join(row['optional_families'])+'] (any other id, such as verified:*, may appear in evidence_ids but never as a numerical reference here); [] when no eligible evidence exists')
     else: parts.append('numerical_references optional (supplied ids/fields only); [] when no eligible evidence exists')
     return '; '.join(parts)+'>'
 
