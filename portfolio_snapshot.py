@@ -159,15 +159,17 @@ def freshness(saved, current):
     return 'current'
 
 
-def stored_holding_revision(path):
-    """Read only existing financial input columns; no identities/documents or writes."""
+def stored_holding_revision(path,*,material=False):
+    """Read only existing financial input columns; no identities/documents or writes.
+
+    ``material=True`` omits ordinary market movement (``current_price``) and regenerated timestamps, matching ``input_revision(material=True)``."""
     from pathlib import Path
     import sqlite3
     from contextlib import closing
     if path is None or not Path(path).is_file(): return None
     with closing(sqlite3.connect('file:'+Path(path).resolve().as_posix()+'?mode=ro',uri=True)) as connection:
         columns={r[1] for r in connection.execute('PRAGMA table_info(holdings)')}
-        fields=[key for key in INPUT_FIELDS if key in columns]
+        fields=[key for key in INPUT_FIELDS if key in columns and not (material and (key=='current_price' or key in REGENERATED_INPUT_FIELDS))]
         if not fields: return None
         rows=connection.execute('SELECT '+','.join(fields)+' FROM holdings ORDER BY rowid').fetchall()
     return hashlib.sha256(canonical(rows).encode()).hexdigest()

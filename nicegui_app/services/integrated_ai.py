@@ -156,7 +156,7 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         profile_service = InvestorProfileService(options.get('portfolio_db_path') or service.db_path)
         captured_profile = profile_service.load()
         from portfolio_snapshot import stored_holding_revision
-        source_revision=stored_holding_revision(service.db_path)
+        source_revision=stored_holding_revision(service.db_path,material=True)
         snapshot=prepare_snapshot(holdings,metrics,analysis_type,model,instructions,apply_research=False,**options)
         from portfolio_ai_acceptance import controlled_plan, apply_snapshot_policy
         _plan=controlled_plan()
@@ -164,7 +164,7 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         if snapshot_policy is not None: snapshot=snapshot_policy(snapshot)   # reviewed-derivative publication: stored snapshot only while eligible
         preparation_seconds=time.monotonic()-started
         portfolio_guard = publication_guard
-        publication_guard = lambda: portfolio_guard() and stored_holding_revision(service.db_path)==source_revision and all(
+        publication_guard = lambda: portfolio_guard() and stored_holding_revision(service.db_path,material=True)==source_revision and all(
             captured_profile.get(key) == value for key, value in profile_service.load().items())
         correlation_id=snapshot.snapshot_id
         from portfolio_ai_presentation import event
