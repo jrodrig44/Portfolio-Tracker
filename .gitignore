@@ -142,3 +142,4 @@ dist/
 # Phase 5B.4D private AI admission ledger and execution checkpoints (never committed)
 /data/ai_runtime/
  - Copy.env
+Copy.env
