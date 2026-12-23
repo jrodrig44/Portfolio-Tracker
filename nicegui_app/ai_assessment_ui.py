@@ -50,7 +50,7 @@ def render_assessment(model,state=None):
         ui.label(('Captured assessment values · reviewed and published ' if reviewed else 'Captured assessment values · ')+eastern_timestamp(model.get('generated_at'),'timestamp unavailable')).classes('text-sm break-words')
         ui.label('Snapshot: '+eastern_timestamp(model.get('snapshot_at'))).classes('text-sm break-words')
         ui.label('Provider: '+str(meta.get('provider','Unavailable'))+' · Model: '+str(meta.get('model','Unavailable'))).classes('text-sm break-all')
-        ui.label(f"Freshness: {model['freshness'].upper()} · Holding coverage: {len(model['holdings'])}/{result['coverage']['expected_holding_count']} · Sections: {len(result['sections'])}/15").classes('text-sm break-words')
+        ui.label(f"Holding coverage: {len(model['holdings'])}/{result['coverage']['expected_holding_count']} · Sections: {len(result['sections'])}/15").classes('text-sm break-words')
         ui.label('Mathematical validation').classes('text-sm')
         ui.markdown(table([(meta.get('validation') or {}).get('summary',{})])).classes(RICH)
         ui.label('Data quality: '+result['sections']['data_quality_limitations']['status']+' · AI interpretations do not verify financial facts.').classes('text-sm')

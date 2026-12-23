@@ -51,6 +51,7 @@ from nicegui_app.services.configuration import DB_REFRESH_INTERVAL_SECONDS
 from nicegui_app.services.exports import YahooExportEnrichmentState,export_package
 from nicegui_app.services.formatting import CONFIRM_DIALOG_CARD, DIALOG_CARD, EMPTY_STATE, FULL_WIDTH_CONTROL, HEADER_FOREGROUND, HEADER_ICON_CONTROL, HEADER_PRIMARY_TAB, RESPONSIVE_ACTIONS, RESPONSIVE_CARD_GRID, RICH_OUTPUT_CSS, SAFE_RICH_OUTPUT, SCROLL_TABLE, SNAPSHOT_RICH_OUTPUT, SNAPSHOT_VIEWER_BODY, SNAPSHOT_VIEWER_CARD, SYSTEM_CARD, SYSTEM_CARD_GRID, SYSTEM_LABEL, SYSTEM_PATH_VALUE, SYSTEM_VALUE, TICKER_CHART_BODY, TICKER_CHART_CARD, dividend_seasonality_chart_options, format_count, format_currency, format_field_value, format_percentage, format_score, format_status, format_table_records, human_label
 from nicegui_app.services.health import health_package
+from portfolio_enhanced_presentation import freshness_label as readable_freshness
 from nicegui_app.services.history import history_package
 from nicegui_app.services.insights import insights_package
 from nicegui_app.services.portfolio_data import DEFAULT_HISTORY_RANGE,HISTORY_RANGE_OPTIONS,portfolio_summary
@@ -1893,9 +1894,12 @@ async def index() -> None:
         try:
             hd_context = await run.io_bound(load_hd_historical_integration_context, metrics)
             from research_calculations import approved_package
+            # One authoritative fund look-through: the same cached, eligibility-scoped Yahoo weights feed this summary, the detailed sections,
+            # Health, validation, exports and AI context (previously this summary omitted them and reported 0% coverage).
+            summary_weights,_summary_external=yahoo_export_state.export_inputs(metrics,research_service.successful_export_rows([str(r.get('ticker','')) for r in holdings]))
             package = await run.io_bound(
                 approved_package,'analysis',holdings,metrics,coordinator.portfolio_path,
-                hd_historical_context=hd_context,
+                hd_historical_context=hd_context,fund_weights=summary_weights or None,
             )
             area.clear()
             totals, summary = package["totals"], package["summary"]
@@ -2087,7 +2091,7 @@ async def index() -> None:
                     "dark:text-amber-100"
                 )
             stale_warning.set_visibility(ai_context_stale["value"])
-            freshness_label = ui.label(f"Analysis freshness: {current_freshness.upper()}").classes("text-sm text-gray-500")
+            freshness_label = ui.label(f"AI assessment: {readable_freshness(current_freshness)}").classes("text-sm text-gray-500")
             review_area = ui.column().classes('w-full min-w-0')
             if not options["configured"]:
                 ui.label("1min.AI is not configured. ONEMIN_AI_API_KEY is missing from the local environment.").classes("text-amber-700 dark:text-amber-300")
@@ -2247,6 +2251,15 @@ async def index() -> None:
                     captured_revision=input_revision(captured_holdings,captured_metrics,material=True)
                     captured_history = copy.deepcopy(history)
                     research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in captured_holdings])
+                    if yahoo_export_state.sector_sources_stale(captured_metrics):
+                        # Explicit user action only: renew expired/missing Yahoo fund sector receipts (market data, never AI) so a one-hour
+                        # lifetime cannot silently remove fund look-through from the assessment. Failure keeps the existing evidence.
+                        progress_state["stage"] = "Refreshing fund sector data"
+                        try:
+                            renewed = await run.io_bound(yahoo_intelligence_package, captured_metrics)
+                            yahoo_export_state.retain(captured_metrics, renewed)
+                        except Exception:
+                            pass
                     fund_weights, external_context = yahoo_export_state.export_inputs(captured_metrics, research_rows)
                     await critical_io("integrated_ai_analysis", execute_manual_analysis,
                         captured_holdings, captured_metrics, analysis_type.value, model.value, instructions.value or "",
@@ -2276,7 +2289,7 @@ async def index() -> None:
                             analysis_configuration=state.integrated_result.get("analysis_configuration"))
                         current_freshness = freshness(state.integrated_result, current_snapshot)
                         ai_context_stale["value"] = current_freshness == "outdated"
-                        freshness_label.set_text(f"Analysis freshness: {current_freshness.upper()}")
+                        freshness_label.set_text(f"AI assessment: {readable_freshness(current_freshness)}")
                         stale_warning.set_visibility(ai_context_stale["value"])
                         from portfolio_ai_presentation import text as presentation_text
                         output.set_content(presentation_text(state.result_markdown))
@@ -2364,7 +2377,7 @@ async def index() -> None:
                                     portfolio_db_path=coordinator.portfolio_path, fund_weights=current_fw, external_context=current_external,
                                     analysis_configuration=saved_now.metadata.get("analysis_configuration"))
                                 fresh_now = freshness(saved_now.metadata, after)
-                                freshness_label.set_text(f"Analysis freshness: {fresh_now.upper()}")
+                                freshness_label.set_text(f"AI assessment: {readable_freshness(fresh_now)}")
                                 ai_context_stale["value"] = fresh_now == "outdated"; stale_warning.set_visibility(ai_context_stale["value"])
                                 await show_assessment(saved_now.metadata, saved_now.result_markdown, saved_now.completed_at_utc, fresh_now)
                                 show_request_diagnostics(saved_now.metadata.get('context_diagnostics', {}))
@@ -2479,9 +2492,12 @@ async def index() -> None:
         hd_context = await run.io_bound(load_hd_historical_integration_context, metrics)
         insights_ai['hd_context']=hd_context
         from research_calculations import approved_package
+        # One authoritative fund look-through: the same cached, eligibility-scoped Yahoo weights feed this summary, the detailed sections,
+        # Health, validation, exports and AI context (previously this summary omitted them and reported 0% coverage).
+        summary_weights,_summary_external=yahoo_export_state.export_inputs(metrics,research_service.successful_export_rows([str(r.get('ticker','')) for r in holdings]))
         package = await run.io_bound(
             approved_package,'insights',holdings,metrics,coordinator.portfolio_path,
-            hd_historical_context=hd_context,
+            hd_historical_context=hd_context,fund_weights=summary_weights or None,
         )
         area.clear()
         with area:

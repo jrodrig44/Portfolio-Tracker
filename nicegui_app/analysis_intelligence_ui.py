@@ -5,7 +5,8 @@ evidence logic lives in the service; these views have no execution controls.
 """
 from nicegui import ui
 from nicegui_app.services.formatting import format_currency
-from portfolio_ai_presentation import eastern_timestamp
+from portfolio_ai_presentation import eastern_timestamp, readable_label
+from portfolio_enhanced_presentation import freshness_label
 
 
 def render_metric_verification(metric):
@@ -19,11 +20,25 @@ def render_metric_verification(metric):
         ui.label('Verification is independent Python arithmetic, not AI agreement.').classes('break-words')
 
 
+def render_captured_observation(finding, table_renderer):
+    """Accepted enhanced-assessment content: captured AI wording, kept apart from current application calculations."""
+    ui.label(finding['title']+' · '+str(finding.get('status','')).replace('_',' ').capitalize()+' · captured AI observation').classes('w-full text-sm font-semibold break-words')
+    ui.label(finding['observation']).classes('w-full text-sm whitespace-pre-wrap break-words leading-relaxed max-w-prose')
+    for note in finding.get('notes',[]): ui.label(note).classes('w-full text-xs break-words')
+    if finding.get('table_rows'): table_renderer(finding['table_rows'], finding.get('table_title','Captured values'))
+    if finding.get('limitations'): ui.label('Limitations: '+finding['limitations']).classes('w-full text-xs text-amber-800 dark:text-amber-200 break-words')
+    if finding.get('references') or finding.get('evidence_ids'):
+        with ui.expansion('Evidence references').classes('w-full text-xs'):
+            if finding.get('references'):
+                table_renderer([dict(evidence=r['evidence_id'],measure=readable_label(r['field']),captured_value=r['value'],status=r['status']) for r in finding['references']],'Captured values referenced')
+            if finding.get('evidence_ids'): ui.label('Evidence: '+', '.join(str(e) for e in finding['evidence_ids'])).classes('break-words')
+
+
 def render_section_intelligence(model, section_name, table_renderer):
     """Render contextual interpretation and current local discrepancies inline."""
     section=model.sections[section_name]
-    ui.label(f"Assessment: {model.freshness.upper()} · Math: {section.status} · Last successful analysis: {eastern_timestamp(model.analyzed_at,'Not available')}").classes('w-full text-xs text-gray-600 dark:text-gray-300 break-words')
-    ui.label('AI assessment: '+model.ai_status).classes('text-xs text-gray-600 dark:text-gray-300')
+    # One concise status line: assessment age, calculation verification and capture time (no repeated explanations).
+    ui.label(f"AI assessment: {freshness_label(model.freshness)} · Calculations: {section.status} · Captured {eastern_timestamp(model.analyzed_at,'time unavailable')}").classes('w-full text-xs text-gray-600 dark:text-gray-300 break-words')
     if section.coverage:
         # Each denominator has its own scope. An unresolved ETF never changes
         # direct-sector arithmetic into an AI/evidence-freshness judgement.
@@ -63,6 +78,8 @@ def render_section_intelligence(model, section_name, table_renderer):
             if f.get('unaccounted_market_value') is not None:
                 ui.label('Unaccounted exposure: '+format_currency(f['unaccounted_market_value'])).classes('text-xs text-red-700 dark:text-red-300')
     for finding in section.observations:
+        if finding.get('captured_ai'):
+            render_captured_observation(finding, table_renderer); continue
         ui.label(finding['observation']).classes('w-full text-sm whitespace-pre-wrap break-words')
         if finding.get('limitations'): ui.label('Limitation: '+finding['limitations']).classes('text-xs break-words')
         if finding.get('recommendation'): ui.label('Consideration: '+finding['recommendation']).classes('text-xs break-words')
@@ -93,4 +110,4 @@ def render_section_intelligence(model, section_name, table_renderer):
             records.append(row)
         table_renderer(records,title)
     with ui.expansion('Evidence and independent verification').classes('w-full text-sm'):
-        table_renderer([dict(metric=f['metric'],status=f['status'],application=f.get('application_value'),independent=f.get('independently_calculated_value'),difference=f.get('absolute_difference'),tolerance=f.get('tolerance'),explanation=f['explanation']) for f in section.validation])
+        table_renderer([dict(metric=readable_label(f['metric']),status=f['status'],application=f.get('application_value'),independent=f.get('independently_calculated_value'),difference=f.get('absolute_difference'),tolerance=f.get('tolerance'),explanation=f['explanation']) for f in section.validation])

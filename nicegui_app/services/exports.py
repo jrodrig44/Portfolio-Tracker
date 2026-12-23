@@ -86,6 +86,20 @@ class YahooExportEnrichmentState:
         current=resolve_fund_lookthrough(metrics,weights)
         return {**self.package,'fund_lookthrough':current,'lookthrough':current['records'],'unresolved_lookthrough':current['unresolved_records']}
 
+    def sector_sources_stale(self, metrics, now=None) -> bool:
+        """True when explicit fund sector evidence is absent or past its one-hour receipt lifetime (read-only; no fetching).
+
+        Background market refreshes never request sector weights, so this is what an explicit user action (a manual AI run or the Yahoo
+        intelligence button) uses to decide whether to renew them first. Funds Yahoo has no sector data for stay unresolved either way."""
+        from portfolio_analysis import FUND_ASSET_TYPES, canonical_asset_type
+        funds = [r for r in metrics.to_dict(orient='records') if canonical_asset_type(r.get('asset_type')) in FUND_ASSET_TYPES] if metrics is not None and not metrics.empty else []
+        if not funds: return False
+        package = self.available(metrics)
+        if package is None: return True
+        from fund_exposure_policy import ScopedFundWeights
+        _, statuses = ScopedFundWeights(package.get('fund_weights'), package.get('fund_weight_metadata')).eligible(now)
+        return not statuses or any(r['eligibility'] != 'current' for r in statuses.values())
+
     def eligibility_changed(self,metrics,now=None):
         """Invalidate views once on expiry using the existing read-only timer.
 

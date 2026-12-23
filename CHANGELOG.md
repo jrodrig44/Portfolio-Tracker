@@ -6,6 +6,8 @@ historical release dates or tags are implied.
 
 ## 2.3.0 — under development
 
+- AI enhancement Phase 5B.6 (offline; zero provider requests): the Analysis, Insights and Health tabs now consume an accepted enhanced assessment directly through `portfolio_enhanced_presentation` (no legacy fields required; Insights scope exclusions kept); Analysis/Insights summaries use the same fund sector weights as the detailed views (the 0.00% versus 83.83% coverage contradiction); readable currency, percentage and label formatting (`-$169.46`, `$4.29`, `$9,176.47`, no raw identifiers) with stored values untouched; duplicate status text merged; a manual Run AI Analysis renews expired Yahoo sector receipts first (never AI); `docs/PHASE5B6_PRODUCTION_READINESS.md`.
+
 - AI enhancement Phase 5B.5 attempt two (live; Segments A and B were accepted, C was never sent): the portfolio-changed guard compared live prices, so an ordinary background quote refresh between paid segments refused Segment C. The guard now uses a material revision (`input_revision(..., material=True)`: market movement and regenerated timestamps ignored; shares, cost, dividends, classification and contributions still count).
 
 - AI structured-output contract (offline; no AI request): the strict schemas now enumerate every evidence identifier (shared enumerations, ticker-specific holding/allocation/candidate variants, per-section statuses, budget-aware allocation statuses) so an invented identifier is rejected by the schema itself; the redundant prompt lists were removed (Segment C worst case 90.0k characters); see `docs/AI_STRUCTURED_OUTPUT_CONTRACT_AUDIT.md`. Local validation is unchanged.

@@ -2,6 +2,7 @@
 from portfolio_snapshot import freshness
 from portfolio_validation import validate_financials
 from portfolio_insights_evidence import SECTIONS
+from portfolio_enhanced_presentation import enhanced_observations
 from nicegui_app.services.analysis_intelligence import AnalysisPresentation, AnalysisSection, verification_status
 
 
@@ -49,12 +50,13 @@ def build_insights_intelligence(snapshot, saved_metadata=None):
                     limitations=' '.join(LIMITATIONS[k] for k in limits if k in LIMITATIONS) if isinstance(limits,list) else limits,
                     supported_interpretation=row.get('kind')=='supported_interpretation',
                     verified_fact=row.get('kind')=='verified_fact'))
+        observations.extend(enhanced_observations(structured, 'insights', section, state, saved))   # accepted enhanced content, no legacy fields required
         limitations = ['No live external research was performed.']
         error = structured.get('insights_validation_errors', {}).get(section)
-        if error: limitations.append(error)
+        if error and not (observations and error.startswith('Empty optional')): limitations.append(error)
         if not observations: limitations.append('No accepted AI observations for this section.')
-        if state != 'current' and observations:
-            limitations.append('Saved observations are reference only; current financial values and verification appear above.')
+        if state == 'outdated' and observations:
+            limitations.append('The portfolio changed after these observations were captured; treat them as reference only.')
         if section == 'yield_income':
             limitations.append('Dividend frequency, growth and distribution history require additional source evidence; missing dividends are not confirmed zero.')
         sections[section] = AnalysisSection(section, verification_status(checks), tuple(observations), checks,

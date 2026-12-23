@@ -1,6 +1,7 @@
 """Read-only Health presenter: score, accuracy, coverage and AI age stay separate."""
 from portfolio_validation import validate_financials
 from portfolio_snapshot import freshness
+from portfolio_enhanced_presentation import enhanced_observations
 from portfolio_health_evidence import SECTIONS, LIMITATIONS, revalidate_saved_health
 from nicegui_app.services.analysis_intelligence import AnalysisPresentation, AnalysisSection, verification_status
 
@@ -31,11 +32,12 @@ def build_health_intelligence(snapshot, metadata=None):
                 seen_limits.update(row['limitations'])
                 observations.append(dict(observation=wording,supported_interpretation=True,
                     evidence_ids=row['evidence_ids'],limitations=limit_text))
+        observations.extend(enhanced_observations(structured,'health',section,state,saved))   # accepted enhanced content, no legacy fields required
         limits=[]
         if not observations: limits.append('No accepted AI observations for this section. Use the global Run AI Analysis control for a manual assessment.')
         error=structured.get('health_validation_errors',{}).get(section)
-        if error and not error.startswith('No accepted'): limits.append(error)
-        if state!='current' and observations: limits.append('Saved observations describe their original snapshot; current scores and independent verification appear separately.')
+        if error and not error.startswith(('No accepted','Empty optional')): limits.append(error)
+        if state=='outdated' and observations: limits.append('The portfolio changed after these observations were captured; treat them as reference only.')
         if section=='overall':
             limits.append('Coverage is separate from mathematical accuracy. Missing cost basis, historical returns, source freshness and fund security holdings are not all measured by the Health Data Quality score.')
         # Reuse Phase 2A source coverage beside (never inside) the Health score

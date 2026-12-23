@@ -787,7 +787,7 @@ def render_enhanced(result,bundle):
         if isinstance(value,(int,float)):
             if field.endswith('pct'): return f'{value:,.2f}%'
             if field in ('years','estimated_years','shares') or 'months' in field: return f'{value:,.4f}'.rstrip('0').rstrip('.')
-            return f'\\${value:,.2f}'
+            return f'{"-" if round(value,2)<0 else ""}\\${abs(value):,.2f}'
         return safe_text(str(value)).replace('|','\\|').replace('\n',' ')
     def table(headers,rows):
         return ['| '+' | '.join(headers)+' |','| '+' | '.join('---' for _ in headers)+' |',*['| '+' | '.join(row)+' |' for row in rows]]
@@ -843,7 +843,8 @@ def render_enhanced(result,bundle):
                 lines.extend('  Dependency: '+d for d in action['dependencies'])
         if name=='investment_opportunities':
             lines.extend('- '+safe_text(c['ticker'])+' (research candidate only): '+c['reason'] for c in result['research_candidates'])
-    return '\n'.join(lines)
+    from portfolio_enhanced_presentation import display_markdown
+    return display_markdown('\n'.join(lines))   # readable currency/percent display only; structured values keep full precision
 
 
 def user_prompt(context, analysis_type, custom_question):

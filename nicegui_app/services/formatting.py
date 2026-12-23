@@ -18,7 +18,7 @@ def _number(value: Any) -> float | None:
 
 def format_currency(value: Any) -> str:
     number = _number(value)
-    return EMPTY_VALUE if number is None else f"${number:,.2f}"
+    return EMPTY_VALUE if number is None else f"{'-' if round(number, 2) < 0 else ''}${abs(number):,.2f}"
 
 
 def format_percentage(value: Any) -> str:
@@ -98,6 +98,10 @@ def format_field_value(field: Any, value: Any) -> str:
     key = str(field or "").strip().lower()
     if value is None or value == "":
         return EMPTY_VALUE
+    if isinstance(value, str) and re.fullmatch(r"-?\$[\d,]+(?:\.\d{2})?|-?[\d,]+(?:\.\d+)?%", value.strip()):
+        return value.strip()   # already a display value (never reparsed into an empty cell)
+    if isinstance(value, str) and (re.fullmatch(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+", value.strip()) or (key in {"component", "metric", "category"} and re.fullmatch(r"[a-z][a-z0-9]*", value.strip()))):
+        return human_label(value.strip())   # internal identifiers (dividend_growth_potential) become readable labels
     if isinstance(value, bool):
         if key == "employer_stock":
             return format_status(value, enabled="Employer stock", disabled="No")

@@ -13,6 +13,7 @@ from portfolio_analysis import future_value, canonical_asset_type, FUND_ASSET_TY
 from portfolio_analysis_evidence import AnalysisEvidence, evidence_registry, normalize_sector_weights, canonical_research_sector, current_source_timestamp
 from portfolio_derived import finite_float
 from portfolio_snapshot import freshness
+from portfolio_enhanced_presentation import enhanced_observations
 from portfolio_validation import validate_financials
 
 APPROVED_SECTIONS=('summary','allocation_economic_exposure','direct_sector','income_quality','projections_milestones')
@@ -180,9 +181,9 @@ def build_analysis_intelligence(snapshot, saved_metadata, metrics, hd_context=No
             if finding.get('section')==section: observations.append(dict(finding))
         for finding in structured.get('research_findings',[])+structured.get('discrepancies',[]):
             if finding.get('section')==section: observations.append(dict(finding))
+        observations.extend(enhanced_observations(structured,'analysis',section,state,saved))   # accepted enhanced content, no legacy fields required
         if not analyzed: limits.append('Use Run AI Analysis in the toolbar for an assessment; current calculations remain available.')
         if state=='outdated': limits.append('Portfolio changed since the assessment; previous observations are reference only. Numerical research comparisons are withheld.')
-        if state=='market_movement': limits.append('Market prices moved since assessment; financial values and local verification use current inputs.')
         if state=='unknown' and analyzed: limits.append('Legacy assessment freshness is unknown; numerical research comparisons are withheld.')
         if section=='direct_sector':
             lookthrough,unresolved,missing=research_sector_exposure(positions,registry,now)
@@ -244,6 +245,7 @@ def build_analysis_intelligence(snapshot, saved_metadata, metrics, hd_context=No
                             signed_change_pp=(revised[category]-baseline.get(category,0))/value*100 if value else 0,
                             source=record.source,source_timestamp=record.source_timestamp or 'Unavailable'))
         for observation in observations:
+            if observation.get('captured_ai'): continue   # enhanced evidence ids are validated against the captured bundle, not today's registry
             for ref in observation.get('evidence_ids',[]):
                 if ref not in registry and ref not in saved_evidence: limits.append(f'{ref}: source no longer available in current evidence')
         sections[section]=AnalysisSection(section,verification_status(primary),tuple(observations),checks,tuple(dict.fromkeys(limits)),tuple(comparisons),

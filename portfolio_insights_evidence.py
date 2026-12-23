@@ -155,7 +155,7 @@ def clean_insights(data, registry, safe_text, tickers=()):
     # the evidence boundary. An empty optional limitation list is valid content
     # alongside an interpretation, and must not hide genuine rejection errors.
     for section in SECTIONS:
-        if not texts[section] and not any(r['section']==section for r in accepted) and section not in errors:
+        if not texts[section] and not any(r['section']==section for r in accepted) and section not in errors and not data.get('enhanced_assessment'):
             errors[section]='Empty optional Insights content; no interpretation supplied.'
     data['portfolio_insights']=texts
     data['insights_findings']=accepted
@@ -223,7 +223,8 @@ def safe_saved_report(markdown, metadata):
             if isinstance(text,str) and text.strip(): markdown=markdown.replace(text,'[Legacy Insights commentary withheld pending evidence validation.]')
     markdown=re.sub(r'(?ms)^## Insights:.*?(?=^## |\Z)','[Legacy Insights section withheld pending evidence validation.]\n',markdown)
     markdown=re.sub(r'(?ms)^## Health:.*?(?=^## |\Z)','[Legacy Health section withheld pending evidence validation.]\n',markdown)
-    return markdown,saved
+    from portfolio_enhanced_presentation import display_markdown
+    return display_markdown(markdown),saved
 
 
 INSIGHTS_INSTRUCTIONS=(
