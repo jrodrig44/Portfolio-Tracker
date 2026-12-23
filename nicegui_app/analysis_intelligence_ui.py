@@ -5,6 +5,7 @@ evidence logic lives in the service; these views have no execution controls.
 """
 from nicegui import ui
 from nicegui_app.services.formatting import format_currency
+from portfolio_ai_presentation import eastern_timestamp
 
 
 def render_metric_verification(metric):
@@ -21,7 +22,7 @@ def render_metric_verification(metric):
 def render_section_intelligence(model, section_name, table_renderer):
     """Render contextual interpretation and current local discrepancies inline."""
     section=model.sections[section_name]
-    ui.label(f"Assessment: {model.freshness.upper()} · Math: {section.status} · Last successful analysis: {model.analyzed_at or 'Not available'}").classes('w-full text-xs text-gray-600 dark:text-gray-300 break-words')
+    ui.label(f"Assessment: {model.freshness.upper()} · Math: {section.status} · Last successful analysis: {eastern_timestamp(model.analyzed_at,'Not available')}").classes('w-full text-xs text-gray-600 dark:text-gray-300 break-words')
     ui.label('AI assessment: '+model.ai_status).classes('text-xs text-gray-600 dark:text-gray-300')
     if section.coverage:
         # Each denominator has its own scope. An unresolved ETF never changes

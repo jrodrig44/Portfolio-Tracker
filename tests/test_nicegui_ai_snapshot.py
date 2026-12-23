@@ -200,7 +200,9 @@ class NiceGuiAIAnalysisSnapshotTests(unittest.TestCase):
         self.assertIn('classes(f"{RESPONSIVE_ACTIONS} shrink-0")', viewer)
         summary = source.split("with ui.card().classes(\"w-full min-w-0 overflow-hidden p-0\")", 1)[1].split("async def analyze", 1)[0]
         self.assertNotIn("ui.markdown(snapshot.result_markdown)", summary)
-        self.assertIn("Intl.DateTimeFormat", source)
+        # User-facing times are America/New_York with EST/EDT (stored values stay UTC); the old browser-local conversion is gone.
+        self.assertIn("friendly_eastern_timestamp(snapshot.completed_at_utc)", source)
+        self.assertNotIn("Intl.DateTimeFormat", source)
         self.assertIn('on_click=download_analysis', source)
         self.assertIn('resolve_analysis_download(snapshot_service, state)', source)
         self.assertIn('No AI analysis is available to download.', source)

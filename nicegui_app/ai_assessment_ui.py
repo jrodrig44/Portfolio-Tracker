@@ -1,10 +1,32 @@
 """Progressive presentation of a previously validated, immutable assessment."""
 from nicegui import ui
 from portfolio_ai_presentation import (TITLES, SECTIONS, text, formatted, table, holding_rows,
-    section_markdown, chart_options, detail_markdown, readable_label)
+    section_markdown, chart_options, detail_markdown, readable_label, eastern_timestamp, duration_text)
 
 RICH='w-full min-w-0 max-w-full break-words overflow-x-auto [&_table]:text-sm [&_pre]:whitespace-pre-wrap [&_a]:pointer-events-none'
 GROUP_LABELS={'IMMEDIATE':'Immediate considerations','NEXT_30_DAYS':'Next 30 days','NEXT_90_DAYS':'Next 90 days','NEXT_12_MONTHS':'Next 12 months','LONG_TERM':'Long-term strategy'}
+
+
+NOTICE_COLORS={'current':('border-emerald-600','text-emerald-800 dark:text-emerald-300'),'historical':('border-amber-600','text-amber-800 dark:text-amber-300'),
+               'proposed':('border-gray-500','text-gray-800 dark:text-gray-200'),'rejected':('border-red-600','text-red-800 dark:text-red-300')}
+
+
+def render_reviewed_notice(model):
+    """A concise always-visible notice; hashes, correction detail, rejection history and technical provenance sit in an expandable panel.
+    Plain labels, not Markdown: evidence identifiers and field names contain underscores that Markdown would turn into emphasis."""
+    notice=model['reviewed_notice']
+    border,color=NOTICE_COLORS.get(notice['state'],NOTICE_COLORS['proposed'])
+    with ui.card().classes('w-full min-w-0 gap-1 border-l-4 '+border).props('data-testid=reviewed-derivative-banner'):
+        with ui.row().classes('w-full items-center gap-2 flex-wrap'):
+            ui.label(notice['headline']).classes('font-semibold break-words min-w-0 '+color)
+            ui.badge(notice['status']).props('data-testid=reviewed-status')
+        ui.label(notice['body']).classes('text-sm break-words w-full min-w-0')
+        if notice['status_detail']: ui.label(notice['status_detail']).classes('text-sm break-words w-full min-w-0')
+        with ui.expansion('Review details and technical provenance',value=False).props('data-testid=reviewed-derivative-details header-class="text-sm"').classes('w-full min-w-0'):
+            for title,rows in model['reviewed_sections']:
+                if not rows: continue
+                ui.label(title).classes('text-sm font-semibold mt-2')
+                for row in rows: ui.label(row).classes('text-xs break-all w-full min-w-0')
 
 
 def render_assessment(model,state=None):
@@ -18,25 +40,23 @@ def render_assessment(model,state=None):
         ui.markdown(model.get('legacy') or 'Not yet analyzed. Run AI manually to create an assessment.').classes(RICH)
         return
     currency=model['currency'];meta=model['metadata'];result=model['assessment']
-    if model.get('reviewed_derivative'):
-        from portfolio_ai_review import provenance_lines
-        with ui.card().classes('w-full min-w-0 border-l-4 border-red-600').props('data-testid=reviewed-derivative-banner'):
-            # Plain labels, not Markdown: evidence identifiers and field names contain underscores that Markdown would turn into emphasis.
-            for index,line in enumerate(provenance_lines(model['reviewed_derivative'],freshness=str(model.get('freshness')))):
-                ui.label(line.lstrip('#- ').strip() if index==0 else line.strip()).classes('font-semibold text-red-700' if index==0 else 'text-sm break-words w-full min-w-0')
+    if model.get('reviewed_derivative'): render_reviewed_notice(model)
     if model.get('validation_findings'):
         with ui.expansion('Presentation and analytical-quality warnings — financial validation passed').classes('w-full'):
             ui.markdown(table(model['validation_findings'])).classes(RICH)
     with ui.card().classes('w-full min-w-0 gap-2'):
         ui.label('Assessment overview').classes('text-lg font-semibold')
-        ui.label('Captured assessment values · '+str(model.get('generated_at') or 'timestamp unavailable')).classes('text-sm break-words')
-        ui.label('Snapshot: '+str(model.get('snapshot_at') or 'Unavailable')).classes('text-sm break-words')
+        reviewed=bool(model.get('reviewed_derivative'))
+        ui.label(('Captured assessment values · reviewed and published ' if reviewed else 'Captured assessment values · ')+eastern_timestamp(model.get('generated_at'),'timestamp unavailable')).classes('text-sm break-words')
+        ui.label('Snapshot: '+eastern_timestamp(model.get('snapshot_at'))).classes('text-sm break-words')
         ui.label('Provider: '+str(meta.get('provider','Unavailable'))+' · Model: '+str(meta.get('model','Unavailable'))).classes('text-sm break-all')
         ui.label(f"Freshness: {model['freshness'].upper()} · Holding coverage: {len(model['holdings'])}/{result['coverage']['expected_holding_count']} · Sections: {len(result['sections'])}/15").classes('text-sm break-words')
         ui.label('Mathematical validation').classes('text-sm')
         ui.markdown(table([(meta.get('validation') or {}).get('summary',{})])).classes(RICH)
         ui.label('Data quality: '+result['sections']['data_quality_limitations']['status']+' · AI interpretations do not verify financial facts.').classes('text-sm')
-        ui.label('Duration: '+str(meta.get('request_duration_seconds','Unavailable'))+' seconds · Actual credits: '+str(model['diagnostics'].get('actual_provider_credits') if model['diagnostics'].get('actual_provider_credits') is not None else 'Unavailable')).classes('text-sm')
+        duration=duration_text(meta.get('request_duration_seconds'))
+        credits='Actual credits: '+str(model['diagnostics'].get('actual_provider_credits') if model['diagnostics'].get('actual_provider_credits') is not None else 'Unavailable')
+        ui.label((('Duration: '+duration+' · ') if duration else '')+credits).classes('text-sm')
         summary=model['summary']
         metrics=[('Portfolio value',summary.get('portfolio_value'),'portfolio_value'),('Annual dividend income',summary.get('annual_income'),'annual_income'),
             ('Monthly dividend income',summary.get('monthly_income'),'monthly_income'),('Portfolio yield',summary.get('weighted_yield_pct'),'yield_pct'),
@@ -135,8 +155,9 @@ def render_section(model,key,state):
     if key=='snowball_milestones':
         for row in model['milestones']:
             if row.get('completion_pct') is not None:
-                ui.label(formatted(row.get('target_monthly_income'),'monthly_income',model['currency'])+' monthly · '+str(row['id']).split(':')[1]+' · '+str(row['status'])).classes('text-sm break-words')
-                ui.linear_progress(value=max(0,min(1,row['completion_pct']/100))).classes('w-full').props('aria-label="Compounded milestone progress"')
+                ui.label(formatted(row.get('target_monthly_income'),'monthly_income',model['currency'])+' monthly · '+str(row['id']).split(':')[1]+' · '+str(row['status'])+' · '+formatted(row['completion_pct'],'completion_pct')+' complete').classes('text-sm break-words')
+                # The bar's own numeric label printed the raw fraction (for example 0.7815343546833333); the formatted percentage above replaces it.
+                ui.linear_progress(value=max(0,min(1,row['completion_pct']/100)),show_value=False).classes('w-full').props('aria-label="Compounded milestone progress"')
 
 
 def render_holdings(model,state):

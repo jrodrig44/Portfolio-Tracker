@@ -120,7 +120,7 @@ def prepare_snapshot(holdings,metrics,analysis_type,model,instructions,**options
     return capture_snapshot(sources,payload,configuration or {'analysis_type':analysis_type,'model':model,'instructions':instructions})
 
 
-def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,service,state=None,client_factory=None,progress=None,research_collector=None,adjustments=None,publication_guard=None,yahoo_facts=(),enhanced=False,**options):
+def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,service,state=None,client_factory=None,progress=None,research_collector=None,adjustments=None,publication_guard=None,yahoo_facts=(),enhanced=False,snapshot_policy=None,run_options=None,**options):
     """Run one admitted request with no retries; atomically save only success.
 
     Caller must be an explicit UI click. Existing lifecycle critical-operation
@@ -161,6 +161,7 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         from portfolio_ai_acceptance import controlled_plan, apply_snapshot_policy
         _plan=controlled_plan()
         if _plan.active: snapshot=apply_snapshot_policy(snapshot,_plan)   # private acceptance mode only; normal runs are unaffected
+        if snapshot_policy is not None: snapshot=snapshot_policy(snapshot)   # reviewed-derivative publication: stored snapshot only while eligible
         preparation_seconds=time.monotonic()-started
         portfolio_guard = publication_guard
         publication_guard = lambda: portfolio_guard() and stored_holding_revision(service.db_path)==source_revision and all(
@@ -202,6 +203,7 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
                 # Avoid paying for later segments of an assessment that can no longer be published.
                 if not publication_guard(): raise ValueError('Portfolio changed before the next AI request')
             kwargs['before_request']=_before
+        kwargs.update(run_options or {})
         previous=service.load() if enhanced else None
         previous_evidence=(previous.metadata or {}).get('enhanced_evidence') if previous else None
         run_ai_analysis(snapshot.payload,analysis_type,model,instructions,state=state,snapshot=snapshot,validation=validation,research=research,enhanced=enhanced,previous_assessment=previous_evidence,progress=stage,**kwargs)

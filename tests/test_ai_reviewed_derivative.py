@@ -198,7 +198,7 @@ class CombinedValidationAndProvenance(Fixture,unittest.TestCase):
             for needle in ('REVIEWED DERIVATIVE — PROPOSED, NOT APPROVED','not an untouched provider response','verified:health / health_score','app:health / health_score',d['original']['source_sha256'],d['derivative_id']):self.assertIn(needle,md)
         self.assertIn('not live holdings',current);self.assertIn('must not be treated as current',old);self.assertNotIn('must not be treated as current',current)
         approved=R.approve_correction(d,'C1',reviewer='Owner',digest=d['corrections'][0]['digest'],confirm=True,now=CLOCK);meta['reviewed_derivative']=R.provenance_metadata(approved)
-        md=export_markdown(build_view(meta,state.result_markdown,freshness='current'));self.assertIn('approved by Owner at 2026-12-23T01:00:00+00:00',md);self.assertIn('not an untouched provider response',md)
+        md=export_markdown(build_view(meta,state.result_markdown,freshness='current'));self.assertIn('approved by Owner at December 22, 2026 at 8:00 PM EST (UTC 2026-12-23T01:00:00+00:00)',md)   # Eastern for the reader, UTC kept for audit;self.assertIn('not an untouched provider response',md)
     def test_ordinary_assessment_shows_no_derivative_banner(self):
         from portfolio_ai_presentation import build_view,export_markdown
         state,_=self.go(self.provider()[0]);self.assertFalse(state.error_message)
