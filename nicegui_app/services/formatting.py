@@ -75,7 +75,7 @@ def human_label(field: Any) -> str:
         "income_allocation_pct": "Income Share", "current_price": "Current Price",
         "avg_cost": "Average Cost", "average_cost": "Average Cost", "cost_basis": "Cost Basis",
         "unrealized_gain": "Unrealized Gain/Loss", "unrealized_gain_loss": "Unrealized Gain/Loss",
-        "dividend_yield_pct": "Dividend Yield", "portfolio_yield_pct": "Portfolio Yield",
+        "dividend_yield_pct": "Dividend Yield", "portfolio_yield_pct": "Portfolio Yield Contribution",
         "regular_biweekly_contribution": "Regular Biweekly", "espp_biweekly_contribution": "ESPP Biweekly",
         "special_contribution": "Special Contribution", "employer_stock": "Employer Stock",
         "espp_enabled": "ESPP", "income_quality_classification": "Income Type",
