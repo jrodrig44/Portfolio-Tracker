@@ -12,6 +12,11 @@ FUTURE_SKEW_SECONDS=60
 SECTORS=('Technology','Financial Services','Healthcare','Real Estate','Basic Materials','Industrials','Consumer Cyclical','Consumer Defensive','Communication Services','Energy','Utilities')
 
 
+def utc_now():
+    """The single wall-clock read for fund eligibility; tests substitute it, production never does."""
+    return datetime.now(timezone.utc)
+
+
 def utc_timestamp(value):
     """Require an unambiguous offset; never guess a legacy naive timezone."""
     parsed=value if isinstance(value,datetime) else datetime.fromisoformat(value.replace('Z','+00:00'))
@@ -22,7 +27,7 @@ def utc_timestamp(value):
 def assessment_time(payload):
     """Use the captured comparison instant, not the wall clock during replay."""
     value=payload.get('fund_exposure_eligibility',{}).get('evaluated_at')
-    return utc_timestamp(value) if value else datetime.now(timezone.utc)
+    return utc_timestamp(value) if value else utc_now()
 
 
 def canonical_sector(label):
@@ -36,7 +41,7 @@ def normalize_weights(weights,unit,timestamp,now=None):
     if unit not in ('fraction','percent') or not isinstance(weights,dict) or not weights or not timestamp:
         raise ValueError('Missing weights, explicit units or source retrieval timestamp')
     try:
-        stamp=utc_timestamp(timestamp);instant=utc_timestamp(now) if now is not None else datetime.now(timezone.utc)
+        stamp=utc_timestamp(timestamp);instant=utc_timestamp(now) if now is not None else utc_now()
     except (ValueError,TypeError,AttributeError): raise ValueError('Invalid source retrieval timestamp') from None
     age=(instant-stamp).total_seconds()
     if age < -FUTURE_SKEW_SECONDS or age>=TTL_SECONDS: raise ValueError('Fund weights are expired or future-dated')
@@ -65,7 +70,7 @@ class ScopedFundWeights(dict):
 
     def eligible(self,now=None):
         """Return detached current weights and status; never change receipt age."""
-        instant=now or self.evaluated_at or datetime.now(timezone.utc);valid={};status={}
+        instant=now or self.evaluated_at or utc_now();valid={};status={}
         for ticker,weights in self.items():
             meta=self.metadata.get(ticker,{})
             try:
