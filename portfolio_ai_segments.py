@@ -153,10 +153,6 @@ def segment_json_schema(bundle: dict, snapshot_id: str, key: str) -> dict:
         defs[name] = full['$defs'][name]
         more = set(); _refs(defs[name], more); queue.extend(more - set(defs))
     schema['$defs'] = {name: full['$defs'][name] for name in full['$defs'] if name in defs}
-    if key == 'C':
-        index = research_candidate_evidence_index(bundle)
-        schema['$defs']['Candidate'] = S._obj({'ticker': S._enum(sorted(index) or ['']), 'reason': S._ref('Text'),
-                                              'evidence_ids': S._array(S._enum(sorted({i for ids in index.values() for i in ids}) or ['']))})
     return schema
 
 
@@ -212,12 +208,14 @@ def segment_checklist(bundle: dict, key: str) -> str:
     n = 3
     if key == 'B':
         lines.append('%d. holdings has exactly one entry for each inventory ticker; strengths, weaknesses and limitations are JSON arrays; every holding cites holding:<its ticker> in evidence_ids.' % n); n += 1
-    lines.append('%d. Every section that states a minimum numerical_references count meets it with listed ids/fields; evidence_ids is never empty for ANALYZED/PARTIAL sections; use only enumerated values; every evidence_ids entry is copied exactly from the allowed evidence identifiers (an unlisted identifier is never invented); narratives contain no digits.' % n); n += 1
+    lines.append('%d. Every section that states a minimum numerical_references count meets it with listed ids/fields; evidence_ids is never empty for ANALYZED/PARTIAL sections; use only enumerated values; evidence_ids use only identifiers the response schema allows (an identifier is never constructed); narratives contain no digits.' % n); n += 1
     if key == 'A':
         lines.append('%d. executive_summary has at least three strengths and concerns; prefer exactly 3 strengths and 3 concerns.' % n)
     if key == 'C':
         full = completion_checklist(bundle, compact=True).splitlines()
-        lines += [l for l in full if l[:2] in ('6.', '7.')]
+        # The allocation paragraph above already states the budget/ticker rules (and the schema enumerates eligible tickers), so only the action coverage item is kept.
+        for l in full:
+            if l[:2] == '7.': lines.append('%d.%s' % (n, l[2:])); n += 1
         lines.append('%d. methodologies lists LINEAR_SNOWBALL then COMPOUNDED; every research candidate lists at least one evidence id about that same ticker that is not a holding:, fundamentals: or verified: id (for example intelligence:, yahoo: or fund: ids), readability targets (nonblocking warnings): its reason is at most %d characters, and the list has at most %d entries (choose the highest-priority securities; omitting a security is allowed).' % (n, LIMITS['candidate_reason'], LIMITS['candidates']))
     return '\n'.join(lines)
 
@@ -248,9 +246,10 @@ def strategy_field_contract(bundle):
     """Bounds the conservative provider schema cannot express, from validator constants."""
     from portfolio_enhanced_ai import type_definitions
     definitions = type_definitions(bundle)
-    names = ('section_object', 'allocation_proposal', 'allocations', 'action_object', 'actions',
-             'first_action_id', 'research_candidates', 'methodologies', 'completion')
+    # Enumerations (statuses, modes, groups, priorities) and section structure are enforced by the strict schema and are not repeated here.
+    names = ('allocation_proposal', 'allocations', 'action_object', 'actions', 'first_action_id', 'research_candidates', 'methodologies', 'completion')
     contract = {name: definitions[name] for name in names}
+    contract['allocation_proposal'] = {k: v for k, v in contract['allocation_proposal'].items() if k not in ('status', 'mode')}
     contract['action_object'] = dict(contract['action_object'], dependencies='string[0..%d], each <=%d characters, no digits' % (LIMITS['dependencies'], LIMITS['list_item']))
     contract['research_candidate_object'] = dict(ticker='Only tickers in the eligible research-candidate evidence index',
         reason='Nonempty string, preferred <=%d characters, target under 200, hard safety limit 8000, no digits' % LIMITS['candidate_reason'],
@@ -258,20 +257,26 @@ def strategy_field_contract(bundle):
     return contract
 
 
+EVIDENCE_RULE = ('Evidence: the response schema enumerates every identifier that evidence_ids and numerical references may use; cite only those, never construct or guess one. '
+                 'Prefer the most specific record; use app:portfolio when none applies.')
+
+
 def evidence_identifier_rule(bundle: dict, key: str) -> str:
-    """Complete, locally derived set of identifiers a section may cite (Phase 5B.5: a live Segment A response invented 'holding:<placeholder>' for the
-    data-quality section because that requirement line listed no identifiers). Small families are listed exactly; large ones name their table."""
-    from portfolio_enhanced_ai import _family_allowed
-    found = {}
-    for identity in sorted(bundle['references']):
-        if bundle['references'][identity].get('kind') == 'existing_evidence': continue
-        if any(_family_allowed(name, identity, bundle) for name in BY_KEY[key]['sections']):
-            found.setdefault(identity.split(':', 1)[0], []).append(identity)
-    parts = []
-    for family, ids in found.items():
-        parts.append('%s %s' % (family, ', '.join(ids) if len(ids) <= 14 else '(%d ids; copy exactly from the supplied %s table)' % (len(ids), family)))
-    return ('Allowed evidence identifiers: every evidence_ids entry must be copied exactly from these lists or the per-section lists above. Never construct, abbreviate, guess or '
-            'use a placeholder identifier; holding: ids exist only for the inventory tickers. When no more specific identifier applies, cite app:portfolio. ' + '; '.join(parts) + '.')
+    """Concise human-readable evidence instruction. The identifier lists themselves are enforced structurally by the strict response schema
+    (Phase 5B.5: a live Segment A response invented 'holding:<placeholder>'), so they are deliberately not repeated in the prompt."""
+    return EVIDENCE_RULE
+
+
+def compact_section_token(bundle: dict, name: str) -> str:
+    """Segment-prompt section requirement. Statuses and the exact numerical-reference id/field pairs are enforced by the response schema."""
+    from portfolio_enhanced_ai import section_requirements
+    row = section_requirements(bundle)[name]
+    if row['min_references']: parts = ['at least %d numerical_references, taken from the pairs the response schema allows for this section' % row['min_references']]
+    elif name == 'data_quality_limitations': parts = ['numerical_references []; summary and limitations name the actual missing evidence']
+    elif row.get('optional_families'): parts = ['numerical_references optional, only the pairs the schema allows here (other evidence, such as verified:*, may appear in evidence_ids but never as a numerical reference)']
+    else: parts = ['numerical_references optional ([] when no eligible evidence exists)']
+    if name == 'executive_summary': parts.append('plus strengths and concerns')
+    return '<section_object; ' + '; '.join(parts) + '>'
 
 
 REASON_MAX_CHARS = 260
@@ -333,17 +338,15 @@ def build_segment_prompt(*, key, context, analysis_type, custom_question, bundle
     prompt += '\nCaptured evidence manifest: ' + json.dumps(_manifest_slice(manifest, bundle, key), allow_nan=False, separators=(',', ':'))
     prompt += '\nEnhanced interpretation contract: ' + CONTRACT_INSTRUCTIONS
     prompt += '\n' + SEGMENT_INSTRUCTIONS[key]
-    lines = ['- %s: %s' % (name, _token(bundle, name)) for name in BY_KEY[key]['sections']]
+    lines = ['- %s: %s' % (name, compact_section_token(bundle, name)) for name in BY_KEY[key]['sections']]
     prompt += '\nPer-section requirements:\n' + '\n'.join(lines)
     prompt += '\n' + evidence_identifier_rule(bundle, key)
     if key == 'C':
         prompt += '\n' + allocation_rules(bundle) + prior
         prompt += '\nField type definitions, preferred readability bounds and hard safety limits (not output): ' + json.dumps(strategy_field_contract(bundle), separators=(',', ':'))
-        prompt += '\nExact numerical reference options (section -> group -> IDs + field set; separate from research evidence): ' + json.dumps(numerical_reference_options(bundle, key), separators=(',', ':'))
-        prompt += '\nEligible research-candidate evidence index (ticker -> exact existing_evidence IDs):\n' + json.dumps(research_candidate_evidence_index(bundle), sort_keys=True)
         prompt += ('\nResearch candidates are optional; an empty candidate array is valid. Prefer at most five high-priority candidates and no more than ten for readability; hard safety maximum one hundred. '
-                   'Target candidate reasons under 200 characters; prefer no more than 300; hard safety maximum 8000. Omit tickers absent from this index. '
-                   'Use only supplied eligible ticker-specific evidence for candidates. Numerical references are separate and are never research candidate evidence.')
+                   'Target candidate reasons under 200 characters; prefer no more than 300; hard safety maximum 8000. The schema lists the only tickers and evidence ids a candidate may use. '
+                   'Numerical references are separate and are never research candidate evidence.')
     prompt += '\n' + disclosure + ' Preserve deterministic failures.\nSnapshot id (use exactly): ' + snapshot_id + '\nSegment id (use exactly): ' + BY_KEY[key]['id']
     prompt += '\n' + segment_checklist(bundle, key)
     return prompt

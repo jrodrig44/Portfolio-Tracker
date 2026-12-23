@@ -291,6 +291,53 @@ def research_candidate_evidence_index(bundle):
     return result
 
 
+def evidence_universe(bundle):
+    """Authoritative evidence-id eligibility shared by the validator and the generated schemas (Phase 5B.5 schema consistency).
+
+    * every component's ``evidence_ids`` must be supplied reference identifiers (``_ids``): ``all_ids``;
+    * a holding or an allocation entry may additionally cite only records that are not about another security (``ticker`` None or its own);
+    * a research candidate needs ticker-specific existing evidence (``research_candidate_evidence_index``) and may also cite its own holding/fundamentals records.
+    Section relevance (``_family_allowed``) narrows *numerical* references only; qualitative ids of any supplied family remain citable."""
+    refs=bundle['references']
+    universe=dict(general=[i for i in sorted(refs) if refs[i]['ticker'] is None],
+                  by_ticker={t:[i for i in sorted(refs) if refs[i]['ticker']==t] for t in sorted({r['ticker'] for r in refs.values() if r['ticker'] is not None})})
+    universe['all_ids']=sorted(universe['general']+[i for ids in universe['by_ticker'].values() for i in ids])
+    assert universe['all_ids']==sorted(refs)
+    index=research_candidate_evidence_index(bundle)
+    universe['candidates']={t:sorted(set(ids)|{i for i in universe['by_ticker'].get(t,[]) if i.startswith(('holding:','fundamentals:'))}) for t,ids in index.items()}
+    return universe
+
+
+def allowed_section_statuses(bundle, section):
+    return [st for st in STATUSES if _status_allowed(st,bundle['availability'][section])]
+
+
+def allowed_allocation_statuses(bundle):
+    """Statuses ``_proposal`` can accept for the saved regular budget (UNAVAILABLE only without a budget, NOT_APPLICABLE only for zero)."""
+    context=allocation_context(bundle)
+    if context['regular_budget']=='UNKNOWN': return ['UNAVAILABLE']
+    if context['regular_budget']=='ZERO': return ['NOT_APPLICABLE']
+    return ['PROPOSED'] if context['eligible_tickers'] else list(ALLOCATION_STATUSES)   # no eligible ticker: the prompt/validator disagree, so nothing is trapped
+
+
+def allowed_holding_actions(bundle, ticker):
+    row=next(r for r in bundle['inventory'] if r['ticker']==ticker)
+    return list(ACTIONS) if row['current_price'] is not None else [a for a in ACTIONS if a in ('MONITOR','HOLD','INSUFFICIENT_DATA')]
+
+
+def allowed_holding_confidence(bundle, ticker):
+    """Up to the security's evidence ceiling; HIGH additionally needs current fundamental evidence the validator can find in that security's record."""
+    row=next(r for r in bundle['inventory'] if r['ticker']==ticker)
+    allowed=list(CONFIDENCE[:CONFIDENCE.index(row['confidence_ceiling'])+1])
+    return [c for c in allowed if c!='HIGH' or row.get('high_confidence_evidence')]
+
+
+def allowed_action_priorities(bundle):
+    """CRITICAL needs at least one cited material record (``_validate_strategy``); without any material record it can never be valid."""
+    material=any(record.get('material') for record in bundle['references'].values())
+    return [p for p in PRIORITIES if p!='CRITICAL' or material]
+
+
 def reference_candidates(bundle, section):
     """(evidence_id, field) pairs eligible for a section, in stable order."""
     return [(identity,field) for identity in sorted(bundle['references'])

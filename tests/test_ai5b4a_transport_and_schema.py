@@ -172,8 +172,15 @@ class SchemaTests(unittest.TestCase):
     def test_constants_flow_into_schema(self):
         import portfolio_enhanced_ai as E
         text = json.dumps(self.schema)
-        for group in (E.SECTIONS, E.ACTIONS, E.CONFIDENCE, E.PRIORITIES, E.GROUPS, E.STATUSES, E.METHODOLOGIES, E.ALLOCATION_STATUSES, E.ALLOCATION_MODES):
+        for group in (E.SECTIONS, E.ACTIONS, E.allowed_action_priorities(self.bundle), E.GROUPS, E.METHODOLOGIES):
             for value in group: self.assertIn('"%s"' % value, text)
+        # Phase 5B.5: values the validator restricts deterministically (availability, confidence ceiling, budget state) appear only as the allowed subset.
+        for name in E.SECTIONS:
+            for value in E.allowed_section_statuses(self.bundle, name): self.assertIn('"%s"' % value, text)
+        for value in E.allowed_allocation_statuses(self.bundle): self.assertIn('"%s"' % value, text)
+        for row in self.bundle['inventory']:
+            for value in E.allowed_holding_confidence(self.bundle, row['ticker']): self.assertIn('"%s"' % value, text)
+        self.assertIn('"percent"', text)     # the only mode offered; the local validator still accepts dollars mode
         sections = self.schema['properties']['enhanced_assessment']['properties']['sections']
         self.assertEqual(set(sections['required']), set(E.SECTIONS))
 
@@ -201,17 +208,19 @@ class SchemaTests(unittest.TestCase):
     def test_employer_ticker_excluded_from_allocation_schema(self):
         from portfolio_enhanced_ai import allocation_context
         ctx = allocation_context(self.bundle)
-        text = json.dumps(self.schema['$defs']['EligibleTicker'])
-        for ticker, _ in ctx['excluded']: self.assertNotIn('"%s"' % ticker, text)
-        for ticker in ctx['eligible_tickers']: self.assertIn('"%s"' % ticker, text)
+        offered = {node['properties']['ticker']['enum'][0] for name, node in self.schema['$defs'].items() if name.startswith(('PE', 'AE'))}
+        for ticker, _ in ctx['excluded']: self.assertNotIn(ticker, offered)
+        self.assertEqual(offered, set(ctx['eligible_tickers']))
         with open(S.__file__, encoding='utf-8') as handle: src = handle.read()  # no hardcoded owner values in the generator
         for forbidden in ('280', '"HD"', "'HD'"): self.assertNotIn(forbidden, src)
 
     def test_schema_size_is_bounded(self):
-        self.assertLess(len(S.serialized(S.response_format(self.bundle, self.snapshot.snapshot_id))), 30_000)
+        # Phase 5B.5: evidence identifiers are enumerated (no unrestricted strings) and holdings/entries are ticker-specific, so the
+        # schema grows with the registry and linearly with holdings; request-size preflight still rejects an oversized request locally.
+        self.assertLess(len(S.serialized(S.response_format(self.bundle, self.snapshot.snapshot_id))), 45_000)
         _, _, big = fixture(100)
         bundle = build_bundle(big.payload, big.snapshot_id)
-        self.assertLess(len(S.serialized(S.response_format(bundle, big.snapshot_id))), 30_000)
+        self.assertLess(len(S.serialized(S.response_format(bundle, big.snapshot_id))) / 100, 3_500)       # per-holding growth stays bounded
         self.assertEqual(list(jsonschema.Draft202012Validator(S.response_json_schema(bundle, big.snapshot_id)).iter_errors(complete_response(big, bundle))), [])
 
 

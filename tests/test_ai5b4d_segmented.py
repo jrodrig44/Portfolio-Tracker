@@ -98,7 +98,8 @@ class ConfigAndSchema(Harness, unittest.TestCase):
             self.assertTrue(set(schema['$defs']) <= set(S.response_json_schema(self.bundle, self.snapshot.snapshot_id)['$defs']))
         a = P.segment_json_schema(self.bundle, self.snapshot.snapshot_id, 'A'); self.assertNotIn('Holding', a['$defs']); self.assertNotIn('Proposal', a['$defs'])
         self.assertIn('Holding', P.segment_json_schema(self.bundle, self.snapshot.snapshot_id, 'B')['$defs'])
-        self.assertIn('EligibleTicker', P.segment_json_schema(self.bundle, self.snapshot.snapshot_id, 'C')['$defs'])
+        c_defs = P.segment_json_schema(self.bundle, self.snapshot.snapshot_id, 'C')['$defs']
+        self.assertTrue(any(name.startswith('PE') for name in c_defs))      # ticker-specific allocation entries (Phase 5B.5)
 
     def test_schema_rejects_wrong_segment_and_extra_sections(self):
         schema = P.segment_json_schema(self.bundle, self.snapshot.snapshot_id, 'A'); v = jsonschema.Draft202012Validator(schema)
@@ -242,7 +243,8 @@ class Execution(Harness, unittest.TestCase):
         def factory(**kw):
             def chat(**k): calls.append(k); return SimpleNamespace(content=json.dumps(self.full), model=MODEL, raw_response={}, response_diagnostic={})
             return SimpleNamespace(chat_with_ai=chat)
-        state, _ = self.go(factory)
+        # The strategy test concerns orchestration, not size: the enumerated strict schema (Phase 5B.5) is larger than the old free-string one.
+        with patch.dict(C.REQUEST_LIMIT_CHARS, {C.TRANSPORT_OPENAI: 200_000}): state, _ = self.go(factory)
         self.assertEqual(len(calls), 1); self.assertFalse(state.error_message, state.error_detail); self.assertNotIn('execution', state.integrated_result)
 
     def test_assembly_equals_single_response_after_final_validation(self):

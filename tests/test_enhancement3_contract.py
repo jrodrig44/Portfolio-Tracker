@@ -140,7 +140,7 @@ class EnhancedContractTests(unittest.TestCase):
         with self.assertRaises(ValueError): validate_response('{"schema_version":"2.0","schema_version":"1.4"}',self.snapshot.snapshot_id,set())
 
     def test_nonfinite_json_number(self):
-        text=json.dumps(self.data).replace('"amount": 120','"amount": NaN')
+        text=json.dumps(self.data).replace('"percent": 100.0','"percent": NaN')
         with self.assertRaises(ValueError): validate_response(text,self.snapshot.snapshot_id,set(),enhanced_bundle=self.bundle,require_enhanced=True)
 
     def test_snapshot_mismatch(self):
@@ -178,7 +178,7 @@ class EnhancedContractTests(unittest.TestCase):
 
     def test_allocation_percent_and_zero_budget(self):
         proposal=self.raw['allocations']['primary'];proposal['mode']='percent'
-        entry=proposal['entries'][0];entry.pop('amount');entry['percent']=100
+        entry=proposal['entries'][0];entry.pop('amount',None);entry['percent']=100
         clean=self.validate()['enhanced_assessment']['allocations']['primary']
         self.assertEqual(clean['entries'][0]['amount'],120)
         self.assertEqual(clean['entries'][0]['allocation_pct'],100)
@@ -221,7 +221,7 @@ class EnhancedContractTests(unittest.TestCase):
 
     def test_cent_rounding_and_independent_alternatives(self):
         alternative=copy.deepcopy(self.raw['allocations']['primary']);alternative['mode']='percent'
-        a=alternative['entries'][0];a.pop('amount');a['percent']=50
+        a=alternative['entries'][0];a.pop('amount',None);a['percent']=50
         b=copy.deepcopy(a);b['ticker']='SYN02';b['evidence_ids']=['holding:SYN02']
         alternative['entries'].append(b)
         self.raw['allocations']['alternatives']=[alternative]

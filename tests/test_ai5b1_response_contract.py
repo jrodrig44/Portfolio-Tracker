@@ -192,7 +192,7 @@ class AllocationTests(Base):
 
     def test_percent_mode_converts_locally_and_reconciles(self):
         entry = self.primary()['entries'][0]
-        entry.pop('amount'); entry['percent'] = 100
+        entry.pop('amount', None); entry['percent'] = 100
         self.primary()['mode'] = 'percent'
         result = self.check()['enhanced_assessment']['allocations']['primary']
         self.assertEqual(result['status'], 'VALIDATED')
@@ -200,7 +200,7 @@ class AllocationTests(Base):
 
     def test_percent_not_summing_to_hundred_rejected_without_redistribution(self):
         entry = self.primary()['entries'][0]
-        entry.pop('amount'); entry['percent'] = 60
+        entry.pop('amount', None); entry['percent'] = 60
         self.primary()['mode'] = 'percent'
         before=copy.deepcopy(self.raw)
         self.rejected()

@@ -62,7 +62,9 @@ class CanonicalEvidence(Fixture,unittest.TestCase):
         schema=S.response_json_schema(self.bundle,self.snapshot.snapshot_id);legacy={i for i,r in self.bundle['references'].items() if r['kind']=='existing_evidence'}
         for name,node in schema['$defs'].items():
             props=node.get('properties',{})
-            if 'evidence_id' in props and 'enum' in props['evidence_id']:self.assertFalse(legacy & set(props['evidence_id']['enum']),name)
+            if 'evidence_id' in props:
+                node=props['evidence_id'];node=schema['$defs'][node['$ref'].rsplit('/',1)[-1]] if '$ref' in node else node      # shared enumerations are referenced (Phase 5B.5)
+                self.assertTrue('enum' in node,name);self.assertFalse(legacy & set(node['enum']),name)
     def test_prompt_options_never_offer_legacy_numerical_references(self):
         options=P.numerical_reference_options(self.bundle,'C');ids={i for g in options['groups'].values() for i in g['ids']}
         self.assertNotIn('verified:health',ids);self.assertIn('app:health',ids)

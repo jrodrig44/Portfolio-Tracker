@@ -34,7 +34,7 @@ def _legacy(sample):
     raise TypeError('Unsupported legacy template member')
 
 
-def numerical_reference_schema(bundle, section, definitions):
+def numerical_reference_schema(bundle, section, definitions, shared_global=None):
     """Provider-compatible exact ID/field pairs, grouped without a Cartesian-product leak."""
     from portfolio_enhanced_ai import reference_candidates
     import hashlib
@@ -45,65 +45,125 @@ def numerical_reference_schema(bundle, section, definitions):
     for identity, fields in by_identity.items(): grouped.setdefault(tuple(fields), []).append(identity)
     variants = []
     for fields, identities in grouped.items():
-        signature = hashlib.sha256(json.dumps([fields,identities]).encode()).hexdigest()[:12]
-        name = 'N' + signature[:8]
         field_name = 'F' + hashlib.sha256(json.dumps(fields).encode()).hexdigest()[:8]
         definitions[field_name] = _enum(fields)
-        definitions[name] = _obj({'evidence_id': _enum(identities), 'field': _ref(field_name)})
-        variants.append(_ref(name))
+        scoped = [i for i in identities if bundle['references'][i]['ticker'] is None]
+        # Identifiers about no single security are enumerated once (shared with the evidence_ids definitions); security-specific ones stay inline.
+        for part, is_global in ((scoped, True), ([i for i in identities if bundle['references'][i]['ticker'] is not None], False)):
+            if not part: continue
+            name = 'N' + hashlib.sha256(json.dumps([fields, part]).encode()).hexdigest()[:8]
+            if is_global and shared_global is not None:
+                key = hashlib.sha256(json.dumps(part).encode()).hexdigest()[:8]
+                definitions['EG' + key] = _enum(part); shared_global.add('EG' + key)
+                evidence = _ref('EG' + key)
+            else: evidence = _enum(part)
+            definitions[name] = _obj({'evidence_id': evidence, 'field': _ref(field_name)})
+            variants.append(_ref(name))
     if not variants: return _obj({'evidence_id':_enum(['']), 'field':_enum([''])})
     return variants[0] if len(variants)==1 else {'anyOf':variants}
 
 
+def _union(options):
+    options = list(options)
+    return options[0] if len(options) == 1 else {'anyOf': options}
+
+
 def response_json_schema(bundle: dict, snapshot_id: str) -> dict:
+    """Strict schema in which every validator-restricted value is structural (Phase 5B.5 consistency audit).
+
+    Evidence identifiers are enumerated once in shared definitions (GlobalEvidence for records about no single security, one TickerEvidence
+    per security) and composed by ``anyOf``; there is no unrestricted-string fallback. Holdings, allocation entries and research candidates are
+    ticker-specific variants so a record can only cite its own security's evidence, within its own confidence ceiling and action limits."""
     from portfolio_ai_response import response_template
+    from portfolio_enhanced_ai import evidence_universe, allowed_section_statuses, allowed_allocation_statuses, allowed_holding_actions, allowed_holding_confidence, allowed_action_priorities
     template = response_template(snapshot_id, enhanced=True)
-    # Evidence identifiers stay plain strings: enumerating every supplied id would add several thousand characters
-    # (and grow with holdings) against the 100,000-character request budget. Existence, relevance and eligibility
-    # are enforced by local validation, which is authoritative either way.
-    evidence_ids = sorted(bundle['references'])
-    fields = sorted({f for i in evidence_ids if bundle['references'][i]['kind'] != 'existing_evidence' for f in eligible_fields(bundle, i)})
+    fields = sorted({f for i in bundle['references'] if bundle['references'][i]['kind'] != 'existing_evidence' for f in eligible_fields(bundle, i)})
     context = allocation_context(bundle)
     tickers = [r['ticker'] for r in bundle['inventory']]
+    universe = evidence_universe(bundle)
+    if not universe['all_ids']: raise ValueError('The evidence registry is empty; no strict evidence enumeration can be generated.')
     defs = {
         'Text': {'type': 'string'},
         'Blank': _enum(['']),
         'TextList': _array(_ref('Text')),
         'Nothing': _obj({}),
-        'EvidenceId': {'type': 'string'},
         'FieldName': _enum(fields or ['']),
         'Ticker': _enum(tickers),
-        'EligibleTicker': _enum(context['eligible_tickers'] or ['']),
-        'Reference': _obj({REFERENCE_FIELDS[0]: _ref('EvidenceId'), REFERENCE_FIELDS[1]: _ref('FieldName')}),
+        'Notes': _obj({n: _ref('Text') for n in NOTES}),
     }
-    section = {SECTION_FIELDS[0]: _enum(STATUSES), SECTION_FIELDS[1]: _ref('Text'), SECTION_FIELDS[2]: _array(_ref('EvidenceId')),
-               SECTION_FIELDS[3]: _array(_ref('Reference')), SECTION_FIELDS[4]: _array(_ref('Text'))}
-    defs['Section'] = _obj(section)
-    defs['ExecutiveSection'] = _obj({**section, **{f: _array(_ref('Text')) for f in EXECUTIVE_FIELDS}})
-    defs['Holding'] = _obj({
-        'ticker': _ref('Ticker'), 'action': _enum(ACTIONS), 'confidence': _enum(CONFIDENCE), 'evidence_ids': _array(_ref('EvidenceId')),
-        'notes': _obj({n: _ref('Text') for n in NOTES}), 'strengths': _array(_ref('Text')), 'weaknesses': _array(_ref('Text')), 'limitations': _array(_ref('Text'))})
-    assert tuple(defs['Holding']['properties']) == HOLDING_FIELDS
-    entry_common = {'ticker': _ref('EligibleTicker'), **{k: (_array(_ref('EvidenceId')) if k == 'evidence_ids' else _ref('Text')) for k in ENTRY_FIELDS if k != 'ticker'}}
-    defs['PercentEntry'] = _obj({**entry_common, 'percent': {'type': 'number'}})
-    defs['AmountEntry'] = _obj({**entry_common, 'amount': {'type': 'number'}})
-    defs['Proposal'] = _obj({PROPOSAL_FIELDS[0]: _enum(ALLOCATION_STATUSES), PROPOSAL_FIELDS[1]: _enum(ALLOCATION_MODES), PROPOSAL_FIELDS[2]: _ref('Text'),
-                             PROPOSAL_FIELDS[3]: _array({'anyOf': [_ref('PercentEntry'), _ref('AmountEntry')]})})
-    defs['Action'] = _obj({'id': _ref('Text'), 'group': _enum(GROUPS), 'consideration': _ref('Text'), 'reasoning': _ref('Text'), 'expected_benefit': _ref('Text'),
-                           'downside': _ref('Text'), 'priority': _enum(PRIORITIES), 'dependencies': _array(_ref('Text')), 'evidence_ids': _array(_ref('EvidenceId')),
-                           'numerical_references': _array(_ref('Reference'))})
+    shared = {}
+    def enum_ref(values):               # identical enumerations are defined once and referenced
+        key = tuple(values)
+        if key not in shared: shared[key] = 'En%d' % len(shared); defs[shared[key]] = _enum(values)
+        return _ref(shared[key])
+    # ---- evidence identifiers: one shared enumeration per scope --------------------------------------------------------
+    ticker_defs = {}
+    for number, (ticker, ids) in enumerate(sorted(universe['by_ticker'].items())):
+        defs['TE%d' % number] = _enum(ids); ticker_defs[ticker] = 'TE%d' % number
+    shared_global = set()               # global enumerations created by the numerical-reference definitions; GlobalEvidence is assembled from them
+    def scoped_evidence(ticker):        # records about no security, or about this one (the validator's holding/entry predicate)
+        options = ([_ref('GlobalEvidence')] if universe['general'] else []) + ([_ref(ticker_defs[ticker])] if ticker in ticker_defs else [])
+        return _union(options)
+    defs['Reference'] = _obj({REFERENCE_FIELDS[0]: _ref('EvidenceId'), REFERENCE_FIELDS[1]: _ref('FieldName')})
+    # ---- analytical sections: per-section statuses, shared evidence, exact numerical-reference pairs ------------------------
+    def section_properties(name):
+        base = {SECTION_FIELDS[0]: enum_ref(allowed_section_statuses(bundle, name)), SECTION_FIELDS[1]: _ref('Text'), SECTION_FIELDS[2]: _array(_ref('EvidenceId')),
+                SECTION_FIELDS[3]: _array(numerical_reference_schema(bundle, name, defs, shared_global)), SECTION_FIELDS[4]: _ref('TextList')}
+        return {**base, **({f: _ref('TextList') for f in EXECUTIVE_FIELDS} if name == SECTIONS[0] else {})}
+    # ---- holdings: one variant per security ------------------------------------------------------------------------------
+    holding_variants = []
+    for number, ticker in enumerate(tickers):
+        defs['H%d' % number] = _obj({
+            'ticker': _enum([ticker]), 'action': enum_ref(allowed_holding_actions(bundle, ticker)), 'confidence': enum_ref(allowed_holding_confidence(bundle, ticker)),
+            'evidence_ids': _array(scoped_evidence(ticker)), 'notes': _ref('Notes'), 'strengths': _ref('TextList'), 'weaknesses': _ref('TextList'), 'limitations': _ref('TextList')})
+        assert tuple(defs['H%d' % number]['properties']) == HOLDING_FIELDS
+        holding_variants.append(_ref('H%d' % number))
+    defs['Holding'] = _union(holding_variants) if holding_variants else _obj({'ticker': _enum([''])})
+    # ---- allocation proposals: mode-specific entries, one variant per eligible security --------------------------------------
+    def entries(mode):
+        numeric = 'percent' if mode == 'percent' else 'amount'
+        variants = []
+        for number, ticker in enumerate(context['eligible_tickers']):
+            name = ('PE%d' if mode == 'percent' else 'AE%d') % number
+            defs[name] = _obj({'ticker': _enum([ticker]), 'reason': _ref('Text'), 'expected_benefit': _ref('Text'), 'risks': _ref('Text'), 'evidence_ids': _array(scoped_evidence(ticker)), numeric: {'type': 'number'}})
+            assert [k for k in defs[name]['properties'] if k != numeric] == list(ENTRY_FIELDS)
+            variants.append(_ref(name))
+        if not variants:
+            name = 'PE_' if mode == 'percent' else 'AE_'
+            defs[name] = _obj({'ticker': _enum(['']), 'reason': _ref('Text'), 'expected_benefit': _ref('Text'), 'risks': _ref('Text'), 'evidence_ids': _array(_ref('EvidenceId')), numeric: {'type': 'number'}})
+            variants.append(_ref(name))
+        return _array(_union(variants))
+    statuses = allowed_allocation_statuses(bundle)
+    # The allocation instruction requires percent mode (the application converts percents to cents). The local validator still accepts dollars mode,
+    # but it is deliberately not offered by the schema, which also keeps every request well inside the provider limit.
+    assert set(ALLOCATION_MODES) == {'percent', 'dollars'}
+    defs['Proposal'] = _obj({PROPOSAL_FIELDS[0]: enum_ref(statuses), PROPOSAL_FIELDS[1]: _enum(['percent']), PROPOSAL_FIELDS[2]: _ref('Text'), PROPOSAL_FIELDS[3]: entries('percent')})
+    # ---- actions and research candidates ----------------------------------------------------------------------------------
+    defs['Action'] = _obj({'id': _ref('Text'), 'group': enum_ref(GROUPS), 'consideration': _ref('Text'), 'reasoning': _ref('Text'), 'expected_benefit': _ref('Text'),
+                           'downside': _ref('Text'), 'priority': enum_ref(allowed_action_priorities(bundle)), 'dependencies': _ref('TextList'), 'evidence_ids': _array(_ref('EvidenceId')),
+                           'numerical_references': _array(numerical_reference_schema(bundle, 'prioritized_action_plan', defs, shared_global))})
     assert tuple(defs['Action']['properties']) == ACTION_FIELDS
-    defs['Action']['properties']['numerical_references'] = _array(numerical_reference_schema(bundle,'prioritized_action_plan',defs))
-    defs['Candidate'] = _obj({'ticker': _ref('Ticker'), 'reason': _ref('Text'), 'evidence_ids': _array(_ref('EvidenceId'))})
-    assert tuple(defs['Candidate']['properties']) == CANDIDATE_FIELDS
+    candidate_variants = []
+    for number, (ticker, ids) in enumerate(sorted(universe['candidates'].items())):
+        defs['CE%d' % number] = _enum(ids)
+        defs['C%d' % number] = _obj({'ticker': _enum([ticker]), 'reason': _ref('Text'), 'evidence_ids': _array(_ref('CE%d' % number))})
+        assert tuple(defs['C%d' % number]['properties']) == CANDIDATE_FIELDS
+        candidate_variants.append(_ref('C%d' % number))
+    defs['Candidate'] = _union(candidate_variants) if candidate_variants else _obj({'ticker': _enum(['']), 'reason': _ref('Text'), 'evidence_ids': _array(_enum(['']))})
     section_schemas = {}; section_cache = {}
     for name in SECTIONS:
-        source = defs['ExecutiveSection' if name==SECTIONS[0] else 'Section']['properties']
-        properties = {**source,'numerical_references':_array(numerical_reference_schema(bundle,name,defs))}
+        properties = section_properties(name)
         signature=json.dumps(properties,sort_keys=True)
         if signature not in section_cache:
             section_name='S'+str(len(section_cache));section_cache[signature]=section_name;defs[section_name]=_obj(properties)
         section_schemas[name] = _ref(section_cache[signature])
+    # ---- GlobalEvidence = the shared numerical-reference enumerations plus any other record about no single security ------------------------
+    covered = {i for name in shared_global for i in defs[name]['enum']}
+    rest = [i for i in universe['general'] if i not in covered]
+    if rest: defs['GlobalRest'] = _enum(rest)
+    parts = sorted(shared_global) + (['GlobalRest'] if rest else [])
+    if parts: defs['GlobalEvidence'] = _union([_ref(n) for n in parts])
+    defs['EvidenceId'] = _union(([_ref('GlobalEvidence')] if parts else []) + [_ref(name) for name in ticker_defs.values()])
     enhanced = _obj({
         'sections': _obj(section_schemas),
         'holdings': _array(_ref('Holding')),

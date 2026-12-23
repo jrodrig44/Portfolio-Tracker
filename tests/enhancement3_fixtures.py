@@ -78,9 +78,9 @@ def complete_response(snapshot, bundle=None):
     budget=bundle['profile'].get('regular_biweekly_contribution')
     entries=[]
     if candidate and budget:
-        entries=[dict(ticker=candidate['ticker'],amount=budget,reason='Keep discretionary purchases separate from employer payroll, subject to source checks.',
+        entries=[dict(ticker=candidate['ticker'],percent=100.0,reason='Keep discretionary purchases separate from employer payroll, subject to source checks.',
             expected_benefit='Maintain a distinct nonemployer contribution stream.',risks='Issuer quality and valuation remain uncertain.',evidence_ids=[candidate['evidence_id']])]
-    result['allocations']=dict(primary=dict(status='UNAVAILABLE' if budget is None else 'PROPOSED',mode='dollars',
+    result['allocations']=dict(primary=dict(status='UNAVAILABLE' if budget is None else 'PROPOSED',mode='percent',
         explanation='Subject any discretionary purchase to issuer and market-source verification.',entries=entries),alternatives=[])
     actions=[('Verify captured financial inputs.','Source validity precedes allocation decisions.'),('Review issuer cash-flow coverage.','Assess dividend durability with source evidence.'),
              ('Inspect verified fund holdings.','Do not infer overlap from missing disclosures.'),('Review contribution concentration.','Keep payroll and discretionary streams separate.'),
