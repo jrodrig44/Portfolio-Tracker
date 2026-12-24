@@ -62,6 +62,30 @@ def clear_market_data_cache() -> None:
     _sector_outcomes.clear()
 
 
+def close_yahoo_sessions() -> int:
+    """Close the HTTP session(s) yfinance keeps open for the life of the process.
+
+    yfinance owns a process-wide ``YfData`` singleton whose session pools keep-alive HTTPS connections; this
+    application never created or closed it. Only an *existing* instance is closed (none is created), so this
+    performs no network work and is a no-op when Yahoo was never contacted. Returns the number closed.
+    """
+    try:
+        from yfinance.data import YfData
+    except Exception:
+        return 0
+    closed = 0
+    for instance in list(getattr(type(YfData), "_instances", {}).values()):
+        session = getattr(instance, "_session", None)
+        close = getattr(session, "close", None)
+        if callable(close):
+            try:
+                close()
+                closed += 1
+            except Exception:
+                LOGGER.warning("A Yahoo HTTP session did not close cleanly during shutdown.")
+    return closed
+
+
 def clear_price_cache() -> None:
     """Invalidate prices without turning a market refresh into enrichment calls."""
     for key in [key for key in _cache if key[1] == "prices"]:

@@ -43,13 +43,25 @@ def main():
         # Default activation is disabled and accidental real sockets fail closed.
         os.environ['PORTFOLIO_PUBLIC_RESEARCH_ENABLED']='false'
         os.environ['PORTFOLIO_RESEARCH_ADJUSTMENTS_ENABLED']='false'
-        import httpx
+        # Block at the socket layer, not by replacing httpx.get/post: the live-acceptance guard tests deliberately mock
+        # httpx.Client.send *below* the guard, and a function-level stub would pre-empt that path so nothing was sent.
+        # Every non-loopback connection or name lookup fails closed here, whichever HTTP library asks for it.
+        import socket
+        loopback={'localhost','127.0.0.1','::1'}
+        real_connect,real_getaddrinfo=socket.socket.connect,socket.getaddrinfo
         def blocked(*a,**kw):raise AssertionError('Live HTTP requests forbidden in regression suite')
-        httpx.post=blocked
-        httpx.get=blocked
+        def offline_dns(host,*a,**kw):
+            if isinstance(host,bytes):host=host.decode()
+            if host is not None and host not in loopback:raise PermissionError('Regression runner blocks external DNS')
+            return real_getaddrinfo(host,*a,**kw)
+        def offline_connect(self,address):
+            if isinstance(address,tuple) and address and address[0] not in loopback:raise PermissionError('Regression runner blocks external sockets')
+            return real_connect(self,address)
+        socket.getaddrinfo=offline_dns
+        socket.socket.connect=offline_connect
         import research_retrieval
         research_retrieval._PinnedHTTPS.connect=blocked
-        suite=unittest.defaultTestLoader.discover(str(root/'tests'))
+        suite=unittest.defaultTestLoader.discover(str(root/'tests'),pattern=os.environ.get('PORTFOLIO_REGRESSION_PATTERN','test*.py'))
         result=unittest.TextTestRunner(verbosity=1).run(suite)
         return 0 if result.wasSuccessful() else 1
 

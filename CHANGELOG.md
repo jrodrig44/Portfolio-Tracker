@@ -4,6 +4,21 @@ This changelog adopts the product-version history now as release-convention
 context. The earlier milestones below were not published GitHub releases; no
 historical release dates or tags are implied.
 
+## 2.3.2 — bounded graceful shutdown (development; not deployed)
+
+Fixes a production shutdown that was acknowledged but never completed (v2.3.1, 2026-12-24): the application acknowledged the stop request, drained zero protected operations in 16 ms, signalled the web server and closed port 8501, then stayed alive indefinitely. It never reached the web server's lifespan shutdown, so the market and research workers were never asked to stop and no shutdown status was written. No database operation was active and neither database had an open handle.
+
+What the evidence supports: the installed uvicorn (0.54.0) waits for open connections and in-flight request tasks *without limit* when `timeout_graceful_shutdown` is unset, and only runs the lifespan shutdown (where the workers stop) afterwards. The application did not set it. The exact connection or task that was being waited on in that incident was not captured (no stack dump was available), so it is not claimed.
+
+- `ui.run(timeout_graceful_shutdown=6)` (verified supported by NiceGUI 3.18.0 / uvicorn 0.54.0): the wait for connections and request tasks is bounded, after which uvicorn cancels the remaining request tasks and runs the lifespan shutdown. Protected database operations are drained **before** the server is signalled, so cancelling a stuck request task cannot interrupt an admitted write.
+- The shutdown watcher no longer depends on the web server reaching its lifespan shutdown. If the workers have not started stopping within the server timeout plus 3 s it logs `web_server_shutdown_stalled` (open connections, running request tasks, bounded thread stacks), stops the market and research workers itself, then sets uvicorn's `force_exit` (the equivalent of a second Ctrl+C). Worker shutdown runs exactly once whichever path claims it; the other waits.
+- If the process still has not exited 10 s after the workers stopped, and no protected operation is active and no worker is unconfirmed, it logs `process_exit_stalled` (with stacks) and ends itself from the inside, publishing outcome `forced` (launcher/stop exit code 2). Otherwise it declines and says so. Nothing is ever terminated from outside.
+- A stalled web server is reported as outcome `forced`, never `graceful`. Existing acknowledgement files, status schema and exit codes are unchanged.
+- Every shutdown stage is logged with `shutdown_elapsed_ms` (request, acknowledgement, drain, signal, lifespan reached, worker stages, outbound session close, process exit).
+- `stop_portfolio_tracker.ps1` now distinguishes *not acknowledged*, *acknowledged and still draining (port listening)* and *ACKNOWLEDGED BUT STALLED (port released, process alive)*; exit codes are unchanged.
+- Outbound HTTPS: this application never creates or closes an HTTP session; yfinance keeps a process-wide pooled session (`YfData`) that was never closed, consistent with the two CLOSE_WAIT sockets seen on the stalled process. `close_yahoo_sessions()` now closes an *existing* yfinance session at shutdown (it never creates one and makes no network request).
+- Tests: `tests/test_shutdown_watcher.py` (watcher fallback, claim-once, exit guard, configuration) and `tests/test_shutdown_integration.py` (the real application run as disposable, loopback-only, network-blocked instances: normal, hidden/detached, open WebSocket and keep-alive connections, active market refresh, active protected operation, stalled request task, stuck non-daemon thread, research worker, repeated cycles, unrelated processes, stop-script messaging).
+
 ## 2.3.1 — production release (release candidates `v2.3.1-rc1`, `v2.3.1-rc2`; rollback target `v2.3.0`)
 
 Deployed to production on the media server on 2026-12-24 from commit `b7d7857` (tag `v2.3.1`); deployment record:

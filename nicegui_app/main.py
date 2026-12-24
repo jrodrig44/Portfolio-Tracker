@@ -26,9 +26,12 @@ ENVIRONMENT_STATUS = initialize_project_environment(PROJECT_ROOT)
 from nicegui import app, run, ui
 from network_diagnostics import install_client_diagnostics
 from nicegui_app.process_lifecycle import (
+    SERVER_GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS,
     ShutdownInProgress,
     configure_nicegui_logging,
+    REQUIRED_WORKERS,
     lifecycle,
+    log_shutdown_stage,
     start_launcher_watchdog,
     start_shutdown_request_watcher,
     write_shutdown_status,
@@ -219,14 +222,71 @@ app.on_startup(start_research_worker)
 app.on_startup(start_market_refresh_worker)
 
 
+WORKER_SHUTDOWN_WAIT_SECONDS = 45.0
+
+
 async def stop_background_workers() -> None:
-    """Stop independent workers without blocking NiceGUI's event loop."""
+    """Stop independent workers without blocking NiceGUI's event loop.
+
+    Exactly one caller performs the shutdown: normally the web server's lifespan handler, or the shutdown watcher
+    when the web server stalls before reaching that handler. A later caller waits for the first to finish.
+    """
+    if not lifecycle.claim_worker_shutdown():
+        await asyncio.to_thread(lifecycle.wait_worker_shutdown_done, WORKER_SHUTDOWN_WAIT_SECONDS)
+        return
+    try:
+        await _stop_background_workers_once()
+    finally:
+        lifecycle.mark_worker_shutdown_done()
+
+
+def stop_background_workers_blocking() -> None:
+    """Run the worker shutdown from a non-event-loop thread (the shutdown watcher's fallback)."""
+    asyncio.run(stop_background_workers())
+
+
+def force_web_server_exit() -> None:
+    """Ask uvicorn to stop waiting for connections and tasks (what a second Ctrl+C does)."""
+    from nicegui.server import Server
+
+    Server.instance.force_exit = True
+
+
+def describe_web_server_state() -> dict[str, object]:
+    """Evidence about what the web server was waiting on when shutdown stalled."""
+    from nicegui.server import Server
+
+    server = Server.instance
+    state = server.server_state
+
+    def snapshot(collection: object) -> list[object]:
+        # The event loop mutates these sets while this runs on another thread; retry instead of failing.
+        for _ in range(5):
+            try:
+                return list(collection)  # type: ignore[call-overload]
+            except RuntimeError:
+                continue
+        return []
+
+    tasks = snapshot(state.tasks)
+    return {
+        "should_exit": server.should_exit,
+        "force_exit": server.force_exit,
+        "open_connections": len(snapshot(state.connections)),
+        # Coroutine names only: no arguments, locals or request data.
+        "running_request_tasks": [getattr(task.get_coro(), "__qualname__", "unknown") for task in tasks[:20]],
+        "running_request_task_count": len(tasks),
+    }
+
+
+async def _stop_background_workers_once() -> None:
+    log_shutdown_stage("worker_shutdown_started", "Background worker shutdown started")
     outcomes = await asyncio.gather(
         asyncio.to_thread(stop_market_refresh_worker),
         asyncio.to_thread(stop_research_worker),
         return_exceptions=True,
     )
-    names = ("market_refresh_worker", "supplemental_" + "research_worker")
+    names = REQUIRED_WORKERS
     failures: list[BaseException] = []
     worker_outcomes: dict[str, str] = {}
     for name, outcome in zip(names, outcomes):
@@ -276,13 +336,45 @@ async def stop_background_workers() -> None:
             worker_outcomes[name] = "failed"
             lifecycle.record_shutdown_issue(name)
             failures.append(RuntimeError(f"{name} returned an invalid shutdown outcome"))
+    for name, outcome in zip(names, outcomes):
+        lifecycle.record_worker_termination(
+            name,
+            outcome is True or outcome in (ResearchWorkerStopOutcome.STOPPED, ResearchWorkerStopOutcome.FORCE_STOPPED),
+        )
+    if "web_server" in lifecycle.forced_shutdown_stages():
+        # The web server stalled and had to be told to stop waiting; the workers themselves stopped normally.
+        worker_outcomes["web_server"] = "stalled"
+    try:
+        if lifecycle.active_operations:
+            # A protected operation outlived the drain budget; leave its network session alone.
+            log_shutdown_stage(
+                "outbound_http_sessions_close_skipped",
+                "Not closing the Yahoo HTTP session while a protected operation is still active",
+                active_operation_count=lifecycle.active_operations,
+            )
+        else:
+            from nicegui_app.services.yahoo import close_yahoo_sessions
+
+            closed_sessions = await asyncio.to_thread(close_yahoo_sessions)
+            log_shutdown_stage(
+                "outbound_http_sessions_closed",
+                "Closed the Yahoo market-data HTTP session",
+                closed_session_count=closed_sessions,
+            )
+    except Exception as exc:
+        log_event(
+            logging.getLogger("portfolio_tracker"),
+            "outbound_http_session_close_failed",
+            "Unable to close the Yahoo market-data HTTP session",
+            error_type=type(exc).__name__,
+        )
     status_outcome = (
         "failed"
         if failures
         else "unconfirmed"
         if "unconfirmed" in worker_outcomes.values()
         else "forced"
-        if "force_stopped" in worker_outcomes.values()
+        if "force_stopped" in worker_outcomes.values() or "web_server" in lifecycle.forced_shutdown_stages()
         else "graceful"
     )
     if not write_shutdown_status(status_outcome, worker_outcomes):
@@ -3336,5 +3428,22 @@ if __name__ in {"__main__", "__mp_main__"}:
         application_version=APPLICATION_VERSION,
     )
     start_launcher_watchdog()
-    start_shutdown_request_watcher(app.shutdown)
-    ui.run(host=HOST, port=PORT, title=APPLICATION_NAME, favicon=FAVICON_PATH, reload=False, show=False, storage_secret=STORAGE_SECRET)
+    start_shutdown_request_watcher(
+        app.shutdown,
+        worker_shutdown_callback=stop_background_workers_blocking,
+        force_exit_callback=force_web_server_exit,
+        server_state_callback=describe_web_server_state,
+        final_exit_callback=lambda: os._exit(0),
+    )
+    ui.run(
+        host=HOST,
+        port=PORT,
+        title=APPLICATION_NAME,
+        favicon=FAVICON_PATH,
+        reload=False,
+        show=False,
+        storage_secret=STORAGE_SECRET,
+        # Passed through to uvicorn.Config: bound the wait for open connections and request tasks so the
+        # lifespan shutdown (which stops the workers) always runs.
+        timeout_graceful_shutdown=SERVER_GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS,
+    )

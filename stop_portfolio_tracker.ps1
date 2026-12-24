@@ -155,7 +155,17 @@ while ([DateTime]::UtcNow -lt $deadline) {
     Start-Sleep -Milliseconds 200
 }
 if (-not $exited) {
-    Write-Result "FAILED: the application had not exited after $TimeoutSeconds seconds (acknowledged: $acknowledged). It was NOT terminated: it may still be finishing a database operation."
+    $portStillListening = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue).Count -gt 0
+    if (-not $acknowledged) {
+        Write-Result "FAILED: the application did NOT acknowledge the shutdown request within $TimeoutSeconds seconds. It was NOT terminated; it may be busy, hung before its request watcher started, or not started by this launcher."
+    }
+    elseif ($portStillListening) {
+        Write-Result "FAILED: the application acknowledged the request but had not exited after $TimeoutSeconds seconds, and port $Port is still listening: it is probably still draining a protected database operation. It was NOT terminated."
+    }
+    else {
+        Write-Result "FAILED: ACKNOWLEDGED BUT STALLED. The application acknowledged the request and released port $Port, but the process had not exited after $TimeoutSeconds seconds. It was NOT terminated."
+        Write-Result "Look for web_server_shutdown_stalled, worker_shutdown_* and shutdown_process_exit events in logs\nicegui.<date>.$appPid.jsonl: they show what the web server was waiting on and whether the workers were stopped."
+    }
     Write-Result "Wait and run this script again, check data\ai_runtime and the application log, or use Ctrl+C in the launcher console. Do not kill the process while a write may be in progress."
     exit 2
 }
