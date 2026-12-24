@@ -117,6 +117,7 @@ def _build_portfolio_context(portfolio_payload: dict[str, Any]) -> str:
     direct_holdings = _as_list(portfolio_payload.get("direct_holdings_by_classification"))
     look_through_exposure = _as_list(portfolio_payload.get("look_through_sector_exposure"))
     unresolved_lookthrough = _as_list(portfolio_payload.get("unresolved_fund_look_through_exposure"))
+    combined_exposure = _as_dict(portfolio_payload.get("combined_sector_exposure"))
     income_by_holding = _as_list(portfolio_payload.get("income_allocation_by_holding"))
     income_by_asset_type = _as_list(portfolio_payload.get("income_allocation_by_asset_type"))
     economic_exposure = _as_list(portfolio_payload.get("economic_exposure_allocation"))
@@ -193,6 +194,9 @@ def _build_portfolio_context(portfolio_payload: dict[str, Any]) -> str:
         _format_table_block(direct_holdings, ["classification", "holdings", "market_value", "annual_income", "portfolio_weight_pct"]),
         "- Look-through sector exposure table:",
         _format_table_block(look_through_exposure, ["sector", "source_holdings", "market_value", "portfolio_weight_pct"]),
+        "- Combined sector exposure table (direct holdings plus fund look-through, counted once; unresolved shown separately):",
+        _format_table_block(_as_list(combined_exposure.get("records")), ["sector", "direct_exposure", "fund_lookthrough_exposure", "combined_market_value", "combined_portfolio_pct"]),
+        f"- Unresolved (not in any sector): {_format_currency(_as_dict(combined_exposure.get('unresolved')).get('total_unresolved'))} ({_format_percent(_as_dict(combined_exposure.get('unresolved')).get('portfolio_pct'))} of portfolio)",
         "- Unresolved fund look-through exposure table:",
         _format_table_block(unresolved_lookthrough, ["fund_type", "holdings", "market_value", "portfolio_weight_pct"]),
         "- Income allocation by holding table:",
@@ -412,7 +416,8 @@ def _format_currency(value: Any) -> str:
     if value in [None, ""]:
         return "N/A"
     try:
-        return f"${float(value):,.2f}"
+        from display_formatting import money
+        return money(float(value))
     except Exception:
         return str(value)
 

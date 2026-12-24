@@ -24,6 +24,7 @@ def fixture(count=11, *, missing=False, history=3, funds=False):
     with tempfile.TemporaryDirectory() as directory:
         payload=build_export_payload(rows,metrics_frame(rows),portfolio_db_path=Path(directory)/'unused.db',external_context={'investor_profile':dict(PROFILE)},
             hd_historical_context={},history=history_rows,generated_at=NOW)
+    payload['holding_weight_unit']='fraction'   # the marker production prepare_snapshot sets; its validator needs it for fractional weights
     payload['ai_context_enrichment']=build_enrichment(payload)
     snapshot=capture_snapshot(rows,payload,dict(analysis_type='Comprehensive Portfolio Review',model='gpt-4o-mini',instructions=''))
     return rows,metrics_frame(rows),snapshot

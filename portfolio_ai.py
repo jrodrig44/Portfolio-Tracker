@@ -38,6 +38,7 @@ _REQUEST_LOCK = threading.Lock()
 _LOGGER = logging.getLogger("portfolio_tracker")
 
 from ai_model_config import RECOMMENDED_MODELS as ONEMIN_AI_RECOMMENDED_MODELS, MODEL_DETAILS as ONEMIN_AI_MODEL_DETAILS
+from display_formatting import money
 
 
 def ai_options() -> dict[str, Any]:
@@ -118,7 +119,7 @@ def _warnings(full: dict[str, Any]) -> list[str]:
             if value < 90: output.append(f"{label} coverage is low ({value:.1f}%).")
     unresolved = full.get("unresolved_exposure", {})
     if isinstance(unresolved, dict) and _finite(unresolved.get("unresolved_fund_exposure")) > 0:
-        output.append(f"Unresolved fund look-through exposure remains in portfolio totals (${_finite(unresolved.get('unresolved_fund_exposure')):,.2f}).")
+        output.append(f"Unresolved fund look-through exposure remains in portfolio totals ({money(_finite(unresolved.get('unresolved_fund_exposure')))}).")
     return list(dict.fromkeys(output))
 
 
@@ -214,6 +215,8 @@ def _production_shape(payload: dict[str, Any]) -> dict[str, Any]:
         "direct_sector_exposure": exposure.get("direct_sector_exposure", []),
         "look_through_sector_exposure": exposure.get("look_through_exposure", []),
         "unresolved_fund_look_through_exposure": exposure.get("unresolved_fund_exposure", []),
+        "combined_sector_exposure": exposure.get("combined_sector_exposure", {}),
+        "fund_look_through_status": [{k: row.get(k) for k in ("ticker", "fund_type", "status", "last_successful_refresh_at")} for row in exposure.get("fund_status", []) if isinstance(row, dict)],
         "data_completeness": exposure.get("data_completeness", payload.get("data_completeness", {})),
         "unresolved_exposure": {"unresolved_fund_exposure": sum(_finite(row.get("market_value", row.get("Market_Value"))) for row in exposure.get("unresolved_fund_exposure", []) if isinstance(row, dict))},
         "income_allocation_by_holding": [{"ticker": row.get("ticker"), "annual_income": row.get("annual_income"), "market_value": row.get("market_value")} for row in payload.get("holdings", []) if isinstance(row, dict)],
@@ -275,6 +278,9 @@ def compact_ai_context(payload: dict[str, Any], analysis_type: str, custom_quest
         "asset_allocation": _records(full.get("asset_allocation", []), ["asset_type", "market_value", "annual_income", "portfolio_weight_pct"], limits["exposure"], "market_value"),
         "direct_sector_exposure": _records(full.get("direct_sector_exposure", []), ["sector", "market_value", "annual_income", "portfolio_weight_pct"], limits["exposure"], "market_value"),
         "look_through_sector_exposure": _records(full.get("look_through_sector_exposure", []), ["sector", "source_holdings", "market_value", "portfolio_weight_pct"], max(4, limits["exposure"] // 2), "market_value"),
+        "combined_sector_exposure": {"records": _records((full.get("combined_sector_exposure") or {}).get("records", []), ["sector", "direct_exposure", "fund_lookthrough_exposure", "combined_market_value", "combined_portfolio_pct"], limits["exposure"], "combined_market_value"),
+                                     "unresolved": _pick((full.get("combined_sector_exposure") or {}).get("unresolved", {}), ["direct_unclassified", "fund_unresolved", "total", "portfolio_pct"])},
+        "fund_look_through_status": _records(full.get("fund_look_through_status", []), ["ticker", "fund_type", "status", "last_successful_refresh_at"], max(4, limits["exposure"] // 2)),
         "concentration_context": _pick(full.get("concentration_context", {}), ["largest_holding_by_value", "largest_holding_value_weight_pct", "largest_holding_income_weight_pct", "largest_income_contributor", "largest_income_weight_pct", "guidance"]),
         "portfolio_health": {"health_score_breakdown": _pick(health.get("health_score_breakdown", {}), ["diversification", "concentration", "income_stability", "dividend_growth_potential", "total_return_potential", "risk", "data_quality"]), "context_summary": _pick(context, ["score", "score_label", "strongest_areas", "weakest_areas", "primary_alert"])},
         "tracker_health_score_metadata": _pick(full.get("tracker_health_score_metadata", {}), ["income_stability_explanation", "data_quality_explanation", "risk_explanation"]),

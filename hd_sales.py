@@ -442,6 +442,69 @@ def summarize_recorded_sales(sales: Iterable[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+def combined_realized_gains(documented_gain: Any, sales: Iterable[dict[str, Any]],
+                            matches: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Keep historical statement gains and owner-recorded gains separate; combine only when they cannot overlap.
+
+    * ``historical_documented_gain`` comes from imported statement lots (their own documented basis).
+    * Recorded sales keep their basis label: reconstructed amounts are never called broker-reported or tax-adjusted.
+    * A recorded sale matched to a statement row is counted once (inside the documented figure); an ambiguous match
+      withholds the combined figure; sales with unresolved basis contribute no gain; all are listed.
+    * ``combined_documented_and_recorded_gain`` is None (with the reason) unless the scopes are compatible.
+    """
+    matches = matches or {}
+    documented = _dec(documented_gain)
+    rows = [r for r in sales if str(r.get("transaction_status") or "ACTIVE").upper() == "ACTIVE"]   # reversed sales never count
+    labels = {"BROKER_REPORTED": "broker_reported", "RECONSTRUCTED": "reconstructed"}
+    by_account: dict[str, dict[str, Decimal]] = {}
+    totals = {"broker_reported": ZERO, "reconstructed": ZERO}
+    overlap: list[dict[str, Any]] = []
+    ambiguous = False
+    unresolved: list[dict[str, Any]] = []
+    for row in rows:
+        status = str((matches.get(str(row.get("transaction_id"))) or {}).get("status") or row.get("statement_match") or "PENDING_STATEMENT")
+        label = labels.get(row.get("basis_status"))
+        entry = {"transaction_id": row.get("transaction_id"), "account": row.get("account"),
+                 "execution_date": row.get("execution_date"), "statement_match": status}
+        gain = _dec(row.get("realized_gain_loss"))
+        if label is None or gain is None:
+            unresolved.append({**entry, "net_proceeds": str(_dec(row.get("net_proceeds")) or ZERO), "reason": "Sold-lot basis is not documented"})
+            continue
+        if status in ("MATCHED", "AMBIGUOUS"):
+            # MATCHED: the imported statement already contains this sale, so its gain is counted once, inside the
+            # documented figure. AMBIGUOUS: it cannot be told apart from a statement row, so nothing is combined.
+            overlap.append({**entry, "gain": str(gain), "basis": label})
+            if status == "AMBIGUOUS":
+                ambiguous = True
+            continue
+        totals[label] += gain
+        bucket = by_account.setdefault(str(row.get("account")), {"broker_reported": ZERO, "reconstructed": ZERO})
+        bucket[label] += gain
+    recorded_total = totals["broker_reported"] + totals["reconstructed"]
+    reasons = []
+    if documented is None:
+        reasons.append("no historical documented realized gain is available")
+    if ambiguous:
+        reasons.append("a recorded sale cannot be uniquely matched to an imported statement row")
+    if unresolved:
+        reasons.append("a recorded sale has unresolved basis documentation")
+    combined = None if reasons else documented + recorded_total
+    return {
+        "historical_documented_gain": documented,
+        "historical_documented_basis": "Imported statement realized lots with documented basis",
+        "recorded_by_account": by_account,
+        "recorded_broker_reported_gain": totals["broker_reported"] if any(r.get("basis_status") == "BROKER_REPORTED" for r in rows) else None,
+        "recorded_reconstructed_gain": totals["reconstructed"] if any(r.get("basis_status") == "RECONSTRUCTED" for r in rows) else None,
+        "recorded_total_gain": recorded_total,
+        "combined_documented_and_recorded_gain": combined,
+        "combined_unavailable_reason": ("Not combined: " + "; ".join(reasons) + ".") if reasons else None,
+        "overlapping_recorded_sales": overlap,
+        "unresolved_recorded_sales": unresolved,
+        "basis_note": ("Historical documented gain uses statement lots; recorded December gains are owner-reconstructed from "
+                       "entered basis, not broker-reported or tax-adjusted. Components keep their own labels."),
+    }
+
+
 def summarize_recorded_events(events: Iterable[dict[str, Any]]) -> dict[str, Any]:
     rows = list(events)
     return {
@@ -1292,7 +1355,7 @@ def _now(connection: sqlite3.Connection) -> str:
 
 
 __all__ = [
-    "BASIS_METHODS", "BASIS_UNRESOLVED", "EVENT_LABELS", "EVENT_TYPES", "FEE_FIELDS", "HDSaleError", "HDSaleService",
+    "BASIS_METHODS", "combined_realized_gains", "BASIS_UNRESOLVED", "EVENT_LABELS", "EVENT_TYPES", "FEE_FIELDS", "HDSaleError", "HDSaleService",
     "HD_ACCOUNTS", "HD_ACCOUNT_LABELS", "HD_PROCEEDS_DESTINATION", "RESIDUAL_TOLERANCE", "STATUS_OWNER",
     "STATUS_UNRESOLVED", "apply_recorded_activity", "apply_recorded_sales", "hd_custody", "latest_checkpoint_dates",
     "load_recorded_hd_events", "load_recorded_hd_sales", "normalize_account", "summarize_recorded_events",

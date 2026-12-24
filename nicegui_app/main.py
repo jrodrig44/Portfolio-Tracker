@@ -52,6 +52,7 @@ from nicegui_app.services.appearance import APPEARANCE_OPTIONS, APPEARANCE_STORA
 from nicegui_app.services.analysis import analysis_package
 from nicegui_app.services.analysis_intelligence import build_analysis_intelligence
 from nicegui_app.analysis_intelligence_ui import render_metric_verification, render_section_intelligence
+from nicegui_app.fund_exposure_ui import render_combined_exposure, render_fund_lookthrough
 from nicegui_app.services.configuration import DB_REFRESH_INTERVAL_SECONDS
 from nicegui_app.services.exports import YahooExportEnrichmentState,export_package
 from nicegui_app.services.formatting import CONFIRM_DIALOG_CARD, DIALOG_CARD, EMPTY_STATE, FULL_WIDTH_CONTROL, HEADER_FOREGROUND, HEADER_ICON_CONTROL, HEADER_PRIMARY_TAB, RESPONSIVE_ACTIONS, RESPONSIVE_CARD_GRID, RICH_OUTPUT_CSS, SAFE_RICH_OUTPUT, SCROLL_TABLE, SNAPSHOT_RICH_OUTPUT, SNAPSHOT_VIEWER_BODY, SNAPSHOT_VIEWER_CARD, SYSTEM_CARD, SYSTEM_CARD_GRID, SYSTEM_LABEL, SYSTEM_PATH_VALUE, SYSTEM_VALUE, TICKER_CHART_BODY, TICKER_CHART_CARD, dividend_seasonality_chart_options, format_count, format_currency, format_field_value, format_percentage, format_score, format_status, format_table_records, human_label
@@ -79,7 +80,7 @@ from nicegui_app.services.ui_state import (
     refresh_view_plan,
     primary_navigation_value,
 )
-from nicegui_app.services.yahoo import clear_market_data_cache,current_market_data,yahoo_intelligence_package
+from nicegui_app.services.yahoo import cached_fund_sector_package,clear_market_data_cache,current_market_data,refresh_fund_sector_weights,yahoo_intelligence_package
 from nicegui_app.services.ticker_chart import DEFAULT_TICKER_CHART_RANGE, TICKER_CHART_RANGES, load_ticker_chart
 from portfolio_holdings_write import ASSET_TYPES, HoldingsWriteService, summarize_contributions
 from portfolio_transactions import TransactionService, TransactionValidationError
@@ -417,6 +418,12 @@ def currency(value: Any) -> str:
 
 def percent(value: Any) -> str:
     return format_percentage(value)
+
+
+def percent_fraction(value: Any) -> str:
+    """A 0-1 ratio (HD coverage) shown as a percentage; values in percentage points use percent()."""
+    from display_formatting import percent_fraction as _fraction
+    return _fraction(value)
 
 
 def build_hd_transaction_display_records(transactions: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -1667,11 +1674,11 @@ async def index() -> None:
                 ("Total Shares Sold", str(analytics.coverage["total_shares_sold"])),
                 ("Shares With Documented Basis", str(analytics.coverage["shares_with_documented_basis"])),
                 ("Shares Without Documented Basis", str(analytics.coverage["shares_without_documented_basis"])),
-                ("Basis Share Coverage", percent(analytics.coverage["share_basis_coverage_pct"])),
-                ("Proceeds Coverage", percent(analytics.coverage["proceeds_coverage_pct"])),
+                ("Basis Share Coverage", percent_fraction(analytics.coverage["share_basis_coverage_pct"])),
+                ("Proceeds Coverage", percent_fraction(analytics.coverage["proceeds_coverage_pct"])),
                 ("Known-Origin Sold Shares", str(analytics.coverage["known_origin_sold_shares"])),
                 ("Unresolved-Origin Sold Shares", str(analytics.coverage["unresolved_origin_sold_shares"])),
-                ("Origin Coverage", percent(analytics.coverage["origin_coverage_pct"])),
+                ("Origin Coverage", percent_fraction(analytics.coverage["origin_coverage_pct"])),
             ])
             ui.label("ESPP Purchase Economics").classes("text-lg font-semibold")
             records_table(analytics.per_purchase_discount, "ESPP Purchase Economics")
@@ -2754,6 +2761,10 @@ async def index() -> None:
                 with ui.expansion("Direct sector exposure").classes("w-full"):
                     records_table(package["direct_sector"])
                     analysis_ai['containers']['direct_sector']=ui.column().classes('w-full')
+                with ui.expansion("Combined sector exposure (direct holdings plus fund look-through)").classes("w-full"):
+                    render_combined_exposure(package.get("combined_sector_exposure", {}), records_table)
+                with ui.expansion("Fund look-through").classes("w-full"):
+                    render_fund_lookthrough(package.get("fund_lookthrough", {}), records_table, intro="Sector exposure inside funds comes from Yahoo's provider-reported allocation; it is not independently verified company-level holdings.")
                 with ui.expansion("Concentration and ESPP context").classes("w-full"):
                     concentration = package.get("concentration", {})
                     employers = concentration.get("employer_stock", []) if isinstance(concentration, dict) else []
@@ -2785,10 +2796,24 @@ async def index() -> None:
                             ("Equate HD Shares", str(custody.get("equate_shares", "Unknown"))),
                             ("Merrill HD Shares", str(custody.get("merrill_shares", "Unknown"))),
                             ("Combined Beneficial HD Shares", str(custody.get("combined_beneficial_shares", "Unknown"))),
-                            ("Basis Coverage", percent(coverage.get("basis_coverage_pct"))),
+                            ("Basis Coverage", percent_fraction(coverage.get("basis_coverage_pct"))),
                             ("Custody Reconciliation", str(reconciliation.get("phase3a_status", "Unavailable")).replace("_", " ").title()),
                             ("Lifetime Return Status", str((historical.get("summary") or {}).get("lifetime_return_status", "Unavailable")).title()),
                         ])
+                        gains = historical.get("realized_gain_reconciliation")
+                        if gains:
+                            ui.label("HD realized gains by source").classes("text-base font-semibold mt-2")
+                            cards = [("Historical documented gain (statements)", currency(gains.get("historical_documented_gain")))]
+                            for account, parts in sorted((gains.get("recorded_by_account") or {}).items()):
+                                for kind, label in (("reconstructed", "reconstructed"), ("broker_reported", "broker-reported")):
+                                    if parts.get(kind):
+                                        cards.append((f"{account} recorded gain ({label})", currency(parts[kind])))
+                            cards.append(("Recorded gains total", currency(gains.get("recorded_total_gain"))))
+                            cards.append(("Documented + recorded", currency(gains.get("combined_documented_and_recorded_gain")) if gains.get("combined_documented_and_recorded_gain") is not None else "Not combined"))
+                            detail_cards(cards)
+                            ui.label(gains.get("combined_unavailable_reason") or gains.get("basis_note", "")).classes("text-xs text-gray-500 dark:text-gray-400")
+                            if gains.get("unresolved_recorded_sales"):
+                                ui.label(f"{len(gains['unresolved_recorded_sales'])} recorded sale(s) have unresolved basis documentation and contribute no gain.").classes("text-xs text-amber-700")
                 with ui.expansion("Contribution allocation").classes("w-full"):
                     records_table(package["contributions"].get("holdings", []))
                 with ui.expansion("Income allocation and quality").classes("w-full"):
@@ -2813,7 +2838,7 @@ async def index() -> None:
                             with ui.row().classes("w-full justify-between items-start gap-2"):
                                 ui.label(milestone["name"]).classes("font-medium break-words")
                                 ui.label(currency(milestone["target_annual_income"])).classes("font-medium")
-                            ui.linear_progress(value=milestone["display_progress_pct"] / 100).classes("w-full")
+                            ui.linear_progress(value=milestone["display_progress_pct"] / 100, show_value=False).classes("w-full")
                             years = milestone["years_to_reach"]
                             years_text = "N/A" if math.isinf(years) else f"{years:,.1f}"
                             ui.label(f'Progress: {percent(milestone["display_progress_pct"])} · Estimated years to reach: {years_text}').classes("text-sm text-gray-500 dark:text-gray-400")
@@ -2931,10 +2956,19 @@ async def index() -> None:
                     "dark:text-amber-100"
                 )
             stale_warning.set_visibility(ai_context_stale["value"])
-            freshness_label = ui.label(f"AI assessment: {readable_freshness(current_freshness)}").classes("text-sm text-gray-500")
+            from portfolio_enhanced_presentation import assessment_status_text
+            freshness_label = ui.label(assessment_status_text("Not yet analyzed" if not saved else current_freshness, current_freshness, saved.completed_at_utc if saved else None)).classes("text-sm text-gray-500")
             review_area = ui.column().classes('w-full min-w-0')
             if not options["configured"]:
                 ui.label("1min.AI is not configured. ONEMIN_AI_API_KEY is missing from the local environment.").classes("text-amber-700 dark:text-amber-300")
+            from ai_preflight import FIELD_LABELS as _PROFILE_LABELS, profile_consequences as _profile_consequences, profile_gaps as _profile_gaps
+            from investor_profile import InvestorProfileService as _ProfileService
+            _gaps = _profile_gaps(_ProfileService(coordinator.portfolio_path).load())
+            if _gaps:
+                with ui.element("div").classes("w-full rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100").props('data-testid="profile-incomplete"'):
+                    ui.label("Investor Profile incomplete: " + ", ".join(_PROFILE_LABELS[g] for g in _gaps) + ".").classes("font-medium")
+                    ui.label("Unavailable until completed: " + "; ".join(_profile_consequences(_gaps)) + ".")
+                    ui.button("Complete Investor Profile", icon="person", on_click=open_investor_profile).props("flat dense").classes("self-start")
             with ui.element("div").classes("w-full grid grid-cols-1 md:grid-cols-2 gap-3"):
                 analysis_type = ui.select(options["analysis_types"], value=options["analysis_types"][0], label="Analysis type").classes(FULL_WIDTH_CONTROL)
                 model = ui.select(options["models"], value=options["default_model"], label="Model").classes(FULL_WIDTH_CONTROL)
@@ -3089,7 +3123,68 @@ async def index() -> None:
                                 ui.button("View", icon="visibility", on_click=open_snapshot_viewer).classes("min-h-11")
                                 ui.button("Clear…", icon="delete_outline", on_click=confirm_clear_snapshot).props("flat color=negative").classes("min-h-11")
 
+            async def confirm_ai_preflight() -> bool:
+                """Local, network-free check shown before credits are spent; explicit confirmation if anything is incomplete."""
+                import copy
+                from ai_preflight import build_preflight, local_validation
+                from investor_profile import InvestorProfileService
+                profile = InvestorProfileService(coordinator.portfolio_path).load()
+                validation = None
+                try:
+                    # Same inputs the real run uses (cached Yahoo sector evidence and research rows): no new request is made.
+                    research_rows = research_service.successful_export_rows([str(r.get("ticker", "")) for r in holdings])
+                    pf_weights, pf_context = yahoo_export_state.export_inputs(metrics, research_rows)
+                    validation = await run.io_bound(local_validation, copy.deepcopy(holdings), metrics.copy(deep=True),
+                                                    copy.deepcopy(history), coordinator.portfolio_path,
+                                                    fund_weights=pf_weights, external_context=pf_context)
+                except Exception as exc:
+                    logging.getLogger("portfolio_tracker").warning("AI preflight validation unavailable (%s).", type(exc).__name__)
+                pre = build_preflight(profile, validation)
+                ai_controls["preflight"] = pre
+                if not pre["needs_confirmation"] and not pre["blocked"]:
+                    return True
+                decision: asyncio.Future = asyncio.get_running_loop().create_future()
+
+                def finish(value: bool) -> None:
+                    if not decision.done():
+                        decision.set_result(value)
+
+                with managed_dialog("ai-preflight") as preflight_dialog:
+                    preflight_dialog.on_value_change(lambda e: None if e.value else finish(False))
+                    with ui.card().classes("w-full max-w-xl").props('data-testid="ai-preflight"'):
+                        ui.label("Before you spend AI credits").classes("text-xl font-semibold")
+                        if pre["missing_fields"]:
+                            ui.label("Your Investor Profile is incomplete. Missing: " + ", ".join(pre["missing_labels"]) + ".").classes("text-sm")
+                            ui.label("These will be unavailable in this assessment (nothing is guessed):").classes("text-sm font-medium")
+                            for text in pre["unavailable"]:
+                                ui.label("• " + text).classes("text-sm")
+                        if pre["failures"]:
+                            ui.label("AI request blocked: these financial calculations fail independent verification. No credits will be spent until they are corrected.").classes("text-sm font-medium text-red-700")
+                            for item in pre["failures"][:8]:
+                                ui.label(f"• {item['id']}: application {item['application']} vs independent {item['expected']}").classes("text-sm break-words")
+                                ui.label(item["remediation"]).classes("text-xs text-gray-500 ml-3")
+                        if pre["limitations"]:
+                            ui.label("Documented limitations (analysis can proceed; they are reported, not hidden):").classes("text-sm font-medium")
+                            for item in pre["limitations"][:6]:
+                                ui.label(f"• {item['id']}: {item['explanation']}").classes("text-xs break-words")
+                        with ui.row().classes("w-full justify-end gap-2"):
+                            if pre["missing_fields"]:
+                                def complete_profile() -> None:
+                                    finish(False)
+                                    preflight_dialog.close()
+                                    open_investor_profile()
+                                ui.button("Complete Investor Profile", icon="person", on_click=complete_profile).props('data-testid="ai-preflight-profile"')
+                            ui.button("Cancel", on_click=lambda: (finish(False), preflight_dialog.close())).props("flat")
+                            if not pre["blocked"]:
+                                ui.button("Continue anyway", icon="auto_awesome", on_click=lambda: (finish(True), preflight_dialog.close())).props('color=primary data-testid="ai-preflight-continue"')
+                    preflight_dialog.open()
+                return await decision
+
             async def analyze() -> None:
+                if request_active["value"]:
+                    return
+                if not await confirm_ai_preflight():
+                    return
                 if request_active["value"]:
                     return
                 request_active["value"] = True
@@ -3384,7 +3479,7 @@ async def index() -> None:
                     detail_cards([
                         ("Documented ESPP Contributions", currency(historical.get("documented_economics", {}).get("espp_employee_contributions"))),
                         ("Discount Benefit", currency(historical.get("documented_economics", {}).get("espp_purchase_discount_benefit"))),
-                        ("Basis Coverage", percent(historical.get("coverage", {}).get("basis_coverage_pct"))),
+                        ("Basis Coverage", percent_fraction(historical.get("coverage", {}).get("basis_coverage_pct"))),
                         ("Lifetime Return", str(historical.get("summary", {}).get("lifetime_return_status", "Unavailable")).title()),
                     ])
             with ui.expansion("Yield and income observations").classes("w-full"):
@@ -3396,9 +3491,9 @@ async def index() -> None:
             with ui.expansion("Fund look-through and completeness").classes("w-full"):
                 insights_ai['containers']['fund_lookthrough']=ui.column().classes('w-full')
                 fund_context = package.get("fund_lookthrough", {})
-                ui.label("Sector coverage uses current provider-reported weights. It is not independently verified company-level holdings or overlap. Fixed-income funds without equity-sector data remain unresolved in the fund denominator.").classes("text-sm text-gray-500")
-                records_table(fund_context.get("records", []), "Resolved fund exposure")
-                records_table(fund_context.get("unresolved_records", []), "Unresolved fund exposure")
+                render_fund_lookthrough(fund_context, records_table, intro="Sector coverage uses current provider-reported weights. It is not independently verified company-level holdings or overlap. Fixed-income funds without equity-sector data remain unresolved in the fund denominator.")
+                ui.label("Combined sector exposure").classes("text-lg font-semibold mt-3")
+                render_combined_exposure(package.get("combined_sector_exposure", {}), records_table)
                 completeness = package.get("data_completeness", {})
                 ui.label("Data completeness").classes("text-lg font-semibold mt-3")
                 detail_cards([(human_label(key), format_field_value(key, value)) for key, value in completeness.items()])
@@ -3463,9 +3558,16 @@ async def index() -> None:
                     for note in package.get("notes", []): ui.label(f"• {note}").classes('break-words')
                     for key in ('data_quality_explanation','income_stability_explanation','risk_explanation'):
                         ui.label(str(package.get(key, ""))).classes('text-sm break-words')
-                    records_table([dict(metric=k,value=v) for k,v in package.get('data_quality',{}).items()],'Data completeness')
+                    from display_formatting import metric_unit
+                    from nicegui_app.services.formatting import human_label
+                    records_table([dict(metric=human_label(k),value=v,_unit=metric_unit(k)) for k,v in package.get('data_quality',{}).items()],'Data completeness')
+                    exposure_view=captured.payload.get('exposure',{})
+                    ui.label('Fund look-through and sector exposure evidence').classes('text-lg font-semibold mt-3')
+                    render_fund_lookthrough(dict(fund_status=exposure_view.get('fund_status',[]),last_successful_refresh_at=exposure_view.get('fund_last_successful_refresh_at'),
+                        records=exposure_view.get('look_through_exposure',[]),unresolved_records=exposure_view.get('unresolved_fund_exposure',[])),records_table)
+                    render_combined_exposure(exposure_view.get('combined_sector_exposure',{}),records_table)
                 with ui.expansion('Improvement observations and evidence limitations').classes('w-full'):
-                    render_section_intelligence(intelligence,'improvement_observations',records_table)
+                    render_section_intelligence(intelligence,'improvement_observations',records_table,show_evidence=False)
                 with ui.expansion('Scoring formula reference').classes('w-full'):
                     ui.label('Components clamp to 0–100 and round to two decimals before the weighted sum rounds to one decimal. Higher Risk means fewer modeled risk penalties.').classes('text-sm break-words')
                     ui.label('Canonical ties: Diversification, Concentration, Income Stability, Dividend Growth Potential, Total Return Potential, Risk, Data Quality. Tied cutoff selections avoid overlap when equivalent alternatives exist; all-equal scores have no relative labels.').classes('text-sm break-words')
@@ -3739,13 +3841,10 @@ async def index() -> None:
             if ui_state.selected_navigation=='Portfolio Health':
                 if interaction_guard.protects('Portfolio Health'): interaction_guard.defer('Portfolio Health','Saved analysis changed in another session; refreshing.')
                 else: await render_health()
-        # A source can expire while positions/prices stay unchanged. Rebuild
-        # existing visible views once; never refresh a provider or run AI here.
-        if yahoo_export_state.eligibility_changed(metrics):
-            ai_context_stale['value']=True
-            analysis_ai['dirty']=True
-            insights_ai['dirty']=True
-            await invalidate_sections(('Portfolio Analysis','Portfolio Insights','Portfolio Health','AI Analysis'), 'Fund sector source eligibility changed; coverage was recalculated without fetching sources or running AI.')
+        # Fund sector evidence: Refresh Data (force) renews missing/expired weights through the shared one-hour policy; the 20 s
+        # timer only reads what the server's background worker has already renewed. Either way the views are rebuilt once,
+        # through invalidate_sections, so open dialogs and unsaved entries stay protected. Never runs AI or full Yahoo Intelligence.
+        await renew_fund_sectors(network=force)
         if not result.portfolio_changed and not result.history_changed and not result.metrics_changed:
             notify_data_listeners()
             return
@@ -3770,6 +3869,29 @@ async def index() -> None:
         )
         if client_is_alive(page_client, lifecycle):
             status.set_text(f"Refreshed {len(holdings)} holding records and {len(history)} history points")
+    async def renew_fund_sectors(*, network: bool) -> None:
+        """Bring this session's fund sector evidence up to date and rebuild dependent views once if it changed.
+
+        ``network=True`` (start-up, Refresh Data) may request missing/expired weights - deduplicated process-wide and bounded by the
+        existing freshness, unavailable and failure policies. ``network=False`` only reads the process cache.
+        """
+        captured = metrics
+        if captured is None or getattr(captured, "empty", True):
+            return
+        try:
+            package = await run.io_bound(refresh_fund_sector_weights if network else cached_fund_sector_package, captured)
+        except Exception as exc:
+            log_event(logging.getLogger("portfolio_tracker"), "fund_sector_renewal_failed", "Fund sector renewal failed; existing evidence keeps its receipt",
+                      error_type=type(exc).__name__)
+            return
+        if not client_is_alive(page_client, lifecycle):
+            return
+        merged = yahoo_export_state.merge_sector_weights(captured, package)
+        if yahoo_export_state.eligibility_changed(captured) or merged:
+            ai_context_stale['value']=True
+            analysis_ai['dirty']=True
+            insights_ai['dirty']=True
+            await invalidate_sections(('Portfolio Analysis','Portfolio Insights','Portfolio Health','AI Analysis'), 'Fund sector source evidence changed; coverage was recalculated without running AI.')
     async def refresh_after_holding_write() -> None:
         """Complete validate -> persist -> forced refresh -> view invalidation.
 
@@ -3815,6 +3937,8 @@ async def index() -> None:
         holdings=initial.holdings or [];history=initial.history or [];metrics=initial.metrics
         render_holdings()
         status.set_text(f"Loaded {len(holdings)} holding records and {len(history)} history points")
+        # Start-up renewal runs behind the first render (never blocking it) through the same deduplicated sector-only path.
+        background_tasks.create(renew_fund_sectors(network=True), name="startup-fund-sector-renewal")
     except Exception as exc:
         if client_is_alive(page_client, lifecycle):
             status.set_text("Unable to load the read-only portfolio sources.")

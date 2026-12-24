@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from typing import Any
 from datetime import datetime, timezone, timedelta
@@ -126,6 +127,102 @@ def _load_fund_sector_weights(ticker: str, proxy: Any, asset_type: object) -> di
     return dict(raw) if hasattr(raw, "items") else {}
 
 
+def _fund_sector_weights(ticker: str, proxy: Any, asset_type: object) -> dict[str, float]:
+    """One fund's sector weights under the shared freshness, unavailable-recheck and failure-backoff policy.
+
+    Shared by the explicit Yahoo Intelligence package and the sector-only renewal so both behave identically:
+    a fresh cache entry makes no request; a confirmed-unavailable fund is not asked again for 24 hours; a failed
+    request is not retried for 5 minutes; a failure keeps the earlier evidence with its ORIGINAL receipt.
+    """
+    def load_fund_weights(p=proxy):
+        return _load_fund_sector_weights(ticker, p, asset_type)
+    if canonical_asset_type(asset_type) not in FUND_ASSET_TYPES:
+        return _cached((ticker,"fund_sector_weights"),load_fund_weights,FUND_SECTOR_WEIGHTS_CACHE_TTL_SECONDS)   # non-funds: unchanged (loader returns {})
+    if not sector_lookup_allowed(ticker):
+        return (_cache.get((ticker,"fund_sector_weights")) or (0,{}))[1] or {}     # inside a bounded recheck window: no request
+    try:
+        weights=_cached((ticker,"fund_sector_weights"),load_fund_weights,FUND_SECTOR_WEIGHTS_CACHE_TTL_SECONDS)
+    except Exception as exc:
+        LOGGER.warning("Fund sector weights could not be retrieved for %s (%s); existing evidence, if any, keeps its original receipt.", ticker, type(exc).__name__)
+        record_sector_outcome(ticker, "failed", type(exc).__name__)
+        return (_cache.get((ticker,"fund_sector_weights")) or (0,{}))[1] or {}
+    if weights: record_sector_outcome(ticker, "available")
+    else:
+        record_sector_outcome(ticker, "unavailable", "Provider returned no sector weights")
+        LOGGER.info("Fund sector weights confirmed unavailable for %s; rechecked after %.0f hours.", ticker, SECTOR_UNAVAILABLE_RECHECK_SECONDS/3600)
+    return weights
+
+
+# ---- v2.3.4: sector-only renewal (no prices, no Ticker.info, no history, no intelligence) -------------------------------
+_SECTOR_RENEWAL_LOCK = threading.Lock()
+_sector_request_count = 0  # requests actually issued by the sector-only path (diagnostics/tests)
+
+
+def active_fund_tickers(source: Any) -> list[tuple[str, str]]:
+    """(ticker, asset_type) of every active fund in a metrics frame or a list of holding rows."""
+    rows = source.to_dict(orient="records") if hasattr(source, "to_dict") else list(source or [])
+    found: dict[str, str] = {}
+    for row in rows:
+        ticker = str(row.get("ticker") or "").strip().upper()
+        try:
+            active = float(row.get("shares") or 0) > 0
+        except (TypeError, ValueError):
+            active = False
+        if ticker and active and canonical_asset_type(row.get("asset_type")) in FUND_ASSET_TYPES:
+            found[ticker] = str(row.get("asset_type"))
+    return sorted(found.items())
+
+
+def _sector_entry_fresh(ticker: str) -> bool:
+    entry = _cache.get((ticker, "fund_sector_weights"))
+    return bool(entry and entry[1] and time.monotonic() - entry[0] < FUND_SECTOR_WEIGHTS_CACHE_TTL_SECONDS)
+
+
+def sector_renewal_due(source: Any) -> list[str]:
+    """Funds whose sector evidence is missing or expired AND may be requested now (read-only, no network)."""
+    due = []
+    for ticker, _asset in active_fund_tickers(source):
+        if not _sector_entry_fresh(ticker) and sector_lookup_allowed(ticker):
+            due.append(ticker)
+    return due
+
+
+def cached_fund_sector_package(source: Any) -> dict[str, Any]:
+    """Current process-cache view of fund sector evidence with original receipts; never touches the network."""
+    from fund_exposure_policy import ScopedFundWeights
+    weights, metadata = {}, {}
+    for ticker, _asset in active_fund_tickers(source):
+        entry = _cache.get((ticker, "fund_sector_weights"))
+        receipt = _fund_receipts.get(ticker)
+        if entry and entry[1] and receipt:
+            weights[ticker] = dict(entry[1])
+            metadata[ticker] = dict(source="Yahoo Finance", retrieved_at=receipt.isoformat(), weight_unit="fraction")
+    scoped = ScopedFundWeights(weights, metadata)
+    scoped.outcomes = sector_outcomes()
+    return {"fund_weights": scoped, "fund_weight_metadata": metadata,
+            "sector_source_outcomes": sector_outcomes()}
+
+
+def refresh_fund_sector_weights(source: Any) -> dict[str, Any]:
+    """Renew only missing/expired fund sector weights, once, however many callers ask at the same time.
+
+    The single lock serializes the background worker, Refresh Data and page start-up. The second caller finds the
+    first caller's fresh cache entry (the one-hour policy) and issues no request. Nothing but ``funds_data`` is read:
+    no prices, no Ticker.info, no history and no Yahoo Intelligence. Returns the cached package afterwards.
+    """
+    global _sector_request_count
+    if sector_renewal_due(source):
+        with _SECTOR_RENEWAL_LOCK:
+            for ticker, asset_type in active_fund_tickers(source):
+                if _sector_entry_fresh(ticker) or not sector_lookup_allowed(ticker):
+                    continue
+                _sector_request_count += 1
+                with network_operation("yahoo_fund_sector_renewal"):
+                    _fund_sector_weights(ticker, yf.Ticker(ticker), asset_type)
+    return cached_fund_sector_package(source)
+
+
+
 def current_market_data(tickers:list[str]|tuple[str,...])->tuple[dict[str,float],dict[str,float]]:
     """Match Streamlit's batched current-price and Yahoo yield interpretation."""
     normalized=tuple(sorted({str(t or "").strip().upper() for t in tickers if str(t or "").strip()}))
@@ -231,27 +328,7 @@ def yahoo_intelligence_package(metrics:pd.DataFrame)->dict[str,Any]:
                 counts=dividends.groupby(dividends.index.month).sum(); total=float(counts.sum())
                 if total>0:
                     for month,value in counts.items():monthly[list(monthly)[int(month)-1]]+=float(row.get("annual_income",0) or 0)*float(value)/total
-        def load_fund_weights(p=proxy, source=row):
-            return _load_fund_sector_weights(ticker, p, source.get("asset_type"))
-        weights={}
-        if canonical_asset_type(row.get("asset_type")) not in FUND_ASSET_TYPES:
-            weights=_cached((ticker,"fund_sector_weights"),load_fund_weights,FUND_SECTOR_WEIGHTS_CACHE_TTL_SECONDS)   # non-funds: unchanged (loader returns {})
-        else:
-            if not sector_lookup_allowed(ticker):
-                weights=(_cache.get((ticker,"fund_sector_weights")) or (0,{}))[1] or {}     # inside a bounded recheck window: no request
-            else:
-                try:
-                    weights=_cached((ticker,"fund_sector_weights"),load_fund_weights,FUND_SECTOR_WEIGHTS_CACHE_TTL_SECONDS)
-                except Exception as exc:
-                    # Temporary retrieval failure: keep any earlier evidence with its ORIGINAL receipt (never relabelled as current).
-                    LOGGER.warning("Fund sector weights could not be retrieved for %s (%s); existing evidence, if any, keeps its original receipt.", ticker, type(exc).__name__)
-                    record_sector_outcome(ticker, "failed", type(exc).__name__)
-                    weights=(_cache.get((ticker,"fund_sector_weights")) or (0,{}))[1] or {}
-                else:
-                    if weights: record_sector_outcome(ticker, "available")
-                    else:
-                        record_sector_outcome(ticker, "unavailable", "Provider returned no sector weights")
-                        LOGGER.info("Fund sector weights confirmed unavailable for %s; rechecked after %.0f hours.", ticker, SECTOR_UNAVAILABLE_RECHECK_SECONDS/3600)
+        weights=_fund_sector_weights(ticker, proxy, row.get("asset_type"))
         if weights:
             fund_weights[ticker]=weights
             # Expose cache receipt time, not a fabricated issuer publication
@@ -261,5 +338,6 @@ def yahoo_intelligence_package(metrics:pd.DataFrame)->dict[str,Any]:
             fund_weight_metadata[ticker]=dict(source='Yahoo Finance',retrieved_at=receipt.isoformat(),weight_unit='fraction')
     from fund_exposure_policy import ScopedFundWeights
     fund_weights=ScopedFundWeights(fund_weights,fund_weight_metadata)
+    fund_weights.outcomes=sector_outcomes()
     resolved=resolve_fund_lookthrough(metrics,fund_weights)
     return {"sector_source_outcomes":sector_outcomes(),"investment_intelligence":intelligence,"dividend_metadata":dividend_metadata,"lookthrough":resolved["records"],"unresolved_lookthrough":resolved["unresolved_records"],"fund_lookthrough":resolved,"fund_weights":fund_weights,"fund_weight_metadata":fund_weight_metadata,"analysis_provenance":analysis_provenance,"seasonality":{"monthly_income":monthly,"chart_available":any(monthly.values()),"message":"Estimated distribution of current annual portfolio income based on available historical dividend timing."},"historical_context":historical}

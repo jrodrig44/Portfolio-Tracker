@@ -46,7 +46,12 @@ def seed(root: Path) -> tuple[Path, Path, Path]:
                 "INSERT INTO holdings(ticker,shares,amount_invested,current_price,annual_div_per_share,asset_type,sector,holding_identity) VALUES (?,?,?,?,?,?,?,?)",
                 [("HD", 22.25, 7100, 340, 9, "Stock", "Consumer Cyclical", "hd-id"),
                  ("JEPI", 100, 5200, 58.5, 4, "ETF", "Unclassified", "jepi-id"),
-                 ("SCHD", 100, 2500, 30, 1, "ETF", "Unclassified", "schd-id")])
+                 ("SCHD", 100, 2500, 30, 1, "ETF", "Unclassified", "schd-id"),
+                 ("SDIV", 50, 1100, 24, 2.4, "ETF", "Unclassified", "sdiv-id"),
+                 ("AGG", 40, 3900, 98, 3.5, "Bond Fund", "Unclassified", "agg-id"),
+                 ("O", 60, 3300, 56, 3.1, "Stock", "Real Estate", "o-id"),
+                 ("KO", 30, 1800, 62, 1.9, "Stock", "Consumer Defensive", "ko-id"),
+                 ("ZZZ", 10, 400, 41, 0.5, "Stock", "", "zzz-id")])
             connection.commit()
     return portfolio, history, evidence
 
@@ -58,6 +63,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--refresh-seconds", type=float, default=0.0, help="harness-only automatic refresh interval")
     parser.add_argument("--state-file", type=Path)
+    parser.add_argument("--worker", action="store_true", help="run the real MarketRefreshWorker (2 s check interval, exchange treated as closed)")
     args = parser.parse_args()
     root = session_root(args.root, args.reset)
     port = available_port(args.port)
@@ -76,7 +82,41 @@ def main() -> None:
     start_shutdown_request_watcher(app.shutdown)
     application.APPLICATION_NAME = "Portfolio Tracker - REFRESH HARNESS"
     application.PORT = port
-    prices = {"HD": 340.0, "JEPI": 58.5, "SCHD": 30.0}
+    prices = {"HD": 340.0, "JEPI": 58.5, "SCHD": 30.0, "SDIV": 24.0, "AGG": 98.0, "O": 56.0, "KO": 62.0, "ZZZ": 41.0}
+    # ---- fake Yahoo fund sector weights: no network, request counters, failure/aging controls ------------------------------
+    from nicegui_app.services import yahoo as yahoo_module
+    sector_fixture = {
+        "JEPI": {"technology": 0.15, "financial_services": 0.12, "healthcare": 0.14, "real_estate": 0.04, "consumer_defensive": 0.2, "industrials": 0.1},
+        "SCHD": {"technology": 0.2, "financial_services": 0.1, "healthcare": 0.15, "energy": 0.2, "consumer_defensive": 0.2, "industrials": 0.15},
+        "SDIV": {"real_estate": 0.3, "financial_services": 0.3, "energy": 0.2, "utilities": 0.2},
+        "AGG": {},
+    }
+    sector_control = {"mode": "ok", "requests": {}}
+
+    class FakeFundsData:
+        def __init__(self, ticker):
+            self.ticker = ticker
+
+        @property
+        def sector_weightings(self):
+            sector_control["requests"][self.ticker] = sector_control["requests"].get(self.ticker, 0) + 1
+            if sector_control["mode"] == "fail":
+                raise ConnectionError("synthetic Yahoo failure")
+            if sector_control["mode"] == "empty":
+                return {}
+            return dict(sector_fixture.get(self.ticker, {}))
+
+    class FakeProxy:
+        def __init__(self, ticker):
+            self.funds_data = FakeFundsData(ticker)
+            self.info = {}
+
+        def history(self, **kwargs):
+            import pandas as pd
+            return pd.DataFrame()
+
+    yahoo_module.yf.Ticker = FakeProxy
+    yahoo_module.yf.download = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("no network in harness"))
     counts = {"calls": 0, "portfolio_changed": 0, "metrics_changed": 0, "history_changed": 0}
 
     class CountingCoordinator(ReadOnlyRefreshCoordinator):
@@ -93,7 +133,6 @@ def main() -> None:
     application.HDESPPHistoryService = lambda **kw: HDESPPHistoryService(source_dir=root / "hd-statements", db_path=history)
     application.HDSaleService = lambda p, h, *a, **kw: HDSaleService(p, h, evidence)
     application.load_hd_historical_integration_context = lambda *a, **kw: {"available": False}
-    application.yahoo_intelligence_package = lambda *a, **kw: {"fund_weights": {}, "investment_intelligence": [], "historical_context": [], "seasonality": {}, "dividend_metadata": []}
 
     def no_ai(*a, **kw):
         raise RuntimeError("AI generation is disabled in the refresh harness; no credits can be consumed")
@@ -101,6 +140,43 @@ def main() -> None:
     application.execute_manual_analysis = no_ai
     if args.refresh_seconds:
         application.DB_REFRESH_INTERVAL_SECONDS = args.refresh_seconds  # harness only; production constant untouched
+
+    if args.worker:
+        from nicegui_app.market_refresh_worker import MarketRefreshWorker, MarketSessionState
+        from datetime import timezone
+
+        def closed(now, close_grace_seconds=0.0, calendar=None):
+            return MarketSessionState(now.astimezone(timezone.utc), None, None, None, False, False)
+        worker = MarketRefreshWorker(coordinator=CountingCoordinator(portfolio, history, market_loader=lambda tickers: (dict(prices), {})),
+                                     check_interval_seconds=2.0, state_loader=closed)
+        app.on_startup(worker.start)
+        app.on_shutdown(worker.stop)
+
+    @app.post("/test-mode/yahoo-mode/{mode}")
+    def yahoo_mode(mode: str):
+        sector_control["mode"] = mode
+        return sector_control
+
+    @app.post("/test-mode/age-sectors")
+    def age_sectors():
+        """Make every cached sector receipt older than the one-hour policy (monotonic cache and wall-clock receipt)."""
+        from datetime import timedelta
+        for key, (stamp, value) in list(yahoo_module._cache.items()):
+            if key[1] == "fund_sector_weights":
+                yahoo_module._cache[key] = (stamp - 7200, value)
+        for ticker in list(yahoo_module._fund_receipts):
+            yahoo_module._fund_receipts[ticker] -= timedelta(hours=2)
+        yahoo_module._sector_outcomes.clear()
+        return {"aged": True}
+
+    @app.post("/test-mode/clear-sector-outcomes")
+    def clear_outcomes():
+        yahoo_module._sector_outcomes.clear()
+        return {}
+
+    @app.get("/test-mode/sector-requests")
+    def sector_requests():
+        return {"requests": dict(sector_control["requests"]), "mode": sector_control["mode"], "renewal_calls": getattr(yahoo_module, "_sector_request_count", None)}
 
     @app.get("/test-mode/refresh-count")
     def refresh_count():

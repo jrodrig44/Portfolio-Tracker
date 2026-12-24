@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
 
-from application_metadata import APPLICATION_VERSION
+from application_metadata import APPLICATION_RELEASE_STATUS,APPLICATION_VERSION
 from logging_setup import log_event
 from portfolio_ai_enrichment import redact_text, sanitize_context
 from portfolio_enhanced_ai import SECTIONS
@@ -31,7 +31,9 @@ def text(value):
     value=redact_text(str(value if value is not None else 'Unavailable'))
     value=re.sub(r'!?(\[[^\]]*\])\([^)]*\)',r'\1 (link omitted)',value)
     value=re.sub(r'(?i)(?:https?://|javascript:|data:|file:)[^\s<>]*','[link omitted]',value)
-    return html.escape(value,quote=True).replace('`','&#96;')
+    # Quotes need no escaping in Markdown (it produced visible &#x27; in exported narratives); markup, links and
+    # backticks stay neutralised.
+    return html.escape(value,quote=False).replace('`','&#96;')
 
 
 def identifier(value):
@@ -165,7 +167,7 @@ def formatted(value,field='',currency='USD'):
             return amount+(' year' if value==1 else ' years')
         if field.endswith(('_months','_months_away')): return amount+(' month' if value==1 else ' months')
         if field=='shares' or field.endswith(('_count','_per_year')): return amount
-        if any(k in field for k in ('value','income','contribution','amount','basis','gain','balance','allocated','benefit','appreciation','dividend','cash','price','impact')):
+        if any(k in field for k in ('value','income','contribution','amount','basis','gain','balance','allocated','benefit','appreciation','dividend','cash','price','impact','exposure','unresolved','unclassified','sectors_total','reconciliation_difference')):
             return f'{"-" if value<0 else ""}{"$" if currency=="USD" else currency+" "}{abs(value):,.2f}'
         return f'{value:,.0f}' if value==int(value) else f'{value:,.4f}'.rstrip('0').rstrip('.')
     if isinstance(value,(dict,list,tuple)): return 'See structured detail'
@@ -422,7 +424,7 @@ def detail_markdown(value,currency='USD',level=0,_seen=None):
 def export_markdown(model):
     meta=model['metadata'];currency=model.get('currency','USD')
     duration=duration_text(meta.get('request_duration_seconds'))
-    lines=['# Portfolio Tracker AI Analysis',f'Application version: {APPLICATION_VERSION} (under development)',
+    lines=['# Portfolio Tracker AI Analysis',f'Application version: {APPLICATION_VERSION}'+('' if APPLICATION_RELEASE_STATUS=='release' else f' ({APPLICATION_RELEASE_STATUS})'),
         ('Reviewed assessment published: ' if model.get('reviewed_derivative') else 'Analysis generated: ')+text(eastern_timestamp(model['generated_at'])), 'Portfolio snapshot: '+text(eastern_timestamp(model['snapshot_at'])),
         'Provider: '+text(meta.get('provider','Unavailable'))+'; model: '+text(meta.get('model','Unavailable'))]
     if duration: lines.append('Duration: '+duration)

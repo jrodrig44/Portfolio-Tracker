@@ -22,7 +22,13 @@ from nicegui_app.services.configuration import (
     MARKET_CLOSE_GRACE_SECONDS,
 )
 from nicegui_app.services.refresh import ReadOnlyRefreshCoordinator, RefreshResult
-from nicegui_app.services.yahoo import clear_price_cache, current_market_data
+from nicegui_app.services.yahoo import (
+    active_fund_tickers,
+    clear_price_cache,
+    current_market_data,
+    refresh_fund_sector_weights,
+    sector_renewal_due,
+)
 
 
 LOGGER = logging.getLogger("portfolio_tracker")
@@ -144,11 +150,35 @@ class MarketRefreshWorker:
             LOGGER.info("Background market refresh completed: session=%s", state.session_date)
         return result
 
+    def run_sector_maintenance(self) -> list[str]:
+        """Renew missing/expired Yahoo fund sector weights (v2.3.4), independent of the market session.
+
+        Sector evidence expires after one hour whether or not the exchange is open, and it must exist at start-up, so this
+        runs on every worker check - but it only makes a request when a fund is actually due. Funds confirmed unavailable
+        (24 h) or recently failed (5 min) are skipped by the shared policy, and a lock shared with Refresh Data and page
+        start-up prevents duplicate concurrent retrievals. Only ``funds_data`` is read: no prices, info or intelligence.
+        """
+        from nicegui_app.services.portfolio_data import load_holdings
+        holdings = load_holdings(self.coordinator.portfolio_path)
+        due = sector_renewal_due(holdings)
+        if not due:
+            return []
+        with network_operation("fund_sector_renewal"):
+            refresh_fund_sector_weights(holdings)
+        LOGGER.info("Fund sector weights renewed in the background for %d fund(s).", len(due))
+        return due
+
     def _run(self) -> None:
         while not self._stop_event.is_set():
             try:
                 with lifecycle.critical_operation("market_refresh"):
                     self.run_once()
+                    try:
+                        self.run_sector_maintenance()
+                    except ShutdownInProgress:
+                        raise
+                    except Exception:
+                        LOGGER.exception("Background fund sector renewal failed; the next check retries within its backoff policy.")
             except ShutdownInProgress:
                 break
             except Exception:

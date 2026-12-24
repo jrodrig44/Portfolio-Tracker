@@ -52,7 +52,8 @@ assert sorted(n for s in SEGMENTS for n in s['sections']) == sorted(SECTIONS), '
 # Compact-context slices (keys of portfolio_ai.build_ai_request()['context']).
 CONTEXT_TOP = {
     'A': ('portfolio_snapshot', 'investor_profile', 'income_allocation_by_holding', 'asset_allocation', 'direct_sector_exposure', 'concentration_context',
-          'portfolio_health', 'income_quality_summary', 'data_completeness', 'unresolved_exposure', 'portfolio_history_summary', 'warnings'),
+          'portfolio_health', 'income_quality_summary', 'data_completeness', 'unresolved_exposure', 'portfolio_history_summary', 'warnings',
+          'combined_sector_exposure', 'fund_look_through_status'),
     'B': ('portfolio_snapshot', 'investor_profile', 'calculated_metrics', 'concentration_context', 'contribution_context', 'hd_historical_context', 'warnings'),
     'C': ('portfolio_snapshot', 'investor_profile', 'asset_allocation', 'concentration_context', 'contribution_context', 'income_allocation_by_holding'),
 }

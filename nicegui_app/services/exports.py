@@ -42,7 +42,8 @@ def yahoo_export_enrichment(
         "analysis_provenance": dict(yahoo_package.get('analysis_provenance') or {}),
         "investor_profile": {},
         "recommendation_constraints": {},
-        "notes": [],
+        "notes": (["Only fund sector weights were loaded automatically; full Yahoo Intelligence has not been loaded."]
+                  if yahoo_package.get("sector_only") else []),
     }
 
 
@@ -66,6 +67,31 @@ class YahooExportEnrichmentState:
         self.package = package
         self.eligibility_revision = None
 
+    def merge_sector_weights(self, metrics: pd.DataFrame, sector_package: dict[str, Any]) -> bool:
+        """Fold a sector-only renewal into the retained package, keeping any full Yahoo Intelligence already loaded.
+
+        Returns True only when the sector evidence actually changed (a new package object is created then, so
+        dependants such as Health see a new revision); an unchanged cache view leaves everything untouched.
+        """
+        from fund_exposure_policy import ScopedFundWeights
+        signature = _metrics_signature(metrics)
+        if self.signature is not None and self.signature != signature:
+            self.invalidate()
+        weights = dict(sector_package.get('fund_weights') or {})
+        metadata = dict(sector_package.get('fund_weight_metadata') or {})
+        base = dict(self.package or {})
+        if not weights and not base:
+            return False
+        if base and dict(base.get('fund_weights') or {}) == weights and dict(base.get('fund_weight_metadata') or {}) == metadata:
+            return False
+        base.update(fund_weights=ScopedFundWeights(weights, metadata), fund_weight_metadata=metadata,
+                    sector_source_outcomes=dict(sector_package.get('sector_source_outcomes') or {}))
+        if 'investment_intelligence' not in base:
+            base['sector_only'] = True
+        self.package = base
+        self.signature = signature
+        return True
+
     def invalidate(self) -> None:
         self.package = None
         self.signature = None
@@ -83,6 +109,8 @@ class YahooExportEnrichmentState:
         from fund_exposure_policy import ScopedFundWeights
         from portfolio_analysis import resolve_fund_lookthrough
         weights=ScopedFundWeights(self.package.get('fund_weights'),self.package.get('fund_weight_metadata'))
+        from nicegui_app.services.yahoo import sector_outcomes
+        weights.outcomes=sector_outcomes()
         current=resolve_fund_lookthrough(metrics,weights)
         return {**self.package,'fund_lookthrough':current,'lookthrough':current['records'],'unresolved_lookthrough':current['unresolved_records']}
 

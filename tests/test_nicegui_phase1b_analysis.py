@@ -86,7 +86,7 @@ class NiceGuiPhase1BAnalysisTests(unittest.TestCase):
         self.assertIn('snowball = package["snowball"]', analysis_renderer)
         self.assertIn('ui.label("Snowball Tracker")', analysis_renderer)
         self.assertIn("Snowball calculations exclude HD employer stock and ESPP activity", analysis_renderer)
-        self.assertIn('ui.linear_progress(value=milestone["display_progress_pct"] / 100)', analysis_renderer)
+        self.assertIn('ui.linear_progress(value=milestone["display_progress_pct"] / 100, show_value=False)', analysis_renderer)
         self.assertIn('next_milestone = snowball["next_milestone"]', analysis_renderer)
 
     def test_hd_and_contribution_context(self):

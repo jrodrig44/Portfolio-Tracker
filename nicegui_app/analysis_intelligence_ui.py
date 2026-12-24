@@ -4,9 +4,23 @@ Untrusted observations use text labels, never raw HTML. Python financial and
 evidence logic lives in the service; these views have no execution controls.
 """
 from nicegui import ui
-from nicegui_app.services.formatting import format_currency
+from nicegui_app.services.formatting import format_currency, format_metric
 from portfolio_ai_presentation import eastern_timestamp, readable_label
-from portfolio_enhanced_presentation import freshness_label
+from portfolio_enhanced_presentation import assessment_status_text
+
+
+def evidence_completeness(section):
+    """Underlying-evidence axis, independent of the arithmetic verdict: Incomplete when coverage/evidence findings are unverifiable."""
+    incomplete=any(f.get('kind')=='coverage' or f.get('status')=='UNVERIFIABLE' for f in section.validation)
+    return 'Incomplete' if incomplete else 'Complete'
+
+
+def verification_rows(section):
+    """Evidence table rows with each value formatted by its own unit (never guessed from a column name)."""
+    return [dict(metric=readable_label(f['metric']),status=f['status'],
+                 application=format_metric(f['metric'],f.get('application_value')),independent=format_metric(f['metric'],f.get('independently_calculated_value')),
+                 difference=format_metric(f['metric'],f.get('absolute_difference')),tolerance=format_metric(f['metric'],f.get('tolerance')),
+                 explanation=f['explanation']) for f in section.validation]
 
 
 def render_metric_verification(metric):
@@ -15,7 +29,8 @@ def render_metric_verification(metric):
     ui.label(metric.status).classes('text-xs font-medium '+color)
     with ui.expansion('Verification details').classes('w-full text-xs'):
         for f in metric.findings:
-            ui.label(f"{f['metric']}: application {f.get('application_value')}; independent {f.get('independently_calculated_value')}; difference {f.get('absolute_difference')}; tolerance {f.get('tolerance')}.").classes('break-words')
+            name=readable_label(f['metric'])
+            ui.label(f"{name}: application {format_metric(f['metric'],f.get('application_value'))}; independent {format_metric(f['metric'],f.get('independently_calculated_value'))}; difference {format_metric(f['metric'],f.get('absolute_difference'))}; tolerance {format_metric(f['metric'],f.get('tolerance'))}.").classes('break-words')
             ui.label(f['explanation']).classes('break-words')
         ui.label('Verification is independent Python arithmetic, not AI agreement.').classes('break-words')
 
@@ -30,15 +45,18 @@ def render_captured_observation(finding, table_renderer):
     if finding.get('references') or finding.get('evidence_ids'):
         with ui.expansion('Evidence references').classes('w-full text-xs'):
             if finding.get('references'):
-                table_renderer([dict(evidence=r['evidence_id'],measure=readable_label(r['field']),captured_value=r['value'],status=r['status']) for r in finding['references']],'Captured values referenced')
+                table_renderer([dict(evidence=r['evidence_id'],measure=readable_label(r['field']),captured_value=format_metric(r['field'],r['value']),status=r['status']) for r in finding['references']],'Captured values referenced')
             if finding.get('evidence_ids'): ui.label('Evidence: '+', '.join(str(e) for e in finding['evidence_ids'])).classes('break-words')
 
 
-def render_section_intelligence(model, section_name, table_renderer):
-    """Render contextual interpretation and current local discrepancies inline."""
+def render_section_intelligence(model, section_name, table_renderer, *, show_evidence=True):
+    """Render contextual interpretation and current local discrepancies inline.
+
+    The status line keeps four things apart: the AI assessment (absent / current / market movement / outdated), the verified
+    arithmetic, the completeness of the underlying evidence, and the capture time (shown only when an assessment exists).
+    """
     section=model.sections[section_name]
-    # One concise status line: assessment age, calculation verification and capture time (no repeated explanations).
-    ui.label(f"AI assessment: {freshness_label(model.freshness)} · Calculations: {section.status} · Captured {eastern_timestamp(model.analyzed_at,'time unavailable')}").classes('w-full text-xs text-gray-600 dark:text-gray-300 break-words')
+    ui.label(f"{assessment_status_text(model.ai_status,model.freshness,model.analyzed_at)} · Calculations: {section.status} · Underlying evidence: {evidence_completeness(section)}").classes('w-full text-xs text-gray-600 dark:text-gray-300 break-words')
     if section.coverage:
         # Each denominator has its own scope. An unresolved ETF never changes
         # direct-sector arithmetic into an AI/evidence-freshness judgement.
@@ -109,5 +127,6 @@ def render_section_intelligence(model, section_name, table_renderer):
                 row['signed_change_pp']=f"{row['signed_change_pp']:+.2f} pp"
             records.append(row)
         table_renderer(records,title)
-    with ui.expansion('Evidence and independent verification').classes('w-full text-sm'):
-        table_renderer([dict(metric=readable_label(f['metric']),status=f['status'],application=f.get('application_value'),independent=f.get('independently_calculated_value'),difference=f.get('absolute_difference'),tolerance=f.get('tolerance'),explanation=f['explanation']) for f in section.validation])
+    if show_evidence and section.validation:
+        with ui.expansion('Evidence and independent verification').classes('w-full text-sm'):
+            table_renderer(verification_rows(section))

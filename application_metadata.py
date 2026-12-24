@@ -1,7 +1,7 @@
 """Shared product identity and release metadata."""
 
 APPLICATION_NAME = "Portfolio Tracker"
-APPLICATION_VERSION = "2.3.3"
+APPLICATION_VERSION = "2.3.4"
 
 # 2.3.3 (preserve user activity during refresh; see CHANGELOG) is the current release; 2.3.2 (bounded graceful shutdown) precedes it.
 

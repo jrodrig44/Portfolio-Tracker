@@ -66,7 +66,7 @@ def normalize_weights(weights,unit,timestamp,now=None):
 class ScopedFundWeights(dict):
     """Raw weights plus preserved provenance; eligibility is evaluated on use."""
     def __init__(self,weights,metadata,now=None):
-        super().__init__(weights or {});self.metadata=metadata or {};self.evaluated_at=now
+        super().__init__(weights or {});self.metadata=metadata or {};self.evaluated_at=now;self.outcomes={}
 
     def eligible(self,now=None):
         """Return detached current weights and status; never change receipt age."""

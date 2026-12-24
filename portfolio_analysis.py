@@ -42,7 +42,8 @@ def canonical_asset_type(value: Any) -> str:
 
 def normalize_sector(value: Any, unresolved: str = "Unresolved Direct Sector") -> str:
     text = str(value or "").strip()
-    if text.lower() in {"", "nan", "none", "n/a"}: return unresolved
+    # "Unclassified"/"Unknown" are placeholders written for a blank sector, not a classification: never count them as resolved.
+    if text.lower() in {"", "nan", "none", "n/a", "unclassified", "unknown"}: return unresolved
     return SECTOR_ALIASES.get(re.sub(r"[^a-z]", "", text.lower()), text)
 
 
@@ -177,13 +178,28 @@ def contribution_context(metrics: pd.DataFrame, default_espp: float = 100.0) -> 
     return {"holdings":rows,"regular_biweekly":regular,"espp_biweekly":espp,"special_biweekly":special,"total_annual_contributions":(regular+espp+special)*26,"summary":{"total_regular_biweekly_contribution":regular,"annual_regular_contribution":regular*26,"total_espp_biweekly_contribution":espp,"annual_espp_contribution":espp*26,"special_biweekly_contribution":special,"estimated_combined_annual_contributions":(regular+espp+special)*26,"holdings_with_regular_contributions":sum(r["regular_biweekly_contribution"]>0 for r in rows),"holdings_with_espp_contributions":sum(r["espp_biweekly_contribution"]>0 for r in rows),"hd_espp_discount_pct":15.0},"employer_stock_rows":employers}
 
 
+# Residual float noise (1e-12 style) from weight arithmetic is not unresolved exposure; anything that would still show as
+# at least half a cent is. Calculations keep full precision: this only decides whether a residual is a real unresolved row.
+RESIDUAL_ABSOLUTE_TOLERANCE = 0.005
+RESIDUAL_RELATIVE_TOLERANCE = 1e-9
+
+BOND_FUND_NOTE = ("Bond fund: Yahoo supplies no equity-sector allocation for it. Its exposure is kept unresolved and is not "
+                  "classified into equity sectors.")
+STATUS_LABELS = {"resolved": "Fully resolved", "partial": "Partially resolved", "expired": "Expired (not used as current)",
+                 "unavailable": "Unavailable from Yahoo", "failed": "Refresh failed", "missing": "Not yet loaded", "invalid": "Rejected evidence"}
+
+
+def residual_is_material(amount: float, base: float) -> bool:
+    return amount > max(RESIDUAL_ABSOLUTE_TOLERANCE, abs(base) * RESIDUAL_RELATIVE_TOLERANCE)
+
+
 def resolve_fund_lookthrough(metrics: pd.DataFrame, weights: dict[str,dict[str,float]]|None=None) -> dict[str,Any]:
     # Scoped provider caches must pass current receipt eligibility before any
     # money is multiplied. Plain legacy caller maps remain unverified estimates.
     from fund_exposure_policy import ScopedFundWeights
-    statuses={};scoped=isinstance(weights,ScopedFundWeights)
+    statuses={};scoped=isinstance(weights,ScopedFundWeights);outcomes=dict(getattr(weights,"outcomes",None) or {})
     if isinstance(weights,ScopedFundWeights): weights,statuses=weights.eligible()
-    weights=weights or {};total=finite(metrics.get("market_value",pd.Series(dtype=float)).sum());sector_values={};sources={};unresolved=[];resolved_value=0.0;fund_total=0.0
+    weights=weights or {};total=finite(metrics.get("market_value",pd.Series(dtype=float)).sum());sector_values={};sources={};unresolved=[];resolved_value=0.0;fund_total=0.0;fund_status=[]
     for row in metrics.to_dict(orient="records"):
         asset=canonical_asset_type(row.get("asset_type"));ticker=str(row.get("ticker","")).upper();value=finite(row.get("market_value"))
         if asset not in FUND_ASSET_TYPES or value<=0:continue
@@ -203,10 +219,64 @@ def resolve_fund_lookthrough(metrics: pd.DataFrame, weights: dict[str,dict[str,f
         resolved=min(resolved,value)
         resolved_value+=resolved
         missing=max(value-resolved,0)
-        if missing:unresolved.append({"Fund_Type":asset,"Holdings":ticker,"Market_Value":missing,"Portfolio_Weight":missing/total*100 if total else 0})
+        material=residual_is_material(missing,value)
+        if material:unresolved.append({"Fund_Type":asset,"Holdings":ticker,"Market_Value":missing,"Portfolio_Weight":missing/total*100 if total else 0})
+        source=statuses.get(ticker) or {}
+        if valid_weights:state="partial" if material else "resolved"
+        elif scoped and source and source.get("eligibility")!="current":state="expired" if "expired" in str(source.get("reason","")).lower() else "invalid"
+        elif (outcomes.get(ticker) or {}).get("status")=="unavailable":state="unavailable"
+        elif (outcomes.get(ticker) or {}).get("status")=="failed":state="failed"
+        else:state="missing"
+        note=BOND_FUND_NOTE if asset=="Bond Fund" and state in ("unavailable","missing") else ""
+        fund_status.append({"ticker":ticker,"fund_type":asset,"market_value":value,"resolved_value":resolved,"unresolved_value":missing if material else 0.0,
+            "status":state,"status_label":STATUS_LABELS[state],"last_successful_refresh_at":source.get("retrieved_at"),"note":note})
     records=[{"Sector":sector,"Source_Holdings":", ".join(sorted(sources[sector])),"Market_Value":value,"Portfolio_Weight":value/total*100 if total else 0} for sector,value in sorted(sector_values.items(),key=lambda item:item[1],reverse=True)]
     resolved_value=min(resolved_value,fund_total);coverage=resolved_value/fund_total*100 if fund_total else 100.0
-    return {"source_status":statuses,"coverage_basis":("Provider-reported equity sector allocation; not complete security holdings" if scoped else "Supplied allocation estimate; source freshness/provenance not established"), "independently_verified_coverage_pct":None,"security_overlap_coverage_pct":None,"records":records,"unresolved_records":unresolved,"resolved_value":resolved_value,"unresolved_value":max(fund_total-resolved_value,0),"fund_total_value":fund_total,"fund_lookthrough_completeness_pct":max(0.0,min(coverage,100.0))}
+    unresolved_value=sum(r["Market_Value"] for r in unresolved)
+    stamps=sorted(r["last_successful_refresh_at"] for r in fund_status if r["last_successful_refresh_at"])
+    return {"source_status":statuses,"coverage_basis":("Provider-reported equity sector allocation; not complete security holdings" if scoped else "Supplied allocation estimate; source freshness/provenance not established"), "independently_verified_coverage_pct":None,"security_overlap_coverage_pct":None,"records":records,"unresolved_records":unresolved,"resolved_value":resolved_value,"unresolved_value":unresolved_value,"fund_total_value":fund_total,"fund_lookthrough_completeness_pct":max(0.0,min(coverage,100.0)),"fund_status":fund_status,"last_successful_refresh_at":stamps[-1] if stamps else None}
+
+
+def combined_sector_exposure(df: pd.DataFrame, lookthrough: dict[str, Any], total_value: float) -> dict[str, Any]:
+    """Direct holdings plus underlying fund sector exposure, once each.
+
+    Direct rows are non-fund holdings grouped by their own sector; fund rows are the fund's market value times its
+    current provider weights (never the fund position itself), so a fund and its underlying assets are never both
+    counted. Unresolved amounts (unclassified direct holdings and unresolved fund value) are kept separate and are
+    never redistributed into a sector. Reconciliation: sectors + unresolved == portfolio value.
+    """
+    direct: dict[str, float] = {}
+    direct_unresolved = 0.0
+    if df is not None and not df.empty:
+        for row in df.to_dict(orient="records"):
+            if canonical_asset_type(row.get("asset_type")) in FUND_ASSET_TYPES:
+                continue
+            value = finite(row.get("market_value"))
+            if value <= 0:
+                continue
+            sector = normalize_sector(row.get("sector"))
+            if sector == "Unresolved Direct Sector":
+                direct_unresolved += value
+            else:
+                direct[sector] = direct.get(sector, 0.0) + value
+    fund = {r["Sector"]: finite(r["Market_Value"]) for r in lookthrough.get("records", []) if r["Sector"] != "Unresolved Fund Exposure"}
+    fund_unresolved_labelled = sum(finite(r["Market_Value"]) for r in lookthrough.get("records", []) if r["Sector"] == "Unresolved Fund Exposure")
+    fund_unresolved = finite(lookthrough.get("unresolved_value")) + fund_unresolved_labelled
+    rows = []
+    for sector in sorted(set(direct) | set(fund)):
+        combined = direct.get(sector, 0.0) + fund.get(sector, 0.0)
+        rows.append({"sector": sector, "direct_exposure": direct.get(sector, 0.0), "fund_lookthrough_exposure": fund.get(sector, 0.0),
+                     "combined_market_value": combined, "combined_portfolio_pct": combined / total_value * 100 if total_value else 0.0})
+    rows.sort(key=lambda r: (-r["combined_market_value"], r["sector"]))
+    unresolved_total = direct_unresolved + fund_unresolved
+    sectors_total = sum(r["combined_market_value"] for r in rows)
+    difference = total_value - sectors_total - unresolved_total
+    return {"records": rows,
+            "unresolved": {"direct_unclassified": direct_unresolved, "fund_unresolved": fund_unresolved, "total_unresolved": unresolved_total,
+                           "portfolio_pct": unresolved_total / total_value * 100 if total_value else 0.0},
+            "reconciliation": {"sectors_total": sectors_total, "unresolved_total": unresolved_total, "portfolio_value": total_value,
+                               "reconciliation_difference": difference, "reconciled": abs(difference) <= max(RESIDUAL_ABSOLUTE_TOLERANCE, abs(total_value) * RESIDUAL_RELATIVE_TOLERANCE)},
+            "basis": "Direct holdings by their own sector plus provider-reported fund sector allocation (current evidence only); funds are counted through their underlying sectors, never twice. Unresolved amounts are separate."}
 
 
 def build_analysis(metrics: pd.DataFrame, fund_weights: dict[str,dict[str,float]]|None=None, expected_return:float=.08, projection_biweekly:float=280.0, month_weights:dict[str,list[float]]|None=None, hd_historical_context: dict[str,Any]|None=None, available_cash:float=0.0) -> dict[str,Any]:
@@ -219,7 +289,7 @@ def build_analysis(metrics: pd.DataFrame, fund_weights: dict[str,dict[str,float]
         # Empty models retain the projection explanation consumed by NiceGUI;
         # omitting it prevents the entire Analysis page from rendering.
         empty_assets=empty_totals["income_allocation_by_asset_type"]
-        return {"totals":empty_totals,"summary":{"active_contributors":0},"snapshot":{"projected_10y_value":cash,"projected_20y_value":cash,"projection_contribution_note":f"Projection calculations use the regular ${projection_biweekly:g} biweekly contribution assumption and do not include ESPP contributions unless otherwise stated."},"snowball":snowball_tracker(df,regular_biweekly_contribution=projection_biweekly),"concentration":{},"asset_allocation":empty_assets,"direct_sector":[],"income_quality":[],"income_quality_summary":compute_income_quality(df,{},{}),"contributions":contribution_context(df),"fund_lookthrough":resolve_fund_lookthrough(df,fund_weights)}
+        return {"totals":empty_totals,"summary":{"active_contributors":0},"snapshot":{"projected_10y_value":cash,"projected_20y_value":cash,"projection_contribution_note":f"Projection calculations use the regular ${projection_biweekly:g} biweekly contribution assumption and do not include ESPP contributions unless otherwise stated."},"snowball":snowball_tracker(df,regular_biweekly_contribution=projection_biweekly),"concentration":{},"asset_allocation":empty_assets,"direct_sector":[],"income_quality":[],"income_quality_summary":compute_income_quality(df,{},{}),"contributions":contribution_context(df),"fund_lookthrough":resolve_fund_lookthrough(df,fund_weights),"combined_sector_exposure":combined_sector_exposure(df,resolve_fund_lookthrough(df,fund_weights),0.0)}
     asset_types=df["asset_type"] if "asset_type" in df else pd.Series("Stock",index=df.index)
     sectors=df["sector"] if "sector" in df else pd.Series("",index=df.index)
     df["asset_type"]=asset_types.map(canonical_asset_type);df["sector"]=sectors.map(normalize_sector)
@@ -246,4 +316,4 @@ def build_analysis(metrics: pd.DataFrame, fund_weights: dict[str,dict[str,float]
     overall_coverage=(direct_resolved+lookthrough["resolved_value"])/value*100 if value else 0
     completeness={"direct_sector_classification_coverage_pct":direct_resolved/direct_total*100 if direct_total else 100,"fund_lookthrough_coverage_pct":lookthrough["fund_lookthrough_completeness_pct"],"overall_resolved_exposure_coverage_pct":max(0.0,min(overall_coverage,100.0))}
     totals={"total_portfolio_value":value,"securities_market_value":securities_value,"available_cash":cash,"total_cost_basis":cost,"total_unrealized_gain":unrealized,"unrealized_gain_basis_scope":df.attrs.get("unrealized_gain_basis_scope","custody_only_known_basis"),"total_estimated_annual_income":income,"weighted_portfolio_yield":income/value*100 if value else 0,"securities_income_yield":income/securities_value*100 if securities_value else 0,"largest_holding":largest_ticker,"largest_holding_weight":finite(top.market_value)/value*100 if largest_ticker != "N/A" else 0,"economic_exposure_allocation":econ.to_dict("records"),"income_allocation_by_asset_type":assets.to_dict("records")}
-    return {"totals":totals,"summary":{"active_contributors":sum(r["total_contribution"]>0 for r in contributions["holdings"])},"snapshot":{"projected_10y_value":future_value(value,expected_return,projection_biweekly,10),"projected_20y_value":future_value(value,expected_return,projection_biweekly,20),"projection_contribution_note":f"Projection calculations use the regular ${projection_biweekly:g} biweekly contribution assumption and do not include ESPP contributions unless otherwise stated."},"snowball":snowball_tracker(df,regular_biweekly_contribution=projection_biweekly),"concentration":concentration,"hd_historical_context":historical or {"available":False},"asset_allocation":assets.to_dict("records"),"direct_sector":direct.to_dict("records"),"income_quality":quality_rows,"income_quality_summary":quality,"contributions":contributions,"fund_lookthrough":lookthrough,"data_completeness":completeness}
+    return {"totals":totals,"summary":{"active_contributors":sum(r["total_contribution"]>0 for r in contributions["holdings"])},"snapshot":{"projected_10y_value":future_value(value,expected_return,projection_biweekly,10),"projected_20y_value":future_value(value,expected_return,projection_biweekly,20),"projection_contribution_note":f"Projection calculations use the regular ${projection_biweekly:g} biweekly contribution assumption and do not include ESPP contributions unless otherwise stated."},"snowball":snowball_tracker(df,regular_biweekly_contribution=projection_biweekly),"concentration":concentration,"hd_historical_context":historical or {"available":False},"asset_allocation":assets.to_dict("records"),"direct_sector":direct.to_dict("records"),"income_quality":quality_rows,"income_quality_summary":quality,"contributions":contributions,"fund_lookthrough":lookthrough,"combined_sector_exposure":combined_sector_exposure(df,lookthrough,value),"data_completeness":completeness}

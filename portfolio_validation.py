@@ -325,13 +325,38 @@ def validate_financials(inputs, payload, tolerances=Tolerances()):
         if result is None: complete=False
         else: realized+=result
         before,after=get('shares_before'),get('shares_after')
-        check('transactions',f'{index}.remaining_shares',after,before-quantity if before is not None and quantity is not None else None,ticker,tolerances.shares)
+        # HD sales may carry an owner-confirmed, audited fractional residual (stored separately, never inside the
+        # sale quantity); it legitimately leaves the position in addition to the sold quantity.
+        residual=get('hd_residual_shares') if t.get('hd_residual_confirmed') else None
+        residual=residual if residual is not None else Decimal(0)
+        check('transactions',f'{index}.remaining_shares',after,before-quantity-residual if before is not None and quantity is not None else None,ticker,tolerances.shares,
+              explanation='Independent source arithmetic.' if not residual else f'Shares before minus quantity sold minus the audited, owner-confirmed fractional residual ({residual}).')
         basis_before,basis_after=get('cost_basis_before'),get('cost_basis_after')
-        check('transactions',f'{index}.remaining_basis',basis_after,basis_before-basis_sold if basis_before is not None and basis_sold is not None else None,ticker)
+        derived_after=basis_before-basis_sold if basis_before is not None and basis_sold is not None else None
+        if t.get('hd_remaining_cost_source')=='OWNER_PROVIDED' and basis_after is not None:
+            # The remaining invested cost was entered by the owner and cannot be recomputed from the average-cost
+            # figure. It is neither silently accepted nor treated as an arithmetic failure: the difference is reported.
+            finding=check('transactions',f'{index}.remaining_basis',basis_after,basis_after,ticker,
+                explanation='Owner-provided remaining invested cost (not derivable from stored basis).')
+            if derived_after is not None and abs(derived_after-basis_after)>tolerances.currency:
+                finding.update(status='WARNING',independently_calculated_value=float(derived_after),
+                    absolute_difference=float(abs(derived_after-basis_after)),
+                    explanation=f'Owner-provided remaining invested cost differs from stored basis minus sold-lot basis by {abs(derived_after-basis_after):.2f}; the historical basis discrepancy is unresolved, not corrected.',
+                    recommendation='Document the basis source for the remaining shares; no automatic correction.')
+        else:
+            check('transactions',f'{index}.remaining_basis',basis_after,derived_after,ticker)
         if t.get('cost_basis_method')=='AVERAGE_COST_ESTIMATE':
             check('transactions',f'{index}.average_cost_basis_sold',basis_sold,basis_before/before*quantity if basis_before is not None and before and quantity is not None else None,ticker)
         fees,adjustment=get('explicit_fees'),get('proceeds_adjustment')
-        check('transactions',f'{index}.proceeds_accounting',net,gross-fees+adjustment if all(x is not None for x in (gross,fees,adjustment)) else None,ticker)
+        # Generic sales store a signed reconciling adjustment (net = gross - fees + adjustment). HD sales store
+        # fees not itemised as a positive deduction (net = gross - fees - deduction); the semantics are explicit.
+        if t.get('hd_fee_semantics')=='UNCLASSIFIED_FEE_DEDUCTION':
+            expected_net=gross-fees-adjustment if all(x is not None for x in (gross,fees,adjustment)) else None
+            note='HD sale: net proceeds = gross proceeds - itemised fees - unclassified fee deduction (both positive).'
+        else:
+            expected_net=gross-fees+adjustment if all(x is not None for x in (gross,fees,adjustment)) else None
+            note='Independent source arithmetic.'
+        check('transactions',f'{index}.proceeds_accounting',net,expected_net,ticker,explanation=note)
         signature=tuple(str(t.get(k)) for k in ('ticker','transaction_date','shares','price_per_share','net_proceeds'))
         if signature in signatures:
             check('transactions',f'{index}.possible_duplicate',1,0,ticker,explanation='Identical economic event; review evidence before treating as duplicate.')

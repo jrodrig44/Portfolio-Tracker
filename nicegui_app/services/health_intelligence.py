@@ -18,7 +18,7 @@ def build_health_intelligence(snapshot, metadata=None):
         if section in ('overall','improvement_observations'): checks=health_checks
         elif section in ('strongest_areas','weakest_areas'): checks=[f for f in health_checks if f['metric'].startswith(section.split('_')[0]) or f['metric']=='ranking_overlap']
         elif section=='alerts': checks=[f for f in health_checks if 'alert' in f['metric'] or f['metric'] in ('notes','disclaimer')]
-        else: checks=[f for f in health_checks if f['metric'] in (section,section+'_range','component_membership','duplicate_components') or f.get('kind')=='coverage']
+        else: checks=[f for f in health_checks if f['metric'] in (section,section+'_range') or (section=='data_quality' and f.get('kind')=='coverage')]
         observations=[]
         seen_limits=set()
         text=structured.get('portfolio_health',{}).get(section)

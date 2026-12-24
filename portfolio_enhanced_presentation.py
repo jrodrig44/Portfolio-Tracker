@@ -50,6 +50,15 @@ FRESHNESS_LABELS = {'current': 'Current', 'market_movement': 'Prices have moved 
 _MONEY = ('value', 'income', 'contribution', 'amount', 'basis', 'gain', 'balance', 'allocated', 'benefit', 'price', 'cost', 'impact', 'loss', 'cash', 'distribution')
 
 
+def assessment_status_text(ai_status, state, analyzed_at):
+    """'AI assessment: Not yet analyzed' when no successful assessment exists; the capture time only when one does."""
+    if str(ai_status) == 'Not yet analyzed':
+        return 'AI assessment: Not yet analyzed'
+    from portfolio_ai_presentation import eastern_timestamp
+    stamp = eastern_timestamp(analyzed_at, '') if analyzed_at else ''
+    return f"AI assessment: {freshness_label(state)}" + (f" · Captured {stamp}" if stamp else '')
+
+
 def freshness_label(state):
     """Readable replacement for the internal freshness identifiers."""
     return FRESHNESS_LABELS.get(str(state), str(state).replace('_', ' ').capitalize())

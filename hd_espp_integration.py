@@ -259,6 +259,10 @@ def load_hd_historical_integration_context(metrics: pd.DataFrame | None = None, 
         context["recorded_events"] = summarize_recorded_events(events)
         context["recorded_sale_matches"] = state.get("recorded_sale_matches", {})
         augment_documented_economics(context, events, context["recorded_sale_matches"])
+        if sales:
+            from hd_sales import combined_realized_gains
+            context["realized_gain_reconciliation"] = combined_realized_gains(
+                (context.get("realized") or {}).get("documented_realized_gain"), sales, context["recorded_sale_matches"])
         return context
     except Exception:
         LOGGER.exception("HD historical integration context loading failed")
@@ -300,6 +304,7 @@ def compact_hd_historical_context(context: dict[str, Any]) -> dict[str, Any]:
         "reconciliation_as_of": str(reconciliation.get("as_of_date")) if reconciliation.get("as_of_date") is not None else None,
         "combined_beneficial_shares": (reconciliation.get("current_custody") or {}).get("combined_beneficial_shares"),
         "recorded_sales": _compact_recorded_sales(context.get("recorded_sales")),
+        "realized_gain_reconciliation": context.get("realized_gain_reconciliation"),
         "broker_reported_realized_gain": realized.get("broker_reported_realized_gain"),
         "previously_unknown_basis_lot_proceeds": realized.get("previously_unknown_basis_lot_proceeds"),
         "reconstructed_realized_gain": realized.get("reconstructed_realized_gain"),

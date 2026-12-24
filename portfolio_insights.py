@@ -6,6 +6,7 @@ import pandas as pd
 
 from portfolio_analysis import build_analysis, canonical_asset_type, finite
 from beneficial_exposure import beneficial_metrics_frame
+from display_formatting import money
 
 
 def _holding_yield(row: dict[str, Any]) -> float:
@@ -88,7 +89,7 @@ def build_portfolio_insights(metrics: pd.DataFrame, *, fund_weights: dict[str, d
         "Dividend yield spread: Unavailable (fewer than two positive-yield holdings)." if yield_summary["yield_spread_pct"] is None else f"Dividend yield spread: {yield_summary['yield_spread_pct']:.2f} percentage points.",
         f"Income concentration: Top 3 holdings generate {top3_income_pct:.2f}% of annual income.",
         f"Contribution profile: {active} holdings receiving biweekly contributions.",
-        f"Growth outlook: 10-year projected value ${analysis['snapshot']['projected_10y_value']:,.2f}, 20-year projected value ${analysis['snapshot']['projected_20y_value']:,.2f}.",
+        f"Growth outlook: 10-year projected value {money(analysis['snapshot']['projected_10y_value'])}, 20-year projected value {money(analysis['snapshot']['projected_20y_value'])}.",
     ]
     if concentration.get("espp_concentration_flag") or contributions.get("employer_stock_rows"):
         if "ticker" in frame and frame["ticker"].astype(str).str.upper().eq("HD").any():
@@ -101,12 +102,12 @@ def build_portfolio_insights(metrics: pd.DataFrame, *, fund_weights: dict[str, d
         coverage = hd_historical_context.get("coverage", {})
         reconciliation = hd_historical_context.get("reconciliation", {})
         summary = hd_historical_context.get("summary", {})
-        observations.append(f"HD historical ESPP context: documented employee contributions ${finite(economics.get('espp_employee_contributions')):,.2f}, purchase discount benefit ${finite(economics.get('espp_purchase_discount_benefit')):,.2f}.")
-        observations.append(f"HD documented realized gain is source-bounded: ${finite(realized.get('documented_realized_gain')):,.2f} with {finite(coverage.get('basis_coverage_pct')) * 100 if 0 <= finite(coverage.get('basis_coverage_pct')) <= 1 else finite(coverage.get('basis_coverage_pct')):.2f}% basis coverage.")
+        observations.append(f"HD historical ESPP context: documented employee contributions {money(finite(economics.get('espp_employee_contributions')))}, purchase discount benefit {money(finite(economics.get('espp_purchase_discount_benefit')))}.")
+        observations.append(f"HD documented realized gain is source-bounded: {money(finite(realized.get('documented_realized_gain')))} with {finite(coverage.get('basis_coverage_pct')) * 100 if 0 <= finite(coverage.get('basis_coverage_pct')) <= 1 else finite(coverage.get('basis_coverage_pct')):.2f}% basis coverage.")
         observations.append(f"Complete lifetime HD return remains {summary.get('lifetime_return_status', 'UNKNOWN')} because lot-level acquisition history is incomplete in the imported statements (a documentation-coverage gap, not shares held); custody reconciliation is {reconciliation.get('phase3a_status', 'UNKNOWN')} with a custody-to-live difference of {reconciliation.get('historical_live_difference', 'Unknown')} shares.")
     lookthrough = analysis["fund_lookthrough"]
     if finite(lookthrough.get("unresolved_value")) > 0:
-        observations.append(f"Fund look-through is incomplete: ${finite(lookthrough.get('unresolved_value')):,.2f} remains unresolved ({finite(lookthrough.get('fund_lookthrough_completeness_pct')):.2f}% coverage).")
+        observations.append(f"Fund look-through is incomplete: {money(finite(lookthrough.get('unresolved_value')))} remains unresolved ({finite(lookthrough.get('fund_lookthrough_completeness_pct')):.2f}% coverage).")
     else:
         observations.append(f"Fund look-through coverage: {finite(lookthrough.get('fund_lookthrough_completeness_pct')):.2f}%.")
 
@@ -121,6 +122,7 @@ def build_portfolio_insights(metrics: pd.DataFrame, *, fund_weights: dict[str, d
         "income_quality": analysis["income_quality"],
         "concentration": {**concentration, "top3_income_pct": top3_income_pct},
         "fund_lookthrough": lookthrough,
+        "combined_sector_exposure": analysis.get("combined_sector_exposure", {}),
         "data_completeness": analysis["data_completeness"],
         "hd_historical_context": hd_historical_context or {"available": False},
         "observations": observations,

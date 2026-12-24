@@ -196,6 +196,10 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         validation=validate_financials(snapshot.inputs,snapshot.payload)
         financial_validation_seconds=time.monotonic()-validation_started
         log_event(_LOGGER,'ai_financial_validation','Local validation completed',snapshot_id=snapshot.snapshot_id,**validation['summary'])
+        # Gate: a material independent-calculation failure in the FINAL prepared snapshot stops the run before any paid request.
+        from ai_preflight import FinancialPreflightError, blocking_failures
+        _material=blocking_failures(validation)
+        if _material: raise FinancialPreflightError(_material)
         stage('Building AI context and requesting analysis')
         kwargs={'client_factory':client_factory} if client_factory else {}
         if publication_guard:
@@ -276,6 +280,12 @@ def execute_manual_analysis(holdings,metrics,analysis_type,model,instructions,*,
         state.context_diagnostics.update(failure_category=category,persistence_status='failed',request_duration_seconds=round(time.monotonic()-started,6))
         event('failed',{'snapshot_id':correlation_id,'model':model,'context_diagnostics':state.context_diagnostics},failure_category=category)
         from research_calculations import AdjustmentValidationError
+        from ai_preflight import FinancialPreflightError
+        if isinstance(exc,FinancialPreflightError):
+            state.error_message='AI request not sent: material financial calculation failures must be corrected first ('+', '.join(str(f.get('validation_id')) for f in exc.failures[:5])+').'
+            state.context_diagnostics['blocking_validation_failures']=[f.get('validation_id') for f in exc.failures]
+            state.context_diagnostics['persistence_status']='not_attempted'
+            state.context_diagnostics['provider_requests_sent']=0
         if isinstance(exc,AdjustmentValidationError):
             state.context_diagnostics['financial_adjustment_validation']=exc.report
             state.error_message='Research-adjusted calculations failed independent validation; prior valid financial state preserved.'
@@ -302,5 +312,19 @@ def load_transaction_evidence(path):
         columns={r[1] for r in connection.execute('PRAGMA table_info(transactions)')}
         selected=[key for key in fields if key in columns]
         if not selected: return []
-        rows=connection.execute('SELECT '+','.join(selected)+' FROM transactions ORDER BY rowid').fetchall()
-    return [dict(zip(selected,row)) for row in rows]
+        rows=connection.execute('SELECT transaction_id,'+','.join(selected)+' FROM transactions ORDER BY rowid').fetchall()
+        records=[dict(zip(['transaction_id']+selected,row)) for row in rows]
+        tables={r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if 'hd_sale_details' in tables:
+            detail_columns={r[1] for r in connection.execute('PRAGMA table_info(hd_sale_details)')}
+            wanted=[c for c in ('residual_shares','residual_confirmed','remaining_cost_source') if c in detail_columns]
+            details={r[0]:r[1:] for r in connection.execute('SELECT transaction_id,'+','.join(wanted or ['transaction_id'])+' FROM hd_sale_details')}
+            for record in records:
+                if record['transaction_id'] in details:
+                    values=dict(zip(wanted,details[record['transaction_id']]))
+                    record['hd_fee_semantics']='UNCLASSIFIED_FEE_DEDUCTION'
+                    record['hd_residual_shares']=values.get('residual_shares')
+                    record['hd_residual_confirmed']=bool(values.get('residual_confirmed'))
+                    record['hd_remaining_cost_source']=values.get('remaining_cost_source')
+        for record in records: record.pop('transaction_id',None)
+    return records
