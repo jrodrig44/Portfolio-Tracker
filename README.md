@@ -2,6 +2,12 @@
 
 Dividend Portfolio Tracker is a self-contained local NiceGUI application for managing, analyzing, and exporting a dividend-focused investment portfolio. NiceGUI is the production interface; the retained Streamlit application is a temporary rollback option.
 
+## v2.3.2
+
+Version 2.3.2 fixes a shutdown that could be acknowledged but never complete: the web server's graceful shutdown is now time-bounded, the market and research workers are stopped even if the server stalls, an idle process whose workers are confirmed stopped can end itself safely, and every shutdown stage is logged with elapsed times. `Stop Portfolio Tracker.bat` now says whether a request was not acknowledged, is still draining a protected operation, or was acknowledged but stalled. No data, schema or financial behavior changed and no migration is needed. See CHANGELOG.md.
+
+**Validation status:** v2.3.2 was validated automatically on Windows 10 (2,190 tests, disposable-instance shutdown tests under Windows PowerShell 5.1 and PowerShell 7). It has **not** been validated on Windows 11 by automation; that validation is performed manually by the owner using [docs/V232_WINDOWS11_VALIDATION.md](docs/V232_WINDOWS11_VALIDATION.md). Version 2.3.2 is the current release; 2.3.1 is the rollback target.
+
 ## v2.3.1
 
 HD activity is recorded through one **Record HD Transaction** dialog (ESPP purchase, dividend reinvestment, cash dividend, transfer, partial or complete sale, documented balance reconciliation); see [docs/V231_HD_TRANSACTIONS.md](docs/V231_HD_TRANSACTIONS.md) for dates, fractional-residual liquidation, unresolved-basis handling and the reversible `dividend_mode_migration.py` correction for legacy zero dividend overrides. `Stop Portfolio Tracker.bat` stops a running (even hidden) instance gracefully; see [docs/V231_DEPLOYMENT_RUNBOOK.md](docs/V231_DEPLOYMENT_RUNBOOK.md). HD sales are supported for both Merrill and Equate / Computershare. Each sale reduces only the selling account (and combined ownership once), records proceeds without creating investable cash, and keeps sold-lot basis `UNRESOLVED` until documented basis is supplied (Transactions > Reconcile basis). See CHANGELOG.md. Version 2.3.1 is the current production release; 2.3.0 is the rollback target.

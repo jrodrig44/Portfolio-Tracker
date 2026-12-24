@@ -4,7 +4,9 @@ This changelog adopts the product-version history now as release-convention
 context. The earlier milestones below were not published GitHub releases; no
 historical release dates or tags are implied.
 
-## 2.3.2 — bounded graceful shutdown (development; not deployed)
+## 2.3.2 — bounded graceful shutdown (release; release candidate `v2.3.2-rc1`; rollback target `v2.3.1`)
+
+**Validation status.** Windows 10 (build 19045, Windows PowerShell 5.1 and PowerShell 7.6): full locked regression 2,190 tests, zero failures, errors or skips, plus disposable-instance shutdown tests under both PowerShell versions. **Windows 11 has not been validated by automation** (no tool or AI agent runs on that server); the owner validates it manually with `docs/V232_WINDOWS11_VALIDATION.md` before relying on it. No application data, schema or migration changes; the databases are untouched by this release.
 
 Fixes a production shutdown that was acknowledged but never completed (v2.3.1, 2026-12-24): the application acknowledged the stop request, drained zero protected operations in 16 ms, signalled the web server and closed port 8501, then stayed alive indefinitely. It never reached the web server's lifespan shutdown, so the market and research workers were never asked to stop and no shutdown status was written. No database operation was active and neither database had an open handle.
 
@@ -17,6 +19,8 @@ What the evidence supports: the installed uvicorn (0.54.0) waits for open connec
 - Every shutdown stage is logged with `shutdown_elapsed_ms` (request, acknowledgement, drain, signal, lifespan reached, worker stages, outbound session close, process exit).
 - `stop_portfolio_tracker.ps1` now distinguishes *not acknowledged*, *acknowledged and still draining (port listening)* and *ACKNOWLEDGED BUT STALLED (port released, process alive)*; exit codes are unchanged.
 - Outbound HTTPS: this application never creates or closes an HTTP session; yfinance keeps a process-wide pooled session (`YfData`) that was never closed, consistent with the two CLOSE_WAIT sockets seen on the stalled process. `close_yahoo_sessions()` now closes an *existing* yfinance session at shutdown (it never creates one and makes no network request).
+- The in-process exit decision is atomic (`LifecycleCoordinator.final_exit_cleared`): admission closed, no protected operation active, no outstanding issue, and both workers confirmed stopped; admission is refused for good once shutdown begins, so no protected write can race the exit. The yfinance session is not closed while a protected operation is active. Thread-stack diagnostics contain only `file:line function`, never values.
+- `tests/run_isolated_regression.py` blocks external sockets instead of stubbing `httpx.get`/`httpx.post`, which had pre-empted the live-acceptance guard tests (six `test_ai5b4d2_guard` failures, an environment configuration problem, not an application defect); no guard, authorization or spending check was loosened.
 - Tests: `tests/test_shutdown_watcher.py` (watcher fallback, claim-once, exit guard, configuration) and `tests/test_shutdown_integration.py` (the real application run as disposable, loopback-only, network-blocked instances: normal, hidden/detached, open WebSocket and keep-alive connections, active market refresh, active protected operation, stalled request task, stuck non-daemon thread, research worker, repeated cycles, unrelated processes, stop-script messaging).
 
 ## 2.3.1 — production release (release candidates `v2.3.1-rc1`, `v2.3.1-rc2`; rollback target `v2.3.0`)
