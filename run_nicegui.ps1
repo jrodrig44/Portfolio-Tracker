@@ -1,4 +1,10 @@
 $ErrorActionPreference = "Stop"
+
+# A launcher started from an environment whose PSModulePath hides the built-in modules (for example from a PowerShell 7 session) would fail
+# later on core cmdlets such as Get-FileHash; restore the standard module locations so startup never depends on the caller's shell.
+if (-not (Get-Command Get-FileHash -ErrorAction SilentlyContinue)) {
+    $env:PSModulePath = (Join-Path $PSHOME 'Modules') + ';' + [Environment]::GetEnvironmentVariable('PSModulePath', 'Machine')
+}
 $script:applicationReady = $false
 $script:trapExitCode = 1
 
@@ -473,6 +479,12 @@ function Find-BasePython {
     }
 
     foreach ($candidate in $candidates) {
+        # Microsoft Store Python redirects %LOCALAPPDATA% writes into its package folder, so the machine-local environment cannot be validated.
+        # Skip it; if nothing else exists the existing winget fallback installs a standard per-user Python.
+        if ($candidate.Path -match '\\WindowsApps\\') {
+            $script:BasePythonDiagnostics.Add("Skipped Microsoft Store Python (redirects LOCALAPPDATA): $($candidate.Path)")
+            continue
+        }
         if (Test-BasePythonCommand -PythonPath $candidate.Path -PrefixArguments $candidate.Arguments) {
             return $candidate
         }

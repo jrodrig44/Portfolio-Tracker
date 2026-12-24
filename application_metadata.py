@@ -3,5 +3,5 @@
 APPLICATION_NAME = "Portfolio Tracker"
 APPLICATION_VERSION = "2.3.0"
 
-# Phase 1 foundation; later integrations remain under development.
-APPLICATION_RELEASE_STATUS = "under development"
+# 2.3.0 is a production release (deployed 2026-12-23); the AI enhancement phases are complete.
+APPLICATION_RELEASE_STATUS = "release"

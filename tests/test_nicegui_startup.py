@@ -23,6 +23,13 @@ class NiceGuiStartupTests(unittest.TestCase):
         cls.main = (ROOT / "nicegui_app" / "main.py").read_text(encoding="utf-8")
         cls.lifecycle = (ROOT / "nicegui_app" / "process_lifecycle.py").read_text(encoding="utf-8")
 
+    def test_launcher_accounts_for_missing_prerequisites(self):
+        # Restores built-in module paths (Get-FileHash) and skips Microsoft Store Python so the winget fallback can install a usable one.
+        self.assertIn("Get-Command Get-FileHash", self.script)
+        self.assertIn("WindowsApps", self.script)
+        self.assertIn("Skipped Microsoft Store Python", self.script)
+        self.assertIn("Python.Python.3.12", self.script)
+
     def test_batch_uses_only_nicegui_powershell_launcher(self) -> None:
         self.assertIn("run_nicegui.ps1", self.batch)
         self.assertNotIn("-NoExit", self.batch)

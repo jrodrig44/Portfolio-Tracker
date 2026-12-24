@@ -4,7 +4,9 @@ This changelog adopts the product-version history now as release-convention
 context. The earlier milestones below were not published GitHub releases; no
 historical release dates or tags are implied.
 
-## 2.3.0 — under development
+## 2.3.0 — released 2026-12-23
+
+Release summary: manual, snapshot-bound AI Analysis (three sequential, individually validated requests; fifteen sections; a recommendation for every holding; reconciled contribution recommendations with ESPP kept separate), shared presentation across Analysis, Insights and Health, assessment history and complete Markdown export, hardened Yahoo sector-data refresh, and release tooling (`release_config_check.py`). Deployed from `v2.3.0-rc1` (`17f0df4`) plus the `.gitignore` update; rollback target `8432f3e` (2.2.0). The launcher now restores the built-in PowerShell module path and skips Microsoft Store Python so the existing winget fallback installs a usable Python when none is registered. The per-phase entries below are the development record.
 
 - Release candidate preparation (Phase 5C; offline, zero provider requests): hardened the manual-run Yahoo sector refresh (structured logging and a concise warning on failure; missing, expired, provider-confirmed-unavailable and temporarily-failed evidence are distinguished; expired evidence keeps its original receipt and is never shown as current; confirmed-unavailable funds such as AGG and TFLO are rechecked at most every 24 hours and failures after 5 minutes); added `release_config_check.py` (secret-free configuration check); rewrote the README and NiceGUI README for the finished feature set (phase notes moved to `docs/DEVELOPMENT_HISTORY_NOTES.md`); `docs/PHASE5C_RELEASE_CANDIDATE.md` records the data-compatibility audit, deployment procedure and rehearsed rollback.
 

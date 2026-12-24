@@ -1,6 +1,6 @@
 # Release candidate 2.3.0 — deployment, rollback and verification record
 
-Status: **release candidate; not deployed**. Version stays 2.3.0 (under development) until deployment is approved.
+Status: **deployed as 2.3.0** on the media server on 2026-12-23 from `v2.3.0-rc1` (`17f0df4`); see the deployment record at the end.
 
 ## Identification
 | Item | Value |
@@ -39,3 +39,10 @@ Production `portfolio.db` (integrity ok): holdings 11 rows/29 columns, portfolio
 
 ## Rehearsal record (disposable data only; production untouched)
 Candidate started on copies of both production databases (healthz ok, all tabs and the AI page rendered, legacy assessment displayed); first-save migration, history archive and profile creation verified; v2.2.0 code started against the migrated copy; database restore verified by hash. Zero provider requests and zero SEC requests.
+
+## Deployment record (media server, 2026-12-23)
+* Deployed `v2.3.0-rc1` (`17f0df4`) plus the `.gitignore` update (`24f949f`) and the release commit; version label changed from "under development" to release. Rollback target `8432f3e`.
+* Pre-deployment backup outside OneDrive (`C:\PortfolioBackups\Portfolio-Tracker-pre-2.3.0-<timestamp>`): both databases via the online backup API (integrity ok), local data files, Statements, configuration, with a SHA256 manifest and `ROLLBACK.txt`.
+* Startup: the launcher could not use the Microsoft Store Python (it redirects `%LOCALAPPDATA%`, so the machine-local environment failed validation) and, started from a PowerShell 7 session, lost the built-in module path (`Get-FileHash`). `run_nicegui.ps1` now restores the module path and skips Store Python so the existing winget fallback installs a standard per-user Python 3.12 (done here); the launcher then created the machine-local environment and installed the locked dependencies unattended.
+* Smoke tests: port 8501 and `/healthz` ok; v2.3.0; 11 holdings and cost basis $17,239.10 identical to the backup; ESPP/statement/history tables identical (only the routine live snapshot value and research timestamp changed); Analysis, Insights, Health and AI pages render; the three exports download; Yahoo sector load gives 83.84% coverage with AGG/TFLO confirmed unavailable and not re-requested; market worker running; zero AI requests and zero errors in the log.
+* Task Scheduler is not configured (not requested).

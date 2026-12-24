@@ -1,6 +1,6 @@
 # Portfolio Tracker NiceGUI Production UI
 
-The NiceGUI interface is the production UI (port 8501 by default, started by `Start Portfolio Tracker.bat` and `run_nicegui.ps1`). Version 2.3.0 is a release candidate under development and is not yet deployed; see the [root README](../README.md) for the user guide and the [CHANGELOG](../CHANGELOG.md) for history.
+The NiceGUI interface is the production UI (port 8501 by default, started by `Start Portfolio Tracker.bat` and `run_nicegui.ps1`). Version 2.3.0 is the current production release; see the [root README](../README.md) for the user guide and the [CHANGELOG](../CHANGELOG.md) for history.
 
 ## AI Analysis in the NiceGUI app
 
