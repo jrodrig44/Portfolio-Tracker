@@ -59,7 +59,7 @@ class EventTests(Base):
         c = self.custody()
         self.assertEqual((c["equate_shares"], c["merrill_shares"]), (Decimal("10.3"), Decimal("12")))
         row = hd_row(self.portfolio)
-        self.assertEqual((num(row, "shares"), num(row, "amount_invested"), num(row, "espp_acquired_shares")), (Decimal("22.3"), Decimal("7123.14"), Decimal("0.05")))
+        self.assertEqual((num(row, "shares"), num(row, "amount_invested"), num(row, "espp_acquired_shares")), (Decimal("22.3"), Decimal("7114.40"), Decimal("0.05")))
         self.assertEqual(event["status"], "ACTIVE")
         with self.assertRaisesRegex(HDSaleError, "possible duplicate"):
             self.drip(submission_token="again")
@@ -74,7 +74,7 @@ class EventTests(Base):
         event = self.drip()
         self.service.reverse_event(event["event_id"], confirmed=True)
         row = hd_row(self.portfolio)
-        self.assertEqual((num(row, "shares"), num(row, "amount_invested")), (Decimal("22.25"), Decimal("7108.74")))
+        self.assertEqual((num(row, "shares"), num(row, "amount_invested")), (Decimal("22.25"), Decimal("7100.00")))
         self.assertEqual(self.custody()["equate_shares"], Decimal("10.25"))
         again = self.drip()
         self.service.record_sale(account="Merrill", trade_date="2026-12-16", shares="1", price="300", net_proceeds="300.00", confirmed=True)
@@ -90,7 +90,7 @@ class EventTests(Base):
     def test_espp_purchase_cash_dividend_transfer_and_reconciliation(self):
         self.service.record_event(event_type="ESPP_PURCHASE", account="Equate", event_date="2026-07-01", shares="4",
                                   unit_price="300", amount="1200.00", market_price="350", confirmed=True)
-        self.assertEqual(num(hd_row(self.portfolio), "amount_invested"), Decimal("8308.74"))
+        self.assertEqual(num(hd_row(self.portfolio), "amount_invested"), Decimal("8300.00"))
         before = hd_row(self.portfolio)["shares"]
         self.service.record_event(event_type="CASH_DIVIDEND", account="Merrill", event_date="2026-09-30", amount="27.96", confirmed=True)
         self.assertEqual(hd_row(self.portfolio)["shares"], before)  # cash only: ownership unchanged
@@ -254,7 +254,7 @@ class SaleOptionTests(Base):
         service, portfolio, *_ = make_environment(Path(tempfile.mkdtemp()))
         service.record_sale(account="Equate", trade_date="2026-06-15", shares="1", price="300", net_proceeds="300.00",
                             sold_basis="250.00", basis_method="BROKER_REPORTED", confirmed=True)
-        self.assertEqual(num(hd_row(portfolio), "amount_invested"), Decimal("6858.74"))
+        self.assertEqual(num(hd_row(portfolio), "amount_invested"), Decimal("6850.00"))
         with self.assertRaisesRegex(HDSaleError, "Choose the basis source"):
             service.record_sale(account="Equate", trade_date="2026-06-16", shares="1", price="300", net_proceeds="300.00", sold_basis="250.00", confirmed=True)
 

@@ -25,7 +25,12 @@ identical repeat unless acknowledged, and is reversed from Transactions (the row
   acquisition after unresolved dust starts a fresh cost (reversible).
 * **Lifetime analytics.** Recorded ESPP purchases and DRIPs that no imported statement contains yet are added to the documented
   ESPP / DRIP economics (separately); matched ones are not counted again.
-* **History page.** "Difference Requires Review" is kept only while the statement-derived share balance (including recorded
+* **History page.** "Difference Requires Review" reports a *documentation coverage gap*, not shares held: the imported statements contain no
+  acquisition record for some shares that were held at some point (opening balances before the first statement and transfers whose
+  source lots are not in the imported history). The difference is identical before and after sales, reopening and new purchases because
+  recorded activity moves the statement-derived balance and the live holding by the same quantity. Current ownership, valuation, income,
+  cost basis and future purchases come from checkpoint-reconciled custody and the holdings record and are unaffected; the gap only
+  withholds lifetime-return metrics. No historical record is created or altered to close it.
   activity) differs from the live holding; the page states the exact quantity. Custody balances reconcile separately via checkpoints.
 
 ## Correcting legacy zero dividend overrides

@@ -56,6 +56,32 @@ class DividendModeMigrationTests(unittest.TestCase):
                 c.execute("UPDATE holdings SET dividend_mode='manual' WHERE ticker='AAA'")
             self.assertEqual(m.apply(path)["changed"], ["CCC"])
 
+    def test_dry_run_writes_nothing_even_to_a_read_only_file(self):
+        import hashlib, os, stat
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as root:
+            path = self.make(root)
+            digest = lambda: hashlib.sha256(path.read_bytes()).hexdigest()  # noqa: E731
+            before = digest()
+            os.chmod(path, stat.S_IREAD)
+            try:
+                self.assertEqual(m.main([str(path)]), 0)  # report mode
+                self.assertEqual(len(m.survey(path)), 3)
+            finally:
+                os.chmod(path, stat.S_IWRITE | stat.S_IREAD)
+            self.assertEqual(digest(), before)
+            self.assertFalse(Path(str(path) + "-journal").exists())
+
+    def test_apply_is_all_or_nothing(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as root:
+            path = self.make(root)
+            with sqlite3.connect(path) as c:  # an incompatible pre-existing log table forces a mid-transaction failure
+                c.execute(f"CREATE TABLE {m.LOG_TABLE} (batch TEXT)")
+            with self.assertRaises(sqlite3.Error):
+                m.apply(path)
+            with sqlite3.connect(path) as c:
+                self.assertNotIn("dividend_mode", [r[1] for r in c.execute("PRAGMA table_info(holdings)")])
+                self.assertEqual(c.execute("SELECT COUNT(*) FROM holdings WHERE annual_div_per_share=0").fetchone()[0], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -103,7 +103,7 @@ def build_portfolio_insights(metrics: pd.DataFrame, *, fund_weights: dict[str, d
         summary = hd_historical_context.get("summary", {})
         observations.append(f"HD historical ESPP context: documented employee contributions ${finite(economics.get('espp_employee_contributions')):,.2f}, purchase discount benefit ${finite(economics.get('espp_purchase_discount_benefit')):,.2f}.")
         observations.append(f"HD documented realized gain is source-bounded: ${finite(realized.get('documented_realized_gain')):,.2f} with {finite(coverage.get('basis_coverage_pct')) * 100 if 0 <= finite(coverage.get('basis_coverage_pct')) <= 1 else finite(coverage.get('basis_coverage_pct')):.2f}% basis coverage.")
-        observations.append(f"Complete lifetime HD return remains {summary.get('lifetime_return_status', 'UNKNOWN')} because Phase 3A status is {reconciliation.get('phase3a_status', 'UNKNOWN')} and historical/live difference is {reconciliation.get('historical_live_difference', 'Unknown')} shares.")
+        observations.append(f"Complete lifetime HD return remains {summary.get('lifetime_return_status', 'UNKNOWN')} because lot-level acquisition history is incomplete in the imported statements (a documentation-coverage gap, not shares held); custody reconciliation is {reconciliation.get('phase3a_status', 'UNKNOWN')} with a custody-to-live difference of {reconciliation.get('historical_live_difference', 'Unknown')} shares.")
     lookthrough = analysis["fund_lookthrough"]
     if finite(lookthrough.get("unresolved_value")) > 0:
         observations.append(f"Fund look-through is incomplete: ${finite(lookthrough.get('unresolved_value')):,.2f} remains unresolved ({finite(lookthrough.get('fund_lookthrough_completeness_pct')):.2f}% coverage).")
