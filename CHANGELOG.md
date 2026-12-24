@@ -6,6 +6,13 @@ historical release dates or tags are implied.
 
 ## 2.3.1 — production release (release candidates `v2.3.1-rc1`, `v2.3.1-rc2`; rollback target `v2.3.0`)
 
+Deployed to production on the media server on 2026-12-24 from commit `b7d7857` (tag `v2.3.1`); deployment record:
+
+- Graceful stop of the hidden v2.3.0 instance with `stop_portfolio_tracker.ps1` (acknowledged, exited, port 8501 released; nothing force-terminated); OneDrive sync paused for the maintenance window; timestamped backup outside OneDrive (both databases via the online backup API, integrity ok and table counts identical, local data files, Statements, AI runtime records, SHA-256 manifest; the git-ignored `.env` was not copied because it is unchanged by this release).
+- `dividend_mode_migration.py`: dry run found exactly the 11 expected `LEGACY_ZERO` holdings and no manual settings and wrote nothing; `--apply` converted those 11 to automatic; a second dry run found no eligible rows and a repeat apply changed nothing. Every other holdings column, the transactions, ESPP/history databases and contribution settings are byte-for-byte equal in content to the backup.
+- Started with `Start Portfolio Tracker.bat` on port 8501: healthz ok, v2.3.1, automatic dividends resolve to non-zero income, Analysis/Insights/Health/HD history/Transactions render, HD transaction dialog shows the correct available balances (viewed only), exports download, market refresh worker running, no AI request, no transaction recorded.
+
+
 HD sales and ESPP/DRIP reconciliation (offline development; zero provider requests):
 
 - Replaced the generic-Sell rejection for HD with a specialized **Record HD Sale** dialog (Holdings *Sell HD* and Transactions *Record HD Sale*; desktop and mobile). Required: selling account (Merrill or Equate / Computershare), execution date, shares sold (exact Decimal, fractional), price per share and net proceeds; optional settlement date and itemized commission / exchange commission / payment / other fees. The dialog shows available shares, gross proceeds, total fees (gross - net), remaining account shares and remaining combined HD shares.
