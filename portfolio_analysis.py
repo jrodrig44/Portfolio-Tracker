@@ -139,7 +139,18 @@ def snowball_tracker(
 def contribution_context(metrics: pd.DataFrame, default_espp: float = 100.0) -> dict[str, Any]:
     # Closed holdings retain stored contribution settings for future reopening,
     # but those settings are not current contributors.
+    # The employer ESPP stream is a payroll setting, not a holding: a fully
+    # liquidated HD row (carried in attrs) keeps contributing so future
+    # purchases can reopen it. It adds no value, income or concentration.
+    carried = list(metrics.attrs.get("employer_stream_rows") or [])
+    attrs = dict(metrics.attrs)
     metrics = active_holdings_frame(metrics)
+    if carried:
+        extra = pd.DataFrame(carried)
+        for col in metrics.columns:
+            if col not in extra: extra[col] = None
+        metrics = pd.concat([metrics, extra[list(metrics.columns)]], ignore_index=True)
+    metrics.attrs.update(attrs)
     rows=[]
     for raw in metrics.to_dict(orient="records"):
         ticker=str(raw.get("ticker","")).strip().upper()

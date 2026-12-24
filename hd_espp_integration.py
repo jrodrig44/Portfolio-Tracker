@@ -15,7 +15,7 @@ from hd_espp_lifetime import build_hd_lifetime_economics
 from hd_espp_reconciliation import build_hd_phase3a_reconciliation
 from hd_ownership import reconstruct_hd_ownership
 from hd_espp_evidence import merge_hd_evidence
-from hd_sales import apply_recorded_sales, load_recorded_hd_sales, summarize_recorded_sales
+from hd_sales import apply_recorded_activity, load_recorded_hd_events, load_recorded_hd_sales, summarize_recorded_events, summarize_recorded_sales
 
 
 LOGGER = logging.getLogger("portfolio_tracker")
@@ -207,10 +207,12 @@ def load_hd_historical_integration_context(metrics: pd.DataFrame | None = None, 
         if portfolio_db_path is None and path == Path(HD_HISTORY_DB_PATH):
             portfolio_db_path = DEFAULT_PORTFOLIO_DB_PATH
         sales = load_recorded_hd_sales(portfolio_db_path)
-        if sales:
-            state = apply_recorded_sales(state, sales)
+        events = load_recorded_hd_events(portfolio_db_path)
+        if sales or events:
+            state = apply_recorded_activity(state, sales, events)
         context = build_hd_historical_integration_context(state, metrics)
         context["recorded_sales"] = summarize_recorded_sales(sales)
+        context["recorded_events"] = summarize_recorded_events(events)
         context["recorded_sale_matches"] = state.get("recorded_sale_matches", {})
         return context
     except Exception:

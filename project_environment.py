@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
+SKIP_DOTENV_VARIABLE = "PORTFOLIO_TRACKER_SKIP_DOTENV"
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +23,9 @@ class EnvironmentInitialization:
 def initialize_project_environment(project_root: str | Path = PROJECT_ROOT) -> EnvironmentInitialization:
     """Load the project's local environment once from a deterministic path."""
     root = Path(project_root).resolve()
+    if root == PROJECT_ROOT and os.environ.get(SKIP_DOTENV_VARIABLE, "").strip().lower() in {"1", "true", "yes"}:
+        # Test and diagnostic runs isolate configuration: the production .env is neither read nor exposed.
+        return EnvironmentInitialization(dotenv_exists=(root / ".env").is_file(), dotenv_loaded=False)
     dotenv_path = root / ".env"
     exists = dotenv_path.is_file()
     loaded = bool(load_dotenv(dotenv_path=dotenv_path, override=False)) if exists else False

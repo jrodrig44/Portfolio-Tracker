@@ -15,6 +15,7 @@ import unittest
 def main():
     """Own disposable default databases for older tests with implicit paths."""
     root=Path(__file__).resolve().parents[1]
+    os.environ['PORTFOLIO_TRACKER_SKIP_DOTENV']='1'
     sys.path.insert(0,str(root))
     with tempfile.TemporaryDirectory(prefix='pt-regression-') as folder:
         temporary=Path(folder)

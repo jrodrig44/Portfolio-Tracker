@@ -69,7 +69,10 @@ def normalize_holding_input(values: Mapping[str, Any], *, existing: Mapping[str,
         raise HoldingValidationError("ESPP discount must be between 0 and 1.")
     if output["espp_purchase_frequency_months"] < 1:
         raise HoldingValidationError("ESPP purchase frequency must be at least one month.")
-    if output["espp_acquired_shares"] > output["shares"]:
+    # ``espp_acquired_shares`` is the historical lifetime count for the employer plan (HD): after a sale it
+    # legitimately exceeds the shares currently owned (current plan shares are derived, never clamped).
+    # Any other ticker keeps the original consistency rule.
+    if output["espp_acquired_shares"] > output["shares"] and str(output["ticker"]).upper() != "HD":
         raise HoldingValidationError("ESPP-acquired shares cannot exceed total shares.")
     output["is_espp"] = bool(merged.get("is_espp", False))
     output["sector"] = str(merged.get("sector") or "").strip()
@@ -261,6 +264,8 @@ class HoldingsWriteService:
                     raise HoldingValidationError("Multiple closed records exist; reopen the intended row in the Holdings editor.")
                 if closed:
                     holding_id = int(closed[0][0])
+                    if "cost_basis_status" in columns:
+                        record["cost_basis_status"] = None  # a reopened position starts with an owner-entered basis
                     assignments = ", ".join(f"{name}=?" for name in record)
                     connection.execute(f"UPDATE {HOLDINGS_TABLE} SET {assignments} WHERE rowid=?", [*record.values(), holding_id])
                     result = self.get(holding_id, connection=connection)
@@ -291,6 +296,8 @@ class HoldingsWriteService:
                 current = self.get(holding_id, connection=connection)
                 normalized = normalize_holding_input(values, existing=current)
                 record = self._storage_values(normalized, columns)
+                if "cost_basis_status" in columns and float(current.get("amount_invested") or 0) != float(record.get("amount_invested", 0)):
+                    record["cost_basis_status"] = "OWNER_PROVIDED"
                 assignments = ", ".join(f"{name}=?" for name in record)
                 cursor = connection.execute(
                     f"UPDATE {HOLDINGS_TABLE} SET {assignments} WHERE rowid=?",
@@ -430,6 +437,8 @@ class HoldingsWriteService:
                     if not changed:
                         unchanged += 1
                         continue
+                    if "amount_invested" in changed and "cost_basis_status" in columns:
+                        changed["cost_basis_status"] = "OWNER_PROVIDED"
                     assignments = ", ".join(f"{name}=?" for name in changed)
                     cursor = connection.execute(
                         f"UPDATE {HOLDINGS_TABLE} SET {assignments} WHERE rowid=?",

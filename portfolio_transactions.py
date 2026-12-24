@@ -981,6 +981,8 @@ class TransactionService:
                 raise TransactionReversalError("Eligible sale transaction not found.")
             if sale["transaction_status"] != "ACTIVE":
                 raise TransactionReversalError("Only active transactions can be reversed.")
+            if str(sale["ticker"] or "").upper() == "HD":
+                raise TransactionReversalError("HD sales are reversed through the HD sale workflow.")
 
             later = connection.execute(
                 "SELECT 1 FROM transactions "

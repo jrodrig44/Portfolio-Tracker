@@ -70,6 +70,21 @@ def beneficial_hd_exposure(metrics: pd.DataFrame, hd_context: dict[str, Any] | N
 
 
 def beneficial_metrics_frame(metrics: pd.DataFrame, hd_context: dict[str, Any] | None) -> pd.DataFrame:
+    """Active frame plus a carried zero-share employer (HD) payroll row.
+
+    The carried row lives in ``attrs['employer_stream_rows']`` so contribution
+    settings survive full liquidation without adding a position to any
+    value, income, allocation or concentration calculation.
+    """
+    active = _beneficial_active_frame(metrics, hd_context)
+    if isinstance(metrics, pd.DataFrame) and "ticker" in metrics:
+        hd = metrics.loc[metrics["ticker"].astype(str).str.upper().eq("HD")]
+        if not hd.empty and not active["ticker"].astype(str).str.upper().eq("HD").any():
+            active.attrs["employer_stream_rows"] = hd.head(1).to_dict(orient="records")
+    return active
+
+
+def _beneficial_active_frame(metrics: pd.DataFrame, hd_context: dict[str, Any] | None) -> pd.DataFrame:
     """Return active analysis positions after reconciling beneficial HD.
 
     Reconcile before filtering: zero Merrill custody may coexist with positive

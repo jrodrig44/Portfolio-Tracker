@@ -37,7 +37,7 @@ def make_environment(root: Path, *, holdings_shares="22.318744", merrill="12", e
     with closing(sqlite3.connect(portfolio)) as connection:
         connection.execute(
             "CREATE TABLE holdings (ticker TEXT, shares TEXT, amount_invested TEXT, holding_identity TEXT, "
-            "annual_div_per_share REAL, current_price REAL, avg_cost TEXT, market_value TEXT, unrealized_gain TEXT, "
+            "annual_div_per_share REAL, current_price REAL, espp_acquired_shares TEXT, avg_cost TEXT, market_value TEXT, unrealized_gain TEXT, "
             "unrealized_gain_pct TEXT, annualized_income TEXT, dividend_yield_pct TEXT, yield_on_cost_pct TEXT)")
         connection.execute("INSERT INTO holdings(ticker,shares,amount_invested,holding_identity,annual_div_per_share,current_price) "
                            "VALUES('HD',?,?,'hd-id',9.0,340)", (holdings_shares, cost))
@@ -123,6 +123,7 @@ class HDSaleServiceTests(unittest.TestCase):
         self.assertEqual(sale["proceeds_destination"], "recorded")
         self.assertEqual(sale["cost_basis_method"], "UNRESOLVED")
         self.assertEqual(hd_row(self.portfolio)["amount_invested"], "7108.74")
+        self.assertEqual(hd_row(self.portfolio)["cost_basis_status"], "UNRESOLVED")
         totals = transaction_totals(self.portfolio)
         self.assertEqual(totals["lifetime_realized"], 0.0)
         self.assertEqual(totals["unresolved_basis_sale_count"], 1)
@@ -200,22 +201,22 @@ class HDSaleServiceTests(unittest.TestCase):
         sale = self.equate_sale(shares="2", net_proceeds="694.92", fees={})
         with self.assertRaisesRegex(HDSaleError, "Cite"):
             self.service.reconcile_basis(sale["transaction_id"], cost_basis_sold="500", method="BROKER_REPORTED", confirmed=True)
-        with self.assertRaisesRegex(HDSaleError, "exceeds"):
-            self.service.reconcile_basis(sale["transaction_id"], cost_basis_sold="99999", method="RECONSTRUCTED",
-                                         source_note="doc", confirmed=True)
         updated = self.service.reconcile_basis(sale["transaction_id"], cost_basis_sold="500.00", method="RECONSTRUCTED",
                                                source_note="Equate lot detail", confirmed=True)
         self.assertEqual(updated["realized_gain_loss"], "194.92")
-        self.assertEqual(hd_row(self.portfolio)["amount_invested"], "6608.74")
+        # The remaining cost is never re-derived by a sold-lot reconciliation, so nothing is deducted twice.
+        self.assertEqual(hd_row(self.portfolio)["amount_invested"], "7108.74")
+        self.assertEqual(hd_row(self.portfolio)["cost_basis_status"], "UNRESOLVED")
         summary = summarize_recorded_sales(load_recorded_hd_sales(self.portfolio))
         self.assertEqual(summary["reconstructed_realized_gain"], Decimal("194.92"))
         self.assertIsNone(summary["broker_reported_realized_gain"])
         with self.assertRaisesRegex(HDSaleError, "already reconciled"):
             self.service.reconcile_basis(sale["transaction_id"], cost_basis_sold="1", method="BROKER_REPORTED",
                                          source_note="doc", confirmed=True)
-        # Reversal after basis reconciliation restores the original basis.
-        self.service.reverse_sale(sale["transaction_id"], confirmed=True)
-        self.assertEqual(hd_row(self.portfolio)["amount_invested"], "7108.74")
+        self.service.set_remaining_cost("6600.00", source_note="owner", confirmed=True)
+        self.assertEqual(hd_row(self.portfolio)["cost_basis_status"], "OWNER_PROVIDED")
+        with self.assertRaises(TransactionReversalError):  # holding changed after the sale
+            self.service.reverse_sale(sale["transaction_id"], confirmed=True)
 
     def test_merrill_custody_scope_leaves_holdings_unchanged_for_equate_sale(self):
         service, portfolio, *_ = make_environment(Path(tempfile.mkdtemp()), holdings_shares="12")

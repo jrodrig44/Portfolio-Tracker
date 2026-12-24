@@ -389,11 +389,21 @@ def roll_forward_current_custody(transactions: Iterable[dict[str, Any]], checkpo
         custodian = "Merrill" if "Merrill" in source_text else "Equate"
         if custodian not in dates or at <= dates[custodian]: continue
         if row.get("recorded_sale_match"):
-            # A statement row already matched to an owner-recorded sale: count the economic event once.
-            ignored.append({"reason": "MATCHED_RECORDED_SALE", "transaction": row})
-        elif kind == "RECORDED_SALE":
-            # Owner-recorded sale: reduces exactly one custodian; later than that custodian's checkpoint only.
+            # A statement row already matched to an owner-recorded event: count the economic event once.
+            ignored.append({"reason": "MATCHED_RECORDED_ACTIVITY", "transaction": row})
+        elif kind in {"RECORDED_SALE", "RECORDED_RESIDUAL"}:
+            # Owner-recorded sale (and its separately audited fractional residual) reduces exactly one custodian.
             result[custodian] -= abs(shares); applied.append(row)
+        elif kind == "RECORDED_ACQUISITION":
+            result[custodian] += shares; applied.append(row)
+        elif kind == "RECORDED_CASH_DIVIDEND":
+            ignored.append({"reason": "CASH_ONLY", "transaction": row})
+        elif kind == "RECORDED_TRANSFER":
+            source, target = aliases.get(str(row.get("from_account"))), aliases.get(str(row.get("to_account")))
+            if source in result and target in result and source != target:
+                result[source] -= abs(shares); result[target] += abs(shares); applied.append(row)
+            else:
+                unresolved.append({"reason": "UNSUPPORTED_OR_UNMATCHED_ECONOMIC_EVENT", "transaction": row, "quantity": abs(shares)})
         elif kind in {"ESPP_PURCHASE", "DIVIDEND_REINVESTMENT"}:
             result[custodian] += shares; applied.append(row)
         elif kind == "ADJUSTMENT" and classify_acquisition_origin(row) == "RESTRICTED_SHARE":

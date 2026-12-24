@@ -73,6 +73,10 @@ def load_holdings(db_path: Path = PORTFOLIO_DB_PATH) -> list[dict[str, Any]]:
         annual_income = derived["annual_income"]
         dividend_yield = derived["dividend_yield_pct"]
         unrealized_gain = derived["unrealized_gain"]
+        cost_status = str(row.get("cost_basis_status") or "").strip().upper()
+        if cost_status == "UNRESOLVED":
+            # Remaining basis is unknown after a sale without documented basis: withhold, never show zero.
+            cost_basis = average_cost = unrealized_gain = None
         holdings.append(
             {
                 "_holding_id": int(row["_holding_id"]),
@@ -90,6 +94,7 @@ def load_holdings(db_path: Path = PORTFOLIO_DB_PATH) -> list[dict[str, Any]]:
                 "average_cost": average_cost,
                 "cost_basis": cost_basis,
                 "unrealized_gain": unrealized_gain,
+                "cost_basis_status": cost_status,
                 "annual_income": annual_income,
                 "dividend_yield_pct": dividend_yield,
                 "asset_type": str(row.get("asset_type") or "Unclassified"),
@@ -108,6 +113,7 @@ def load_holdings(db_path: Path = PORTFOLIO_DB_PATH) -> list[dict[str, Any]]:
                 "espp_enabled": _boolean(row.get("espp_enabled")) or _boolean(row.get("is_espp")),
                 "is_espp": _boolean(row.get("is_espp")),
                 "espp_acquired_shares": _number(row.get("espp_acquired_shares")),
+                "espp_current_shares": min(shares, _number(row.get("espp_acquired_shares"))),
                 "espp_discount": _number(row.get("espp_discount")),
                 "espp_discount_pct": _number(row.get("espp_discount_pct")) or _number(row.get("espp_discount")) * 100.0,
                 "espp_purchase_frequency_months": _number(row.get("espp_purchase_frequency_months")) or 6.0,
@@ -126,6 +132,9 @@ def portfolio_summary(holdings: list[dict[str, Any]], available_cash: float = 0.
     holdings = [row for row in holdings if is_active_holding(row)]
     total_value = sum(_number(row.get("market_value")) for row in holdings)
     cost_basis = sum(_number(row.get("cost_basis")) for row in holdings)
+    known_rows = [row for row in holdings if row.get("cost_basis") is not None]
+    known_value = sum(_number(row.get("market_value")) for row in known_rows)
+    unresolved_rows = [row for row in holdings if row.get("cost_basis") is None]
     annual_income = sum(_number(row.get("annual_income")) for row in holdings)
     reliable_values = all(finite_float(row.get("market_value")) is not None and _number(row.get("market_value")) > 0 for row in holdings)
     largest = max(holdings, key=lambda row: _number(row.get("market_value")), default={}) if reliable_values else {}
@@ -135,7 +144,9 @@ def portfolio_summary(holdings: list[dict[str, Any]], available_cash: float = 0.
         "securities_value": total_value,
         "available_cash": 0.0,
         "cost_basis": cost_basis,
-        "unrealized_gain": total_value - cost_basis,
+        "unrealized_gain": known_value - cost_basis,
+        "cost_basis_unresolved_tickers": [str(row.get("ticker")) for row in unresolved_rows],
+        "cost_basis_coverage_pct": (known_value / total_value * 100) if total_value else 100.0,
         "annual_income": annual_income,
         "portfolio_total": total_value,
         "weighted_yield_pct": annual_income / total_value * 100 if total_value else 0.0,

@@ -63,9 +63,12 @@ def metrics_frame(
     frame.loc[hd, ["regular_biweekly_contribution", "special_contribution"]] = 0.0
     frame.loc[hd, "espp_discount_pct"] = 15.0
     frame["espp_discount_pct"] = frame["espp_discount_pct"].map(_percentage)
-    frame["espp_acquired_shares"] = frame[["shares", "espp_acquired_shares"]].min(axis=1).clip(lower=0.0)
-    frame.loc[hd & frame["espp_acquired_shares"].le(0), "espp_acquired_shares"] = frame.loc[hd, "shares"]
-    frame["regular_shares"] = (frame["shares"] - frame["espp_acquired_shares"]).clip(lower=0.0)
+    # ``espp_acquired_shares`` is the HISTORICAL lifetime count and is never clamped to current shares;
+    # the currently owned plan shares are a separate, explicit derived value.
+    frame["espp_acquired_shares"] = frame["espp_acquired_shares"].clip(lower=0.0)
+    frame.loc[hd & frame["espp_acquired_shares"].le(0) & frame["shares"].gt(0), "espp_acquired_shares"] = frame.loc[hd, "shares"]
+    frame["espp_current_shares"] = frame[["shares", "espp_acquired_shares"]].min(axis=1).clip(lower=0.0)
+    frame["regular_shares"] = (frame["shares"] - frame["espp_current_shares"]).clip(lower=0.0)
     frame["cost_basis"] = frame["amount_invested"]
     from portfolio_dividends import resolve_dividend
     evidence_map = getattr(yield_map, 'dividend_evidence', {})
@@ -96,6 +99,11 @@ def metrics_frame(
     frame["market_value"] = derived_frame["market_value"].fillna(0.0)
     frame["current_value"] = frame["market_value"]
     frame["unrealized_gain"] = frame["market_value"] - frame["cost_basis"]
+    # An unresolved remaining basis (after a sale without documented basis) is unknown, not zero:
+    # withhold cost, gain and basis-derived ratios instead of showing misleading results.
+    status = frame["cost_basis_status"] if "cost_basis_status" in frame else pd.Series("", index=frame.index)
+    frame["cost_basis_unresolved"] = status.astype(str).str.upper().eq("UNRESOLVED")
+    frame.loc[frame["cost_basis_unresolved"], ["cost_basis", "unrealized_gain", "avg_cost"]] = float("nan")
     effective_values = []
     annual_income_values = []
     yield_on_cost_values = []
@@ -110,7 +118,7 @@ def metrics_frame(
             if dividend_per_share is not None
             else (None if row.get('dividend_mode') == 'automatic' else 0.0)
         )
-        cost = float(row.get("amount_invested") or 0)
+        cost = 0.0 if str(row.get("cost_basis_status") or "").upper() == "UNRESOLVED" else float(row.get("amount_invested") or 0)
         yield_on_cost_values.append(
             annual_income_values[-1] / cost * 100.0 if cost > 0 and annual_income_values[-1] is not None else (None if row.get('dividend_mode') == 'automatic' else 0.0)
         )
@@ -140,10 +148,12 @@ def portfolio_totals(metrics: pd.DataFrame) -> dict[str, Any]:
     metrics = active_holdings_frame(metrics)
     value = float(metrics.get("market_value", pd.Series(dtype=float)).sum())
     cost = float(metrics.get("cost_basis", pd.Series(dtype=float)).sum())
+    known = metrics["cost_basis"].notna() if "cost_basis" in metrics else pd.Series(True, index=metrics.index)
+    known_value = float(metrics.loc[known, "market_value"].sum()) if "market_value" in metrics else value
     income = float(metrics.get("annual_income", pd.Series(dtype=float)).sum())
     largest = metrics.sort_values("market_value", ascending=False).iloc[0] if not metrics.empty and value > 0 and metrics["market_value"].gt(0).all() else {}
     largest_value = float(largest.get("market_value", 0.0) or 0.0)
-    return {"total_portfolio_value": value, "total_cost_basis": cost, "total_unrealized_gain": value-cost, "total_estimated_annual_income": income, "weighted_portfolio_yield": income/value*100 if value else 0.0, "largest_holding": largest.get("ticker", "N/A"), "largest_holding_weight": largest_value/value*100 if value else 0.0}
+    return {"total_portfolio_value": value, "total_cost_basis": cost, "total_unrealized_gain": known_value-cost, "cost_basis_coverage_pct": (known_value/value*100 if value else 100.0), "cost_basis_unresolved_value": value-known_value, "total_estimated_annual_income": income, "weighted_portfolio_yield": income/value*100 if value else 0.0, "largest_holding": largest.get("ticker", "N/A"), "largest_holding_weight": largest_value/value*100 if value else 0.0}
 
 
 def future_value(current: float, annual_return: float, biweekly: float, years: int) -> float:

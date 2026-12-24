@@ -134,7 +134,8 @@ def main() -> int:
     parser.add_argument("--once", action="store_true", help="Check and process due research once, then exit.")
     args = parser.parse_args()
     project_root = Path(__file__).resolve().parent
-    load_dotenv(project_root / ".env")
+    if os.environ.get("PORTFOLIO_TRACKER_SKIP_DOTENV", "").strip().lower() not in {"1", "true", "yes"}:
+        load_dotenv(project_root / ".env")
     log_event(LOGGER, "worker_started", "Supplemental research worker started", status="once" if args.once else "running")
     if args.once:
         try:

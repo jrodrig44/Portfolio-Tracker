@@ -64,6 +64,8 @@ def transaction_totals(db_path: Path | str) -> dict[str, float | int]:
         "recorded_sale_net_proceeds": 0.0,
         "unresolved_basis_sale_count": 0,
         "unresolved_basis_net_proceeds": 0.0,
+        "broker_reported_realized_total": 0.0,
+        "reconstructed_realized_total": 0.0,
     }
     if not path.is_file():
         return totals
@@ -98,6 +100,11 @@ def transaction_totals(db_path: Path | str) -> dict[str, float | int]:
                 totals["unresolved_basis_net_proceeds"] = float(totals["unresolved_basis_net_proceeds"]) + finite_float(row["net_proceeds"])
             elif kind == "SELL":
                 realized = finite_float(row["realized_gain_loss"])
+                method = str(row["cost_basis_method"] or "").upper() if "cost_basis_method" in row.keys() else ""
+                if method == "BROKER_REPORTED":
+                    totals["broker_reported_realized_total"] = float(totals["broker_reported_realized_total"]) + realized
+                elif method == "RECONSTRUCTED":
+                    totals["reconstructed_realized_total"] = float(totals["reconstructed_realized_total"]) + realized
                 totals["lifetime_realized"] = float(totals["lifetime_realized"]) + realized
                 if str(row["transaction_date"] or "").startswith(year):
                     if realized >= 0:
