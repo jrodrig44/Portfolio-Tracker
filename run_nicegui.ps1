@@ -787,6 +787,27 @@ try {
     finally {
         [Console]::TreatControlCAsInput = $oldTreatControlCAsInput
     }
+    if (-not $intentionalShutdown -and (Test-Path -LiteralPath $shutdownRequestPath -PathType Leaf)) {
+        # "Stop Portfolio Tracker.bat" asked the application directly (same cooperative request file as Ctrl+C).
+        # The application drained, acknowledged and exited by itself; nothing is force-terminated here.
+        $intentionalShutdown = $true
+        Write-Host "Shutdown was requested by Stop Portfolio Tracker."
+        $child.Refresh()
+        $externalProcessIds = @(Get-RunningTrackedProcessIds -ProcessIds $trackedProcessIds)
+        $externalStatus = Read-ApplicationShutdownStatus -Path $shutdownStatusPath
+        $launcherExitCode = Get-IntentionalShutdownExitCode `
+            -ApplicationStatus $externalStatus `
+            -ServerExitCode $(if ($child.HasExited) { $child.ExitCode } else { -1 }) `
+            -ForcedTreeTermination $false `
+            -TreeTerminationConfirmed ($processTreeSnapshotSucceeded -and $child.HasExited -and $externalProcessIds.Count -eq 0)
+        $script:launcherExitCode = $launcherExitCode
+        if ($launcherExitCode -eq 0) {
+            Write-Host "Portfolio Tracker stopped gracefully; the launched process tree has exited."
+        }
+        else {
+            Write-Host "Portfolio Tracker stopped, but the shutdown outcome was '$($externalStatus.outcome)' (launcher exit code $launcherExitCode)."
+        }
+    }
     if ($launcherExitCode -eq 0 -and -not $intentionalShutdown) {
         throw "NiceGUI exited unexpectedly with code $($child.ExitCode)."
     }

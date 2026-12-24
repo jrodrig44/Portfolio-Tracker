@@ -82,6 +82,61 @@ class DividendModeMigrationTests(unittest.TestCase):
                 self.assertNotIn("dividend_mode", [r[1] for r in c.execute("PRAGMA table_info(holdings)")])
                 self.assertEqual(c.execute("SELECT COUNT(*) FROM holdings WHERE annual_div_per_share=0").fetchone()[0], 1)
 
+    def migrated(self, root):
+        path = self.make(root)
+        with sqlite3.connect(path) as c:
+            c.execute("INSERT INTO holdings VALUES ('DDD', 0.0, 0.0, 0.0)")
+            c.execute("UPDATE holdings SET annual_div_per_share=0.0, effective_annual_div_per_share=0.0 WHERE ticker='DDD'")
+        m.apply(path)
+        return path
+
+    def state(self, path):
+        with sqlite3.connect(path) as c:
+            return {r[0]: r[1:] for r in c.execute("SELECT ticker, dividend_mode, annual_div_per_share, effective_annual_div_per_share FROM holdings")}
+
+    def test_revert_never_gives_one_holding_another_holdings_settings(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as root:
+            path = self.migrated(root)
+            with sqlite3.connect(path) as c:  # reorder: swap what the rowids point at (e.g. a table rebuilt in another order)
+                c.execute("UPDATE holdings SET ticker='TMP' WHERE ticker='AAA'")
+                c.execute("UPDATE holdings SET ticker='AAA' WHERE ticker='CCC'")
+                c.execute("UPDATE holdings SET ticker='CCC' WHERE ticker='TMP'")
+            result = m.revert(path)
+            self.assertEqual(sorted(result["restored"]), ["DDD"])
+            self.assertEqual(sorted(result["skipped"]), ["AAA", "CCC"])
+            self.assertTrue(all("identity changed" in r["reason"] for r in result["skipped_reasons"]))
+            after = self.state(path)
+            self.assertEqual(after["AAA"][:2], ("automatic", None))  # nothing was handed over
+            self.assertEqual(after["CCC"][:2], ("automatic", None))
+
+    def test_revert_skips_removed_rows_and_ignores_rows_added_afterwards(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as root:
+            path = self.migrated(root)
+            with sqlite3.connect(path) as c:
+                c.execute("DELETE FROM holdings WHERE ticker='AAA'")
+                c.execute("INSERT INTO holdings (ticker) VALUES ('NEW')")  # may reuse a freed rowid
+                c.execute("ALTER TABLE holdings ADD COLUMN dividend_mode_marker TEXT")
+            before_new = self.state(path)["NEW"]
+            result = m.revert(path)
+            self.assertIn("AAA", result["skipped"])
+            self.assertNotIn("NEW", result["restored"] + result["skipped"])
+            self.assertEqual(self.state(path)["NEW"], before_new)
+            self.assertNotIn("AAA", self.state(path))
+
+    def test_revert_keeps_newer_dividend_data(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as root:
+            path = self.migrated(root)
+            with sqlite3.connect(path) as c:
+                c.execute("UPDATE holdings SET dividend_mode='manual', annual_div_per_share=3.5 WHERE ticker='AAA'")  # edited since
+                c.execute("UPDATE holdings SET effective_annual_div_per_share=4.25 WHERE ticker='CCC'")  # newer derived value
+            result = m.revert(path)
+            after = self.state(path)
+            self.assertEqual(after["AAA"][:2], ("manual", 3.5))
+            self.assertEqual(result["skipped_reasons"][0]["reason"], "dividend setting edited since the migration")
+            self.assertEqual(after["CCC"], (None, None, 4.25))  # setting restored, newer derived value not overwritten
+            self.assertEqual(after["DDD"], (None, 0.0, 0.0))
+            self.assertEqual(m.revert(path)["restored"], [])  # idempotent: already-reverted log rows are not reapplied
+
 
 if __name__ == "__main__":
     unittest.main()

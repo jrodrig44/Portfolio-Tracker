@@ -17,7 +17,8 @@ Usage (dry run is the default; nothing is written without --apply / --revert):
     python dividend_mode_migration.py <portfolio.db> --revert [--batch ID]
 
 Every applied change is logged in the ``dividend_mode_migration_log`` table of the same database, so
-``--revert`` restores the exact prior values (rows changed since the migration are skipped and reported).
+``--revert`` restores the exact prior values only into rows whose rowid AND ticker still match the log and whose dividend
+setting has not been edited since; anything else is skipped and reported with its reason (never another holding's values).
 Stop the application and keep a file backup before applying to a live database.
 """
 from __future__ import annotations
@@ -101,6 +102,7 @@ def apply(path: str | Path) -> dict:
 def revert(path: str | Path, batch: str | None = None) -> dict:
     restored: list[str] = []
     skipped: list[str] = []
+    skipped_reasons: list[dict] = []
     with closing(sqlite3.connect(Path(path), isolation_level=None)) as connection:
         connection.execute("BEGIN IMMEDIATE")
         try:
@@ -114,26 +116,40 @@ def revert(path: str | Path, batch: str | None = None) -> dict:
             rows = connection.execute(
                 f"SELECT rowid, rowid_value, ticker, prior_mode, prior_annual, prior_effective, prior_reported FROM {LOG_TABLE} WHERE {where}", params
             ).fetchall()
+            has_effective = "effective_annual_div_per_share" in columns
+            has_reported = "reported_annual_div_per_share" in columns
             for log_id, rowid, ticker, mode, annual, effective, reported in rows:
-                current = connection.execute("SELECT dividend_mode, annual_div_per_share FROM holdings WHERE rowid=?", (rowid,)).fetchone()
-                if current is None or str(current[0] or "").lower() != "automatic" or current[1] is not None:
-                    skipped.append(str(ticker))  # edited since the migration: never overwrite newer owner intent
+                current = connection.execute(
+                    "SELECT ticker, dividend_mode, annual_div_per_share, "
+                    f"{'effective_annual_div_per_share' if has_effective else 'NULL'}, "
+                    f"{'reported_annual_div_per_share' if has_reported else 'NULL'} FROM holdings WHERE rowid=?", (rowid,)).fetchone()
+                reason = None
+                if current is None:
+                    reason = "row no longer exists"
+                elif str(current[0] or "").strip().upper() != str(ticker or "").strip().upper():
+                    reason = f"row identity changed (now {current[0]!s})"  # removed / reordered / re-added: never hand over another holding's settings
+                elif str(current[1] or "").strip().lower() != "automatic" or current[2] is not None:
+                    reason = "dividend setting edited since the migration"
+                if reason:
+                    skipped.append(str(ticker))
+                    skipped_reasons.append({"ticker": str(ticker), "rowid": rowid, "reason": reason})
                     continue
                 assignments, values = ["dividend_mode=?", "annual_div_per_share=?"], [mode, annual]
-                if "effective_annual_div_per_share" in columns:
+                # Derived values written after the migration are newer data: restore the originals only into empty cells.
+                if has_effective and current[3] is None:
                     assignments.append("effective_annual_div_per_share=?")
                     values.append(effective)
-                if "reported_annual_div_per_share" in columns:
+                if has_reported and current[4] is None:
                     assignments.append("reported_annual_div_per_share=?")
                     values.append(reported)
-                connection.execute(f"UPDATE holdings SET {', '.join(assignments)} WHERE rowid=?", [*values, rowid])
+                connection.execute(f"UPDATE holdings SET {', '.join(assignments)} WHERE rowid=? AND ticker IS ?", [*values, rowid, current[0]])
                 connection.execute(f"UPDATE {LOG_TABLE} SET reverted_at=? WHERE rowid=?", (datetime.now(timezone.utc).isoformat(), log_id))
                 restored.append(str(ticker))
             connection.execute("COMMIT")
         except BaseException:
             connection.execute("ROLLBACK")
             raise
-    return {"restored": restored, "skipped": skipped}
+    return {"restored": restored, "skipped": skipped, "skipped_reasons": skipped_reasons}
 
 
 def main(argv: list[str] | None = None) -> int:
