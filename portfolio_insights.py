@@ -90,8 +90,11 @@ def build_portfolio_insights(metrics: pd.DataFrame, *, fund_weights: dict[str, d
         f"Contribution profile: {active} holdings receiving biweekly contributions.",
         f"Growth outlook: 10-year projected value ${analysis['snapshot']['projected_10y_value']:,.2f}, 20-year projected value ${analysis['snapshot']['projected_20y_value']:,.2f}.",
     ]
-    if concentration.get("espp_concentration_flag"):
-        observations.append("Employer-stock context: HD remains a concentration exposure while receiving ESPP contributions with a 15.00% discount.")
+    if concentration.get("espp_concentration_flag") or contributions.get("employer_stock_rows"):
+        if "ticker" in frame and frame["ticker"].astype(str).str.upper().eq("HD").any():
+            observations.append("Employer-stock context: HD remains a concentration exposure while receiving ESPP contributions with a 15.00% discount.")
+        else:
+            observations.append("Employer-stock context: HD is not currently held (0.00% concentration); ESPP contributions continue with a 15.00% discount and the next purchase will reopen the position.")
     if isinstance(hd_historical_context, dict) and hd_historical_context.get("available"):
         economics = hd_historical_context.get("documented_economics", {})
         realized = hd_historical_context.get("realized", {})

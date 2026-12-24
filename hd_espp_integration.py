@@ -15,7 +15,7 @@ from hd_espp_lifetime import build_hd_lifetime_economics
 from hd_espp_reconciliation import build_hd_phase3a_reconciliation
 from hd_ownership import reconstruct_hd_ownership
 from hd_espp_evidence import merge_hd_evidence
-from hd_sales import apply_recorded_activity, load_recorded_hd_events, load_recorded_hd_sales, summarize_recorded_events, summarize_recorded_sales
+from hd_sales import apply_recorded_activity, reconstruct_hd_ownership_with_recorded, load_recorded_hd_events, load_recorded_hd_sales, summarize_recorded_events, summarize_recorded_sales
 
 
 LOGGER = logging.getLogger("portfolio_tracker")
@@ -90,7 +90,7 @@ def build_hd_historical_integration_context(state: dict[str, Any], metrics: pd.D
         return unavailable_hd_historical_context("No HD historical transactions are available")
 
     live_shares, current_price = _hd_live_values(metrics)
-    ownership = reconstruct_hd_ownership(transactions, live_shares, state.get("transfer_lots") or [])
+    ownership = reconstruct_hd_ownership_with_recorded(transactions, live_shares, state.get("transfer_lots") or [])
     phase2 = analyze_hd_economics(transactions, ownership, live_shares, current_price)
     phase3a = build_hd_phase3a_reconciliation(transactions, state.get("transfer_lots") or [], state.get("documents") or [], state.get("position_checkpoints") or [], ownership, live_shares, state.get("failed_transfers") or [])
     lifetime = build_hd_lifetime_economics(transactions, ownership, phase2, phase3a, live_shares, current_price)
@@ -192,6 +192,50 @@ def build_hd_historical_integration_context(state: dict[str, Any], metrics: pd.D
     }
 
 
+def augment_documented_economics(context: dict[str, Any], events: list[dict[str, Any]], matches: dict[str, Any]) -> dict[str, Any]:
+    """Add owner-recorded ESPP purchases / DRIPs to the lifetime documented economics.
+
+    Only events still awaiting their statement (``PENDING_STATEMENT``) are added: a matched event is
+    already inside the imported history (counting it again would double-count) and an ambiguous one is
+    left to the statement.  ESPP and DRIP totals stay separate.
+    """
+    economics = context.get("documented_economics")
+    if not isinstance(economics, dict) or not context.get("available"):
+        return context
+    added = {"espp_purchases": 0, "drip_events": 0}
+    zero = Decimal("0")
+    for event in events:
+        kind = event.get("event_type")
+        if kind not in ("ESPP_PURCHASE", "DIVIDEND_REINVESTMENT"):
+            continue
+        if (matches.get(str(event.get("event_id"))) or {}).get("status") != "PENDING_STATEMENT":
+            continue
+        shares, amount = _decimal(event.get("shares")) or zero, _decimal(event.get("amount")) or zero
+        if kind == "ESPP_PURCHASE":
+            old_shares, old_avg = _decimal(economics.get("espp_shares")) or zero, _decimal(economics.get("weighted_average_espp_purchase_price")) or zero
+            price = _decimal(event.get("unit_price")) or (amount / shares if shares else zero)
+            market = _decimal(event.get("market_price"))
+            economics["espp_employee_contributions"] = (_decimal(economics.get("espp_employee_contributions")) or zero) + amount
+            economics["espp_purchase_count"] = int(economics.get("espp_purchase_count") or 0) + 1
+            economics["espp_shares"] = old_shares + shares
+            total = old_shares + shares
+            economics["weighted_average_espp_purchase_price"] = ((old_avg * old_shares + price * shares) / total) if total else old_avg
+            if market is not None and market > price:
+                economics["espp_purchase_discount_benefit"] = (_decimal(economics.get("espp_purchase_discount_benefit")) or zero) + shares * (market - price)
+            added["espp_purchases"] += 1
+        else:
+            economics["drip_event_count"] = int(economics.get("drip_event_count") or 0) + 1
+            economics["drip_shares"] = (_decimal(economics.get("drip_shares")) or zero) + shares
+            economics["drip_net_reinvested"] = (_decimal(economics.get("drip_net_reinvested")) or zero) + amount
+            gross, fees = _decimal(event.get("gross_amount")), _decimal(event.get("fees"))
+            economics["drip_gross_dividends"] = (_decimal(economics.get("drip_gross_dividends")) or zero) + (gross if gross is not None else amount)
+            economics["drip_fees"] = (_decimal(economics.get("drip_fees")) or zero) + (fees or zero)
+            added["drip_events"] += 1
+    if any(added.values()):
+        economics["recorded_additions"] = added
+    return context
+
+
 DEFAULT_PORTFOLIO_DB_PATH = Path(HD_HISTORY_DB_PATH).parent / "portfolio.db"
 
 
@@ -214,6 +258,7 @@ def load_hd_historical_integration_context(metrics: pd.DataFrame | None = None, 
         context["recorded_sales"] = summarize_recorded_sales(sales)
         context["recorded_events"] = summarize_recorded_events(events)
         context["recorded_sale_matches"] = state.get("recorded_sale_matches", {})
+        augment_documented_economics(context, events, context["recorded_sale_matches"])
         return context
     except Exception:
         LOGGER.exception("HD historical integration context loading failed")

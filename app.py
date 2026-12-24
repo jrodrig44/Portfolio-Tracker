@@ -778,7 +778,10 @@ def _normalize_columns(df: pd.DataFrame, drop_blank_tickers: bool = True) -> pd.
     output.loc[output["espp_enabled"] & output["espp_discount_pct"].le(0), "espp_discount_pct"] = output.loc[output["espp_enabled"], "espp_discount"] * 100.0
     output["espp_purchase_frequency"] = output["espp_purchase_frequency"].fillna("").astype(str)
 
-    output["espp_acquired_shares"] = output[["shares", "espp_acquired_shares"]].min(axis=1)
+    # HD's ``espp_acquired_shares`` is the historical lifetime count and may exceed current shares after a
+    # sale; it is preserved (never clamped) so saving here cannot overwrite HD reconciliation records.
+    _hd_history = output["ticker"].eq("HD")
+    output["espp_acquired_shares"] = output["espp_acquired_shares"].where(_hd_history, output[["shares", "espp_acquired_shares"]].min(axis=1))
     output["espp_acquired_shares"] = output["espp_acquired_shares"].clip(lower=0.0)
     hd_espp_shares_mask = output["ticker"].eq("HD") & output["espp_acquired_shares"].le(0)
     if hd_espp_shares_mask.any():
@@ -937,6 +940,20 @@ def _save_holdings(df: pd.DataFrame) -> None:
                         {column: row.get(column) for column in preserved_columns}
                     )
 
+            # HD's espp_acquired_shares is a historical lifetime count that may exceed current shares after a sale.
+            # The editor clamps it to the share count, so a save that merely carries the clamped value must not
+            # overwrite the stored reconciliation record.
+            if not existing.empty and "espp_acquired_shares" in existing:
+                stored_hd = existing.loc[existing["ticker"].astype(str).str.upper().eq("HD"), "espp_acquired_shares"]
+                if len(stored_hd) == 1 and pd.notna(stored_hd.iloc[0]):
+                    hd_rows = normalized["ticker"].astype(str).str.upper().eq("HD")
+                    if hd_rows.sum() == 1:
+                        index = normalized.index[hd_rows][0]
+                        stored_value = float(stored_hd.iloc[0])
+                        submitted = float(normalized.at[index, "espp_acquired_shares"])
+                        shares_now = float(normalized.at[index, "shares"])
+                        if stored_value > shares_now and abs(submitted - min(stored_value, shares_now)) < 1e-9:
+                            normalized.at[index, "espp_acquired_shares"] = stored_value
             conn.execute(f"DELETE FROM {HOLDINGS_TABLE}")
             quoted_table = '"' + HOLDINGS_TABLE.replace('"', '""') + '"'
             for row in normalized.to_dict(orient="records"):
@@ -1576,8 +1593,9 @@ def _compute_metrics(df: pd.DataFrame, price_map: dict[str, float], yield_map: d
     )
     result["espp_acquired_shares"] = result.get("espp_acquired_shares", 0.0)
     result["espp_acquired_shares"] = pd.to_numeric(result["espp_acquired_shares"], errors="coerce").fillna(0.0)
-    result["espp_acquired_shares"] = result[["shares", "espp_acquired_shares"]].min(axis=1).clip(lower=0.0)
-    result["regular_shares"] = (result["shares"] - result["espp_acquired_shares"]).clip(lower=0.0)
+    _hd_history = result["ticker"].astype(str).str.upper().eq("HD") if "ticker" in result else pd.Series(False, index=result.index)
+    result["espp_acquired_shares"] = result["espp_acquired_shares"].where(_hd_history, result[["shares", "espp_acquired_shares"]].min(axis=1)).clip(lower=0.0)
+    result["regular_shares"] = (result["shares"] - result[["shares", "espp_acquired_shares"]].min(axis=1)).clip(lower=0.0)
     result["current_value"] = result["market_value"]
     result["avg_cost"] = (result["amount_invested"] / result["shares"].replace(0, pd.NA)).fillna(0.0)
     result["est_annual_div_per_share"] = result["current_price"] * result["dividend_yield_pct"] / 100

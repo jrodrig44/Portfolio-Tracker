@@ -39,6 +39,9 @@ def build_portfolio_health(
     frame = beneficial_metrics_frame(frame, hd_historical_context)
     lookthrough = analysis.get("fund_lookthrough", {})
     contributions = contribution_context(frame)
+    # A fully liquidated employer stock keeps its ESPP payroll stream but is no concentration exposure.
+    _held = set(frame["ticker"].astype(str).str.upper()) if "ticker" in frame else set()
+    _employer_held = any(str(row.get("ticker", "")).upper() in _held for row in contributions.get("employer_stock_rows", []))
 
     sectors = frame["sector"] if "sector" in frame else pd.Series("", index=frame.index)
     sector_text = sectors.fillna("").astype(str).str.strip()
@@ -70,7 +73,7 @@ def build_portfolio_health(
             "asset_type_map": asset_type_map or {},
         },
         contributions=contributions,
-        espp_context={"employer_stock": bool(contributions.get("employer_stock_rows", [])), "employer_ticker": "HD" if contributions.get("employer_stock_rows") else ""},
+        espp_context={"employer_stock": _employer_held, "employer_ticker": "HD" if _employer_held else ""},
         data_quality={
             "pct_unresolved_sector": max(0.0, min(pct_unresolved_sector, 1.0)),
             "pct_missing_dividends": max(0.0, min(pct_missing_dividends, 1.0)),

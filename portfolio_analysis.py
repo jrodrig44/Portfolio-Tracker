@@ -233,7 +233,9 @@ def build_analysis(metrics: pd.DataFrame, fund_weights: dict[str,dict[str,float]
     for _,row in df.iterrows():
         classification=quality["holding_classifications"].get(str(row.ticker).upper(),{})
         quality_rows.append({"ticker":row.ticker,"asset_type":row.asset_type,"dividend_yield_pct":finite(row.get("dividend_yield_pct")),"annualized_income":finite(row.annual_income),"income_quality_classification":classification.get("income_type","Unknown"),**{k:v for k,v in classification.items() if k!="income_type"}})
-    employer=contributions["employer_stock_rows"]
+    # A liquidated employer stock keeps its ESPP stream in ``contributions`` but is not a concentration exposure.
+    _held_tickers=set(df.ticker.astype(str).str.upper())
+    employer=[r for r in contributions["employer_stock_rows"] if str(r.get("ticker","")).upper() in _held_tickers]
     historical = hd_historical_context if isinstance(hd_historical_context, dict) else None
     historical_note = " Historical ESPP activity is documented separately and does not change forward contribution assumptions." if historical and historical.get("available") else ""
     # No ranking is supportable with incomplete/zero-priced active exposure.

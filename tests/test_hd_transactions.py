@@ -118,6 +118,37 @@ class EventTests(Base):
         self.assertEqual(ambiguous["recorded_sale_matches"][event["event_id"]]["status"], "AMBIGUOUS")
 
 
+    def test_record_date_is_kept_and_matches_a_statement_dated_on_the_record_date(self):
+        event = self.drip(record_date="2026-09-02")
+        self.assertEqual((event["event_date"], event["record_date"]), ("2026-09-17", "2026-09-02"))
+        with self.assertRaisesRegex(HDSaleError, "record date cannot be after"):
+            self.drip(event_date="2026-09-17", record_date="2026-09-20", submission_token="late-record")
+        recorded = load_recorded_hd_events(self.portfolio)
+        statement = {"transaction_type": "DIVIDEND_REINVESTMENT", "source_account_type": "ESPP", "source": "EquatePlus/Computershare",
+                     "shares": "0.05", "transaction_date": "2026-09-02", "transaction_fingerprint": "rec"}
+        merged = apply_recorded_activity({"transactions": [statement], "position_checkpoints": []}, (), recorded)
+        self.assertEqual(merged["recorded_sale_matches"][event["event_id"]]["status"], "MATCHED")
+
+    def test_recorded_acquisitions_feed_lifetime_economics_without_double_counting(self):
+        from hd_espp_integration import augment_documented_economics
+        espp = self.service.record_event(event_type="ESPP_PURCHASE", account="Equate", event_date="2026-07-01", shares="4",
+                                         unit_price="300", amount="1200.00", market_price="350", confirmed=True)
+        drip = self.drip()
+        events = load_recorded_hd_events(self.portfolio)
+        base = lambda: {"available": True, "documented_economics": {"espp_employee_contributions": Decimal("1000"), "espp_purchase_count": 2,  # noqa: E731
+                        "espp_shares": Decimal("4"), "weighted_average_espp_purchase_price": Decimal("250"), "espp_purchase_discount_benefit": Decimal("100"),
+                        "drip_event_count": 1, "drip_shares": Decimal("0.1"), "drip_net_reinvested": Decimal("30"), "drip_gross_dividends": Decimal("31"), "drip_fees": Decimal("1")}}
+        pending = {espp["event_id"]: {"status": "PENDING_STATEMENT"}, drip["event_id"]: {"status": "PENDING_STATEMENT"}}
+        out = augment_documented_economics(base(), events, pending)["documented_economics"]
+        self.assertEqual((out["espp_employee_contributions"], out["espp_purchase_count"], out["espp_shares"]), (Decimal("2200.00"), 3, Decimal("8")))
+        self.assertEqual(out["espp_purchase_discount_benefit"], Decimal("300"))  # 4 x (350 - 300)
+        self.assertEqual(out["weighted_average_espp_purchase_price"], Decimal("275"))
+        self.assertEqual((out["drip_event_count"], out["drip_shares"], out["drip_fees"]), (2, Decimal("0.15"), Decimal("1.60")))  # DRIP stays separate from ESPP
+        matched = {k: {"status": "MATCHED"} for k in pending}
+        untouched = augment_documented_economics(base(), events, matched)["documented_economics"]
+        self.assertEqual((untouched["espp_employee_contributions"], untouched["drip_event_count"]), (Decimal("1000"), 1))
+
+
 class SaleOptionTests(Base):
     equate = "8.15"
     holdings = "20.15"
@@ -138,6 +169,27 @@ class SaleOptionTests(Base):
         blocked = self.service.preview(account="Merrill", trade_date="2026-12-16", shares="11", price="300", net_proceeds="3300",
                                        confirm_full_liquidation=True)
         self.assertTrue(any("more than a fractional" in m for m in blocked["blocking"]))
+
+    def test_unconfirmed_residual_dust_withholds_its_cost_instead_of_a_fake_loss(self):
+        self.equate_sale(sold_basis="2000.00", basis_method="RECONSTRUCTED")
+        self.service.record_sale(account="Merrill", trade_date="2026-12-16", shares="12", price="300", net_proceeds="3600.00",
+                                 sold_basis="3600.00", basis_method="RECONSTRUCTED", confirmed=True)
+        row = hd_row(self.portfolio)
+        self.assertEqual(num(row, "shares"), Decimal("0.000004"))
+        self.assertEqual(row["cost_basis_status"], "UNRESOLVED")  # no cost claimed on a worthless residual
+
+    def test_purchase_after_unresolved_dust_starts_a_fresh_cost_and_reverses_cleanly(self):
+        self.equate_sale()
+        self.service.record_sale(account="Merrill", trade_date="2026-12-16", shares="12", price="300", net_proceeds="3600.00", confirmed=True)
+        self.assertEqual(hd_row(self.portfolio)["cost_basis_status"], "UNRESOLVED")
+        stale_cost = num(hd_row(self.portfolio), "amount_invested")
+        event = self.service.record_event(event_type="ESPP_PURCHASE", account="Equate", event_date="2026-12-22", shares="2.5",
+                                          unit_price="300", amount="750.00", confirmed=True)
+        row = hd_row(self.portfolio)
+        self.assertEqual((num(row, "amount_invested"), row["cost_basis_status"]), (Decimal("750.00"), None))
+        self.service.reverse_event(event["event_id"], confirmed=True)
+        row = hd_row(self.portfolio)
+        self.assertEqual((num(row, "amount_invested"), row["cost_basis_status"]), (stale_cost, "UNRESOLVED"))
 
     def test_confirmed_full_liquidation_records_separate_audited_adjustment(self):
         sale = self.equate_sale(confirm_full_liquidation=True)
@@ -265,3 +317,35 @@ class LiquidatedEmployerStreamTests(unittest.TestCase):
         ctx = contribution_context(active)
         self.assertEqual(ctx["espp_biweekly"], 100.0)
         self.assertEqual(ctx["regular_biweekly"], 280.0)
+
+
+class StreamlitRollbackTests(unittest.TestCase):
+    def test_rollback_save_keeps_hd_lifetime_espp_count_when_the_editor_only_clamped_it(self):
+        import app
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as root:
+            path = Path(root) / "p.db"
+            original = app.DEFAULT_DB_PATH
+            app.DEFAULT_DB_PATH = path
+            try:
+                app._save_holdings(pd.DataFrame([{"ticker": "HD", "shares": 5.0, "amount_invested": 500.0, "espp_acquired_shares": 5.0, "dividend_mode": "automatic"}]))
+                with sqlite3.connect(path) as c:
+                    c.execute("UPDATE holdings SET shares=0, espp_acquired_shares=22.4 WHERE ticker='HD'")
+                # the editor shows the clamped value (shares 0 -> acquired 0)
+                app._save_holdings(pd.DataFrame([{"ticker": "HD", "shares": 0.0, "amount_invested": 0.0, "espp_acquired_shares": 0.0, "dividend_mode": "automatic"}]))
+                with sqlite3.connect(path) as c:
+                    self.assertEqual(c.execute("SELECT espp_acquired_shares FROM holdings WHERE ticker='HD'").fetchone()[0], 22.4)
+            finally:
+                app.DEFAULT_DB_PATH = original
+
+class OwnershipWithRecordedTests(unittest.TestCase):
+    def test_recorded_activity_adjusts_the_reconstruction_once(self):
+        from hd_sales import reconstruct_hd_ownership_with_recorded
+        rows = [
+            {"transaction_type": "RECORDED_ACQUISITION", "recorded_sale_id": "a1", "shares": "0.5", "transaction_date": "2026-09-17"},
+            {"transaction_type": "RECORDED_SALE", "recorded_sale_id": "s1", "shares": "3", "transaction_date": "2026-12-14"},
+            {"transaction_type": "RECORDED_RESIDUAL", "recorded_sale_id": "s1", "shares": "0.000004", "transaction_date": "2026-12-14"},
+            {"transaction_type": "RECORDED_SALE", "recorded_sale_id": "s2", "shares": "9", "transaction_date": "2026-12-16"},
+            {"transaction_type": "SALE", "recorded_sale_match": "s2", "shares": "9", "transaction_date": "2026-12-16"},  # statement already holds s2
+        ]
+        summary = reconstruct_hd_ownership_with_recorded(rows, "0").summary
+        self.assertEqual(summary["recorded_activity_shares"], Decimal("-2.500004"))  # s2 excluded: already in the statement

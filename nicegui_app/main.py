@@ -72,7 +72,7 @@ from nicegui_app.services.ticker_chart import DEFAULT_TICKER_CHART_RANGE, TICKER
 from portfolio_holdings_write import ASSET_TYPES, HoldingsWriteService, summarize_contributions
 from portfolio_transactions import TransactionService, TransactionValidationError
 from decimal import Decimal
-from hd_sales import BASIS_METHODS, BASIS_UNRESOLVED, EVENT_LABELS, HDSaleService, HD_ACCOUNT_LABELS, apply_recorded_activity, load_recorded_hd_events, load_recorded_hd_sales, summarize_recorded_sales
+from hd_sales import BASIS_METHODS, BASIS_UNRESOLVED, EVENT_LABELS, HDSaleService, HD_ACCOUNT_LABELS, apply_recorded_activity, reconstruct_hd_ownership_with_recorded, load_recorded_hd_events, load_recorded_hd_sales, summarize_recorded_sales
 from nicegui_app.services.operations import format_interval, operational_status
 from portfolio_research import PortfolioResearchService, research_contexts, research_viewer_record
 from portfolio_statement_history import StatementHistoryService, statement_scan_diagnostic_records, statement_verified_display_records
@@ -664,6 +664,7 @@ async def index() -> None:
                 unit_price = ui.input("Purchase price per share").props("inputmode=decimal prefix=$").classes(FULL_WIDTH_CONTROL)
                 market_price = ui.input("Market price (optional)").props("inputmode=decimal prefix=$").classes(FULL_WIDTH_CONTROL)
                 settle = ui.input("Settlement date (optional)").props("inputmode=numeric placeholder=YYYY-MM-DD").classes(FULL_WIDTH_CONTROL)
+                record_date = ui.input("Dividend record date (optional)").props("inputmode=numeric placeholder=YYYY-MM-DD").classes(FULL_WIDTH_CONTROL)
             sell_all_button = ui.button("Use all available shares", icon="select_all").props("outline").classes("w-full sm:w-auto")
             fee_panel = ui.expansion("Itemized fees (optional)", icon="receipt_long").classes("w-full")
             with fee_panel:
@@ -680,7 +681,7 @@ async def index() -> None:
             with basis_panel:
                 ui.label("Leave blank when unknown: the sale is still recorded, no gain is claimed, and remaining cost is shown as unresolved.").classes("text-xs text-gray-500")
                 sold_basis = ui.input("Cost basis of the shares sold").props("inputmode=decimal prefix=$").classes(FULL_WIDTH_CONTROL)
-                basis_method = ui.select({"BROKER_REPORTED": "Broker-reported", "RECONSTRUCTED": "Reconstructed from documented lots"}, value="BROKER_REPORTED", label="Basis source").classes(FULL_WIDTH_CONTROL)
+                basis_method = ui.select({"RECONSTRUCTED": "Reconstructed from documented lots/statements", "BROKER_REPORTED": "Broker-reported (a broker document states the realized gain)"}, value="RECONSTRUCTED", label="Basis source").classes(FULL_WIDTH_CONTROL)
                 remaining_cost = ui.input("Remaining invested cost (if shares remain)").props("inputmode=decimal prefix=$").classes(FULL_WIDTH_CONTROL)
             notes_input = ui.input("Notes (optional)").classes(FULL_WIDTH_CONTROL)
             preview_box = ui.column().classes("w-full gap-1")
@@ -703,12 +704,13 @@ async def index() -> None:
                     (fee_total, k == "Dividend reinvestment"), (amount, k in ("ESPP purchase", "Dividend reinvestment", "Cash dividend")),
                     (unit_price, k in ("ESPP purchase", "Dividend reinvestment")), (market_price, k == "ESPP purchase"),
                     (settle, k in ("Partial sale", "Complete sale", "ESPP purchase", "Dividend reinvestment")),
+                    (record_date, k == "Dividend reinvestment"),
                     (fee_panel, sale), (basis_panel, sale), (sell_all_button, sale),
                 ):
                     control.set_visibility(visible)
                 shares.props(f'label="{"Shares sold" if sale else "Documented balance (shares)" if k.startswith("Documented") else "Shares"}"')
                 amount.props(f'label="{"Employee contribution" if k == "ESPP purchase" else "Reinvested amount" if k == "Dividend reinvestment" else "Dividend amount"}"')
-                trade.props(f'label="{"As-of date" if k.startswith("Documented") else "Execution date"}"')
+                trade.props(f'label="{"As-of date" if k.startswith("Documented") else "Reinvestment (acquisition) date" if k == "Dividend reinvestment" else "Execution date"}"')
 
             def available_now() -> Any:
                 if not account.value:
@@ -746,7 +748,8 @@ async def index() -> None:
                     shares=text(shares) or None, unit_price=text(unit_price) or None, amount=text(amount) or None,
                     gross_amount=text(gross_dividend) or None, fees=text(fee_total) or None,
                     market_price=text(market_price) or None, counter_account=counter.value,
-                    settlement_date=text(settle) or None, acknowledge_possible_duplicate=bool(duplicate_ack.value),
+                    settlement_date=text(settle) or None, record_date=text(record_date) or None,
+                    acknowledge_possible_duplicate=bool(duplicate_ack.value),
                 )
 
             def required_filled() -> bool:
@@ -828,7 +831,7 @@ async def index() -> None:
                 on_change()
 
             kind.on_value_change(on_kind_change)
-            for control in (account, counter, trade, settle, shares, price, net, gross_dividend, fee_total, amount, unit_price,
+            for control in (account, counter, trade, settle, record_date, shares, price, net, gross_dividend, fee_total, amount, unit_price,
                             market_price, sold_basis, basis_method, remaining_cost, liquidate, duplicate_ack, *fee_inputs.values()):
                 control.on_value_change(on_change)
 
@@ -911,7 +914,7 @@ async def index() -> None:
                 "Broker-reported and reconstructed gains are kept separate."
             ).classes("text-sm text-gray-600 dark:text-gray-300")
             basis = ui.input("Cost basis of the shares sold").props("inputmode=decimal prefix=$").classes(FULL_WIDTH_CONTROL)
-            method = ui.select({"BROKER_REPORTED": "Broker-reported", "RECONSTRUCTED": "Reconstructed from documented lots"}, value="BROKER_REPORTED", label="Basis source type").classes(FULL_WIDTH_CONTROL)
+            method = ui.select({"RECONSTRUCTED": "Reconstructed from documented lots/statements", "BROKER_REPORTED": "Broker-reported (a broker document states the realized gain)"}, value="RECONSTRUCTED", label="Basis source type").classes(FULL_WIDTH_CONTROL)
             note = ui.input("Document / evidence reference").classes(FULL_WIDTH_CONTROL)
             ok = ui.checkbox("I confirm this basis is documented.", value=False)
 
@@ -1284,7 +1287,7 @@ async def index() -> None:
             state = apply_recorded_activity(state, recorded_hd_sales, recorded_hd_events)
         summary = state["summary"]
         live_hd_shares = next((row.get("shares") for row in holdings if str(row.get("ticker", "")).upper() == "HD"), None)
-        ownership = reconstruct_hd_ownership(state["transactions"], live_hd_shares, state["transfer_lots"])
+        ownership = reconstruct_hd_ownership_with_recorded(state["transactions"], live_hd_shares, state["transfer_lots"])
         ownership_summary = ownership.summary
         current_hd_price = next((row.get("current_price") for row in holdings if str(row.get("ticker", "")).upper() == "HD"), None)
         analytics = analyze_hd_economics(state["transactions"], ownership, live_hd_shares, current_hd_price)
@@ -1321,7 +1324,9 @@ async def index() -> None:
                 ("Known-Basis Realized Gain", currency(analytics.realized_summary["documented_realized_gain"])),
             ])
             if ownership_summary["reconciliation_status"] == "DIFFERENCE_REQUIRES_REVIEW":
-                ui.label("Historical analytics are based on documented reconstructed transactions. The reconstructed remaining-share balance does not currently match the live HD holding, so lifetime/open-position return metrics are intentionally withheld.").classes("rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100")
+                _diff = ownership_summary.get("reconciliation_difference")
+                _diff_text = "" if _diff is None else f" The statement-derived balance ({format(ownership_summary['reconstructed_remaining_shares'].normalize(), 'f')} shares, including recorded activity) differs from the live holding ({format(Decimal(str(live_hd_shares or 0)).normalize(), 'f')}) by {format(abs(_diff).normalize(), 'f')} shares: that quantity has no acquisition record in the imported statements, so the lots cannot be tied to the live holding. Custody balances reconcile separately through the documented checkpoints."
+                ui.label("Historical analytics are based on documented reconstructed transactions. The reconstructed remaining-share balance does not currently match the live HD holding, so lifetime/open-position return metrics are intentionally withheld." + _diff_text).classes("rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100")
             ui.label(f"Reconciliation: {ownership_summary['reconciliation_status'].replace('_', ' ').title()}").classes("text-sm font-medium")
             ui.separator()
             ui.label("HD / ESPP Economics").classes("text-xl font-semibold")
@@ -1785,7 +1790,7 @@ async def index() -> None:
                     "Date": row["transaction_date"],
                     "Ticker": row["ticker"] or "—",
                     "Type": row["transaction_type"],
-                    "Shares": format_count(float(row["shares"])),
+                    "Shares": format(Decimal(str(row["shares"])).normalize(), "f"),  # exact fractional quantity, never rounded to whole shares
                     "Execution price": currency(float(row["price_per_share"])),
                     "Gross proceeds": currency(float(row["gross_proceeds"])),
                     "Net proceeds": currency(float(row["net_proceeds"])),
@@ -1808,7 +1813,7 @@ async def index() -> None:
                         for row in rows:
                             if row["Type"] == "SELL" and row["Status"] == "ACTIVE":
                                 ui.button(
-                                    f"Reverse {row['Ticker']} sale",
+                                    f"Reverse {row['Ticker']} sale" + (f" {row['Date']} ({row['Account']})" if row.get("Account") not in (None, "—") else ""),
                                     icon="undo",
                                     on_click=lambda _event, transaction_id=row["_transaction_id"]: reverse_transaction(transaction_id),
                                 ).classes("w-full sm:w-auto min-h-11")
@@ -1863,7 +1868,7 @@ async def index() -> None:
             if hd_events:
                 ui.label("HD account activity (ESPP, dividends, transfers, reconciliations)").classes("text-lg font-semibold mt-3")
                 event_rows = [{
-                    "Date": e["event_date"], "Type": EVENT_LABELS.get(e["event_type"], e["event_type"]),
+                    "Date": e["event_date"] + (f" (record {e['record_date']})" if e.get("record_date") else ""), "Type": EVENT_LABELS.get(e["event_type"], e["event_type"]),
                     "Account": HD_ACCOUNT_LABELS.get(e["account"], e["account"]) + (f" -> {HD_ACCOUNT_LABELS.get(e['counter_account'])}" if e.get("counter_account") else ""),
                     "Shares": format(Decimal(str(e["shares"])).normalize(), "f"), "Amount": currency(float(e["amount"])) if e.get("amount") else "—",
                     "Statement match": e.get("statement_match") or "—", "Status": e["status"], "Notes": e.get("notes") or "",

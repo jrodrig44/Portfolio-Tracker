@@ -153,6 +153,8 @@ CREATE TABLE IF NOT EXISTS hd_account_events (
     counter_account TEXT,
     event_date TEXT NOT NULL,
     settlement_date TEXT,
+    record_date TEXT,
+    cost_status_reset TEXT,
     shares TEXT NOT NULL DEFAULT '0',
     unit_price TEXT,
     market_price TEXT,
@@ -185,6 +187,10 @@ def ensure_schema(connection: sqlite3.Connection) -> None:
         if name not in existing:
             connection.execute(f"ALTER TABLE hd_sale_details ADD COLUMN {name} {definition}")
     connection.execute(EVENT_DDL)
+    event_columns = {row[1] for row in connection.execute("PRAGMA table_info(hd_account_events)")}
+    for column in ("record_date", "cost_status_reset"):
+        if column not in event_columns:
+            connection.execute(f"ALTER TABLE hd_account_events ADD COLUMN {column} TEXT")
     holdings_columns = {row[1] for row in connection.execute("PRAGMA table_info(holdings)")}
     if holdings_columns and "cost_basis_status" not in holdings_columns:
         connection.execute("ALTER TABLE holdings ADD COLUMN cost_basis_status TEXT")
@@ -313,7 +319,7 @@ def apply_recorded_activity(state: dict[str, Any], sales: Iterable[dict[str, Any
     for event in events:
         event_id, kind, account = str(event["event_id"]), event["event_type"], event["account"]
         quantity = _dec(event.get("shares")) or ZERO
-        anchors = [d for d in (_date(event["event_date"]), _date(event.get("settlement_date"))) if d]
+        anchors = [d for d in (_date(event["event_date"]), _date(event.get("settlement_date")), _date(event.get("record_date"))) if d]
         if kind == "BALANCE_RECONCILIATION":
             checkpoints.append({
                 "checkpoint_date": event["event_date"], "custodian": "Computershare" if account == "Equate" else "Merrill",
@@ -343,6 +349,39 @@ def apply_recorded_activity(state: dict[str, Any], sales: Iterable[dict[str, Any
 def apply_recorded_sales(state: dict[str, Any], recorded_sales: Iterable[dict[str, Any]]) -> dict[str, Any]:
     """Backward-compatible alias for sale-only application."""
     return apply_recorded_activity(state, recorded_sales, ())
+
+
+def reconstruct_hd_ownership_with_recorded(rows: Iterable[dict[str, Any]], live_shares: Any = None,
+                                           transfer_lots: Iterable[dict[str, Any]] = ()):
+    """Statement-lot ownership reconstruction that also reflects owner-recorded activity.
+
+    Recorded acquisitions add and recorded sales / residual adjustments subtract shares, except where an
+    imported statement row already contains the activity (tagged ``recorded_sale_match``): that row is
+    already inside the reconstruction and must not be counted twice.  The remaining live difference is
+    recomputed so it reports only what is genuinely unexplained.
+    """
+    from hd_ownership import LIVE_TOLERANCE, reconstruct_hd_ownership
+    rows = list(rows)
+    ownership = reconstruct_hd_ownership(rows, live_shares, list(transfer_lots))
+    matched = {str(row.get("recorded_sale_match")) for row in rows if row.get("recorded_sale_match")}
+    delta = ZERO
+    for row in rows:
+        kind = row.get("transaction_type")
+        if kind not in ("RECORDED_ACQUISITION", "RECORDED_SALE", "RECORDED_RESIDUAL") or str(row.get("recorded_sale_id")) in matched:
+            continue
+        quantity = _dec(row.get("shares")) or ZERO
+        delta += quantity if kind == "RECORDED_ACQUISITION" else -quantity
+    summary = ownership.summary
+    summary["recorded_activity_shares"] = delta
+    if delta != ZERO:
+        summary["reconstructed_remaining_shares"] = summary["reconstructed_remaining_shares"] + delta
+        live = summary.get("live_hd_shares")
+        if live is not None:
+            difference = summary["reconstructed_remaining_shares"] - live
+            summary["reconciliation_difference"] = difference
+            summary["reconciliation_status"] = ("MATCHED" if difference == 0 else "WITHIN_TOLERANCE"
+                                                 if abs(difference) <= LIVE_TOLERANCE else "DIFFERENCE_REQUIRES_REVIEW")
+    return ownership
 
 
 def hd_custody(state: dict[str, Any]) -> dict[str, Any]:
@@ -693,6 +732,11 @@ class HDSaleService:
             return
         if remaining is not None:
             result.update(cost_after=remaining, cost_status_after=STATUS_OWNER, remaining_cost_state="OWNER_PROVIDED")
+        elif (result.get("remaining_combined_shares") or ZERO) > ZERO and (result.get("remaining_combined_shares") or ZERO) <= RESIDUAL_TOLERANCE:
+            # Only fractional dust remains. Subtracting sold-lot basis from a stored basis that may disagree with the
+            # documented lots would leave an unsupported cost on a worthless residual (a fake loss): withhold it.
+            result.update(cost_after=cost_before, cost_status_after=STATUS_UNRESOLVED, remaining_cost_state=STATUS_UNRESOLVED)
+            warnings.append("Only a fractional residual remains: its cost basis is unresolved and withheld (confirm full liquidation to close the position).")
         elif basis is not None and status_before != STATUS_UNRESOLVED:
             derived = cost_before - basis
             if derived < ZERO:
@@ -850,6 +894,7 @@ class HDSaleService:
         market_price: Any = None,
         counter_account: Any = None,
         settlement_date: str | None = None,
+        record_date: str | None = None,
         acknowledge_possible_duplicate: bool = False,
     ) -> dict[str, Any]:
         with closing(self.ledger._connect()) as connection:
@@ -857,11 +902,11 @@ class HDSaleService:
                 connection, history=self._history_state(), event_type=event_type, account=account,
                 event_date=event_date, shares=shares, unit_price=unit_price, amount=amount, gross_amount=gross_amount,
                 fees=fees, market_price=market_price, counter_account=counter_account,
-                settlement_date=settlement_date, acknowledge_possible_duplicate=acknowledge_possible_duplicate)
+                settlement_date=settlement_date, record_date=record_date, acknowledge_possible_duplicate=acknowledge_possible_duplicate)
 
     def _preview_event(self, connection, *, history, event_type, account, event_date, shares=None, unit_price=None,
                        amount=None, gross_amount=None, fees=None, market_price=None, counter_account=None,
-                       settlement_date=None, acknowledge_possible_duplicate=False) -> dict[str, Any]:
+                       settlement_date=None, record_date=None, acknowledge_possible_duplicate=False) -> dict[str, Any]:
         blocking: list[str] = []
         warnings: list[str] = []
         if event_type not in EVENT_TYPES:
@@ -877,6 +922,12 @@ class HDSaleService:
             blocking.append("Future-dated transactions are not allowed.")
         if settlement_date and _date(settlement_date) is None:
             blocking.append("Settlement date must use YYYY-MM-DD format.")
+        if record_date:
+            record_day = _date(record_date)
+            if record_day is None:
+                blocking.append("Record date must use YYYY-MM-DD format.")
+            elif day and record_day > day:
+                blocking.append("The dividend record date cannot be after the reinvestment (acquisition) date.")
         qty, amt = _dec(shares), _dec(amount)
         gross, fee = _dec(gross_amount), _dec(fees)
         needs_shares = event_type != "CASH_DIVIDEND"
@@ -914,6 +965,7 @@ class HDSaleService:
             blocking.append(f"A later documented {HD_ACCOUNT_LABELS[acct]} balance ({checkpoints[acct].isoformat()}) already exists.")
         merrill_after, equate_after = merrill, equate
         delta_shares = delta_cost = espp_delta = ZERO
+        cost_reset = False
         before = merrill if acct == "Merrill" else equate
         scope = context["scope"]
         if qty is not None and day:
@@ -921,6 +973,11 @@ class HDSaleService:
                 after = before + qty
                 merrill_after, equate_after = (after, equate) if acct == "Merrill" else (merrill, after)
                 delta_shares, delta_cost, espp_delta = qty, (amt or ZERO), qty
+                if ZERO < holdings_shares <= RESIDUAL_TOLERANCE and (row["cost_basis_status"] if "cost_basis_status" in row.keys() else None) == STATUS_UNRESOLVED:
+                    # The stored cost belonged to shares that are now only fractional dust: the new acquisition starts
+                    # a fresh, documented cost instead of inheriting an unresolved legacy amount.
+                    delta_cost = (amt or ZERO) - cost_before
+                    cost_reset = True
                 if scope == "merrill_custody" and acct != "Merrill":
                     delta_shares = delta_cost = ZERO
             elif event_type == "TRANSFER":
@@ -943,7 +1000,8 @@ class HDSaleService:
         result.update(merrill_after=merrill_after, equate_after=equate_after,
                       combined_after=merrill_after + equate_after, holding_shares_delta=delta_shares,
                       holding_cost_delta=delta_cost, espp_acquired_delta=espp_delta,
-                      holding_shares_after=holdings_shares + delta_shares, holding_cost_after=cost_before + delta_cost)
+                      holding_shares_after=holdings_shares + delta_shares, holding_cost_after=cost_before + delta_cost,
+                      cost_status_reset=cost_reset)
         if event_type == "CASH_DIVIDEND":
             warnings.append("Cash dividends do not change share ownership.")
         duplicates = [e for e in self._active_events(connection) if e["event_type"] == event_type and e["account"] == acct
@@ -955,7 +1013,7 @@ class HDSaleService:
         kinds = {event_type} if event_type in ("ESPP_PURCHASE", "DIVIDEND_REINVESTMENT") else set()
         if kinds and qty is not None and day and _match_history(
                 [dict(r) for r in history.get("transactions", [])], kinds, acct, qty,
-                [d for d in (day, _date(settlement_date)) if d]):
+                [d for d in (day, _date(settlement_date), _date(record_date)) if d]):
             blocking.append("An imported statement already contains a matching transaction; it is reconciled by import and must not be entered again.")
         return result
 
@@ -973,6 +1031,7 @@ class HDSaleService:
         market_price: Any = None,
         counter_account: Any = None,
         settlement_date: str | None = None,
+        record_date: str | None = None,
         notes: str = "",
         confirmed: bool = False,
         submission_token: str | None = None,
@@ -983,7 +1042,7 @@ class HDSaleService:
         history = self._history_state()
         signature = self._signature({
             "kind": event_type, "account": str(account), "counter": str(counter_account), "date": event_date,
-            "settlement": settlement_date, "shares": str(_dec(shares)), "price": str(_dec(unit_price)),
+            "settlement": settlement_date, "record": record_date or None, "shares": str(_dec(shares)), "price": str(_dec(unit_price)),
             "amount": str(_dec(amount)), "gross": str(_dec(gross_amount)), "fees": str(_dec(fees)),
             "market": str(_dec(market_price)), "notes": notes.strip()})
         connection = self.ledger._connect()
@@ -1006,7 +1065,7 @@ class HDSaleService:
                 connection, history=history, event_type=event_type, account=account, event_date=event_date,
                 shares=shares, unit_price=unit_price, amount=amount, gross_amount=gross_amount, fees=fees,
                 market_price=market_price, counter_account=counter_account, settlement_date=settlement_date,
-                acknowledge_possible_duplicate=acknowledge_possible_duplicate)
+                record_date=record_date, acknowledge_possible_duplicate=acknowledge_possible_duplicate)
             if preview["blocking"]:
                 raise HDSaleError(" ".join(preview["blocking"]))
             row = self._hd_row(connection)
@@ -1015,13 +1074,13 @@ class HDSaleService:
             event_id = uuid.uuid4().hex
             connection.execute(
                 """INSERT INTO hd_account_events (
-                    event_id,event_type,account,counter_account,event_date,settlement_date,shares,unit_price,
+                    event_id,event_type,account,counter_account,event_date,settlement_date,record_date,cost_status_reset,shares,unit_price,
                     market_price,amount,gross_amount,fees,holdings_scope,holdings_shares_delta,holdings_cost_delta,
                     espp_acquired_delta,holdings_shares_after,holdings_cost_after,merrill_after,equate_after,notes,
                     submission_token,status,created_sequence,created_at)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))""",
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,datetime('now'))""",
                 (event_id, event_type, preview["account"], preview["counter_account"], event_date,
-                 settlement_date or None, pretty_decimal(preview["shares"]) if preview["shares"] is not None else "0",
+                 settlement_date or None, record_date or None, STATUS_UNRESOLVED if preview.get("cost_status_reset") else None, pretty_decimal(preview["shares"]) if preview["shares"] is not None else "0",
                  None if _dec(unit_price) is None else pretty_decimal(_dec(unit_price)),
                  None if _dec(market_price) is None else pretty_decimal(_dec(market_price)),
                  None if preview["amount"] is None else pretty_decimal(preview["amount"]),
@@ -1045,6 +1104,8 @@ class HDSaleService:
                      pretty_decimal(acquired + preview["espp_acquired_delta"]), holding_id))
                 self.ledger._update_derived_holding_columns(connection, row=row, holding_id=holding_id,
                                                             shares=shares_after, cost_basis=cost_after)
+                if preview.get("cost_status_reset"):
+                    connection.execute("UPDATE holdings SET cost_basis_status=NULL WHERE rowid=?", (holding_id,))
             connection.commit()
             stored = connection.execute("SELECT * FROM hd_account_events WHERE event_id=?", (event_id,)).fetchone()
             return dict(stored)
@@ -1208,6 +1269,8 @@ class HDSaleService:
                                     pretty_decimal(max(acquired, ZERO)), int(row["_holding_id"])))
                 self.ledger._update_derived_holding_columns(connection, row=row, holding_id=int(row["_holding_id"]),
                                                             shares=shares_before, cost_basis=cost_before)
+                if event["cost_status_reset"]:
+                    connection.execute("UPDATE holdings SET cost_basis_status=? WHERE rowid=?", (event["cost_status_reset"], int(row["_holding_id"])))
             connection.execute("UPDATE hd_account_events SET status='REVERSED', reversed_at=datetime('now') WHERE event_id=?", (event_id,))
             connection.commit()
             return dict(connection.execute("SELECT * FROM hd_account_events WHERE event_id=?", (event_id,)).fetchone())
