@@ -2,6 +2,12 @@
 
 Dividend Portfolio Tracker is a self-contained local NiceGUI application for managing, analyzing, and exporting a dividend-focused investment portfolio. NiceGUI is the production interface; the retained Streamlit application is a temporary rollback option.
 
+## v2.3.3
+
+Version 2.3.3 fixes a defect where a refresh (the 20-second automatic refresh or **Refresh Data**) made the task you were working on disappear: an open transaction dialog with half-entered values closed, and unsaved Holdings edits were replaced. Open dialogs (HD transactions, sales, Investor Profile, statement review, confirmations), unsaved Holdings grid edits and typed AI instructions now survive refreshes. Background market updates and cached financial data keep updating; only the rebuilding of the screen you are using is deferred, applied once after Save, Cancel or Discard. Transactions filters, sorting and pagination, expanded panels and scroll position are kept. If a holding, the HD shares available to an entry, or the Investor Profile changed in another session while you were entering data, your input is kept, the change is explained, and you must review and confirm again before anything is saved. Refresh intervals are unchanged and no database changes are made.
+
+**Validation status:** v2.3.3 was validated automatically on Windows 10 (full locked regression and a disposable-database browser suite). It has **not** been validated on Windows 11 by automation.
+
 ## v2.3.2
 
 Version 2.3.2 fixes a shutdown that could be acknowledged but never complete: the web server's graceful shutdown is now time-bounded, the market and research workers are stopped even if the server stalls, an idle process whose workers are confirmed stopped can end itself safely, and every shutdown stage is logged with elapsed times. `Stop Portfolio Tracker.bat` now says whether a request was not acknowledged, is still draining a protected operation, or was acknowledged but stalled. No data, schema or financial behavior changed and no migration is needed. See CHANGELOG.md.

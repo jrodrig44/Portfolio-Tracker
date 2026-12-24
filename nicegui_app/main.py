@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from contextlib import contextmanager
 import os
 import sys
 import uuid
@@ -24,6 +25,7 @@ from application_metadata import APPLICATION_NAME, APPLICATION_VERSION
 ENVIRONMENT_STATUS = initialize_project_environment(PROJECT_ROOT)
 
 from nicegui import app, run, ui
+from nicegui import background_tasks
 from network_diagnostics import install_client_diagnostics
 from nicegui_app.process_lifecycle import (
     SERVER_GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS,
@@ -59,6 +61,13 @@ from nicegui_app.services.history import history_package
 from nicegui_app.services.insights import insights_package
 from nicegui_app.services.portfolio_data import DEFAULT_HISTORY_RANGE,HISTORY_RANGE_OPTIONS,portfolio_summary
 from nicegui_app.services.page_runtime import PageRefreshGuard, client_is_alive, notify_live_page
+from nicegui_app.services.interaction_guard import (
+    InteractionGuard,
+    available_shares_changed,
+    group_by_message,
+    holding_changes,
+    holding_snapshot,
+)
 from nicegui_app.services.refresh import ReadOnlyRefreshCoordinator
 from nicegui_app.services.ui_state import (
     NAVIGATION_AREAS,
@@ -655,6 +664,119 @@ async def index() -> None:
     from investor_profile import InvestorProfileService
     profile_service = InvestorProfileService(coordinator.portfolio_path)
     profile_revision = {"value": profile_service.load()}
+
+    # ---- v2.3.3 interaction protection (one set of these per browser session) -------------------------
+    # Dialogs are hosted here, outside every section area, so a section rebuild can never delete one.
+    # While any interaction protects a section, invalidate_sections() defers (and coalesces) its rebuild.
+    interaction_guard = InteractionGuard()
+    render_lock = asyncio.Lock()
+    data_listeners: dict[str, Callable[[], Any]] = {}
+    section_state: dict[str, dict[str, Any]] = {}
+    dialog_host = ui.element("div").classes("hidden")
+
+    def notify_data_listeners() -> None:
+        """Let open dialogs react to refreshed cached data (material changes), without rebuilding anything."""
+        for listener in list(data_listeners.values()):
+            try:
+                listener()
+            except Exception as exc:  # a dialog's review hook must never break a refresh
+                log_event(logging.getLogger("portfolio_tracker"), "dialog_data_listener_failed",
+                          "Open dialog could not review refreshed data", error_type=type(exc).__name__)
+
+    async def apply_pending_refreshes() -> None:
+        """Apply, once, the refreshes deferred behind interactions that have now ended."""
+        if not client_is_alive(page_client, lifecycle) or post_save["depth"]:
+            return  # a save in progress re-schedules this when it finishes
+        for names, message in group_by_message(interaction_guard.release_ready()):
+            await invalidate_sections(names, message)
+
+    def schedule_pending_refreshes() -> None:
+        if interaction_guard.pending:
+            background_tasks.create(apply_pending_refreshes(), name="apply-pending-refreshes")
+
+    post_save = {"depth": 0}
+
+    @contextmanager
+    def post_save_refresh():
+        """A save that performs its own invalidation holds back the generic flush, then releases anything left.
+
+        The dialog's close schedules a flush; without this the flush and the save's own refresh would rebuild the
+        same sections twice. Entries not covered by the save's invalidation stay pending and are scheduled on exit,
+        so a deferred refresh is never lost.
+        """
+        post_save["depth"] += 1
+        try:
+            yield
+        finally:
+            post_save["depth"] -= 1
+            if post_save["depth"] == 0:
+                schedule_pending_refreshes()
+
+    def end_interaction(token: int | None) -> None:
+        if interaction_guard.end(token):
+            schedule_pending_refreshes()
+
+    @contextmanager
+    def managed_dialog(kind: str):
+        """A dialog owned by the page (never by a refreshable section) that registers as an interaction.
+
+        The interaction starts when the dialog opens and ends on every close path (Save, Cancel, Escape,
+        backdrop click) because it follows the dialog's server-side value.
+        """
+        with dialog_host:
+            dialog = ui.dialog()
+        state: dict[str, Any] = {"token": None}
+
+        def on_state(event: Any) -> None:
+            if event.value:
+                if not interaction_guard.is_active(state["token"]):
+                    state["token"] = interaction_guard.begin(f"dialog:{kind}")
+                return
+            data_listeners.pop(dialog.id, None)
+            end_interaction(state["token"])
+            state["token"] = None
+            try:  # remove the closed dialog after its close animation; never while a handler may still use it
+                asyncio.get_running_loop().call_later(3.0, lambda: dialog.delete() if not dialog.value else None)
+            except RuntimeError:
+                pass
+
+        dialog.on_value_change(on_state)
+        with dialog:
+            yield dialog
+
+    def register_dialog_listener(dialog: Any, listener: Callable[[], Any]) -> None:
+        data_listeners[dialog.id] = listener
+
+    def capture_expansions(container: Any) -> dict[str, list[bool]]:
+        found: dict[str, list[bool]] = {}
+        for element in container.descendants():
+            if isinstance(element, ui.expansion):
+                found.setdefault(str(element.props.get("label", "")), []).append(bool(element.value))
+        return found
+
+    def restore_expansions(container: Any, saved: dict[str, list[bool]]) -> None:
+        seen: dict[str, int] = {}
+        for element in container.descendants():
+            if isinstance(element, ui.expansion):
+                label = str(element.props.get("label", ""))
+                index = seen.get(label, 0)
+                seen[label] = index + 1
+                values = saved.get(label) or []
+                if index < len(values) and bool(element.value) != values[index]:
+                    element.set_value(values[index])
+
+    async def read_scroll() -> float | None:
+        try:
+            return await page_client.run_javascript("window.scrollY", timeout=2.0)
+        except Exception:
+            return None
+
+    async def write_scroll(position: float | None) -> None:
+        if position:
+            try:
+                await page_client.run_javascript(f"window.scrollTo(0, {float(position)})", timeout=2.0)
+            except Exception:
+                pass
     # Only approved child containers refresh after AI completion. Excluded
     # section controls, expansion state and Yahoo content are never rebuilt.
     analysis_ai = dict(dirty=True,containers={},summary=None,package=None,hd_context=None,revision=None)
@@ -667,10 +789,11 @@ async def index() -> None:
         try:
             editor = ProfileDraft(service)
             draft = editor.values
+            profile_baseline = {"value": dict(draft)}
         except Exception:
             ui.notify('Investor profile could not be loaded.', type='negative')
             return
-        with ui.dialog() as dialog, ui.card().classes('w-full max-w-xl max-h-[90vh] overflow-y-auto'):
+        with managed_dialog("investor-profile") as dialog, ui.card().classes('w-full max-w-xl max-h-[90vh] overflow-y-auto'):
             ui.label('Investor Profile').classes('text-xl font-semibold')
             ui.label('Blank fields remain unavailable. Saving preserves the previous assessment; run AI manually to update it.').classes('text-sm text-gray-500')
             controls = {}
@@ -685,7 +808,31 @@ async def index() -> None:
                     controls[field] = ui.number(label, value=draft[field], min=1 if field=='investment_horizon_years' else 0, max=maximum).classes('w-full')
                 controls['employer_stock_ticker'] = ui.input('Employer stock ticker', value=draft['employer_stock_ticker']).classes('w-full')
             ui.label('Regular contributions set the projection and Snowball budget. Per-holding allocations remain editable in Holdings. ESPP stays separate.').classes('text-sm text-gray-500')
+            review_note = ui.label("").classes("text-sm text-red-700 dark:text-red-300 break-words")
+            review_note.set_visibility(False)
+
+            def profile_changed_elsewhere() -> bool:
+                """Another session saved the profile after this dialog opened: never overwrite it silently."""
+                try:
+                    current = dict(service.load())
+                except Exception:
+                    return False
+                if current == profile_baseline["value"]:
+                    return False
+                profile_baseline["value"] = current
+                review_note.set_text(
+                    "The Investor Profile was saved in another session while you were editing. Your entries are unchanged and "
+                    "nothing was overwritten. Review them against the current saved profile, then press Save again to replace it."
+                )
+                review_note.set_visibility(True)
+                return True
+
+            register_dialog_listener(dialog, profile_changed_elsewhere)
+
             async def save_profile():
+                if profile_changed_elsewhere():
+                    ui.notify("The profile changed elsewhere; review your entries and press Save again.", type="warning")
+                    return
                 try:
                     values = validate_profile({key: controls[key].value for key in FIELDS})
                 except ValueError as exc:
@@ -698,11 +845,12 @@ async def index() -> None:
                     ui.notify('Investor profile could not be saved.', type='negative')
                     save_button.enable()
                     return
-                dialog.close()
-                profile_revision['value'] = profile_service.load()
-                ai_context_stale['value'] = True
-                analysis_ai['dirty'] = True
-                await invalidate_sections(('Portfolio Analysis', 'Portfolio Insights', 'Portfolio Health', 'AI Analysis'), 'Investor profile changed; previous AI assessment may be outdated. Run AI manually to update it.')
+                with post_save_refresh():
+                    dialog.close()
+                    profile_revision['value'] = profile_service.load()
+                    ai_context_stale['value'] = True
+                    analysis_ai['dirty'] = True
+                    await invalidate_sections(('Portfolio Analysis', 'Portfolio Insights', 'Portfolio Health', 'AI Analysis'), 'Investor profile changed; previous AI assessment may be outdated. Run AI manually to update it.')
                 ui.notify('Investor profile saved. Previous AI assessment may be outdated.', type='positive')
             with ui.row().classes('w-full flex-wrap justify-end'):
                 ui.button('Cancel', on_click=dialog.close).props('flat').classes('min-h-11')
@@ -736,7 +884,7 @@ async def index() -> None:
         def text(control: Any) -> str:
             return str(control.value or "").strip()
 
-        with ui.dialog() as dialog, ui.card().classes(DIALOG_CARD):
+        with managed_dialog("hd-transaction") as dialog, ui.card().classes(DIALOG_CARD):
             ui.label("Record HD Transaction").classes("text-xl font-semibold")
             ui.label(
                 "A sale reduces only the selling account (and combined ownership once). Sale proceeds are "
@@ -782,6 +930,10 @@ async def index() -> None:
             duplicate_ack = ui.checkbox("This is a separate transaction identical to one already recorded.", value=False)
             duplicate_ack.set_visibility(False)
             confirmed = ui.checkbox("I confirm this HD transaction.", value=False)
+            review_note = ui.label("").classes("text-sm text-red-700 dark:text-red-300 break-words")
+            review_note.set_visibility(False)
+            shown = {"available": None}  # HD shares available in the selected account when the user last saw the preview
+            confirmed.on_value_change(lambda event: review_note.set_visibility(False) if event.value else None)
 
             def is_sale() -> bool:
                 return kind.value in ("Partial sale", "Complete sale")
@@ -859,6 +1011,7 @@ async def index() -> None:
                 return bool(text(shares)) and bool(text(amount))
 
             def refresh_preview() -> None:
+                shown["available"] = available_now()
                 preview_box.clear()
                 with preview_box:
                     if not account.value:
@@ -909,6 +1062,24 @@ async def index() -> None:
                     else:
                         confirm_button.disable()
 
+            def review_available() -> str | None:
+                """Explain (and require re-confirmation of) a material change in the shares available to this entry.
+
+                Ordinary market-price movement never reaches this check: only custody/holdings facts are compared.
+                """
+                if saving["value"] or not account.value:
+                    return None
+                message = available_shares_changed(shown["available"], available_now())
+                if message:
+                    confirmed.set_value(False)
+                    state.reset()
+                    refresh_preview()  # re-baselines on the current shares
+                    review_note.set_text(f"{message} Your entries were kept and nothing was saved. Review the updated preview, then confirm again.")
+                    review_note.set_visibility(True)
+                return message
+
+            register_dialog_listener(dialog, review_available)
+
             def on_change(_event: Any = None) -> None:
                 if saving["value"]:
                     return
@@ -932,6 +1103,9 @@ async def index() -> None:
                     return
                 if not confirmed.value:
                     ui.notify("Confirm the transaction before recording it.", type="warning")
+                    return
+                if review_available():
+                    ui.notify("Available HD shares changed while you were entering this transaction; review it and confirm again.", type="warning")
                     return
                 saving["value"] = True
                 confirm_button.disable()
@@ -972,7 +1146,7 @@ async def index() -> None:
 
     def open_hd_remaining_cost_dialog() -> None:
         """Owner-provided remaining HD invested cost (resolves an unresolved remaining basis)."""
-        with ui.dialog() as dialog, ui.card().classes(DIALOG_CARD):
+        with managed_dialog("hd-remaining-cost") as dialog, ui.card().classes(DIALOG_CARD):
             ui.label("Remaining HD invested cost").classes("text-xl font-semibold")
             ui.label("Enter the cost basis of the HD shares you still own. It is stored as owner-provided.").classes("text-sm text-gray-600 dark:text-gray-300")
             value = ui.input("Remaining invested cost").props("inputmode=decimal prefix=$").classes(FULL_WIDTH_CONTROL)
@@ -999,7 +1173,7 @@ async def index() -> None:
 
     def open_hd_basis_dialog(transaction_id: str) -> None:
         """Attach documented sold-lot basis to an unresolved HD sale."""
-        with ui.dialog() as dialog, ui.card().classes(DIALOG_CARD):
+        with managed_dialog("hd-basis") as dialog, ui.card().classes(DIALOG_CARD):
             ui.label("Reconcile HD sold-lot basis").classes("text-xl font-semibold")
             ui.label(
                 "Enter only basis that a brokerage document reports or that you reconstructed from documented lots. "
@@ -1042,6 +1216,20 @@ async def index() -> None:
             ui.notify("No eligible holdings are available for sale.", type="warning")
             return
 
+        def live_price(row: dict[str, Any]) -> float:
+            """Latest market price from the refreshed metrics; the stored row price is only a fallback."""
+            ticker = str(row.get("ticker") or "").strip().upper()
+            if metrics is not None and ticker:
+                try:
+                    match = metrics[metrics["ticker"].astype(str).str.strip().str.upper() == ticker]
+                    if len(match):
+                        live = float(match.iloc[0].get("current_price") or 0)
+                        if live > 0:
+                            return live
+                except Exception:
+                    pass
+            return float(row.get("current_price") or 0)
+
         def selected_holding(identity: object) -> dict[str, Any] | None:
             key = str(identity or "").strip()
             return next(
@@ -1057,7 +1245,7 @@ async def index() -> None:
         selected_identity = initial_identity if initial_identity in options else None
         sale_state = SaleSubmissionState.new()
 
-        with ui.dialog() as dialog, ui.card().classes(DIALOG_CARD):
+        with managed_dialog("sale") as dialog, ui.card().classes(DIALOG_CARD):
             ui.label("Record Sale").classes("text-xl font-semibold")
             ui.label("Estimated calculations are not verified tax-lot reporting.").classes(
                 "text-sm text-amber-700 dark:text-amber-300"
@@ -1086,7 +1274,10 @@ async def index() -> None:
                 "Calculated from sale price and quantity."
             ).classes("text-xs text-gray-500")
             preview = ui.column().classes("w-full gap-1")
+            review_note = ui.label("").classes("text-sm text-red-700 dark:text-red-300 break-words")
+            review_note.set_visibility(False)
             confirmed = ui.checkbox("I confirm this sale.", value=False)
+            confirmed.on_value_change(lambda event: review_note.set_visibility(False) if event.value else None)
             manual_override = {"value": False}
             suppress_event = {"value": False}
             saving = {"value": False}
@@ -1120,7 +1311,7 @@ async def index() -> None:
                 ticker = str(row.get("ticker") or "").strip().upper()
                 shares_before = float(row.get("shares") or 0)
                 cost_before = float(row.get("cost_basis") or row.get("amount_invested") or 0)
-                current_price = float(row.get("current_price") or 0)
+                current_price = live_price(row)
                 annual_income = float(row.get("annual_income") or row.get("annualized_income") or 0)
                 annual_per_share = annual_income / shares_before if shares_before > 0 else 0.0
                 sold = float(shares_input.value or 0)
@@ -1216,7 +1407,7 @@ async def index() -> None:
                 ).strip()
                 shares = float(row.get("shares") or 0)
                 cost = float(row.get("cost_basis") or row.get("amount_invested") or 0)
-                price = float(row.get("current_price") or 0)
+                price = live_price(row)
                 market = shares * price if price > 0 else None
                 with holding_info:
                     ui.label(f"Ticker: {ticker}")
@@ -1252,10 +1443,37 @@ async def index() -> None:
                 sale_state.reset()
                 refresh_preview()
 
+            baseline = {"value": holding_snapshot(selected_holding(selected_identity))}
+
+            def review_holding() -> list[str]:
+                """Compare the holding with what the user was shown; refresh displayed values in place.
+
+                Only shares and amount invested are material. A market-price move refreshes the displayed
+                price/value but keeps every entered field and the confirmation.
+                """
+                if saving["value"]:
+                    return []
+                row = current_row()
+                changes = holding_changes(baseline["value"], holding_snapshot(row))
+                refresh_holding_info()
+                refresh_preview()
+                if changes:
+                    baseline["value"] = holding_snapshot(row)
+                    confirmed.set_value(False)
+                    sale_state.reset()
+                    review_note.set_text("This holding changed while the sale was being entered. " + " ".join(changes)
+                                         + " Your entries were kept and nothing was saved. Review the updated preview, then confirm again.")
+                    review_note.set_visibility(True)
+                return changes
+
+            register_dialog_listener(dialog, review_holding)
+
             def on_selection_change(_event: Any) -> None:
                 reset_dialog_for_selection()
                 refresh_holding_info()
                 refresh_preview()
+                baseline["value"] = holding_snapshot(current_row())
+                review_note.set_visibility(False)
 
             ticker_select.on_value_change(on_selection_change)
             shares_input.on_value_change(on_calculated_input_change)
@@ -1271,6 +1489,9 @@ async def index() -> None:
                     return
                 if not confirmed.value:
                     ui.notify("Confirm the sale before recording it.", type="warning")
+                    return
+                if review_holding():
+                    ui.notify("The holding changed while you were entering this sale; review it and confirm again.", type="warning")
                     return
                 row = current_row()
                 if row is None:
@@ -1613,9 +1834,22 @@ async def index() -> None:
                 with ui.tab_panel(name):
                     areas[name] = ui.column().classes("w-full gap-3")
 
+    holdings_ctl: dict[str, Any] = {}
+    ai_protection: dict[str, Any] = {"token": None, "focused": False}
+
+    async def refresh_holdings_live_in_place() -> None:
+        """Update calculated Holdings values while unsaved grid edits stay untouched."""
+        live = holdings_ctl.get("live")
+        if live is not None and interaction_guard.is_active(holdings_ctl.get("token")):
+            live()
+
     def render_holdings() -> None:
         """Render the production-style single-grid holdings workflow."""
         area = areas["Holdings"]
+        # A full rebuild is only reached when no editor is protecting this section (Save, Discard, first load).
+        interaction_guard.end(holdings_ctl.get("token"))
+        data_listeners.pop("holdings-editor", None)
+        holdings_ctl.clear()
         area.clear()
         # Keep all persisted editor rows so reopening preserves identity and saves
         # cannot interpret hidden historical positions as deletions.
@@ -1653,14 +1887,56 @@ async def index() -> None:
             }).classes("w-full h-96")
             saving = {"value": False}
             holdings_submission = HoldingsSubmissionState()
+            # The rows the grid was loaded from. Save compares the database to THIS snapshot, not to whatever
+            # a later refresh cached, so a change made elsewhere while editing is detected instead of absorbed.
+            baseline_rows = [dict(row) for row in holdings]
+            holdings_ctl.update(token=None, baseline=baseline_rows)
+
+            def review_external_changes() -> None:
+                if not interaction_guard.is_active(holdings_ctl.get("token")):
+                    return
+                from portfolio_holdings_write import _editable_comparison_values
+                before = {int(r["_holding_id"]): _editable_comparison_values(r) for r in baseline_rows if r.get("_holding_id") not in (None, "")}
+                now = {int(r["_holding_id"]): _editable_comparison_values(r) for r in holdings if r.get("_holding_id") not in (None, "")}
+                if before != now:
+                    changed = sorted({int(k) for k in set(before) | set(now) if before.get(k) != now.get(k)})
+                    edit_notice.set_text(
+                        f"Holdings changed in the database while you were editing ({len(changed)} row(s)). Your edits are kept "
+                        "and nothing was overwritten. Save will refuse to apply them over the changed rows; use "
+                        "Discard unsaved edits to reload the current data, then re-enter what is still needed."
+                    )
+                    edit_notice.classes(replace="text-sm text-red-700 dark:text-red-300 break-words")
+
+            def mark_editing(_event: Any = None) -> None:
+                if not interaction_guard.is_active(holdings_ctl.get("token")):
+                    holdings_ctl["token"] = interaction_guard.begin("holdings-editor", "Holdings")
+                    data_listeners["holdings-editor"] = review_external_changes
+                    edit_notice.set_text("Unsaved edits are protected: refreshes update the calculated values below but never this grid.")
+                    edit_notice.classes(replace="text-sm text-amber-700 dark:text-amber-300 break-words")
+                    edit_notice.set_visibility(True)
+                    discard_button.set_visibility(True)
+                review_external_changes()
+
+            async def discard_edits() -> None:
+                """Explicit user action: drop unsaved edits and reload the current data."""
+                interaction_guard.end(holdings_ctl.get("token"))
+                interaction_guard.discard(("Holdings",))
+                loaded["Holdings"] = False
+                await refresh_section("Holdings")
+                schedule_pending_refreshes()
+
+            grid.on("cellValueChanged", mark_editing)
 
             async def add_grid_row() -> None:
                 await add_aggrid_holding_row(grid)
+                mark_editing()
 
             async def remove_grid_rows() -> None:
                 removed = await remove_selected_aggrid_rows(grid)
                 if not removed:
                     ui.notify("Select one or more grid rows to remove.", type="warning")
+                else:
+                    mark_editing()
 
             async def save_grid() -> None:
                 if saving["value"]:
@@ -1673,7 +1949,7 @@ async def index() -> None:
                         "holdings_save",
                         holdings_writer.save_grid,
                         client_rows,
-                        expected_rows=list(holdings),
+                        expected_rows=baseline_rows,
                         # Holdings save tokens are independent of every Sale dialog
                         # token. Each legitimate Save action gets a fresh token.
                         submission_token=holdings_submission.begin_save(),
@@ -1687,6 +1963,8 @@ async def index() -> None:
                     result = result or {"added": 0, "updated": 0, "deleted": 0}
                     ui.notify(f"Holdings saved: {result['added']} added, {result['updated']} updated, {result['deleted']} removed.", type="positive")
                     release_save_guard(saving, save_button, ui_will_be_rebuilt=True)
+                    interaction_guard.end(holdings_ctl.get("token"))  # saved: nothing left to protect
+                    data_listeners.pop("holdings-editor", None)
                     await refresh_after_holding_write()
 
             with ui.element("div").classes(RESPONSIVE_ACTIONS):
@@ -1694,154 +1972,190 @@ async def index() -> None:
                 ui.button("Remove Selected Rows", icon="delete", color="negative", on_click=remove_grid_rows).classes("w-full sm:w-auto min-h-11")
                 save_button = ui.button("Save Holdings", icon="save", on_click=save_grid).classes("w-full sm:w-auto min-h-11")
             ui.label("Removed rows are not deleted from the database until you click Save Holdings.").classes("text-xs text-gray-500 dark:text-gray-400")
+            edit_notice = ui.label("").classes("text-sm text-amber-700 dark:text-amber-300 break-words")
+            edit_notice.set_visibility(False)
+            discard_button = ui.button("Discard unsaved edits", icon="undo", on_click=discard_edits).props("outline").classes("w-full sm:w-auto min-h-11")
+            discard_button.set_visibility(False)
 
-            _unresolved_hd = [r for r in load_recorded_hd_sales(coordinator.portfolio_path) if r.get("basis_status") == BASIS_UNRESOLVED]
-            _unresolved_remaining = [r for r in holdings if str(r.get("cost_basis_status") or "").upper() == "UNRESOLVED"]
-            if _unresolved_remaining:
-                ui.label(
-                    "HD remaining cost basis is unresolved after a sale: its cost basis, gain/loss and return are withheld "
-                    "and excluded from the portfolio totals below. Enter the remaining invested cost when you have it."
-                ).classes("text-sm text-amber-700 dark:text-amber-300 break-words")
-                ui.button("Enter remaining HD cost", icon="calculate", on_click=open_hd_remaining_cost_dialog).props("outline").classes("w-full sm:w-auto min-h-11")
-            if _unresolved_hd:
-                ui.label(
-                    f"Sold-lot basis is pending for {len(_unresolved_hd)} recorded HD sale(s); no realized gain is claimed "
-                    "until documented basis is supplied (Transactions > Reconcile basis)."
-                ).classes("text-sm text-amber-700 dark:text-amber-300 break-words")
-            metric_cards([("Portfolio value", currency(summary["portfolio_value"])), ("Cost basis", currency(summary["cost_basis"])), ("Unrealized gain/loss", currency(summary["unrealized_gain"])), ("Estimated annual income", currency(summary["annual_income"])), ("Weighted yield", percent(summary["weighted_yield_pct"])), ("Holdings", format_count(summary["holding_count"])), ("Largest holding", str(summary["largest_holding"])), ("Largest weight", percent(summary["largest_weight_pct"]))])
-            ui.label("Live Calculated Fields").classes("text-xl font-semibold mt-3")
-            ui.label("Read-only market and portfolio calculations refresh after a successful Save.").classes("text-sm text-gray-500 dark:text-gray-400")
-            live_fields = (("ticker", "Ticker"), ("shares", "Shares"), ("current_price", "Current Price"), ("market_value", "Market Value"), ("average_cost", "Average Cost"), ("cost_basis", "Cost Basis"), ("unrealized_gain", "Unrealized G/L"), ("dividend_yield_pct", "Dividend Yield %"), ("annual_income", "Annual Income"), ("employer_stock", "Employer Stock"), ("espp_enabled", "ESPP"))
-            live_rows = [{key: row.get(key) for key, _label in live_fields} for row in display_holdings]
-            live_columns, formatted_live_rows = format_table_records(live_rows)
-            live_labels = dict(live_fields)
-            for column in live_columns:
-                column["label"] = live_labels.get(column["name"], column["label"])
-            current_prices = {str(row.get("ticker") or "").strip().upper(): row.get("current_price") for row in live_rows}
+            live_container = ui.column().classes("w-full gap-3")
 
-            async def open_ticker_chart(ticker: str) -> None:
-                normalized_ticker = str(ticker or "").strip().upper()
-                if not normalized_ticker:
-                    return
-                with ui.dialog() as chart_dialog, ui.card().classes(TICKER_CHART_CARD):
-                    with ui.row().classes("w-full shrink-0 items-start justify-between gap-3"):
-                        with ui.column().classes("min-w-0 gap-0"):
-                            ui.label(f"{normalized_ticker} Price Chart").classes("text-xl sm:text-2xl font-semibold break-words")
-                            ui.label(f"Current price: {currency(current_prices.get(normalized_ticker))}").classes("text-sm text-gray-500 dark:text-gray-400")
-                        ui.button(icon="close", on_click=chart_dialog.close).props("flat round aria-label='Close price chart'")
-                    range_selector = ui.toggle(list(TICKER_CHART_RANGES), value=DEFAULT_TICKER_CHART_RANGE).classes("w-full shrink-0 overflow-x-auto")
-                    chart_body = ui.column().classes(TICKER_CHART_BODY)
+            def build_live() -> None:
+                """(Re)build everything derived from market/portfolio data below the editor.
 
-                    async def load_chart_range(range_name: str) -> None:
-                        chart_body.clear()
-                        with chart_body:
-                            ui.spinner(size="lg")
-                            ui.label(f"Loading {normalized_ticker} price history…").classes("text-sm text-gray-500 dark:text-gray-400")
-                        package = await run.io_bound(load_ticker_chart, normalized_ticker, range_name)
-                        chart_body.clear()
-                        with chart_body:
-                            if package["error"]:
-                                ui.label("Price history is not available for this ticker.").classes(EMPTY_STATE)
-                                return
-                            summary = package["summary"]
-                            metric_cards([
-                                ("First price", currency(summary["first_price"])),
-                                ("Latest price", currency(summary["latest_price"])),
-                                ("Period change", currency(summary["change"])),
-                                ("Period change %", percent(summary["change_pct"])),
-                            ])
-                            ui.echart(package["options"]).classes("w-full min-w-0 h-72 sm:h-96")
+                The editable grid is NOT part of this container, so it can be refreshed while the user is
+                editing without touching their unsaved values.
+                """
+                live_container.clear()
+                display_holdings = [row for row in (metrics.to_dict(orient="records") if metrics is not None else holdings) if is_active_holding(row)]
+                summary = portfolio_summary(display_holdings)
+                with live_container:
+                    _unresolved_hd = [r for r in load_recorded_hd_sales(coordinator.portfolio_path) if r.get("basis_status") == BASIS_UNRESOLVED]
+                    _unresolved_remaining = [r for r in holdings if str(r.get("cost_basis_status") or "").upper() == "UNRESOLVED"]
+                    if _unresolved_remaining:
+                        ui.label(
+                            "HD remaining cost basis is unresolved after a sale: its cost basis, gain/loss and return are withheld "
+                            "and excluded from the portfolio totals below. Enter the remaining invested cost when you have it."
+                        ).classes("text-sm text-amber-700 dark:text-amber-300 break-words")
+                        ui.button("Enter remaining HD cost", icon="calculate", on_click=open_hd_remaining_cost_dialog).props("outline").classes("w-full sm:w-auto min-h-11")
+                    if _unresolved_hd:
+                        ui.label(
+                            f"Sold-lot basis is pending for {len(_unresolved_hd)} recorded HD sale(s); no realized gain is claimed "
+                            "until documented basis is supplied (Transactions > Reconcile basis)."
+                        ).classes("text-sm text-amber-700 dark:text-amber-300 break-words")
+                    metric_cards([("Portfolio value", currency(summary["portfolio_value"])), ("Cost basis", currency(summary["cost_basis"])), ("Unrealized gain/loss", currency(summary["unrealized_gain"])), ("Estimated annual income", currency(summary["annual_income"])), ("Weighted yield", percent(summary["weighted_yield_pct"])), ("Holdings", format_count(summary["holding_count"])), ("Largest holding", str(summary["largest_holding"])), ("Largest weight", percent(summary["largest_weight_pct"]))])
+                    ui.label("Live Calculated Fields").classes("text-xl font-semibold mt-3")
+                    ui.label("Read-only market and portfolio calculations refresh after a successful Save.").classes("text-sm text-gray-500 dark:text-gray-400")
+                    live_fields = (("ticker", "Ticker"), ("shares", "Shares"), ("current_price", "Current Price"), ("market_value", "Market Value"), ("average_cost", "Average Cost"), ("cost_basis", "Cost Basis"), ("unrealized_gain", "Unrealized G/L"), ("dividend_yield_pct", "Dividend Yield %"), ("annual_income", "Annual Income"), ("employer_stock", "Employer Stock"), ("espp_enabled", "ESPP"))
+                    live_rows = [{key: row.get(key) for key, _label in live_fields} for row in display_holdings]
+                    live_columns, formatted_live_rows = format_table_records(live_rows)
+                    live_labels = dict(live_fields)
+                    for column in live_columns:
+                        column["label"] = live_labels.get(column["name"], column["label"])
+                    current_prices = {str(row.get("ticker") or "").strip().upper(): row.get("current_price") for row in live_rows}
 
-                    range_selector.on_value_change(lambda event: load_chart_range(str(event.value)))
-                    with ui.element("div").classes(f"{RESPONSIVE_ACTIONS} shrink-0 justify-end"):
-                        ui.button("Close", on_click=chart_dialog.close).props("outline").classes("w-full sm:w-auto min-h-11")
-                chart_dialog.open()
-                await load_chart_range(DEFAULT_TICKER_CHART_RANGE)
+                    async def open_ticker_chart(ticker: str) -> None:
+                        normalized_ticker = str(ticker or "").strip().upper()
+                        if not normalized_ticker:
+                            return
+                        with managed_dialog("ticker-chart") as chart_dialog, ui.card().classes(TICKER_CHART_CARD):
+                            with ui.row().classes("w-full shrink-0 items-start justify-between gap-3"):
+                                with ui.column().classes("min-w-0 gap-0"):
+                                    ui.label(f"{normalized_ticker} Price Chart").classes("text-xl sm:text-2xl font-semibold break-words")
+                                    ui.label(f"Current price: {currency(current_prices.get(normalized_ticker))}").classes("text-sm text-gray-500 dark:text-gray-400")
+                                ui.button(icon="close", on_click=chart_dialog.close).props("flat round aria-label='Close price chart'")
+                            range_selector = ui.toggle(list(TICKER_CHART_RANGES), value=DEFAULT_TICKER_CHART_RANGE).classes("w-full shrink-0 overflow-x-auto")
+                            chart_body = ui.column().classes(TICKER_CHART_BODY)
 
-            if formatted_live_rows:
-                with ui.element("div").classes(SCROLL_TABLE):
-                    live_table = ui.table(columns=live_columns, rows=formatted_live_rows, pagination=25).classes("w-full min-w-max").props("dense flat bordered")
-                    live_table.add_slot("body-cell-ticker", r'''
-                        <q-td :props="props">
-                            <q-btn
-                                :label="props.value"
-                                :title="'View ' + props.value + ' price chart'"
-                                flat dense no-caps
-                                class="ticker-chart-link"
-                                @click.stop="$parent.$emit('ticker-chart', props.value)"
-                            />
-                        </q-td>
-                    ''')
-                    live_table.on("ticker-chart", lambda event: open_ticker_chart(str(event.args)))
-            else:
-                ui.label("Your portfolio has no holdings. Add a row in Manage Holdings to begin.").classes(EMPTY_STATE)
+                            async def load_chart_range(range_name: str) -> None:
+                                chart_body.clear()
+                                with chart_body:
+                                    ui.spinner(size="lg")
+                                    ui.label(f"Loading {normalized_ticker} price history…").classes("text-sm text-gray-500 dark:text-gray-400")
+                                package = await run.io_bound(load_ticker_chart, normalized_ticker, range_name)
+                                chart_body.clear()
+                                with chart_body:
+                                    if package["error"]:
+                                        ui.label("Price history is not available for this ticker.").classes(EMPTY_STATE)
+                                        return
+                                    summary = package["summary"]
+                                    metric_cards([
+                                        ("First price", currency(summary["first_price"])),
+                                        ("Latest price", currency(summary["latest_price"])),
+                                        ("Period change", currency(summary["change"])),
+                                        ("Period change %", percent(summary["change_pct"])),
+                                    ])
+                                    ui.echart(package["options"]).classes("w-full min-w-0 h-72 sm:h-96")
 
-            def open_sell_dialog(row: dict[str, Any]) -> None:
-                """Compatibility entry point delegating to the single shared sale dialog."""
-                ticker = str(row.get("ticker") or "").strip().upper()
-                if ticker == "HD":
-                    open_hd_sale_dialog()
-                    return
-                open_shared_sale_dialog(stable_holding_identity(row))
-                return
+                            range_selector.on_value_change(lambda event: load_chart_range(str(event.value)))
+                            with ui.element("div").classes(f"{RESPONSIVE_ACTIONS} shrink-0 justify-end"):
+                                ui.button("Close", on_click=chart_dialog.close).props("outline").classes("w-full sm:w-auto min-h-11")
+                        chart_dialog.open()
+                        await load_chart_range(DEFAULT_TICKER_CHART_RANGE)
 
-            ui.label("Sell holdings").classes("text-lg font-semibold mt-3")
-            with ui.element("div").classes(RESPONSIVE_ACTIONS):
-                for row in holdings:
-                    ticker = str(row.get("ticker") or "").strip().upper()
-                    if ticker and float(row.get("shares") or 0) > 0:
-                        priced = next((priced_row for priced_row in display_holdings if str(priced_row.get("ticker") or "").upper() == ticker), row)
-                        sell_row = {"_holding_id": int(row["_holding_id"]), **priced}
-                        ui.button(f"Sell {ticker}", icon="sell", on_click=lambda _event, r=sell_row: open_sell_dialog(r)).classes("w-full sm:w-auto min-h-11")
-            ui.label("Read-only exports").classes("text-lg font-semibold mt-3")
-            async def download_export(filename: str) -> None:
-                try:
-                    export_kwargs: dict[str, Any] = {"history": history, "portfolio_db_path": coordinator.portfolio_path}
-                    if filename != "holdings.csv":
-                        tickers = [str(row.get("ticker") or "") for row in holdings]
-                        research_rows = await run.io_bound(research_service.successful_export_rows, tickers)
-                        fund_weights, external_context = yahoo_export_state.export_inputs(metrics, research_rows)
-                        export_kwargs.update(fund_weights=fund_weights, external_context=external_context)
-                    package = await run.io_bound(export_package, holdings, metrics, **export_kwargs)
-                    ui.download(package[filename].encode("utf-8"), filename)
-                except Exception as exc:
-                    ui.notify(f"Export failed: {exc}", type="negative")
-            with ui.element("div").classes(RESPONSIVE_ACTIONS):
-                ui.button("Holdings CSV", icon="table_view", on_click=lambda: download_export("holdings.csv")).classes("w-full sm:w-auto min-h-11")
-                ui.button("Portfolio report", icon="description", on_click=lambda: download_export("portfolio_export.md")).classes("w-full sm:w-auto min-h-11")
-                ui.button("Structured data", icon="data_object", on_click=lambda: download_export("portfolio_export.json")).classes("w-full sm:w-auto min-h-11")
+                    if formatted_live_rows:
+                        with ui.element("div").classes(SCROLL_TABLE):
+                            live_table = ui.table(columns=live_columns, rows=formatted_live_rows, pagination=25).classes("w-full min-w-max").props("dense flat bordered")
+                            live_table.add_slot("body-cell-ticker", r'''
+                                <q-td :props="props">
+                                    <q-btn
+                                        :label="props.value"
+                                        :title="'View ' + props.value + ' price chart'"
+                                        flat dense no-caps
+                                        class="ticker-chart-link"
+                                        @click.stop="$parent.$emit('ticker-chart', props.value)"
+                                    />
+                                </q-td>
+                            ''')
+                            live_table.on("ticker-chart", lambda event: open_ticker_chart(str(event.args)))
+                    else:
+                        ui.label("Your portfolio has no holdings. Add a row in Manage Holdings to begin.").classes(EMPTY_STATE)
+
+                    def open_sell_dialog(row: dict[str, Any]) -> None:
+                        """Compatibility entry point delegating to the single shared sale dialog."""
+                        ticker = str(row.get("ticker") or "").strip().upper()
+                        if ticker == "HD":
+                            open_hd_sale_dialog()
+                            return
+                        open_shared_sale_dialog(stable_holding_identity(row))
+                        return
+
+                    ui.label("Sell holdings").classes("text-lg font-semibold mt-3")
+                    with ui.element("div").classes(RESPONSIVE_ACTIONS):
+                        for row in holdings:
+                            ticker = str(row.get("ticker") or "").strip().upper()
+                            if ticker and float(row.get("shares") or 0) > 0:
+                                priced = next((priced_row for priced_row in display_holdings if str(priced_row.get("ticker") or "").upper() == ticker), row)
+                                sell_row = {"_holding_id": int(row["_holding_id"]), **priced}
+                                ui.button(f"Sell {ticker}", icon="sell", on_click=lambda _event, r=sell_row: open_sell_dialog(r)).classes("w-full sm:w-auto min-h-11")
+                    ui.label("Read-only exports").classes("text-lg font-semibold mt-3")
+                    async def download_export(filename: str) -> None:
+                        try:
+                            export_kwargs: dict[str, Any] = {"history": history, "portfolio_db_path": coordinator.portfolio_path}
+                            if filename != "holdings.csv":
+                                tickers = [str(row.get("ticker") or "") for row in holdings]
+                                research_rows = await run.io_bound(research_service.successful_export_rows, tickers)
+                                fund_weights, external_context = yahoo_export_state.export_inputs(metrics, research_rows)
+                                export_kwargs.update(fund_weights=fund_weights, external_context=external_context)
+                            package = await run.io_bound(export_package, holdings, metrics, **export_kwargs)
+                            ui.download(package[filename].encode("utf-8"), filename)
+                        except Exception as exc:
+                            ui.notify(f"Export failed: {exc}", type="negative")
+                    with ui.element("div").classes(RESPONSIVE_ACTIONS):
+                        ui.button("Holdings CSV", icon="table_view", on_click=lambda: download_export("holdings.csv")).classes("w-full sm:w-auto min-h-11")
+                        ui.button("Portfolio report", icon="description", on_click=lambda: download_export("portfolio_export.md")).classes("w-full sm:w-auto min-h-11")
+                        ui.button("Structured data", icon="data_object", on_click=lambda: download_export("portfolio_export.json")).classes("w-full sm:w-auto min-h-11")
+
+            holdings_ctl["live"] = build_live
+            build_live()
         loaded["Holdings"] = True
 
     def render_transactions() -> None:
         area = areas["Transactions"]
+        existing = section_state.get("Transactions")
+        if existing is not None:
+            # The page, its filters, sorting and pagination already exist: refresh only the data views in place.
+            existing["rebuild"]()
+            loaded["Transactions"] = True
+            return
         area.clear()
+        hd_detail: dict[str, Any] = {}
+        table_view: dict[str, Any] = {"pagination": {"rowsPerPage": 25, "page": 1}}
+        events_view: dict[str, Any] = {"pagination": None}
+        now = date.today()
         with area:
             ui.label("Transactions").classes("text-2xl font-semibold")
-            all_transactions = transaction_service.list_transactions()
-            active_sales = [row for row in all_transactions if row["transaction_status"] == "ACTIVE" and row["transaction_type"] == "SELL"]
-            now = date.today()
-            ytd_sales = [row for row in active_sales if str(row["transaction_date"]).startswith(str(now.year))]
-            # Sales whose sold-lot basis is unresolved carry no gain/loss; never count them as zero-basis results.
-            basis_known = lambda row: str(row["cost_basis_method"]).upper() != "UNRESOLVED"  # noqa: E731
-            realized = sum((float(row["realized_gain_loss"]) for row in ytd_sales if basis_known(row) and float(row["realized_gain_loss"]) >= 0), 0.0)
-            losses = sum((-float(row["realized_gain_loss"]) for row in ytd_sales if basis_known(row) and float(row["realized_gain_loss"]) < 0), 0.0)
-            lifetime = sum((float(row["realized_gain_loss"]) for row in active_sales if basis_known(row)), 0.0)
-            unresolved_sales = [row for row in active_sales if not basis_known(row)]
-            hd_detail = {row["transaction_id"]: row for row in load_recorded_hd_sales(coordinator.portfolio_path, active_only=False)}
-            metric_cards([
-                ("Realized gains YTD", currency(realized)),
-                ("Realized losses YTD", currency(losses)),
-                ("Net realized gains YTD", currency(realized - losses)),
-                ("Lifetime net realized gains", currency(lifetime)),
-                ("Total recorded sale proceeds", currency(sum((float(row["net_proceeds"]) for row in active_sales), 0.0))),
-                ("Completed sales", format_count(len(active_sales))),
-                ("Sales with unresolved basis", format_count(len(unresolved_sales))),
-                ("Broker-reported realized", currency(sum((float(row["realized_gain_loss"]) for row in active_sales if str(row["cost_basis_method"]).upper() == "BROKER_REPORTED"), 0.0))),
-                ("Reconstructed realized (not broker/tax)", currency(sum((float(row["realized_gain_loss"]) for row in active_sales if str(row["cost_basis_method"]).upper() == "RECONSTRUCTED"), 0.0))),
-            ])
-            if unresolved_sales:
-                ui.label("Sold-lot basis is unresolved for some sales: proceeds are recorded but no realized gain is claimed, "
-                         "and remaining cost basis is unverified until the lots are reconciled from brokerage documents.").classes("text-sm text-amber-700 dark:text-amber-300")
+            summary_container = ui.column().classes("w-full gap-3")
+
+            def rebuild_summary() -> None:
+                summary_container.clear()
+                all_transactions = transaction_service.list_transactions()
+                active_sales = [row for row in all_transactions if row["transaction_status"] == "ACTIVE" and row["transaction_type"] == "SELL"]
+                ytd_sales = [row for row in active_sales if str(row["transaction_date"]).startswith(str(now.year))]
+                # Sales whose sold-lot basis is unresolved carry no gain/loss; never count them as zero-basis results.
+                basis_known = lambda row: str(row["cost_basis_method"]).upper() != "UNRESOLVED"  # noqa: E731
+                realized = sum((float(row["realized_gain_loss"]) for row in ytd_sales if basis_known(row) and float(row["realized_gain_loss"]) >= 0), 0.0)
+                losses = sum((-float(row["realized_gain_loss"]) for row in ytd_sales if basis_known(row) and float(row["realized_gain_loss"]) < 0), 0.0)
+                lifetime = sum((float(row["realized_gain_loss"]) for row in active_sales if basis_known(row)), 0.0)
+                unresolved_sales = [row for row in active_sales if not basis_known(row)]
+                hd_detail.clear()
+                hd_detail.update({row["transaction_id"]: row for row in load_recorded_hd_sales(coordinator.portfolio_path, active_only=False)})
+                with summary_container:
+                    metric_cards([
+                        ("Realized gains YTD", currency(realized)),
+                        ("Realized losses YTD", currency(losses)),
+                        ("Net realized gains YTD", currency(realized - losses)),
+                        ("Lifetime net realized gains", currency(lifetime)),
+                        ("Total recorded sale proceeds", currency(sum((float(row["net_proceeds"]) for row in active_sales), 0.0))),
+                        ("Completed sales", format_count(len(active_sales))),
+                        ("Sales with unresolved basis", format_count(len(unresolved_sales))),
+                        ("Broker-reported realized", currency(sum((float(row["realized_gain_loss"]) for row in active_sales if str(row["cost_basis_method"]).upper() == "BROKER_REPORTED"), 0.0))),
+                        ("Reconstructed realized (not broker/tax)", currency(sum((float(row["realized_gain_loss"]) for row in active_sales if str(row["cost_basis_method"]).upper() == "RECONSTRUCTED"), 0.0))),
+                    ])
+                    if unresolved_sales:
+                        ui.label("Sold-lot basis is unresolved for some sales: proceeds are recorded but no realized gain is claimed, "
+                                 "and remaining cost basis is unverified until the lots are reconciled from brokerage documents.").classes("text-sm text-amber-700 dark:text-amber-300")
+
+            rebuild_summary()
 
             def open_transaction_record_sale() -> None:
                 """Compatibility entry point for the shared shared sale dialog."""
@@ -1859,7 +2173,17 @@ async def index() -> None:
             date_to = ui.input("To date (YYYY-MM-DD)").classes(FULL_WIDTH_CONTROL)
             table_container = ui.column().classes("w-full")
 
-            def apply_filters() -> None:
+            def remember_table_view(event: Any) -> None:
+                if isinstance(event.value, dict):
+                    table_view["pagination"] = dict(event.value)
+
+            def remember_events_view(event: Any) -> None:
+                if isinstance(event.value, dict):
+                    events_view["pagination"] = dict(event.value)
+
+            def apply_filters(*, reset_page: bool = False) -> None:
+                if reset_page:
+                    table_view["pagination"] = {**table_view["pagination"], "page": 1}
                 table_container.clear()
                 year = None
                 date_start = date_from.value or None
@@ -1901,7 +2225,7 @@ async def index() -> None:
                 with table_container:
                     if rows:
                         columns = [{"name": key, "label": key, "field": key, "align": "left", "sortable": True} for key in rows[0] if not key.startswith("_")]
-                        ui.table(columns=columns, rows=rows, pagination=25).classes("w-full").props("dense flat bordered")
+                        ui.table(columns=columns, rows=rows, pagination=dict(table_view["pagination"]), on_pagination_change=remember_table_view).classes("w-full").props("dense flat bordered")
                         for row in rows:
                             if row["Type"] == "SELL" and row["Status"] == "ACTIVE":
                                 ui.button(
@@ -1925,7 +2249,7 @@ async def index() -> None:
                 status_filter.set_value("All")
                 date_from.set_value("")
                 date_to.set_value("")
-                apply_filters()
+                apply_filters(reset_page=True)
 
             with ui.element("div").classes("w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"):
                 ticker_filter
@@ -1936,9 +2260,9 @@ async def index() -> None:
                 date_to
             ui.button("Clear filters", icon="filter_alt_off", on_click=clear_filters).props("outline").classes("w-full sm:w-auto min-h-11")
             for control in (ticker_filter, type_filter, period_filter, status_filter, date_from, date_to):
-                control.on_value_change(lambda _event: apply_filters())
+                control.on_value_change(lambda _event: apply_filters(reset_page=True))
             async def reverse_transaction(transaction_id: str) -> None:
-                with ui.dialog() as confirm, ui.card().classes(CONFIRM_DIALOG_CARD):
+                with managed_dialog("reverse-confirm") as confirm, ui.card().classes(CONFIRM_DIALOG_CARD):
                     ui.label("Reverse transaction").classes("text-xl font-semibold")
                     ui.label("A reversal is blocked if the holding or dependent transactions changed after the sale.").classes("text-sm")
                     async def confirm_reverse() -> None:
@@ -1955,29 +2279,45 @@ async def index() -> None:
                         ui.button("Reverse", icon="undo", on_click=confirm_reverse).classes("w-full sm:w-auto")
                 confirm.open()
 
+            events_container = ui.column().classes("w-full gap-2")
+
+            def rebuild_events() -> None:
+                events_container.clear()
+                hd_events = load_recorded_hd_events(coordinator.portfolio_path, active_only=False)
+                if not hd_events:
+                    return
+                with events_container:
+                    ui.label("HD account activity (ESPP, dividends, transfers, reconciliations)").classes("text-lg font-semibold mt-3")
+                    event_rows = [{
+                        "Date": e["event_date"] + (f" (record {e['record_date']})" if e.get("record_date") else ""), "Type": EVENT_LABELS.get(e["event_type"], e["event_type"]),
+                        "Account": HD_ACCOUNT_LABELS.get(e["account"], e["account"]) + (f" -> {HD_ACCOUNT_LABELS.get(e['counter_account'])}" if e.get("counter_account") else ""),
+                        "Shares": format(Decimal(str(e["shares"])).normalize(), "f"), "Amount": currency(float(e["amount"])) if e.get("amount") else "—",
+                        "Statement match": e.get("statement_match") or "—", "Status": e["status"], "Notes": e.get("notes") or "",
+                    } for e in hd_events]
+                    with ui.element("div").classes(SCROLL_TABLE):
+                        ui.table(columns=[{"name": k, "label": k, "field": k, "align": "left"} for k in event_rows[0]], rows=event_rows,
+                                 pagination=dict(events_view["pagination"]) if events_view["pagination"] else None,
+                                 on_pagination_change=remember_events_view).classes("w-full").props("dense flat bordered")
+                    for e in hd_events:
+                        if e["status"] == "ACTIVE":
+                            async def reverse_event(event_id=e["event_id"]) -> None:
+                                try:
+                                    await run.io_bound(hd_sale_service.reverse_event, event_id, confirmed=True)
+                                    ui.notify("HD transaction reversed.", type="positive")
+                                    await refresh_after_holding_write()
+                                    render_transactions()
+                                except Exception as exc:
+                                    ui.notify(str(exc), type="negative", timeout=0)
+                            ui.button(f"Reverse {EVENT_LABELS.get(e['event_type'])} {e['event_date']}", icon="undo", on_click=reverse_event).classes("w-full sm:w-auto min-h-11")
+
+            def rebuild() -> None:
+                rebuild_summary()
+                apply_filters()
+                rebuild_events()
+
             apply_filters()
-            hd_events = load_recorded_hd_events(coordinator.portfolio_path, active_only=False)
-            if hd_events:
-                ui.label("HD account activity (ESPP, dividends, transfers, reconciliations)").classes("text-lg font-semibold mt-3")
-                event_rows = [{
-                    "Date": e["event_date"] + (f" (record {e['record_date']})" if e.get("record_date") else ""), "Type": EVENT_LABELS.get(e["event_type"], e["event_type"]),
-                    "Account": HD_ACCOUNT_LABELS.get(e["account"], e["account"]) + (f" -> {HD_ACCOUNT_LABELS.get(e['counter_account'])}" if e.get("counter_account") else ""),
-                    "Shares": format(Decimal(str(e["shares"])).normalize(), "f"), "Amount": currency(float(e["amount"])) if e.get("amount") else "—",
-                    "Statement match": e.get("statement_match") or "—", "Status": e["status"], "Notes": e.get("notes") or "",
-                } for e in hd_events]
-                with ui.element("div").classes(SCROLL_TABLE):
-                    ui.table(columns=[{"name": k, "label": k, "field": k, "align": "left"} for k in event_rows[0]], rows=event_rows).classes("w-full").props("dense flat bordered")
-                for e in hd_events:
-                    if e["status"] == "ACTIVE":
-                        async def reverse_event(event_id=e["event_id"]) -> None:
-                            try:
-                                await run.io_bound(hd_sale_service.reverse_event, event_id, confirmed=True)
-                                ui.notify("HD transaction reversed.", type="positive")
-                                await refresh_after_holding_write()
-                                render_transactions()
-                            except Exception as exc:
-                                ui.notify(str(exc), type="negative", timeout=0)
-                        ui.button(f"Reverse {EVENT_LABELS.get(e['event_type'])} {e['event_date']}", icon="undo", on_click=reverse_event).classes("w-full sm:w-auto min-h-11")
+            rebuild_events()
+            section_state["Transactions"] = {"rebuild": rebuild}
         loaded["Transactions"] = True
 
     async def render_statement_history() -> None:
@@ -2096,7 +2436,7 @@ async def index() -> None:
                 selected_default = existing_month or options[0]
                 year, month = (int(part) for part in selected_default.split("-"))
                 default_date = str(existing.get("statement_end_date")) if existing else date(year, month, calendar.monthrange(year, month)[1]).isoformat()
-                with ui.dialog() as dialog, ui.card().classes(DIALOG_CARD):
+                with managed_dialog("statement-review") as dialog, ui.card().classes(DIALOG_CARD):
                     ui.label("Edit Manual Statement Review" if existing else "Manual Statement Review").classes("text-xl font-semibold")
                     ui.label("Enter only values verified against the original statement. Total Priced Portfolio plus Net Account Balance must equal Total Equity Holdings.").classes("text-sm text-gray-600 dark:text-gray-300")
                     review_month = ui.select(options, value=selected_default, label="Missing month").classes(FULL_WIDTH_CONTROL)
@@ -2176,7 +2516,7 @@ async def index() -> None:
                 ui.label("Import remains disabled until the scan is complete, all PDFs are accounted for, and monthly continuity is complete.").classes("text-sm text-amber-700 dark:text-amber-300")
 
             def confirm_delete_history() -> None:
-                with ui.dialog() as dialog, ui.card().classes(CONFIRM_DIALOG_CARD):
+                with managed_dialog("statement-delete") as dialog, ui.card().classes(CONFIRM_DIALOG_CARD):
                     ui.label("Delete all imported statement history?").classes("text-lg font-semibold")
                     ui.label("Original PDFs and holdings will not be changed. Live snapshots remain intact.").classes("text-sm text-gray-600 dark:text-gray-300")
                     async def remove_imported() -> None:
@@ -2261,7 +2601,7 @@ async def index() -> None:
                 if viewer_record is None:
                     ui.notify(f'No stored supplemental research is available for {row.get("ticker") or "this holding"}.', type="info")
                     return
-                with ui.dialog() as viewer, ui.card().classes(SNAPSHOT_VIEWER_CARD):
+                with managed_dialog("research-viewer") as viewer, ui.card().classes(SNAPSHOT_VIEWER_CARD):
                     with ui.row().classes("w-full shrink-0 items-start justify-between gap-3"):
                         ui.label(f'{viewer_record["ticker"]} Existing Research').classes("text-xl sm:text-2xl font-semibold break-words")
                         ui.button(icon="close", on_click=viewer.close).props("flat round aria-label='Close existing research viewer'")
@@ -2549,6 +2889,10 @@ async def index() -> None:
             return
         options = ai_options()
         area = areas["AI Analysis"]
+        interaction_guard.end(ai_protection.get("token"))  # this rebuild replaces the controls that held it
+        ai_protection.update(token=None, focused=False)
+        # Rebuilds replace the section (v2.3.2 appended a second copy of every control on a profile change).
+        area.clear()
         with area:
             ui.label("AI Analysis").classes("text-2xl font-semibold")
             financial_summary_area=ui.column().classes('w-full min-w-0')
@@ -2595,6 +2939,25 @@ async def index() -> None:
                 analysis_type = ui.select(options["analysis_types"], value=options["analysis_types"][0], label="Analysis type").classes(FULL_WIDTH_CONTROL)
                 model = ui.select(options["models"], value=options["default_model"], label="Model").classes(FULL_WIDTH_CONTROL)
             instructions = ui.textarea(label="Optional instructions").classes("w-full").props("autogrow")
+
+            def sync_ai_protection(_event: Any = None) -> None:
+                """Protect the AI form from rebuilds while it holds typed instructions, non-default choices or focus."""
+                needed = bool(instructions.value) or ai_protection["focused"] or model.value != options["default_model"] or analysis_type.value != options["analysis_types"][0]
+                active = interaction_guard.is_active(ai_protection["token"])
+                if needed and not active:
+                    ai_protection["token"] = interaction_guard.begin("ai-instructions", "AI Analysis")
+                elif not needed and active:
+                    end_interaction(ai_protection["token"])
+                    ai_protection["token"] = None
+
+            def ai_focus(focused: bool) -> None:
+                ai_protection["focused"] = focused
+                sync_ai_protection()
+
+            for ai_control in (instructions, model, analysis_type):
+                ai_control.on_value_change(sync_ai_protection)
+            instructions.on("focus", lambda _event: ai_focus(True))
+            instructions.on("blur", lambda _event: ai_focus(False))
             with ui.card().classes("w-full min-w-0 min-h-32 overflow-hidden") as latest_card:
                 ui.label("Latest analysis").classes("text-lg font-semibold")
                 output = ui.markdown("No analysis has been run yet. Choose settings and use Run AI Analysis in the toolbar when ready.").classes(SAFE_RICH_OUTPUT)
@@ -2662,7 +3025,7 @@ async def index() -> None:
                         return
 
                     def confirm_clear_snapshot(viewer: Any | None = None) -> None:
-                        with ui.dialog() as dialog, ui.card().classes(CONFIRM_DIALOG_CARD):
+                        with managed_dialog("snapshot-clear") as dialog, ui.card().classes(CONFIRM_DIALOG_CARD):
                             ui.label("Clear the saved AI Analysis snapshot?").classes("text-lg font-semibold")
                             ui.label("This removes the saved last analysis result. It does not affect your portfolio data.").classes("text-sm text-gray-600 dark:text-gray-300")
 
@@ -2686,7 +3049,7 @@ async def index() -> None:
                         dialog.open()
 
                     def open_snapshot_viewer() -> None:
-                        with ui.dialog() as viewer, ui.card().classes(SNAPSHOT_VIEWER_CARD):
+                        with managed_dialog("snapshot-viewer") as viewer, ui.card().classes(SNAPSHOT_VIEWER_CARD):
                             with ui.row().classes("w-full shrink-0 items-start justify-between gap-3"):
                                 ui.label("Last Analysis Snapshot").classes("text-xl sm:text-2xl font-semibold")
                                 ui.button(icon="close", on_click=viewer.close).props("flat round aria-label='Close snapshot viewer'")
@@ -2730,6 +3093,8 @@ async def index() -> None:
                 if request_active["value"]:
                     return
                 request_active["value"] = True
+                # An in-flight AI request owns this section's controls: never rebuild it underneath the request.
+                ai_run_token = interaction_guard.begin("ai-run", "AI Analysis")
                 progress_state = {"stage": "Preparing portfolio data"}
                 import time
                 execution_started=time.monotonic()
@@ -2813,6 +3178,7 @@ async def index() -> None:
                     ui.notify('Analysis could not be completed. Previous successful results are preserved.', type="negative", timeout=0)
                 finally:
                     request_active["value"] = False
+                    end_interaction(ai_run_token)
                     await render_current_financial_summary()
                     progress_timer.deactivate()
                     ai_progress_label.set_text(state.error_message or "AI Analysis completed. View the report in AI Analysis.")
@@ -3277,19 +3643,48 @@ async def index() -> None:
         elif name == "System": render_system()
 
     async def invalidate_sections(names: Any, message: str) -> None:
-        """Mark derived sections stale, immediately rebuilding only the visible one."""
+        """Mark derived sections stale, immediately rebuilding only the visible one.
+
+        v2.3.3: a section that an active interaction protects (an open dialog, unsaved holdings edits, AI
+        instructions being typed) is never cleared. Its refresh is deferred, coalesced with later requests
+        for the same section, and applied once when the interaction ends (``apply_pending_refreshes``).
+        Sections that are not protected behave exactly as before, with expanded panels and the scroll
+        position carried across the in-place rebuild.
+        """
+        ordered = tuple(dict.fromkeys(names))
+        deferred = tuple(name for name in ordered if interaction_guard.protects(name))
+        for name in deferred:
+            interaction_guard.defer(name, message)
+        runnable = tuple(name for name in ordered if name not in deferred)
+        if "Holdings" in deferred and loaded["Holdings"]:
+            await refresh_holdings_live_in_place()
+        if not runnable:
+            return
+        interaction_guard.discard(runnable)
+
         def replace_with_placeholder(name: str) -> None:
+            if name == "Transactions" and name in section_state:
+                return  # keep the page (filters, sort, pagination); it refreshes its data in place when opened
+            section_state.pop(name, None)
             areas[name].clear()
             with areas[name]:
                 ui.label(message).classes("text-gray-500 dark:text-gray-400")
 
-        await invalidate_section_views(
-            names,
-            ui_state.selected_navigation,
-            loaded,
-            refresh_section,
-            replace_with_placeholder,
-        )
+        async with render_lock:
+            visible = canonical_navigation(ui_state.selected_navigation)
+            rebuilding_visible = visible in runnable
+            expansions = capture_expansions(areas[visible]) if rebuilding_visible else {}
+            scroll = await read_scroll() if rebuilding_visible else None
+            await invalidate_section_views(
+                runnable,
+                ui_state.selected_navigation,
+                loaded,
+                refresh_section,
+                replace_with_placeholder,
+            )
+            if rebuilding_visible:
+                restore_expansions(areas[visible], expansions)
+                await write_scroll(scroll)
 
     async def select_navigation(value: object) -> None:
         name = canonical_navigation(value)
@@ -3332,12 +3727,18 @@ async def index() -> None:
         # revision, refreshing only approved visible child containers.
         if loaded['Portfolio Analysis'] and analysis_ai['revision']!=saved_analysis_revision():
             analysis_ai['dirty']=True
-            if ui_state.selected_navigation=='Portfolio Analysis': await refresh_analysis_intelligence()
+            if ui_state.selected_navigation=='Portfolio Analysis':
+                if interaction_guard.protects('Portfolio Analysis'): interaction_guard.defer('Portfolio Analysis','Saved analysis changed in another session; refreshing.')
+                else: await refresh_analysis_intelligence()
         if loaded['Portfolio Insights'] and insights_ai['revision']!=saved_analysis_revision():
             insights_ai['dirty']=True
-            if ui_state.selected_navigation=='Portfolio Insights': await refresh_insights_intelligence()
+            if ui_state.selected_navigation=='Portfolio Insights':
+                if interaction_guard.protects('Portfolio Insights'): interaction_guard.defer('Portfolio Insights','Saved analysis changed in another session; refreshing.')
+                else: await refresh_insights_intelligence()
         if loaded['Portfolio Health'] and health_ai['revision']!=saved_analysis_revision():
-            if ui_state.selected_navigation=='Portfolio Health': await render_health()
+            if ui_state.selected_navigation=='Portfolio Health':
+                if interaction_guard.protects('Portfolio Health'): interaction_guard.defer('Portfolio Health','Saved analysis changed in another session; refreshing.')
+                else: await render_health()
         # A source can expire while positions/prices stay unchanged. Rebuild
         # existing visible views once; never refresh a provider or run AI here.
         if yahoo_export_state.eligibility_changed(metrics):
@@ -3346,6 +3747,7 @@ async def index() -> None:
             insights_ai['dirty']=True
             await invalidate_sections(('Portfolio Analysis','Portfolio Insights','Portfolio Health','AI Analysis'), 'Fund sector source eligibility changed; coverage was recalculated without fetching sources or running AI.')
         if not result.portfolio_changed and not result.history_changed and not result.metrics_changed:
+            notify_data_listeners()
             return
         if result.portfolio_changed:
             holdings=result.holdings or []
@@ -3354,6 +3756,9 @@ async def index() -> None:
             yahoo_export_state.invalidate_if_changed(metrics)
         if result.history_changed:
             history=result.history or []
+        # Cached financial data is current from here on; open dialogs review it (material changes are
+        # explained, ordinary price moves only refresh displayed values) before any rendering is deferred.
+        notify_data_listeners()
         plan = refresh_view_plan(
             ui_state.selected_navigation,
             metrics_changed=result.metrics_changed,
@@ -3374,14 +3779,15 @@ async def index() -> None:
         blank-placeholder-until-tab-switch regression.
         """
         ai_context_stale["value"] = True
-        await refresh_data(True)
-        if not client_is_alive(page_client, lifecycle):
-            return
-        await invalidate_sections(
-            ("Holdings", "Transactions", "Portfolio Analysis", "Portfolio Insights",
-             "Portfolio Health", "History", "AI Analysis", "Supplemental Research"),
-            "Holdings changed; prior prepared output is stale and this section will refresh when opened.",
-        )
+        with post_save_refresh():
+            await refresh_data(True)
+            if not client_is_alive(page_client, lifecycle):
+                return
+            await invalidate_sections(
+                ("Holdings", "Transactions", "Portfolio Analysis", "Portfolio Insights",
+                 "Portfolio Health", "History", "AI Analysis", "Supplemental Research"),
+                "Holdings changed; prior prepared output is stale and this section will refresh when opened.",
+            )
     async def refresh_history_after_statement_write() -> None:
         """Reload only history-derived state; do not reload holdings or Yahoo data."""
         nonlocal history

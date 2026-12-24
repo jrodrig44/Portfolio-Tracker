@@ -4,6 +4,25 @@ This changelog adopts the product-version history now as release-convention
 context. The earlier milestones below were not published GitHub releases; no
 historical release dates or tags are implied.
 
+## 2.3.3 — preserve user activity during refresh (release; rollback target `v2.3.2`)
+
+Production defect: when a refresh ran, the task the user was working on disappeared (an open transaction dialog with half-entered values closed, unsaved Holdings edits were replaced).
+
+**Confirmed root cause.** Every dialog was created with `with ui.dialog()` inside the click handler of a button that lives inside a section area (`areas["Holdings"]`, `areas["Transactions"]`, ...), so NiceGUI made the dialog a child of that area. `refresh_data` (20 s timer and *Refresh Data*) called `invalidate_sections`, which `area.clear()`-ed the visible section whenever a price, holding or history value changed, deleting the dialog and its unsaved field values with it. The Holdings grid, the Transactions filters/sort/pagination, expanded panels and the AI instruction box lived in the same rebuilt containers. An ordinary market-price tick was enough. (Reproduced in a real browser on 2.3.2: three processed refreshes, dialog gone.)
+
+**Fix (centralized, `nicegui_app/services/interaction_guard.py` + `main.invalidate_sections`).**
+- Dialogs are hosted by the page (`managed_dialog`), outside every section, and register as an interaction for as long as they are open (every close path). All 12 dialogs use it.
+- `invalidate_sections` defers any section an active interaction protects, coalesces repeated deferrals into one entry per section and applies it once when the interaction ends (Save, Cancel, Escape, backdrop). Cached holdings/metrics/history keep updating; refresh intervals and automatic refresh are unchanged. One guard per browser session.
+- Holdings: the editable grid is no longer part of the data-driven container. While it holds unsaved edits only the calculated values below it update in place; *Discard unsaved edits* is an explicit action. Save compares the database with the rows the grid was loaded from (not the refreshed cache), so a change made elsewhere is refused instead of absorbed.
+- Transactions: data refreshes in place; ticker/type/period/status/date filters, sorting and pagination survive.
+- Expanded panels and the scroll position are carried across any in-place rebuild of the visible section. AI Analysis is protected while it holds typed instructions, non-default choices, focus or a running request.
+- Financial safeguards: the sale dialog and HD dialog compare shares/cost (HD: available shares) with what the user was shown. Ordinary price moves only refresh displayed values; a material change keeps every entry, withdraws the confirmation, explains what changed and requires re-confirmation (the service still revalidates at save, and duplicate prevention is untouched). The Investor Profile dialog refuses to overwrite a profile saved in another session until reviewed.
+- Also fixed: the AI Analysis section appended a second copy of every control when rebuilt (e.g. after a profile change); it now clears before rebuilding. The sale dialog showed the stored row price instead of the live market price.
+- A save that runs its own refresh (`post_save_refresh`) holds back the generic post-close flush, so the sections are rebuilt once instead of twice; any deferred entry the save did not cover is re-scheduled when it finishes and is never lost.
+- No database, schema, dependency or refresh-interval change (the 20 s automatic refresh and its timer are untouched).
+- **Validation status.** Windows 10: full locked regression 2,209 tests, zero failures or skips, plus the 45-check disposable-database browser suite (`tests/browser_refresh_preservation.cjs`). Windows 11 (production) has not been validated by automation.
+- Tests: `tests/test_interaction_guard.py` (guard, coalescing, per-session isolation, material-change rules, architecture contracts); `tests/browser_refresh_preservation.cjs` with `tests/refresh_preservation_harness.py` (disposable-database browser suite).
+
 ## 2.3.2 — bounded graceful shutdown (release; release candidate `v2.3.2-rc1`; rollback target `v2.3.1`)
 
 **Validation status.** Windows 10 (build 19045, Windows PowerShell 5.1 and PowerShell 7.6): full locked regression 2,190 tests, zero failures, errors or skips, plus disposable-instance shutdown tests under both PowerShell versions. **Windows 11 has not been validated by automation** (no tool or AI agent runs on that server); the owner validates it manually with `docs/V232_WINDOWS11_VALIDATION.md` before relying on it. No application data, schema or migration changes; the databases are untouched by this release.

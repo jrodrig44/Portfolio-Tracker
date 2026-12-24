@@ -42,7 +42,7 @@ class PresentationTests(unittest.TestCase):
         value=export_markdown(self.view());value.encode('utf-8').decode('utf-8')
         for key in SECTIONS: self.assertEqual(value.count('\n## '+TITLES[key]+'\n'),1)
         for row in self.view()['holdings']: self.assertIn('### '+row['ticker'],value)
-        self.assertIn('Portfolio Tracker AI Analysis',value);self.assertIn('Application version: 2.3.2',value)
+        self.assertIn('Portfolio Tracker AI Analysis',value);self.assertIn('Application version: 2.3.3',value)
 
     def test_snapshot_values_do_not_follow_live_changes(self):
         view=self.view();before=export_markdown(view)

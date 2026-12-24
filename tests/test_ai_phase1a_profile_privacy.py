@@ -326,6 +326,8 @@ class ProfileDialogTests(unittest.IsolatedAsyncioTestCase):
             def close(self): self.closed = True
             def disable(self): pass
             def enable(self): pass
+            def set_visibility(self, visible): self.visible = visible
+            def set_text(self, text): self.text = text
         class UI:
             def __getattr__(self, name):
                 return lambda *args, **kwargs: Element(name, *args, **kwargs)
@@ -336,7 +338,14 @@ class ProfileDialogTests(unittest.IsolatedAsyncioTestCase):
             invalidations = []
             async def critical(name, operation, *args): return operation(*args)
             async def invalidate(*args): invalidations.append(args)
-            env = dict(ui=UI(), coordinator=SimpleNamespace(portfolio_path=db),
+            from contextlib import contextmanager
+            ui_double = UI()
+
+            @contextmanager
+            def managed_dialog(kind):
+                yield ui_double.dialog()
+            env = dict(ui=ui_double, coordinator=SimpleNamespace(portfolio_path=db),
+                       managed_dialog=managed_dialog, post_save_refresh=contextmanager(lambda: (yield)), register_dialog_listener=lambda dialog, listener: None,
                        critical_io=critical, invalidate_sections=invalidate,
                        ai_context_stale={'value':False}, analysis_ai={'dirty':False},
                        profile_revision={'value':PROFILE}, profile_service=service)

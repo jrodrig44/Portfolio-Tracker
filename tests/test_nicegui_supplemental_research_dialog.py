@@ -43,7 +43,7 @@ class SupplementalResearchDialogTests(unittest.TestCase):
         block = MAIN.split("def open_existing_research", 1)[1].split('ui.label("Portfolio Holdings")', 1)[0]
         holdings_block = MAIN.split('ui.label("Portfolio Holdings")', 1)[1].split('if package["archived"]', 1)[0]
 
-        self.assertIn("with ui.dialog() as viewer", block)
+        self.assertIn('with managed_dialog("research-viewer") as viewer', block)  # page-hosted so refreshes cannot delete it
         self.assertIn("SNAPSHOT_VIEWER_CARD", block)
         self.assertIn("classes(SNAPSHOT_VIEWER_BODY)", block)
         self.assertIn("SNAPSHOT_RICH_OUTPUT", block)
