@@ -581,7 +581,7 @@ class TransactionService:
             broker_basis = None if broker_cost_basis in (None, "") else decimal_value(broker_cost_basis)
             if str(row["ticker"]).strip().upper() == "HD":
                 raise TransactionValidationError(
-                    "HD generic sales are disabled; use the specialized ESPP/DRIP reconciliation workflow."
+                    "HD sales use the specialized HD sale workflow (account-level custody, fees and basis reconciliation); the generic sale path is not available for HD."
                 )
         return self.calculate_sale(
             shares_before=shares_before,
@@ -676,7 +676,7 @@ class TransactionService:
                 ticker = str(row["ticker"]).strip().upper()
                 if ticker == "HD":
                     raise TransactionValidationError(
-                        "HD generic sales are disabled; use the specialized ESPP/DRIP reconciliation workflow."
+                        "HD sales use the specialized HD sale workflow (account-level custody, fees and basis reconciliation); the generic sale path is not available for HD."
                     )
                 holdings_columns = {str(r[1]) for r in connection.execute("PRAGMA table_info(holdings)").fetchall()}
                 identity = str(row["holding_identity"]) if "holding_identity" in holdings_columns and row["holding_identity"] else None

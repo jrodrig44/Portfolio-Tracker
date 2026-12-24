@@ -2,6 +2,10 @@
 
 Dividend Portfolio Tracker is a self-contained local NiceGUI application for managing, analyzing, and exporting a dividend-focused investment portfolio. NiceGUI is the production interface; the retained Streamlit application is a temporary rollback option.
 
+## v2.3.1 (under development)
+
+HD sales are supported for both Merrill and Equate / Computershare through the **Record HD Sale** dialog. Each sale reduces only the selling account (and combined ownership once), records proceeds without creating investable cash, and keeps sold-lot basis `UNRESOLVED` until documented basis is supplied (Transactions > Reconcile basis). See CHANGELOG.md. Version 2.3.0 remains the production release until 2.3.1 is deployed.
+
 ## v2.3.0
 
 Version 2.3.0 is the current production release. It adds the manual, snapshot-bound **AI Analysis** described below: three sequential, individually validated requests produce one fifteen-section assessment with a recommendation for every holding. The Analysis, Insights and Health tabs show the relevant parts of the saved assessment next to their independently calculated values, and every assessment is kept in a browsable history and can be downloaded as Markdown. Per-phase development notes are in [docs/DEVELOPMENT_HISTORY_NOTES.md](docs/DEVELOPMENT_HISTORY_NOTES.md) and the [CHANGELOG](CHANGELOG.md).

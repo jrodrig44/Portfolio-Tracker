@@ -15,6 +15,7 @@ from hd_espp_lifetime import build_hd_lifetime_economics
 from hd_espp_reconciliation import build_hd_phase3a_reconciliation
 from hd_ownership import reconstruct_hd_ownership
 from hd_espp_evidence import merge_hd_evidence
+from hd_sales import apply_recorded_sales, load_recorded_hd_sales, summarize_recorded_sales
 
 
 LOGGER = logging.getLogger("portfolio_tracker")
@@ -191,16 +192,41 @@ def build_hd_historical_integration_context(state: dict[str, Any], metrics: pd.D
     }
 
 
-def load_hd_historical_integration_context(metrics: pd.DataFrame | None = None, db_path: Path = HD_HISTORY_DB_PATH) -> dict[str, Any]:
+DEFAULT_PORTFOLIO_DB_PATH = Path(HD_HISTORY_DB_PATH).parent / "portfolio.db"
+
+
+def load_hd_historical_integration_context(metrics: pd.DataFrame | None = None, db_path: Path = HD_HISTORY_DB_PATH, portfolio_db_path: Path | str | None = None) -> dict[str, Any]:
     path = Path(db_path)
     if not path.is_file():
         return unavailable_hd_historical_context("HD history database is unavailable")
     try:
         service = HDESPPHistoryService(db_path=path)
-        return build_hd_historical_integration_context(merge_hd_evidence(service.state()), metrics)
+        state = merge_hd_evidence(service.state())
+        # The default history database pairs with the default portfolio database; custom
+        # (test/disposable) history paths only see recorded sales when a path is given.
+        if portfolio_db_path is None and path == Path(HD_HISTORY_DB_PATH):
+            portfolio_db_path = DEFAULT_PORTFOLIO_DB_PATH
+        sales = load_recorded_hd_sales(portfolio_db_path)
+        if sales:
+            state = apply_recorded_sales(state, sales)
+        context = build_hd_historical_integration_context(state, metrics)
+        context["recorded_sales"] = summarize_recorded_sales(sales)
+        context["recorded_sale_matches"] = state.get("recorded_sale_matches", {})
+        return context
     except Exception:
         LOGGER.exception("HD historical integration context loading failed")
         return unavailable_hd_historical_context(SAFE_UNAVAILABLE_REASON)
+
+
+def _compact_recorded_sales(summary: Any) -> dict[str, Any] | None:
+    if not isinstance(summary, dict) or not summary.get("sale_count"):
+        return None
+    keys = ("sale_count", "shares_sold", "gross_proceeds", "total_fees", "net_proceeds", "unresolved_basis_sale_count",
+            "unresolved_basis_shares", "broker_reported_realized_gain", "reconstructed_realized_gain",
+            "basis_verification_status", "by_account")
+    compact = {key: summary.get(key) for key in keys}
+    compact["proceeds_treatment"] = "recorded_only_not_investable_cash_not_contribution"
+    return compact
 
 
 def compact_hd_historical_context(context: dict[str, Any]) -> dict[str, Any]:
@@ -226,6 +252,7 @@ def compact_hd_historical_context(context: dict[str, Any]) -> dict[str, Any]:
         "current_custody": reconciliation.get("current_custody"),
         "reconciliation_as_of": str(reconciliation.get("as_of_date")) if reconciliation.get("as_of_date") is not None else None,
         "combined_beneficial_shares": (reconciliation.get("current_custody") or {}).get("combined_beneficial_shares"),
+        "recorded_sales": _compact_recorded_sales(context.get("recorded_sales")),
         "broker_reported_realized_gain": realized.get("broker_reported_realized_gain"),
         "previously_unknown_basis_lot_proceeds": realized.get("previously_unknown_basis_lot_proceeds"),
         "reconstructed_realized_gain": realized.get("reconstructed_realized_gain"),

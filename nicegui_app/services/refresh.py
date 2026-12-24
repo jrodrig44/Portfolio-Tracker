@@ -85,7 +85,7 @@ class ReadOnlyRefreshCoordinator:
         # new brokerage statement, but only when every priced holding is usable.
         snapshot_attempted=bool(self.market_loader and market_data_complete)
         if snapshot_attempted:
-            context=load_hd_historical_integration_context(recalculated,self.history_path)
+            context=load_hd_historical_integration_context(recalculated,self.history_path,self.portfolio_path)
             total_value=float(beneficial_hd_exposure(recalculated,context)["total_beneficial_portfolio_value"])
             live_snapshot_changed=self.snapshot_persister(
                 recalculated,

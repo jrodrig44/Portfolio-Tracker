@@ -61,6 +61,9 @@ def transaction_totals(db_path: Path | str) -> dict[str, float | int]:
         "explicit_fees": 0.0,
         "proceeds_adjustments": 0.0,
         "transaction_count": 0,
+        "recorded_sale_net_proceeds": 0.0,
+        "unresolved_basis_sale_count": 0,
+        "unresolved_basis_net_proceeds": 0.0,
     }
     if not path.is_file():
         return totals
@@ -86,7 +89,14 @@ def transaction_totals(db_path: Path | str) -> dict[str, float | int]:
             kind = str(row["transaction_type"] or "").upper()
             if kind == "WITHDRAWAL":
                 totals["external_withdrawals"] = float(totals["external_withdrawals"]) + finite_float(row["net_proceeds"])
+            unresolved_basis = kind == "SELL" and str(row["cost_basis_method"] or "").upper() == "UNRESOLVED" if "cost_basis_method" in row.keys() else False
             if kind == "SELL":
+                totals["recorded_sale_net_proceeds"] = float(totals["recorded_sale_net_proceeds"]) + finite_float(row["net_proceeds"])
+            if unresolved_basis:
+                # Sold-lot basis is unavailable: record proceeds but never invent a gain or loss.
+                totals["unresolved_basis_sale_count"] = int(totals["unresolved_basis_sale_count"]) + 1
+                totals["unresolved_basis_net_proceeds"] = float(totals["unresolved_basis_net_proceeds"]) + finite_float(row["net_proceeds"])
+            elif kind == "SELL":
                 realized = finite_float(row["realized_gain_loss"])
                 totals["lifetime_realized"] = float(totals["lifetime_realized"]) + realized
                 if str(row["transaction_date"] or "").startswith(year):

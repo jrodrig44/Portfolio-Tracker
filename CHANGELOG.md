@@ -4,6 +4,18 @@ This changelog adopts the product-version history now as release-convention
 context. The earlier milestones below were not published GitHub releases; no
 historical release dates or tags are implied.
 
+## 2.3.1 — under development (not released or deployed)
+
+HD sales and ESPP/DRIP reconciliation (offline development; zero provider requests):
+
+- Replaced the generic-Sell rejection for HD with a specialized **Record HD Sale** dialog (Holdings *Sell HD* and Transactions *Record HD Sale*; desktop and mobile). Required: selling account (Merrill or Equate / Computershare), execution date, shares sold (exact Decimal, fractional), price per share and net proceeds; optional settlement date and itemized commission / exchange commission / payment / other fees. The dialog shows available shares, gross proceeds, total fees (gross - net), remaining account shares and remaining combined HD shares.
+- A sale reduces only the selling account's custody and combined beneficial ownership exactly once; it is never a transfer. Overselling either account is refused. A sale dated on or before the account's latest documented balance checkpoint is refused so shares are never deducted twice. HD holdings are adjusted by the sale only when the holdings quantity is the combined beneficial quantity (or Merrill custody for a Merrill sale); a quantity matching neither blocks the sale.
+- Proceeds are history only (destination `recorded`): never investable cash, never a contribution input. The $100 biweekly ESPP, 15% discount and regular contribution settings, the separate ESPP stream and Snowball exclusion are unchanged.
+- Cost basis is never assumed: new sales start with `UNRESOLVED` sold-lot basis (no realized gain is claimed; remaining HD basis is flagged unverified in Holdings, Transactions, exports and AI context). *Reconcile basis* later attaches documented broker-reported or reconstructed basis (kept separate), reducing remaining basis exactly once.
+- Atomic writes (ledger row, HD detail row, holdings, duplicate token in one `BEGIN IMMEDIATE` transaction); persistent submission tokens and an identical-sale guard prevent duplicates; statement imports that match a recorded sale are reconciled, ambiguous matches are never merged (custody is reported incomplete). Audit-preserving reversal restores holdings and custody; later activity blocks it.
+- Recorded sales feed the custody roll-forward, HD history page, Analysis/Insights/Health, exports (CSV/Markdown/JSON) and AI context; saved AI assessments become outdated through the normal snapshot freshness rules. AI is never run automatically.
+- Version 2.3.1 is presented as under development; additive `hd_sale_details` table only (no transactions-table rebuild).
+
 ## 2.3.0 — released 2026-12-23
 
 Release summary: manual, snapshot-bound AI Analysis (three sequential, individually validated requests; fifteen sections; a recommendation for every holding; reconciled contribution recommendations with ESPP kept separate), shared presentation across Analysis, Insights and Health, assessment history and complete Markdown export, hardened Yahoo sector-data refresh, and release tooling (`release_config_check.py`). Deployed from `v2.3.0-rc1` (`17f0df4`) plus the `.gitignore` update; rollback target `8432f3e` (2.2.0). The launcher now restores the built-in PowerShell module path and skips Microsoft Store Python so the existing winget fallback installs a usable Python when none is registered. The per-phase entries below are the development record.

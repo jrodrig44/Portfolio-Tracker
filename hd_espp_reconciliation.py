@@ -388,7 +388,13 @@ def roll_forward_current_custody(transactions: Iterable[dict[str, Any]], checkpo
         source_text = f"{row.get('source_location') or ''} {row.get('source') or ''}"
         custodian = "Merrill" if "Merrill" in source_text else "Equate"
         if custodian not in dates or at <= dates[custodian]: continue
-        if kind in {"ESPP_PURCHASE", "DIVIDEND_REINVESTMENT"}:
+        if row.get("recorded_sale_match"):
+            # A statement row already matched to an owner-recorded sale: count the economic event once.
+            ignored.append({"reason": "MATCHED_RECORDED_SALE", "transaction": row})
+        elif kind == "RECORDED_SALE":
+            # Owner-recorded sale: reduces exactly one custodian; later than that custodian's checkpoint only.
+            result[custodian] -= abs(shares); applied.append(row)
+        elif kind in {"ESPP_PURCHASE", "DIVIDEND_REINVESTMENT"}:
             result[custodian] += shares; applied.append(row)
         elif kind == "ADJUSTMENT" and classify_acquisition_origin(row) == "RESTRICTED_SHARE":
             # Administrative adjustments are not acquisitions without restricted/lapse provenance.

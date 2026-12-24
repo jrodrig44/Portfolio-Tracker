@@ -71,6 +71,8 @@ from nicegui_app.services.yahoo import clear_market_data_cache,current_market_da
 from nicegui_app.services.ticker_chart import DEFAULT_TICKER_CHART_RANGE, TICKER_CHART_RANGES, load_ticker_chart
 from portfolio_holdings_write import ASSET_TYPES, HoldingsWriteService, summarize_contributions
 from portfolio_transactions import TransactionService, TransactionValidationError
+from decimal import Decimal
+from hd_sales import BASIS_METHODS, BASIS_UNRESOLVED, HDSaleService, HD_ACCOUNT_LABELS, apply_recorded_sales, load_recorded_hd_sales, summarize_recorded_sales
 from nicegui_app.services.operations import format_interval, operational_status
 from portfolio_research import PortfolioResearchService, research_contexts, research_viewer_record
 from portfolio_statement_history import StatementHistoryService, statement_scan_diagnostic_records, statement_verified_display_records
@@ -550,6 +552,7 @@ async def index() -> None:
     refresh_guard = PageRefreshGuard(lifecycle)
     holdings_writer = HoldingsWriteService(coordinator.portfolio_path)
     transaction_service = TransactionService(coordinator.portfolio_path)
+    hd_sale_service = HDSaleService(coordinator.portfolio_path, coordinator.history_path)
     snapshot_service = AIAnalysisSnapshotService(coordinator.portfolio_path)
     statement_service = StatementHistoryService(db_path=coordinator.history_path)
     hd_history_service = HDESPPHistoryService(db_path=coordinator.history_path)
@@ -612,6 +615,200 @@ async def index() -> None:
             with ui.row().classes('w-full flex-wrap justify-end'):
                 ui.button('Cancel', on_click=dialog.close).props('flat').classes('min-h-11')
                 save_button = ui.button('Save', on_click=save_profile).classes('min-h-11')
+        dialog.open()
+
+    def open_hd_sale_dialog() -> None:
+        """Specialized HD sale entry for Merrill or Equate / Computershare.
+
+        Amounts are entered as exact decimal text (full share precision).  The
+        preview recomputes custody, fees and remaining shares from the same
+        service that validates the save, so the dialog cannot promise a sale
+        the service would refuse.  Sale proceeds are history only: they never
+        become investable cash or future contributions.
+        """
+        from decimal import Decimal as _D
+        state = SaleSubmissionState.new()
+        saving = {"value": False}
+
+        def plain(value: Any) -> str:
+            if value is None:
+                return "N/A"
+            text = format(_D(str(value)).normalize(), "f")
+            return text
+
+        def usd(value: Any) -> str:
+            return "N/A" if value is None else currency(float(value))
+
+        with ui.dialog() as dialog, ui.card().classes(DIALOG_CARD):
+            ui.label("Record HD Sale").classes("text-xl font-semibold")
+            ui.label(
+                "Reduces only the selling account's HD shares (and combined ownership once). "
+                "Sale proceeds are recorded in Transactions only; they do not become investable cash "
+                "or future contributions."
+            ).classes("text-sm text-gray-600 dark:text-gray-300")
+            account = ui.select(
+                {key: label for key, label in HD_ACCOUNT_LABELS.items()}, value=None, label="Selling account",
+            ).classes(FULL_WIDTH_CONTROL)
+            with ui.element("div").classes("w-full grid grid-cols-1 sm:grid-cols-2 gap-2"):
+                trade = ui.input("Trade (execution) date", value=date.today().isoformat()).props("inputmode=numeric placeholder=YYYY-MM-DD").classes(FULL_WIDTH_CONTROL)
+                settle = ui.input("Settlement date (optional)").props("inputmode=numeric placeholder=YYYY-MM-DD").classes(FULL_WIDTH_CONTROL)
+                shares = ui.input("Shares sold").props("inputmode=decimal").classes(FULL_WIDTH_CONTROL)
+                price = ui.input("Sale price per share").props("inputmode=decimal prefix=$").classes(FULL_WIDTH_CONTROL)
+                net = ui.input("Net proceeds").props("inputmode=decimal prefix=$").classes(FULL_WIDTH_CONTROL)
+            with ui.expansion("Fee breakdown (optional)", icon="receipt_long").classes("w-full"):
+                with ui.element("div").classes("w-full grid grid-cols-1 sm:grid-cols-2 gap-2"):
+                    fee_inputs = {
+                        "commission": ui.input("Commission").props("inputmode=decimal prefix=$"),
+                        "exchange_commission": ui.input("Exchange commission").props("inputmode=decimal prefix=$"),
+                        "payment_fee": ui.input("Payment fee").props("inputmode=decimal prefix=$"),
+                        "other_fees": ui.input("Other fees").props("inputmode=decimal prefix=$"),
+                    }
+                    for control in fee_inputs.values():
+                        control.classes(FULL_WIDTH_CONTROL)
+            notes_input = ui.input("Notes (optional)").classes(FULL_WIDTH_CONTROL)
+            preview_box = ui.column().classes("w-full gap-1")
+            duplicate_ack = ui.checkbox("This is a separate sale identical to one already recorded.", value=False)
+            duplicate_ack.set_visibility(False)
+            confirmed = ui.checkbox("I confirm this HD sale.", value=False)
+
+            def fee_values() -> dict[str, str]:
+                return {name: str(control.value or "").strip() for name, control in fee_inputs.items()}
+
+            def required_filled() -> bool:
+                return bool(account.value) and all(str(c.value or "").strip() for c in (trade, shares, price, net))
+
+            def current_preview() -> dict[str, Any] | None:
+                if not account.value:
+                    return None
+                return hd_sale_service.preview(
+                    account=account.value, trade_date=str(trade.value or "").strip(),
+                    settlement_date=str(settle.value or "").strip() or None,
+                    shares=str(shares.value or "").strip() or "0", price=str(price.value or "").strip() or "0",
+                    net_proceeds=str(net.value or "").strip() or "0", fees=fee_values(),
+                    acknowledge_possible_duplicate=bool(duplicate_ack.value),
+                )
+
+            def refresh_preview() -> None:
+                preview_box.clear()
+                with preview_box:
+                    try:
+                        result = current_preview()
+                    except Exception as exc:
+                        ui.label(str(exc)).classes("text-red-600 dark:text-red-400")
+                        confirm_button.disable()
+                        return
+                    if result is None:
+                        ui.label("Select the selling account to see its available HD shares.").classes("text-sm text-gray-500")
+                        confirm_button.disable()
+                        return
+                    ready = required_filled()
+                    with ui.element("div").classes("w-full grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1"):
+                        ui.label(f"Available in {result['account_label']}: {plain(result.get('available_shares'))} shares").classes("font-semibold")
+                        if ready and result.get("gross_proceeds") is not None:
+                            ui.label(f"Gross proceeds: {usd(result.get('gross_proceeds'))}")
+                            ui.label(f"Total fees (gross - net): {usd(result.get('total_fees'))}")
+                            if result.get("unclassified_fees") and result.get("itemized_fees"):
+                                ui.label(f"Unitemized fees: {usd(result.get('unclassified_fees'))}")
+                            remaining = result.get("remaining_account_shares")
+                            if remaining is not None and remaining >= 0:
+                                ui.label(f"Remaining in {result['account_label']}: {plain(remaining)} shares")
+                                ui.label(f"Remaining combined HD shares: {plain(result.get('remaining_combined_shares'))}")
+                    if not ready:
+                        ui.label("Enter the date, shares sold, price per share and net proceeds.").classes("text-sm text-gray-500")
+                    blocking = list(result.get("blocking") or []) if ready else []
+                    for message in blocking:
+                        ui.label(message).classes("text-red-600 dark:text-red-400 text-sm")
+                    if result.get("possible_duplicate_ids"):
+                        duplicate_ack.set_visibility(True)
+                    for message in (result.get("warnings") or []) if ready else []:
+                        ui.label(message).classes("text-amber-700 dark:text-amber-300 text-xs")
+                    if ready and not blocking:
+                        confirm_button.enable()
+                    else:
+                        confirm_button.disable()
+
+            def on_change(_event: Any = None) -> None:
+                if saving["value"]:
+                    return
+                confirmed.set_value(False)
+                state.reset()
+                refresh_preview()
+
+            for control in (account, trade, settle, shares, price, net, duplicate_ack, *fee_inputs.values()):
+                control.on_value_change(on_change)
+
+            async def commit() -> None:
+                if saving["value"]:
+                    return
+                if not confirmed.value:
+                    ui.notify("Confirm the sale before recording it.", type="warning")
+                    return
+                details = {
+                    "account": account.value, "trade_date": str(trade.value or "").strip(),
+                    "settlement_date": str(settle.value or "").strip() or None,
+                    "shares": str(shares.value or "").strip(), "price": str(price.value or "").strip(),
+                    "net": str(net.value or "").strip(), "fees": fee_values(), "notes": str(notes_input.value or ""),
+                }
+                saving["value"] = True
+                confirm_button.disable()
+                try:
+                    token = state.ensure(details)
+                    result = await critical_io(
+                        "hd_sale_commit", hd_sale_service.record_sale,
+                        account=details["account"], trade_date=details["trade_date"],
+                        settlement_date=details["settlement_date"], shares=details["shares"],
+                        price=details["price"], net_proceeds=details["net"], fees=details["fees"],
+                        notes=details["notes"], confirmed=True, submission_token=token,
+                        acknowledge_possible_duplicate=bool(duplicate_ack.value),
+                    )
+                    state.committed = True
+                    ui.notify(f"HD sale recorded: {result['transaction_id']}", type="positive")
+                    dialog.close()
+                    try:
+                        await refresh_after_holding_write()
+                    except Exception:
+                        ui.notify("HD sale recorded. Portfolio refresh failed; use Refresh Data to reload.", type="warning", timeout=0)
+                except Exception as exc:
+                    ui.notify(str(exc), type="negative", timeout=0)
+                    saving["value"] = False
+                    refresh_preview()
+
+            with ui.element("div").classes(RESPONSIVE_ACTIONS):
+                ui.button("Cancel", on_click=dialog.close).props("outline").classes("w-full sm:w-auto min-h-11")
+                confirm_button = ui.button("Confirm HD Sale", icon="sell", on_click=commit).classes("w-full sm:w-auto min-h-11")
+            refresh_preview()
+        dialog.open()
+
+    def open_hd_basis_dialog(transaction_id: str) -> None:
+        """Attach documented sold-lot basis to an unresolved HD sale."""
+        with ui.dialog() as dialog, ui.card().classes(DIALOG_CARD):
+            ui.label("Reconcile HD sold-lot basis").classes("text-xl font-semibold")
+            ui.label(
+                "Enter only basis that a brokerage document reports or that you reconstructed from documented lots. "
+                "Broker-reported and reconstructed gains are kept separate."
+            ).classes("text-sm text-gray-600 dark:text-gray-300")
+            basis = ui.input("Cost basis of the shares sold").props("inputmode=decimal prefix=$").classes(FULL_WIDTH_CONTROL)
+            method = ui.select({"BROKER_REPORTED": "Broker-reported", "RECONSTRUCTED": "Reconstructed from documented lots"}, value="BROKER_REPORTED", label="Basis source type").classes(FULL_WIDTH_CONTROL)
+            note = ui.input("Document / evidence reference").classes(FULL_WIDTH_CONTROL)
+            ok = ui.checkbox("I confirm this basis is documented.", value=False)
+
+            async def save() -> None:
+                if not ok.value:
+                    ui.notify("Confirm the basis before saving.", type="warning")
+                    return
+                try:
+                    await critical_io("hd_basis_reconcile", hd_sale_service.reconcile_basis, transaction_id,
+                                      cost_basis_sold=str(basis.value or "").strip(), method=str(method.value),
+                                      source_note=str(note.value or ""), confirmed=True)
+                    ui.notify("Sold-lot basis recorded.", type="positive")
+                    dialog.close()
+                    await refresh_after_holding_write()
+                except Exception as exc:
+                    ui.notify(str(exc), type="negative", timeout=0)
+
+            with ui.element("div").classes(RESPONSIVE_ACTIONS):
+                ui.button("Cancel", on_click=dialog.close).props("outline").classes("w-full sm:w-auto min-h-11")
+                ui.button("Save basis", icon="check", on_click=save).classes("w-full sm:w-auto min-h-11")
         dialog.open()
 
     def open_shared_sale_dialog(initial_identity: str | None = None) -> None:
@@ -957,6 +1154,10 @@ async def index() -> None:
         # custody reconciliation cannot diverge between the two surfaces.
         raw_state = await run.io_bound(hd_history_service.state)
         state = await run.io_bound(merge_hd_evidence, raw_state)
+        recorded_hd_sales = await run.io_bound(load_recorded_hd_sales, coordinator.portfolio_path)
+        if recorded_hd_sales:
+            # Owner-recorded sales reduce custody exactly once and never double-count a matching statement row.
+            state = apply_recorded_sales(state, recorded_hd_sales)
         summary = state["summary"]
         live_hd_shares = next((row.get("shares") for row in holdings if str(row.get("ticker", "")).upper() == "HD"), None)
         ownership = reconstruct_hd_ownership(state["transactions"], live_hd_shares, state["transfer_lots"])
@@ -967,6 +1168,23 @@ async def index() -> None:
         lifetime = build_hd_lifetime_economics(state["transactions"], ownership, analytics, phase3a, live_hd_shares, current_hd_price)
         with area:
             ui.label("HD / ESPP History").classes("text-2xl font-semibold")
+            if recorded_hd_sales:
+                sale_summary = summarize_recorded_sales(recorded_hd_sales)
+                ui.label("Recorded HD sales (owner-entered, applied to custody once)").classes("text-lg font-semibold")
+                metric_cards([
+                    ("Sales recorded", format_count(sale_summary["sale_count"])),
+                    ("Shares sold", format(sale_summary["shares_sold"].normalize(), "f")),
+                    ("Net proceeds (not cash)", currency(float(sale_summary["net_proceeds"]))),
+                    ("Total fees", currency(float(sale_summary["total_fees"]))),
+                    ("Sold-lot basis", "Unresolved" if sale_summary["unresolved_basis_sale_count"] else "Resolved"),
+                ])
+                for item in recorded_hd_sales:
+                    match = state.get("recorded_sale_matches", {}).get(item["transaction_id"], {}).get("status", "PENDING_STATEMENT")
+                    ui.label(
+                        f"{item['execution_date']} · {HD_ACCOUNT_LABELS.get(item['account'], item['account'])} · "
+                        f"{format(Decimal(str(item['shares'])).normalize(), 'f')} sh · net {currency(float(item['net_proceeds']))} · "
+                        f"basis {item['basis_status'].lower()} · statement match: {match.lower()}"
+                    ).classes("text-sm break-words")
             ui.label("Local transaction reconstruction only. Live HD quantity, cost basis, portfolio history, and forward contribution assumptions remain authoritative and unchanged.").classes("text-sm text-gray-600 dark:text-gray-300")
             metric_cards([
                 ("Employee ESPP Contributions", currency(analytics.espp_summary["total_employee_contributions"])),
@@ -1256,6 +1474,13 @@ async def index() -> None:
                 save_button = ui.button("Save Holdings", icon="save", on_click=save_grid).classes("w-full sm:w-auto min-h-11")
             ui.label("Removed rows are not deleted from the database until you click Save Holdings.").classes("text-xs text-gray-500 dark:text-gray-400")
 
+            _unresolved_hd = [r for r in load_recorded_hd_sales(coordinator.portfolio_path) if r.get("basis_status") == BASIS_UNRESOLVED]
+            if _unresolved_hd:
+                ui.label(
+                    f"HD cost basis is unverified: sold-lot basis is pending for {len(_unresolved_hd)} recorded HD sale(s). "
+                    "Cost basis and unrealized gain/loss still include the basis of the shares sold until the lots are "
+                    "reconciled from brokerage documents (Transactions > Reconcile basis)."
+                ).classes("text-sm text-amber-700 dark:text-amber-300 break-words")
             metric_cards([("Portfolio value", currency(summary["portfolio_value"])), ("Cost basis", currency(summary["cost_basis"])), ("Unrealized gain/loss", currency(summary["unrealized_gain"])), ("Estimated annual income", currency(summary["annual_income"])), ("Weighted yield", percent(summary["weighted_yield_pct"])), ("Holdings", format_count(summary["holding_count"])), ("Largest holding", str(summary["largest_holding"])), ("Largest weight", percent(summary["largest_weight_pct"]))])
             ui.label("Live Calculated Fields").classes("text-xl font-semibold mt-3")
             ui.label("Read-only market and portfolio calculations refresh after a successful Save.").classes("text-sm text-gray-500 dark:text-gray-400")
@@ -1328,7 +1553,7 @@ async def index() -> None:
                 """Compatibility entry point delegating to the single shared sale dialog."""
                 ticker = str(row.get("ticker") or "").strip().upper()
                 if ticker == "HD":
-                    ui.notify("HD sales require specialized ESPP/DRIP reconciliation; generic Sell is not available.", type="warning")
+                    open_hd_sale_dialog()
                     return
                 open_shared_sale_dialog(stable_holding_identity(row))
                 return
@@ -1369,9 +1594,13 @@ async def index() -> None:
             active_sales = [row for row in all_transactions if row["transaction_status"] == "ACTIVE" and row["transaction_type"] == "SELL"]
             now = date.today()
             ytd_sales = [row for row in active_sales if str(row["transaction_date"]).startswith(str(now.year))]
-            realized = sum((float(row["realized_gain_loss"]) for row in ytd_sales if float(row["realized_gain_loss"]) >= 0), 0.0)
-            losses = sum((-float(row["realized_gain_loss"]) for row in ytd_sales if float(row["realized_gain_loss"]) < 0), 0.0)
-            lifetime = sum((float(row["realized_gain_loss"]) for row in active_sales), 0.0)
+            # Sales whose sold-lot basis is unresolved carry no gain/loss; never count them as zero-basis results.
+            basis_known = lambda row: str(row["cost_basis_method"]).upper() != "UNRESOLVED"  # noqa: E731
+            realized = sum((float(row["realized_gain_loss"]) for row in ytd_sales if basis_known(row) and float(row["realized_gain_loss"]) >= 0), 0.0)
+            losses = sum((-float(row["realized_gain_loss"]) for row in ytd_sales if basis_known(row) and float(row["realized_gain_loss"]) < 0), 0.0)
+            lifetime = sum((float(row["realized_gain_loss"]) for row in active_sales if basis_known(row)), 0.0)
+            unresolved_sales = [row for row in active_sales if not basis_known(row)]
+            hd_detail = {row["transaction_id"]: row for row in load_recorded_hd_sales(coordinator.portfolio_path, active_only=False)}
             metric_cards([
                 ("Realized gains YTD", currency(realized)),
                 ("Realized losses YTD", currency(losses)),
@@ -1379,13 +1608,19 @@ async def index() -> None:
                 ("Lifetime net realized gains", currency(lifetime)),
                 ("Total recorded sale proceeds", currency(sum((float(row["net_proceeds"]) for row in active_sales), 0.0))),
                 ("Completed sales", format_count(len(active_sales))),
+                ("Sales with unresolved basis", format_count(len(unresolved_sales))),
             ])
+            if unresolved_sales:
+                ui.label("Sold-lot basis is unresolved for some sales: proceeds are recorded but no realized gain is claimed, "
+                         "and remaining cost basis is unverified until the lots are reconciled from brokerage documents.").classes("text-sm text-amber-700 dark:text-amber-300")
 
             def open_transaction_record_sale() -> None:
                 """Compatibility entry point for the shared shared sale dialog."""
                 open_shared_sale_dialog()
 
-            ui.button("Record Sale", icon="sell", on_click=open_transaction_record_sale).classes("w-full sm:w-auto min-h-11")
+            with ui.element("div").classes(RESPONSIVE_ACTIONS):
+                ui.button("Record Sale", icon="sell", on_click=open_transaction_record_sale).classes("w-full sm:w-auto min-h-11")
+                ui.button("Record HD Sale", icon="sell", on_click=open_hd_sale_dialog).classes("w-full sm:w-auto min-h-11")
 
             ticker_filter = ui.input("Ticker filter").classes(FULL_WIDTH_CONTROL)
             type_filter = ui.select(["All", "SELL", "WITHDRAWAL"], value="All", label="Transaction type").classes(FULL_WIDTH_CONTROL)
@@ -1422,10 +1657,14 @@ async def index() -> None:
                     "Execution price": currency(float(row["price_per_share"])),
                     "Gross proceeds": currency(float(row["gross_proceeds"])),
                     "Net proceeds": currency(float(row["net_proceeds"])),
-                    "Cost basis sold": currency(float(row["cost_basis_sold"])),
-                    "Realized gain/loss": currency(float(row["realized_gain_loss"])),
+                    "Account": HD_ACCOUNT_LABELS.get((hd_detail.get(row["transaction_id"]) or {}).get("account"), "—"),
+                    "Settled": (hd_detail.get(row["transaction_id"]) or {}).get("settlement_date") or "—",
+                    "Total fees": currency(float(row["explicit_fees"]) + float(row["proceeds_adjustment"])) if row["transaction_id"] in hd_detail else "—",
+                    "Cost basis sold": "Unresolved" if str(row["cost_basis_method"]).upper() == "UNRESOLVED" else currency(float(row["cost_basis_sold"])),
+                    "Realized gain/loss": "Unresolved" if str(row["cost_basis_method"]).upper() == "UNRESOLVED" else currency(float(row["realized_gain_loss"])),
                     "Return %": "Unavailable" if row["realized_return_pct"] is None else percent(float(row["realized_return_pct"])),
                     "Basis method": row["cost_basis_method"],
+                    "Statement match": (hd_detail.get(row["transaction_id"]) or {}).get("statement_match") or "—",
                     "Status": row["transaction_status"],
                     "Notes": row["notes"],
                     "_transaction_id": row["transaction_id"],
@@ -1441,6 +1680,12 @@ async def index() -> None:
                                     icon="undo",
                                     on_click=lambda _event, transaction_id=row["_transaction_id"]: reverse_transaction(transaction_id),
                                 ).classes("w-full sm:w-auto min-h-11")
+                            if row["_transaction_id"] in hd_detail and row["Status"] == "ACTIVE" and row["Basis method"] == BASIS_UNRESOLVED:
+                                ui.button(
+                                    f"Reconcile basis for HD sale {row['Date']}",
+                                    icon="fact_check",
+                                    on_click=lambda _event, transaction_id=row["_transaction_id"]: open_hd_basis_dialog(transaction_id),
+                                ).props("outline").classes("w-full sm:w-auto min-h-11")
                     else:
                         ui.label("No transactions match the selected filters.").classes(EMPTY_STATE)
 
