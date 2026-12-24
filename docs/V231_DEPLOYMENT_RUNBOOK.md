@@ -1,6 +1,6 @@
 # v2.3.1 production deployment and rollback runbook
 
-Status: prepared for `v2.3.1-rc2`; **not executed**. Production runs the hidden instance on port 8501 from this OneDrive checkout
+Status: executed for v2.3.1 (see the deployment record in CHANGELOG.md); originally prepared for `v2.3.1-rc2`. Production runs the hidden instance on port 8501 from this OneDrive checkout
 (`Start Portfolio Tracker.bat` -> `run_nicegui.ps1` -> `nicegui_app/main.py`). Rollback target for code: tag `v2.3.0` (`8d52b4d`).
 
 ## Rules that apply to every step

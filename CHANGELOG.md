@@ -4,7 +4,7 @@ This changelog adopts the product-version history now as release-convention
 context. The earlier milestones below were not published GitHub releases; no
 historical release dates or tags are implied.
 
-## 2.3.1 — under development (not released or deployed)
+## 2.3.1 — production release (release candidates `v2.3.1-rc1`, `v2.3.1-rc2`; rollback target `v2.3.0`)
 
 HD sales and ESPP/DRIP reconciliation (offline development; zero provider requests):
 
@@ -14,9 +14,9 @@ HD sales and ESPP/DRIP reconciliation (offline development; zero provider reques
 - Cost basis is never assumed: new sales start with `UNRESOLVED` sold-lot basis (no realized gain is claimed; remaining HD basis is flagged unverified in Holdings, Transactions, exports and AI context). *Reconcile basis* later attaches documented broker-reported or reconstructed basis (kept separate), reducing remaining basis exactly once.
 - Atomic writes (ledger row, HD detail row, holdings, duplicate token in one `BEGIN IMMEDIATE` transaction); persistent submission tokens and an identical-sale guard prevent duplicates; statement imports that match a recorded sale are reconciled, ambiguous matches are never merged (custody is reported incomplete). Audit-preserving reversal restores holdings and custody; later activity blocks it.
 - Recorded sales feed the custody roll-forward, HD history page, Analysis/Insights/Health, exports (CSV/Markdown/JSON) and AI context; saved AI assessments become outdated through the normal snapshot freshness rules. AI is never run automatically.
-- Version 2.3.1 is presented as under development; additive `hd_sale_details` table only (no transactions-table rebuild).
+- Additive `hd_sale_details` table only (no transactions-table rebuild).
 
-Final HD sales and reconciliation corrections (still 2.3.1, under development):
+Final HD sales and reconciliation corrections:
 
 - One **Record HD Transaction** dialog with seven types: ESPP purchase, Dividend reinvestment, Cash dividend, Transfer between accounts, Partial sale, Complete sale and Documented balance reconciliation. Sales need only account, execution date, shares, price and net proceeds; fees and remaining balances are calculated; settlement date, itemized fees and sold-lot basis are optional; *Use all available shares* (Sell All) and a confirmation preview are provided. Non-sale activity is stored in the additive `hd_account_events` table, is reversible with an audit trail, and feeds custody roll-forward without double counting.
 - Explicit owner-confirmed full liquidation reconciles a documented fractional-precision residual (at most 0.0001 share): the original quantities are preserved and the residual is stored as a separate audited adjustment; larger leftovers and overselling stay blocked.
