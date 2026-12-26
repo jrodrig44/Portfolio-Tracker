@@ -47,4 +47,4 @@ def build_health_intelligence(snapshot, metadata=None):
             coverage=report['coverage'] if section=='overall' else {},
             underlying_status=verification_status([f for f in report['findings'] if f['section']=='exposure']) if section=='overall' else None)
     return AnalysisPresentation(state,saved.get('generated_at'),(),sections,
-        ai_status='Not yet analyzed' if not metadata else state.replace('_',' ').capitalize())
+        ai_status='Not yet analyzed' if not metadata else state.replace('_',' ').capitalize(),research_status=__import__('evidence_terms').research_availability(snapshot.payload),coverage=report['coverage'])

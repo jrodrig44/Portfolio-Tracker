@@ -42,11 +42,36 @@ COMPARISONS = {
     'combined_reinvested': (True, True, True),
     'combined_without_reinvestment': (True, True, False),
 }
+# Dividend-treatment counterparts for the streams above (kept apart so the five legacy comparisons are unchanged).
+REINVESTMENT_VARIANTS = {
+    'no_additional_contributions_reinvested': (False, False, True),
+    'regular_only_reinvested': (True, False, True),
+    'regular_and_espp_reinvested': (True, True, True),
+}
 FREQUENCIES = {'3_months': 3, '6_months': 6, '12_months': 12,
                'approximately_every_6_months': 6}
 
 
-def _simulate(rows, profile, assumptions, horizons, regular_on, espp_on, reinvest, frequency, as_of):
+def employer_yield_basis(held_yield, employer_security, assumption):
+    """Choose the dividend yield for new employer purchases, never inventing one.
+
+    Order: the held position's own resolved yield, then verified employer security evidence that exists
+    independently of share ownership, then an explicitly labelled scenario assumption.  Otherwise unavailable.
+    """
+    if held_yield is not None:
+        return held_yield, 'held_position'
+    evidence = (employer_security or {}).get('dividend_yield')
+    evidence = number(evidence) if evidence is not None else None
+    if evidence is not None and 0 <= evidence <= .5 and (employer_security or {}).get('status', 'verified') == 'verified':
+        return evidence, 'verified_security_evidence'
+    scenario = number(assumption) if assumption is not None else None
+    if scenario is not None and 0 <= scenario <= .5:
+        return scenario, 'scenario_assumption'
+    return None, 'unavailable'
+
+
+def _simulate(rows, profile, assumptions, horizons, regular_on, espp_on, reinvest, frequency, as_of,
+              employer_security=None, employer_assumption=None):
     """26 end-pay-period steps per year; two invested sleeves and separate cash."""
     missing = []
     employer = profile.get('employer_stock_ticker')
@@ -83,9 +108,15 @@ def _simulate(rows, profile, assumptions, horizons, regular_on, espp_on, reinves
     starting_income = sum(incomes) if income_complete else None
     yields = [incomes[i]/values[i] if values[i] > 0 and income_complete else None for i in range(2)]
     if regular and yields[0] is None: missing.append('regular_purchase_dividend_yield'); income_complete = False
-    if espp and yields[1] is None: missing.append('employer_purchase_dividend_yield'); income_complete = False
+    employer_basis = 'not_applicable'
+    if espp:
+        yields[1], employer_basis = employer_yield_basis(yields[1], employer_security, employer_assumption)
+        if yields[1] is None: missing.append('employer_purchase_dividend_yield'); income_complete = False
+    info = dict(employer_dividend_basis=employer_basis, employer_dividend_yield_pct=yields[1]*100 if yields[1] is not None else None,
+                employer_dividend_source=(employer_security or {}).get('source') if employer_basis == 'verified_security_evidence' else None,
+                employer_dividend_retrieved_at=(employer_security or {}).get('retrieved_at') if employer_basis == 'verified_security_evidence' else None)
     if invalid or structural or not values_complete:
-        return {}, [], sorted(set(missing)), 'Invalid input' if invalid else 'Insufficient data', starting_value, starting_income
+        return {}, [], sorted(set(missing)), 'Invalid input' if invalid else 'Insufficient data', starting_value, starting_income, info
     capital_factor = (1+assumptions.capital_appreciation)**(1/PERIODS)
     dividend_factor = (1+assumptions.dividend_growth)**(1/PERIODS)
     payroll = appreciation = regular_total = espp_total = benefit = generated = reinvested = retained = withdrawn = 0.0
@@ -126,7 +157,7 @@ def _simulate(rows, profile, assumptions, horizons, regular_on, espp_on, reinves
                 payroll = 0.0
             period_purchase = due
         if not all(math.isfinite(v) for v in (*values, *incomes, appreciation, generated, cash, payroll)):
-            return {}, [], ['scenario_numeric_overflow'], 'Invalid input', starting_value, starting_income
+            return {}, [], ['scenario_numeric_overflow'], 'Invalid input', starting_value, starting_income, info
         complete_ending = income_complete or not reinvest and assumptions.dividend_cash_policy=='withdraw'
         ending = sum(values)+cash+payroll
         annual_income = sum(incomes) if income_complete else None
@@ -141,7 +172,10 @@ def _simulate(rows, profile, assumptions, horizons, regular_on, espp_on, reinves
             total_dividends_reinvested=reinvested if income_complete else None,
             total_dividends_retained_as_cash=retained if income_complete else None,
             total_dividends_withdrawn=withdrawn if income_complete else None,
-            annual_dividend_income=annual_income, monthly_dividend_income=annual_income/12 if annual_income is not None else None,
+            annual_dividend_income=annual_income, annual_dividend_income_known_components=sum(incomes) if annual_income is None else None,
+            employer_dividend_basis=employer_basis,
+            cumulative_contributions_and_benefit=regular_total+espp_total+benefit,
+            monthly_dividend_income=annual_income/12 if annual_income is not None else None,
             inflation_adjusted_portfolio_value=ending/(1+assumptions.inflation)**years if complete_ending else None,
             inflation_adjusted_annual_income=annual_income/(1+assumptions.inflation)**years if annual_income is not None else None,
             estimated_portfolio_yield_pct=annual_income/ending*100 if annual_income is not None and ending else None,
@@ -149,10 +183,11 @@ def _simulate(rows, profile, assumptions, horizons, regular_on, espp_on, reinves
             reconciliation_error=ending-reconciliation if complete_ending and income_complete else None)
         trace.append(point)
         if step in {h*PERIODS for h in horizons}: records[step//PERIODS] = point
-    return records, trace, sorted(set(missing)), 'Calculated' if not missing else 'Partially calculated', starting_value, starting_income
+    return records, trace, sorted(set(missing)), 'Calculated' if not missing else 'Partially calculated', starting_value, starting_income, info
 
 
-def projections(rows, profile=None, *, scenarios=None, purchase_frequency='6_months', as_of=None, snapshot=None):
+def projections(rows, profile=None, *, scenarios=None, purchase_frequency='6_months', as_of=None, snapshot=None,
+                employer_security=None, employer_yield_assumption=None):
     as_of = timestamp(as_of)
     profile = profile or {}
     configured = number(profile.get('investment_horizon_years'))
@@ -170,23 +205,41 @@ def projections(rows, profile=None, *, scenarios=None, purchase_frequency='6_mon
         output['assumptions'][name] = assumptions
         comparisons, main_trace, main_missing, main_status = {}, [], [], 'Insufficient data'
         current_value = current_income = None
+        info = {}
         for comparison, (regular, espp, reinvest) in COMPARISONS.items():
             if comparison == 'combined_without_reinvestment':
                 comparisons[comparison] = comparisons['regular_and_espp']
                 continue
-            records, trace, missing, status, current_value, current_income = _simulate(
-                rows, profile, assumption, horizons, regular, espp, reinvest, purchase_frequency, as_of)
+            records, trace, missing, status, current_value, current_income, info = _simulate(
+                rows, profile, assumption, horizons, regular, espp, reinvest, purchase_frequency, as_of,
+                employer_security, employer_yield_assumption)
             meta = metadata('capital_dividend_ledger', rows, as_of=as_of, snapshot=snapshot,
                 assumptions={**assumptions, 'regular_enabled':regular, 'espp_enabled':espp, 'reinvest_dividends':reinvest,
-                             'pay_periods_per_year':26, 'espp_purchase_frequency':purchase_frequency},
+                             'pay_periods_per_year':26, 'espp_purchase_frequency':purchase_frequency, **info},
                 missing=missing, limitations=['Hypothetical effective annual rates; no forecasts, fees, taxes or lookback.',
                     'End-pay-period contributions and dividends; purchases occur on the first pay period reaching the configured month boundary.',
                     'New purchases use initial sleeve yield adjusted for distinct dividend/price growth; no cash interest.',
+                    *(['Employer purchase yield is a labelled scenario assumption, not verified evidence.'] if info.get('employer_dividend_basis') == 'scenario_assumption' else []),
+                    *(['Employer purchase yield comes from verified employer security evidence, independent of current share ownership.'] if info.get('employer_dividend_basis') == 'verified_security_evidence' else []),
                     'Employer concentration is direct only; portfolio holdings mix inside each sleeve remains an aggregate assumption.'],
                 status=status, coverage=100*sum(number(r.get('annual_income')) is not None and number(r.get('market_value')) is not None for r in rows)/len(rows) if rows else 100)
             comparisons[comparison] = dict(metadata=meta, horizons=[dict(record, metadata=meta) for record in records.values()])
             if comparison == ('combined_reinvested' if assumption.reinvest_dividends else 'regular_and_espp'):
                 main_trace, main_missing, main_status = trace, missing, status
+        variants = {}
+        for comparison, (regular, espp, reinvest) in REINVESTMENT_VARIANTS.items():
+            if comparison == 'regular_and_espp_reinvested':
+                variants[comparison] = comparisons['combined_reinvested']
+                continue
+            records, trace, missing, status, _v, _i, vinfo = _simulate(
+                rows, profile, assumption, horizons, regular, espp, reinvest, purchase_frequency, as_of,
+                employer_security, employer_yield_assumption)
+            meta = metadata('capital_dividend_ledger', rows, as_of=as_of, snapshot=snapshot,
+                assumptions={**assumptions, 'regular_enabled':regular, 'espp_enabled':espp, 'reinvest_dividends':reinvest,
+                             'pay_periods_per_year':26, 'espp_purchase_frequency':purchase_frequency, **vinfo},
+                missing=missing, status=status,
+                limitations=['Hypothetical effective annual rates; dividend-treatment counterpart of the matching stream.'])
+            variants[comparison] = dict(metadata=meta, horizons=[dict(record, metadata=meta) for record in records.values()])
         main = comparisons['combined_reinvested' if assumption.reinvest_dividends else 'regular_and_espp']
         incremental = []
         for i, horizon in enumerate(horizons):
@@ -197,7 +250,7 @@ def projections(rows, profile=None, *, scenarios=None, purchase_frequency='6_mon
             incremental.append(dict(years=horizon, metadata=main['metadata'], regular_impact=regular-base if regular is not None and base is not None else None,
                 espp_impact=both-regular if both is not None and regular is not None else None,
                 reinvestment_impact=drip-both if drip is not None and both is not None else None))
-        output['scenarios'][name] = dict(metadata=main['metadata'], horizons=main['horizons'], comparisons=comparisons, incremental_impacts=incremental)
+        output['scenarios'][name] = dict(metadata=main['metadata'], horizons=main['horizons'], comparisons=comparisons, reinvestment_variants=variants, incremental_impacts=incremental)
         milestones = []
         for target in INCOME_TARGETS:
             achieved = current_income is not None and current_income >= target

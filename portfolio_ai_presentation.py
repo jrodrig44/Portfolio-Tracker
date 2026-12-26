@@ -118,6 +118,8 @@ LABELS = {
     'contribution_growth':'Contribution Growth','dividend_cash_policy':'Dividend Cash Policy',
     'espp_purchase_frequency':'ESPP Purchase Frequency','espp_discount_pct':'ESPP Discount',
     'investment_horizon_years':'Investment Horizon','id':'Scenario / Period',
+    'incremental_annual_income':'Annualized Income From One Contribution','monthly_equivalent_income':'Monthly Equivalent of That Annualized Income',
+    'income_per_single_contribution':'Annualized Income From One Contribution',
     'assumption':'Assumption','metric':'Metric','captured_value':'Captured Value',
     'weighted_yield_pct':'Portfolio Yield','yield_pct':'Dividend Yield','yield_on_cost_pct':'Yield on Cost',
     'annual_income':'Annual Dividend Income','monthly_income':'Monthly Dividend Income',
@@ -213,7 +215,7 @@ def assumptions_markdown(model):
 
 def capture_display(payload):
     """Allowlisted local sidecar added after prompt creation; never prompt input."""
-    keys=('financial_calculations','health_score','snowball','exposure','allocation','income','concentration','contributions')
+    keys=('financial_calculations','health_score','snowball','exposure','allocation','income','concentration','contributions','employer_espp','employer_security')
     result={k:copy.deepcopy(payload[k]) for k in keys if k in payload}
     result['enrichment']=copy.deepcopy((payload.get('ai_context_enrichment') or {}).get('sections',{}))
     # This sidecar uses the same allowlist/privacy boundary as outbound context.
@@ -350,10 +352,18 @@ def section_markdown(model,key):
     if key=='stress_testing': lines.extend(['All cases are independent hypothetical scenarios; not predictions.',
         table(model['stress'],['id','status','original_portfolio_value','projected_portfolio_value','value_change','value_change_pct','monthly_income_impact','recovery_required_pct'],currency)])
     if key=='long_term_projections':
-        lines.extend(['Hypothetical nominal and inflation-adjusted values are distinct; no guaranteed return.',
-            table(model['projections'],['id','status','ending_portfolio_value','annual_dividend_income','monthly_dividend_income','inflation_adjusted_portfolio_value'],currency),
-            '\n### Contribution and reinvestment comparisons',table(model['comparisons'],currency=currency),
-            '\n### Captured assumptions',assumptions_markdown(model)])
+        from portfolio_strategy_presentation import ledger_markdown
+        ledger=ledger_markdown(model['display'].get('financial_calculations'))
+        lines.append('Hypothetical nominal and inflation-adjusted values are distinct; no guaranteed return.')
+        if ledger and model.get('interactive_strategy'):
+            lines.append('Use the controls below to choose the scenario and horizons; the ledger below shows every supported horizon.')
+        elif ledger:
+            # The complete local ledger supersedes the abbreviated evidence tables (they are a subset); one table family, not two.
+            lines.extend(['\n### Complete projection ledger (all supported horizons)',ledger])
+        else:
+            lines.extend([table(model['projections'],['id','status','ending_portfolio_value','annual_dividend_income','monthly_dividend_income','inflation_adjusted_portfolio_value'],currency),
+                '\n### Contribution and reinvestment comparisons',table(model['comparisons'],currency=currency)])
+        lines.extend(['\n### Captured assumptions',assumptions_markdown(model)])
     if key=='snowball_milestones':
         lines.extend(['\n### Existing linear Snowball',table([model['tables'].get('linear_snowball',{}).get('values',{})],currency=currency),
             '\n### Separate compounded milestones',table(model['milestones'],currency=currency),
@@ -365,6 +375,11 @@ def section_markdown(model,key):
         for name,proposal in [('Primary',proposals['primary'])]+[(f'Alternative {i+1}',p) for i,p in enumerate(proposals['alternatives'])]:
             lines.extend(['\n### '+name,text(proposal['status'])+': '+text(html.unescape(proposal['explanation']))])
             lines.append(table(proposal['entries'],['ticker','amount','allocation_pct','incremental_annual_income','reason','expected_benefit','risks'],currency))
+            if name=='Primary' and model['display'].get('strategy'):
+                from portfolio_strategy_presentation import comparison_markdown,income_markdown,projection_markdown
+                strategy=model['display']['strategy']
+                lines.extend(part for part in (comparison_markdown(strategy),income_markdown(strategy),
+                    '' if model.get('interactive_strategy') else projection_markdown(strategy)) if part)
             validation=proposal.get('validation') or {}
             annual=validation.get('incremental_annual_income')
             outcomes={**validation,'monthly_equivalent_income':annual/12 if annual is not None else None}

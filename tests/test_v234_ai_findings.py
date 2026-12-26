@@ -201,7 +201,7 @@ class ExportPresentationTests(unittest.TestCase):
         import inspect, portfolio_ai_presentation as p
         self.assertNotIn("(under development)", inspect.getsource(p))
         self.assertEqual(APPLICATION_RELEASE_STATUS, "release")
-        self.assertEqual(APPLICATION_VERSION, "2.3.4")
+        self.assertEqual(APPLICATION_VERSION, "2.3.5")
 
 
 if __name__ == "__main__":

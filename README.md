@@ -2,6 +2,10 @@
 
 Dividend Portfolio Tracker is a self-contained local NiceGUI application for managing, analyzing, and exporting a dividend-focused investment portfolio. NiceGUI is the production interface; the retained Streamlit application is a temporary rollback option.
 
+## v2.3.5
+
+Version 2.3.5 fixes the December 26 AI assessment findings: per-holding current contributions reach the AI and a validated current-versus-recommended table is shown (never applied automatically); an active ESPP stays active with zero employer shares and its projections use verified employer security evidence (or an explicitly labelled assumption, never an invented yield); complete 1-20 year projection ledgers with dividend reinvestment variants; side-by-side strategy projections; income from one contribution versus a year of contributions; one evidence vocabulary across Analysis, Insights, Health and exports; and a 1,000-character multiline Investment Objective. See CHANGELOG.md. Windows 11 production has not been validated by automation.
+
 ## v2.3.4
 
 Version 2.3.4 refreshes Yahoo fund-sector data automatically (start-up, Refresh Data and the market worker, one request per fund per hour, never AI), shows fund look-through status and a combined direct-plus-fund sector exposure table, formats percentages, currency and timestamps by each field's real unit, removes the repeated Health verification tables, labels AI status "Not yet analyzed" when no assessment exists, and shows HD realized gains by source. Running a comprehensive AI analysis first shows a local preflight: an incomplete Investor Profile (with a link to complete it) needs an explicit Continue Anyway, documented warnings are explained, and a material financial calculation failure blocks the paid request until it is corrected. The same check guards the final prepared snapshot. **Validation status:** validated automatically on Windows 10 only; not validated on Windows 11 by automation.

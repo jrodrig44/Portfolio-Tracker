@@ -78,6 +78,13 @@ def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, 
     # current holdings detail remains custody-only and excludes historical rows.
     from beneficial_exposure import beneficial_metrics_frame
     economic_metrics = beneficial_metrics_frame(prepared_metrics, hd_context)
+    # Employer security evidence and ESPP status are read from the COMPLETE frame: closing the position must not
+    # remove the facts about the security that future ESPP purchases will buy.
+    from employer_espp import espp_status
+    from employer_security import employer_security_evidence
+    _full_records = prepared_metrics.to_dict(orient='records') if hasattr(prepared_metrics, 'to_dict') else []
+    employer_status = espp_status(_full_records, profile)
+    employer_evidence = employer_security_evidence(prepared_metrics, employer_status.get('employer_ticker'))
     prepared_metrics = active_holdings_frame(prepared_metrics)
     historical = build_history_package(history or [], "ALL")
     totals = analysis.get("totals", {})
@@ -132,7 +139,12 @@ def build_export_payload(holdings: list[dict[str, Any]], metrics: pd.DataFrame, 
     payload['field_definitions']['holdings']='Quantities as recorded; holding_quantity_scopes identifies reconciled combined HD versus Merrill-only custody. External shares are never added twice.'
     from portfolio_financial_calculations import build_financial_calculations
     payload['financial_calculations'] = build_financial_calculations(holdings, economic_metrics, profile,
-        as_of=payload['snapshot_timestamp'], external=external, export_assumptions=payload['export_assumptions'])
+        as_of=payload['snapshot_timestamp'], external=external, export_assumptions=payload['export_assumptions'],
+        employer_security=employer_evidence, employer_status=employer_status)
+    payload['employer_espp'] = employer_status
+    payload['employer_security'] = employer_evidence
+    from employer_security import material_evidence
+    payload['employer_dividend_evidence'] = material_evidence(employer_evidence)
     return _sanitize(payload)
 
 
@@ -193,6 +205,20 @@ def build_export_markdown(payload: dict[str, Any]) -> str:
             sections.extend(['', f'## {title}', detail_markdown(content, payload.get('currency', 'USD'))])
         else:
             sections.extend(["", f"## {title}", "```json", json.dumps(content, indent=2, allow_nan=False), "```"])
+    espp_state = payload.get("employer_espp") or {}
+    if espp_state.get("employer_identified"):
+        security = payload.get("employer_security") or {}
+        dividend_text = (f"verified {security.get('source')} evidence, annual dividend {money(security['annual_dividend_per_share'])} per share ({security['dividend_yield'] * 100:.2f}% yield)"
+                         if security.get("status") == "verified" else f"unavailable ({security.get('reason') or 'no verified evidence'}); no yield assumed")
+        sections.extend(["", "## Employer Stock and ESPP Status",
+            f"- Employer ticker: {espp_state.get('employer_ticker')}",
+            f"- ESPP participation: {espp_state.get('espp_status')}",
+            f"- ESPP contribution: {money(espp_state.get('espp_contribution_biweekly') or 0.0)} biweekly ({money(espp_state.get('espp_contribution_annual') or 0.0)} per year); purchase discount {espp_state.get('espp_discount_pct') if espp_state.get('espp_discount_pct') is not None else 'not configured'}%; purchases {str(espp_state.get('purchase_frequency_label', 'not configured')).lower()}",
+            f"- Current employer shares owned: {espp_state.get('current_employer_shares', 0):g}; current employer concentration {espp_state.get('current_employer_concentration_pct', 0.0):.2f}%",
+            f"- Future employer exposure: {'expected from continuing ESPP purchases' if espp_state.get('future_employer_exposure') else 'none configured'}",
+            f"- Employer dividend evidence for projections: {dividend_text}"])
+    from evidence_terms import glossary_markdown
+    sections.extend(["", "## Evidence Terminology", glossary_markdown()])
     sections.extend(["", "## Data Limitations", *[f"- {note}" for note in payload["data_limitations"]]])
     if payload.get('research_adjustments'):
         from nicegui_app.services.integrated_ai import json_change_summary

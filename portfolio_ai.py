@@ -78,6 +78,37 @@ def _pick(source: Any, fields: list[str]) -> dict[str, Any]:
     return {field: source.get(field) for field in fields if isinstance(source, dict) and not _empty(source.get(field))}
 
 
+def _profile_context(profile: Any) -> dict[str, Any]:
+    """Allowlisted profile fields; the (up to 1,000 character) objective is flattened to one bounded line."""
+    from investor_profile import objective_for_ai
+    picked = _pick(profile, ["primary_goal", "risk_tolerance", "investment_horizon_years"])
+    if "primary_goal" in picked:
+        picked["primary_goal"] = objective_for_ai(picked["primary_goal"])
+    return picked
+
+
+def _current_allocation(payload: Any) -> list[dict[str, Any]]:
+    """Per-ticker CURRENT regular biweekly contribution from application settings, zero-contribution holdings included."""
+    from portfolio_strategy import current_contributions
+    source = payload if isinstance(payload, dict) else {}
+    return [dict(ticker=r["ticker"], current_biweekly=r["current_biweekly"], in_regular_stream=r["eligible"])
+            for r in current_contributions(source.get("holdings") or [], source.get("investor_profile") or {})]
+
+
+def _employer_espp_context(payload: Any) -> dict[str, Any]:
+    source = payload if isinstance(payload, dict) else {}
+    status = source.get("employer_espp") or {}
+    security = source.get("employer_security") or {}
+    picked = _pick(status, ["employer_ticker", "espp_status", "espp_contribution_biweekly", "espp_contribution_annual", "espp_discount_pct",
+                            "purchase_frequency_months", "current_employer_shares", "current_employer_concentration_pct", "future_employer_exposure"])
+    if security.get("status") == "verified":
+        picked["employer_dividend_yield_pct"] = security["dividend_yield"] * 100
+        picked["employer_annual_dividend_per_share"] = security.get("annual_dividend_per_share")
+    elif security.get("ticker"):
+        picked["employer_dividend_evidence"] = "unavailable"
+    return picked
+
+
 def _records(records: Any, fields: list[str], limit: int, sort_by: str | None = None) -> list[dict[str, Any]]:
     rows = [row for row in records if isinstance(row, dict)] if isinstance(records, list) else []
     if sort_by:
@@ -223,7 +254,7 @@ def _production_shape(payload: dict[str, Any]) -> dict[str, Any]:
         "income_quality": quality_summary,
         "portfolio_health": {**health, "health_score_breakdown": health.get("subscores", health.get("health_score_breakdown", {})), "context_summary": {"score": health.get("health_score", health.get("overall_score", 0)), "score_label": "Tracker-generated score", "strongest_areas": health.get("strongest_areas", []), "weakest_areas": health.get("weakest_areas", []), "primary_alert": health.get("primary_alert", "")}},
         "concentration_context": {"largest_holding_by_value": concentration.get("largest_holding", totals.get("largest_holding")), "largest_holding_value_weight_pct": concentration.get("largest_holding_weight", totals.get("largest_holding_weight_pct")), "largest_income_contributor": concentration.get("largest_income_contributor"), "largest_income_weight_pct": largest_income_weight, "guidance": "Capital concentration and income concentration should be evaluated separately."},
-        "contribution_context": {"summary": {"total_regular_biweekly_contribution": contributions.get("regular_biweekly"), "total_espp_biweekly_contributions": contributions.get("espp_biweekly"), "estimated_annual_regular_contributions": annual_regular, "estimated_annual_espp_contributions": annual_espp, "estimated_combined_annual_contributions": contributions.get("combined_recurring_annual"), "special_contribution": contributions.get("special_contribution"), "hd_espp_purchase_frequency": (contributions.get("espp_context", {}) or {}).get("purchase_frequency"), "hd_espp_discount_pct": (contributions.get("espp_context", {}) or {}).get("discount_pct")}, "employer_stock_concentration_context": {"primary_employer_ticker": employer.get("ticker", "HD" if employer_rows else ""), "primary_employer_capital_concentration_pct": employer_capital_concentration, "is_concentration_alert": bool(employer_rows)}},
+        "contribution_context": {"summary": {"total_regular_biweekly_contribution": contributions.get("regular_biweekly"), "total_espp_biweekly_contributions": contributions.get("espp_biweekly"), "estimated_annual_regular_contributions": annual_regular, "estimated_annual_espp_contributions": annual_espp, "estimated_combined_annual_contributions": contributions.get("combined_recurring_annual"), "special_contribution": contributions.get("special_contribution"), "hd_espp_purchase_frequency": (contributions.get("espp_context", {}) or {}).get("purchase_frequency"), "hd_espp_discount_pct": (contributions.get("espp_context", {}) or {}).get("discount_pct")}, "employer_stock_concentration_context": {"primary_employer_ticker": employer.get("ticker", "HD" if employer_rows else ""), "primary_employer_capital_concentration_pct": employer_capital_concentration, "is_concentration_alert": bool(employer_rows)}, "current_regular_allocation": _current_allocation(payload), "employer_espp": _employer_espp_context(payload)},
         "supplemental_yahoo_financial_data": payload.get("supplemental_investment_intelligence", external.get("supplemental_investment_intelligence", [])),
         "historical_context": payload.get("historical_security_context", external.get("historical_security_context", [])),
         "portfolio_history_summary": build_portfolio_history_summary(history.get("records", [])),
@@ -272,7 +303,7 @@ def compact_ai_context(payload: dict[str, Any], analysis_type: str, custom_quest
     seasonality = dividend_seasonality_summary if dividend_seasonality_summary is not None else full.get("dividend_seasonality_summary", {})
     result = {
         "portfolio_snapshot": _pick(snapshot, ["portfolio_value", "cost_basis", "unrealized_gain", "annual_income", "weighted_yield_pct", "holdings_count", "top_holding", "top_holding_weight_pct", "projection_contribution_note", "projected_10y_value", "projected_20y_value"]),
-        "investor_profile": _pick(full.get("investor_profile", {}), ["primary_goal", "risk_tolerance", "investment_horizon_years"]),
+        "investor_profile": _profile_context(full.get("investor_profile", {})),
         "calculated_metrics": holdings,
         "income_allocation_by_holding": _records(full.get("income_allocation_by_holding", []), ["ticker", "annual_income", "market_value", "income_allocation_pct"], limits["income"], "annual_income"),
         "asset_allocation": _records(full.get("asset_allocation", []), ["asset_type", "market_value", "annual_income", "portfolio_weight_pct"], limits["exposure"], "market_value"),
@@ -285,7 +316,9 @@ def compact_ai_context(payload: dict[str, Any], analysis_type: str, custom_quest
         "portfolio_health": {"health_score_breakdown": _pick(health.get("health_score_breakdown", {}), ["diversification", "concentration", "income_stability", "dividend_growth_potential", "total_return_potential", "risk", "data_quality"]), "context_summary": _pick(context, ["score", "score_label", "strongest_areas", "weakest_areas", "primary_alert"])},
         "tracker_health_score_metadata": _pick(full.get("tracker_health_score_metadata", {}), ["income_stability_explanation", "data_quality_explanation", "risk_explanation"]),
         "income_quality_summary": _pick(full.get("income_quality", {}), ["income_quality_score", "distribution_stability_score", "yield_sustainability_score", "payout_risk_score", "alerts"]) if selected in {"Comprehensive Portfolio Review", "Income and Dividend Analysis"} else {},
-        "contribution_context": {"summary": {"total_regular_biweekly_contribution": source_summary.get("total_regular_biweekly_contribution"), "total_espp_biweekly_contributions": source_summary.get("total_espp_biweekly_contributions"), "annual_regular_contributions": source_summary.get("estimated_annual_regular_contributions"), "annual_espp_contributions": source_summary.get("estimated_annual_espp_contributions"), "estimated_combined_annual_contributions": source_summary.get("estimated_combined_annual_contributions"), "special_contribution": source_summary.get("special_contribution"), "hd_espp_purchase_frequency": source_summary.get("hd_espp_purchase_frequency"), "hd_espp_discount_pct": source_summary.get("hd_espp_discount_pct")}, "employer_stock_concentration_context": _pick(contribution.get("employer_stock_concentration_context", {}), ["primary_employer_ticker", "primary_employer_capital_concentration_pct", "primary_employer_income_concentration_pct", "is_concentration_alert"])},
+        "contribution_context": {"summary": {"total_regular_biweekly_contribution": source_summary.get("total_regular_biweekly_contribution"), "total_espp_biweekly_contributions": source_summary.get("total_espp_biweekly_contributions"), "annual_regular_contributions": source_summary.get("estimated_annual_regular_contributions"), "annual_espp_contributions": source_summary.get("estimated_annual_espp_contributions"), "estimated_combined_annual_contributions": source_summary.get("estimated_combined_annual_contributions"), "special_contribution": source_summary.get("special_contribution"), "hd_espp_purchase_frequency": source_summary.get("hd_espp_purchase_frequency"), "hd_espp_discount_pct": source_summary.get("hd_espp_discount_pct")}, "employer_stock_concentration_context": _pick(contribution.get("employer_stock_concentration_context", {}), ["primary_employer_ticker", "primary_employer_capital_concentration_pct", "primary_employer_income_concentration_pct", "is_concentration_alert"]),
+                                 "current_regular_allocation": _records(contribution.get("current_regular_allocation", []) if isinstance(contribution, dict) else [], ["ticker", "current_biweekly", "in_regular_stream"], 100),
+                                 "employer_espp": _pick(contribution.get("employer_espp", {}) if isinstance(contribution, dict) else {}, ["employer_ticker", "espp_status", "espp_contribution_biweekly", "espp_contribution_annual", "espp_discount_pct", "purchase_frequency_months", "current_employer_shares", "current_employer_concentration_pct", "future_employer_exposure", "employer_dividend_yield_pct", "employer_annual_dividend_per_share", "employer_dividend_evidence"])},
         "hd_historical_context": compact_hd_historical_context(full.get("hd_historical_context", {})),
         "data_completeness": _pick(full.get("data_completeness", {}), ["direct_sector_classification_coverage_pct", "fund_lookthrough_coverage_pct", "overall_resolved_exposure_coverage_pct"]),
         "unresolved_exposure": _pick(full.get("unresolved_exposure", {}), ["unresolved_fund_exposure", "resolved_lookthrough_value", "fund_total_value"]),
@@ -656,6 +689,12 @@ def run_ai_analysis(payload: dict[str, Any], analysis_type: str, model: str, cus
                 from portfolio_ai_presentation import capture_display
                 state.integrated_result.update(assessment_contract='enhanced-v2',enhanced_source=enhanced_source,enhanced_evidence=enhanced_bundle,original_provider_content=content)
                 state.integrated_result['assessment_display']=capture_display(snapshot.payload)
+                try:
+                    from portfolio_strategy import strategy_sidecar
+                    state.integrated_result['assessment_display']['strategy']=strategy_sidecar(snapshot.payload,structured['enhanced_assessment'],enhanced_bundle)
+                except Exception as sidecar_error:
+                    # The deterministic comparison is a local presentation aid: its failure must never discard a paid, validated assessment.
+                    state.integrated_result['assessment_display']['strategy']=dict(status='Unavailable',reason='Local strategy comparison could not be calculated ('+type(sidecar_error).__name__+').')
                 diagnostics['enhanced_coverage']=structured['enhanced_assessment']['coverage']
                 diagnostics['validation_findings']=structured['enhanced_assessment'].get('validation_findings',[])
                 state.integrated_result['validation_findings']=diagnostics['validation_findings']

@@ -105,7 +105,7 @@ def continuation_state(stored, current) -> str:
     # rebuilt in memory, and only after the original fingerprints are reproduced from its stored data (otherwise: fail closed).
     try: full, material = verified_comparison(stored)
     except SnapshotReconstructionError as exc: raise AcceptancePlanError('The stored snapshot cannot be reliably compared with the current portfolio (%s); a complete new execution is required.' % exc) from None
-    return freshness(dict(material_fingerprint=stored.material_fingerprint, fingerprint=stored.fingerprint, comparison_version=COMPARISON_VERSION,
+    return freshness(dict(material_fingerprint=stored.material_fingerprint, fingerprint=stored.fingerprint, comparison_version=__import__('portfolio_snapshot').snapshot_comparison_version(stored),
                           comparison_material_fingerprint=material, comparison_fingerprint=full), current)
 
 

@@ -805,7 +805,7 @@ async def index() -> None:
             ui.label('Blank fields remain unavailable. Saving preserves the previous assessment; run AI manually to update it.').classes('text-sm text-gray-500')
             controls = {}
             with ui.column().classes('w-full gap-3'):
-                controls['primary_goal'] = ui.input('Investment objective', value=draft['primary_goal']).classes('w-full').props('maxlength=200')
+                controls['primary_goal'] = ui.textarea('Investment objective', value=draft['primary_goal'] or '').classes('w-full').props('maxlength=1000 counter autogrow rows=3 data-testid=profile-objective')
                 controls['risk_tolerance'] = ui.select(['Conservative', 'Moderate', 'Aggressive'], label='Risk tolerance', value=draft['risk_tolerance']).classes('w-full').props('clearable')
                 for field, label, maximum in (
                     ('investment_horizon_years', 'Investment horizon (years)', 100),
@@ -2769,14 +2769,29 @@ async def index() -> None:
                     concentration = package.get("concentration", {})
                     employers = concentration.get("employer_stock", []) if isinstance(concentration, dict) else []
                     employer = employers[0] if employers and isinstance(employers[0], dict) else {}
+                    espp_identity = concentration.get("employer_espp") or {}
+                    employer_label = employer.get("ticker") or (f"{espp_identity.get('employer_ticker')} (no shares owned)" if espp_identity.get("employer_identified") else "None identified")
                     detail_cards([
                         ("Largest holding", f"{concentration.get('largest_holding_by_value', 'N/A')} — {percent(concentration.get('largest_holding_weight_pct'))}"),
                         ("Largest income source", f"{concentration.get('largest_income_contributor', 'N/A')} — {percent(concentration.get('largest_income_weight_pct'))}"),
-                        ("Employer stock", employer.get("ticker", "None identified")),
-                        ("Capital concentration", percent(employer.get("capital_concentration_pct")) if employer else "Not applicable"),
-                        ("Income concentration", percent(employer.get("income_concentration_pct")) if employer else "Not applicable"),
-                        ("ESPP", format_status(bool(concentration.get("espp_concentration_flag")), enabled="Active", disabled="Not active")),
+                        ("Employer stock", employer_label),
+                        ("Capital concentration", percent(employer.get("capital_concentration_pct")) if employer else percent(0) if espp_identity.get("employer_identified") else "Not applicable"),
+                        ("Income concentration", percent(employer.get("income_concentration_pct")) if employer else percent(0) if espp_identity.get("employer_identified") else "Not applicable"),
+                        ("ESPP", (concentration.get("employer_espp") or {}).get("espp_status") or format_status(bool(concentration.get("espp_concentration_flag")), enabled="Active", disabled="Not active")),
                     ])
+                    espp_state = concentration.get("employer_espp") or {}
+                    if espp_state.get("employer_identified"):
+                        detail_cards([
+                            ("Employer ticker", espp_state.get("employer_ticker") or "Not configured"),
+                            ("ESPP participation", espp_state.get("espp_status", "Not active")),
+                            ("Current employer shares", f"{espp_state.get('current_employer_shares', 0):,.4f}".rstrip('0').rstrip('.') if espp_state.get("holds_employer_stock") else "0 (none owned)"),
+                            ("Current employer concentration", percent(espp_state.get("current_employer_concentration_pct"))),
+                            ("ESPP contribution (biweekly)", currency(espp_state.get("espp_contribution_biweekly")) if espp_state.get("espp_contribution_biweekly") is not None else "Not configured"),
+                            ("Purchase discount", percent(espp_state.get("espp_discount_pct")) if espp_state.get("espp_discount_pct") is not None else "Not configured"),
+                            ("Purchase frequency", espp_state.get("purchase_frequency_label", "Not configured")),
+                            ("Future employer exposure", "Expected from continuing purchases" if espp_state.get("future_employer_exposure") else "None configured"),
+                        ])
+                        guidance_text(espp_state.get("summary"))
                     guidance_text(concentration.get("guidance"))
                     historical = package.get("hd_historical_context", {})
                     if historical.get("available"):
@@ -3553,6 +3568,9 @@ async def index() -> None:
                 ui.label("Alerts").classes("text-lg font-semibold")
                 for alert in package.get("alerts", []) or ["No health alerts."]:
                     ui.label(f"• {alert}").classes('break-words')
+                health_espp = package.get("employer_espp") or {}
+                if health_espp.get("employer_identified"):
+                    ui.label(f"Employer stock and ESPP: {health_espp.get('summary', '')}").classes('text-sm break-words').props('data-testid=health-espp-status')
                 with ui.expansion('Alert evidence and source disclosures').classes('w-full'):
                     render_section_intelligence(intelligence,'alerts',records_table)
                     for note in package.get("notes", []): ui.label(f"• {note}").classes('break-words')

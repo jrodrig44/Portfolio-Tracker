@@ -42,6 +42,8 @@ def build_portfolio_health(
     # A fully liquidated employer stock keeps its ESPP payroll stream but is no concentration exposure.
     _held = set(frame["ticker"].astype(str).str.upper()) if "ticker" in frame else set()
     _employer_held = any(str(row.get("ticker", "")).upper() in _held for row in contributions.get("employer_stock_rows", []))
+    from employer_espp import espp_status_from_analysis
+    _espp_status = espp_status_from_analysis(frame)
 
     sectors = frame["sector"] if "sector" in frame else pd.Series("", index=frame.index)
     sector_text = sectors.fillna("").astype(str).str.strip()
@@ -73,7 +75,7 @@ def build_portfolio_health(
             "asset_type_map": asset_type_map or {},
         },
         contributions=contributions,
-        espp_context={"employer_stock": _employer_held, "employer_ticker": "HD" if _employer_held else ""},
+        espp_context={"employer_stock": _employer_held, "employer_ticker": (_espp_status.get("employer_ticker") or "") if _employer_held else ""},
         data_quality={
             "pct_unresolved_sector": max(0.0, min(pct_unresolved_sector, 1.0)),
             "pct_missing_dividends": max(0.0, min(pct_missing_dividends, 1.0)),
@@ -105,6 +107,7 @@ def build_portfolio_health(
         "strongest": engine.get("strongest_areas", []),
         "weakest": engine.get("weakest_areas", []),
         "alerts": alerts,
+        "employer_espp": _espp_status,
         "primary_alert": alerts[0] if alerts else "No health alerts.",
         "notes": engine.get("notes", []),
         "income_quality": engine.get("income_quality", {}),

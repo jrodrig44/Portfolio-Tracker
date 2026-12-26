@@ -90,6 +90,11 @@ def build_bundle(payload, snapshot_id, legacy_evidence=None, previous=None, enri
     for row in payload.get('holdings',[]):
         if number(row.get('shares')) is not None and number(row.get('shares'))>0:
             by_ticker.setdefault(str(row['ticker']),[]).append(row)
+    from portfolio_strategy import current_contributions
+    contribution_rows=current_contributions(payload.get('holdings') or [],profile)
+    saved_budget=number(profile.get('regular_biweekly_contribution'))
+    current_total=sum(r['current_biweekly'] or 0.0 for r in contribution_rows if r['eligible'])
+    contribution_by_ticker={r['ticker']:r for r in contribution_rows}
     inventory=[]
     event_decisions={d.get('ticker'):d.get('dividend_event') or {} for d in (payload.get('research_adjustments') or {}).get('decisions',[])}
     for ticker, rows in sorted(by_ticker.items()):
@@ -108,6 +113,12 @@ def build_bundle(payload, snapshot_id, legacy_evidence=None, previous=None, enri
                    allocation_pct=value/totals['portfolio_value']*100 if value is not None and totals.get('portfolio_value') else None,
                    yield_pct=income/value*100 if income is not None and value else None,
                    unrealized_gain=value-cost if value is not None and cost is not None else None)
+        # Current regular contribution (saved settings). Zero is a real amount; None means the holding is outside the regular stream (ESPP).
+        _c=contribution_by_ticker.get(ticker)
+        _regular=_c is not None and _c['eligible'] and _c['current_biweekly'] is not None
+        facts.update(current_biweekly_contribution=_c['current_biweekly'] if _regular else None,
+                     current_contribution_pct=(_c['current_biweekly']/current_total*100 if current_total>0 else 0.0) if _regular else None,
+                     current_annual_contribution=_c['current_biweekly']*26 if _regular else None)
         ceiling='MODERATE' if price is not None and price>0 and income is not None and value is not None else 'LOW'
         event=event_decisions.get(ticker,{})
         identity='holding:'+ticker
@@ -115,7 +126,9 @@ def build_bundle(payload, snapshot_id, legacy_evidence=None, previous=None, enri
         inventory.append(dict(ticker=ticker,name=str(rows[0].get('company_name') or rows[0].get('name') or ''),
                               asset_class=str(rows[0].get('asset_type') or 'Unavailable'),confidence_ceiling=ceiling,
                               evidence_id=identity,dividend_event_status=event.get('status','Unavailable'),**facts))
-    table_fields=('shares','current_price','market_value','cost_basis','annual_income','monthly_income','allocation_pct','yield_pct','unrealized_gain')
+    # The table carries the one stored amount; percentage and annual figures stay citable on the holding:<ticker> record (derivable: x26, / total).
+    table_fields=('shares','current_price','market_value','cost_basis','annual_income','monthly_income','allocation_pct','yield_pct','unrealized_gain',
+                  'current_biweekly_contribution')
     tables['holdings']=dict(columns=['id','ticker','name','asset_class','confidence_ceiling','dividend_event_status',*table_fields],
         rows=[[r['evidence_id'],r['ticker'],r['name'],r['asset_class'],r['confidence_ceiling'],r['dividend_event_status'],*[r[f] for f in table_fields]] for r in inventory])
     if any(row['cost_basis'] is None for row in inventory):
@@ -206,6 +219,24 @@ def build_bundle(payload, snapshot_id, legacy_evidence=None, previous=None, enri
         row['high_confidence_evidence']=eligible
         if eligible and row['confidence_ceiling']=='MODERATE': row['confidence_ceiling']='HIGH'
     for row,packed in zip(inventory,tables['holdings']['rows']): packed[4]=row['confidence_ceiling']
+    # Current regular contributions are carried by each holding's own record (holding:<ticker>), so no new evidence ids are minted
+    # (every id is enumerated in each strict response schema).  One general record summarizes the stream and the separate ESPP stream.
+    espp_state=payload.get('employer_espp') or {}
+    add('app:contributions',dict(saved_regular_budget_biweekly=saved_budget,current_total_biweekly=current_total,current_total_annual=current_total*26,
+        difference_from_saved_budget=(current_total-saved_budget) if saved_budget is not None else None,
+        holdings_with_contribution=sum(1 for r in contribution_rows if r['eligible'] and (r['current_biweekly'] or 0)>0),
+        espp_biweekly_separate_stream=number(espp_state.get('espp_contribution_biweekly')),espp_annual_separate_stream=number(espp_state.get('espp_contribution_annual'))))
+    if espp_state.get('employer_identified'):
+        add('app:employer_espp',dict(espp_participation_active=1 if espp_state.get('espp_participation_active') else 0,
+            espp_contribution_biweekly=number(espp_state.get('espp_contribution_biweekly')),espp_contribution_annual=number(espp_state.get('espp_contribution_annual')),
+            espp_discount_pct=number(espp_state.get('espp_discount_pct')),purchase_frequency_months=number(espp_state.get('purchase_frequency_months')),
+            current_employer_shares=number(espp_state.get('current_employer_shares')),current_employer_concentration_pct=number(espp_state.get('current_employer_concentration_pct')),
+            future_employer_exposure=1 if espp_state.get('future_employer_exposure') else 0))
+    security=payload.get('employer_security') or {}
+    if security.get('status')=='verified':
+        add('app:employer_security',dict(price=number(security.get('price')),annual_dividend_per_share=number(security.get('annual_dividend_per_share')),
+            dividend_yield_pct=number(security['dividend_yield'])*100 if number(security.get('dividend_yield')) is not None else None),
+            kind='verified_security_evidence',status='Verified provider evidence (cached)')
     available={name:True for name in SECTIONS}
     available.update(portfolio_health=bool(health),individual_holdings=bool(inventory),asset_specific_analysis=bool(inventory),
         employer_espp=bool(profile.get('employer_stock_ticker')),historical_performance=any(k.startswith('history:') for k in references),
@@ -245,12 +276,12 @@ SECTION_FAMILIES = {
     'asset_specific_analysis': ('holding:','fundamentals:'),
     'dividend_sustainability': ('holding:','fundamentals:','app:portfolio'),
     'diversification_exposure': ('app:portfolio','holding:'),
-    'employer_espp': ('app:profile','app:portfolio','holding:','stress:','projection:','comparison:'),
+    'employer_espp': ('app:profile','app:portfolio','app:employer_espp','app:employer_security','app:contributions','holding:','stress:','projection:','comparison:'),
     'historical_performance': ('history:','app:portfolio','app:previous_assessment'),
     'stress_testing': ('stress:','app:portfolio'),
-    'long_term_projections': ('projection:','comparison:','app:profile'),
+    'long_term_projections': ('projection:','comparison:','app:profile','app:employer_security'),
     'snowball_milestones': ('app:snowball','milestone:','projection:'),
-    'contribution_optimization': ('app:profile','holding:','app:portfolio'),
+    'contribution_optimization': ('app:profile','app:contributions','app:employer_espp','holding:','app:portfolio'),
     'investment_opportunities': ('holding:','fundamentals:','app:portfolio'),
 }
 # Quantitative sections that need at least one structured reference whenever
@@ -388,13 +419,15 @@ def allocation_context(bundle):
 def allocation_rules(bundle):
     context=allocation_context(bundle)
     budget=context['budget_amount']
-    head='Allocation eligibility (regular contribution stream only): '
+    head='Allocation eligibility (regular contribution stream only; current per-ticker contributions are the current_biweekly_contribution column of tables.holdings): '
     if context['regular_budget']=='UNKNOWN': return head+'the regular budget is not saved; primary status must be UNAVAILABLE with entries [].'
     if context['regular_budget']=='ZERO': return head+'the regular budget is zero; primary status must be NOT_APPLICABLE with entries [].'
     text=head+f"regular budget per period is {budget:,.2f} {bundle.get('currency','USD')}. Eligible tickers: {', '.join(context['eligible_tickers']) or 'none'}. Excluded tickers: "+('; '.join(f'{t} ({why})' for t,why in context['excluded']) or 'none')+'.'
     if context['proposal_required']:
         text+=(' Status PROPOSED, mode percent: one entry per recommended eligible ticker (each at most once, at least one), percent values are non-negative numbers that sum to exactly 100 (the application converts them to cents; never supply dollar totals yourself, never include an excluded or unlisted ticker). '
-               'Each entry needs its own reasoning, expected benefit and material risk, and evidence_ids including holding:<that ticker> only. Invalid proposals are rejected, never repaired or redistributed.')
+               'Each entry needs its own reasoning, expected benefit and material risk, and evidence_ids including holding:<that ticker> only; that record also holds its current contribution). '
+               'Include an entry (percent may be 0 to pause) for every eligible ticker whose current contribution changes, each with a rationale that states the change versus the current contribution and the trade-off, including any reduction in immediate dividend income; unchanged zero-contribution holdings may be omitted. '
+               'Invalid proposals are rejected, never repaired or redistributed.')
     else: text+=' No eligible ticker exists; primary status must be UNAVAILABLE with entries [] and an honest explanation.'
     return text
 

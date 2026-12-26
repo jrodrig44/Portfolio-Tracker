@@ -112,7 +112,7 @@ class Formatting(unittest.TestCase):
                   '- SCHD: amount=140.0, budget allocation=50.0%; incremental annual income=4.294877148043682\n- stress:x / value_change_pct: -12.969020737909176 (Partially calculated; hypothetical_stress)')
         shown = E.display_markdown(stored)
         self.assertIn('-\\$169.65', shown); self.assertIn('\\$9,176.47', shown); self.assertIn('-12.97%', shown)
-        self.assertIn('\\$140.00 per contribution, 50.00% of the regular budget; incremental annual income \\$4.29', shown)
+        self.assertIn('\\$140.00 per contribution, 50.00% of the regular budget; annualized income from one contribution \\$4.29', shown)
         self.assertNotRegex(shown, r'\d\.\d{5,}'); self.assertIn('9176.470588235306', stored)
 
 

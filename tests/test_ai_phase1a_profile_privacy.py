@@ -75,7 +75,7 @@ class ProfileStorageTests(unittest.TestCase):
         self.assertEqual(export_profile(self.db, PROFILE), dict.fromkeys(FIELDS))
 
     def test_invalid_values_do_not_write_or_expose_input(self):
-        invalid = [('primary_goal', 'x'*201), ('primary_goal', 'line\nbreak'),
+        invalid = [('primary_goal', 'x'*1001), ('primary_goal', 'bad\x00control'),
                    ('risk_tolerance', 'SECRET_INVALID_VALUE'),
                    ('investment_horizon_years', 0), ('investment_horizon_years', 1.5),
                    ('investment_horizon_years', 101), ('regular_biweekly_contribution', -1),
@@ -355,7 +355,7 @@ class ProfileDialogTests(unittest.IsolatedAsyncioTestCase):
             card = next(e for e in elements if e.kind=='card')
             self.assertIn('max-w-xl', card.style)
             self.assertIn('overflow-y-auto', card.style)
-            find('input', 'Investment objective').value = 'Canceled UI objective'
+            find('textarea', 'Investment objective').value = 'Canceled UI objective'
             find('button', 'Cancel').kwargs['on_click']()
             self.assertEqual(service.load(), PROFILE)
             elements.clear()
@@ -364,7 +364,7 @@ class ProfileDialogTests(unittest.IsolatedAsyncioTestCase):
             await find('button', 'Save').kwargs['on_click']()
             self.assertEqual(service.load(), PROFILE)
             find('number', 'Investment horizon (years)').value = PROFILE['investment_horizon_years']
-            find('input', 'Investment objective').value = 'Saved UI objective'
+            find('textarea', 'Investment objective').value = 'Saved UI objective'
             with patch('portfolio_ai.run_ai_analysis') as provider:
                 await find('button', 'Save').kwargs['on_click']()
                 provider.assert_not_called()

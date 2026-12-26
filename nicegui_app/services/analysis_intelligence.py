@@ -52,6 +52,8 @@ class AnalysisPresentation:
     sections: dict[str,AnalysisSection]
     evidence: dict[str,AnalysisEvidence] = field(default_factory=dict)
     ai_status: str = 'Unknown'
+    research_status: str = 'Unavailable'
+    coverage: dict = field(default_factory=dict)   # the ONE shared coverage report behind every tab's evidence axes
 
 
 def verification_status(findings, state=None, analyzed=None):
@@ -256,4 +258,4 @@ def build_analysis_intelligence(snapshot, saved_metadata, metrics, hd_context=No
         if isinstance(record,dict) and isinstance(record.get('source'),str):
             attribution[identity]=AnalysisEvidence(identity,record.get('ticker'),record['source'],record.get('source_timestamp'))
     ai_status='Not yet analyzed' if not saved else state.replace('_',' ').capitalize()
-    return AnalysisPresentation(state,saved.get('generated_at'),metrics_view,sections,attribution,ai_status)
+    return AnalysisPresentation(state,saved.get('generated_at'),metrics_view,sections,attribution,ai_status,__import__('evidence_terms').research_availability(snapshot.payload),report['coverage'])

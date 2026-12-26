@@ -9,10 +9,24 @@ from portfolio_ai_presentation import eastern_timestamp, readable_label
 from portfolio_enhanced_presentation import assessment_status_text
 
 
-def evidence_completeness(section):
-    """Underlying-evidence axis, independent of the arithmetic verdict: Incomplete when coverage/evidence findings are unverifiable."""
+def evidence_completeness(section, coverage=None):
+    """Legacy single word, now derived from the ONE shared coverage report so every tab agrees.
+
+    Complete only when direct-sector and fund look-through coverage are both Complete or Not applicable. The status line itself
+    names each axis separately (see evidence_terms); this helper only remains for callers that need a single summary word.
+    """
+    if coverage:
+        states={(coverage.get(key) or {}).get('status') for key in ('direct','fund')}
+        return 'Complete' if states<={'Complete','Not applicable'} else 'Incomplete'
     incomplete=any(f.get('kind')=='coverage' or f.get('status')=='UNVERIFIABLE' for f in section.validation)
     return 'Incomplete' if incomplete else 'Complete'
+
+
+def evidence_status_line(model, section):
+    """Calculation, classification, fund, overlap and research axes, each named once and identical on every tab."""
+    from evidence_terms import status_line
+    return status_line(getattr(model,'coverage',None) or section.coverage, calculation_status=section.status,
+                       research_status=getattr(model,'research_status',None))
 
 
 def verification_rows(section):
@@ -56,7 +70,7 @@ def render_section_intelligence(model, section_name, table_renderer, *, show_evi
     arithmetic, the completeness of the underlying evidence, and the capture time (shown only when an assessment exists).
     """
     section=model.sections[section_name]
-    ui.label(f"{assessment_status_text(model.ai_status,model.freshness,model.analyzed_at)} · Calculations: {section.status} · Underlying evidence: {evidence_completeness(section)}").classes('w-full text-xs text-gray-600 dark:text-gray-300 break-words')
+    ui.label(f"{assessment_status_text(model.ai_status,model.freshness,model.analyzed_at)} · {evidence_status_line(model,section)}").classes('w-full text-xs text-gray-600 dark:text-gray-300 break-words')
     if section.coverage:
         # Each denominator has its own scope. An unresolved ETF never changes
         # direct-sector arithmetic into an AI/evidence-freshness judgement.

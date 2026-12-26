@@ -14,15 +14,16 @@ PROFILE=dict(primary_goal='Fictional dividend growth objective',risk_tolerance='
              regular_biweekly_contribution=120,espp_biweekly_contribution=50,espp_discount_pct=10,employer_stock_ticker='EMP')
 
 
-def fixture(count=11, *, missing=False, history=3, funds=False):
+def fixture(count=11, *, missing=False, history=3, funds=False, contributions=None, objective=None):
+    """``contributions`` (v2.3.5): optional per-row current regular biweekly contributions; ``objective``: optional investment objective text."""
     rows=[dict(ticker='EMP' if i==0 else f'SYN{i:02}',company_name='Fictional employer' if i==0 else 'Fictional investment '+chr(65+i%26),
         shares=10,amount_invested=800,current_price=None if missing and i%3==0 else 100,
         annual_div_per_share=None if missing and i%3==0 else 4,sector='Technology',asset_type='ETF' if funds and i else 'Stock',
-        employer_stock=i==0,espp_enabled=i==0) for i in range(count)]
+        employer_stock=i==0,espp_enabled=i==0,**({'regular_biweekly_contribution':contributions[i]} if contributions else {})) for i in range(count)]
     from datetime import datetime,timedelta
     history_rows=[dict(history_date=(datetime(2026,12,1)-timedelta(days=history-i)).date().isoformat(),portfolio_value=1000+i) for i in range(history)]
     with tempfile.TemporaryDirectory() as directory:
-        payload=build_export_payload(rows,metrics_frame(rows),portfolio_db_path=Path(directory)/'unused.db',external_context={'investor_profile':dict(PROFILE)},
+        payload=build_export_payload(rows,metrics_frame(rows),portfolio_db_path=Path(directory)/'unused.db',external_context={'investor_profile':{**PROFILE,**({'primary_goal':objective} if objective else {})}},
             hd_historical_context={},history=history_rows,generated_at=NOW)
     payload['holding_weight_unit']='fraction'   # the marker production prepare_snapshot sets; its validator needs it for fractional weights
     payload['ai_context_enrichment']=build_enrichment(payload)

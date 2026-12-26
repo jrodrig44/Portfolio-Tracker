@@ -152,7 +152,10 @@ def build_enrichment(payload,now=None):
     canonical='portfolio_snapshot' not in payload
     holdings=payload.get('holdings',[]) if canonical else payload.get('calculated_metrics',[])
     profile=_mapping(payload.get('investor_profile')) or _mapping(external.get('investor_profile'))
+    from investor_profile import objective_for_ai
+    objective=objective_for_ai(profile.get('primary_goal')) if isinstance(profile.get('primary_goal'),str) else None
     supplied=pick(profile,['portfolio_strategy','primary_goal','risk_tolerance','investment_horizon_years','contribution_frequency','contribution_amount','regular_biweekly_contribution','espp_biweekly_contribution','espp_discount_pct','employer_stock_ticker'])
+    if objective: supplied['primary_goal']=redact_text(objective)[:1000]
     details=records(holdings,['ticker','company_name','company','name','average_cost','avg_cost','unrealized_gain_pct','yield_on_cost_pct','monthly_income','effective_annual_div_per_share','estimated_annual_distribution_per_share','dividend_frequency','income_allocation_pct'])
     totals=_mapping(payload.get('totals')) if canonical else _mapping(payload.get('portfolio_snapshot'))
     supplemental=payload.get('supplemental_investment_intelligence',external.get('supplemental_investment_intelligence',[])) if canonical else payload.get('supplemental_yahoo_financial_data',[])

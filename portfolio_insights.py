@@ -91,11 +91,15 @@ def build_portfolio_insights(metrics: pd.DataFrame, *, fund_weights: dict[str, d
         f"Contribution profile: {active} holdings receiving biweekly contributions.",
         f"Growth outlook: 10-year projected value {money(analysis['snapshot']['projected_10y_value'])}, 20-year projected value {money(analysis['snapshot']['projected_20y_value'])}.",
     ]
-    if concentration.get("espp_concentration_flag") or contributions.get("employer_stock_rows"):
-        if "ticker" in frame and frame["ticker"].astype(str).str.upper().eq("HD").any():
-            observations.append("Employer-stock context: HD remains a concentration exposure while receiving ESPP contributions with a 15.00% discount.")
+    _espp = concentration.get("employer_espp") or {}
+    if _espp.get("employer_identified") and (_espp.get("espp_participation_active") or _espp.get("holds_employer_stock")):
+        _ticker = _espp.get("employer_ticker") or "Employer stock"
+        _discount = _espp.get("espp_discount_pct")
+        _discount_text = f"{_discount:.2f}%" if _discount is not None else "an unconfigured"
+        if _espp.get("holds_employer_stock"):
+            observations.append(f"Employer-stock context: {_ticker} remains a concentration exposure ({_espp['current_employer_concentration_pct']:.2f}% of portfolio value) while ESPP is {_espp['espp_status'].lower()} with a {_discount_text} discount.")
         else:
-            observations.append("Employer-stock context: HD is not currently held (0.00% concentration); ESPP contributions continue with a 15.00% discount and the next purchase will reopen the position.")
+            observations.append(f"Employer-stock context: {_ticker} is not currently held (0.00% concentration); ESPP is {_espp['espp_status'].lower()} with a {_discount_text} discount and the next purchase will reopen the position.")
     if isinstance(hd_historical_context, dict) and hd_historical_context.get("available"):
         economics = hd_historical_context.get("documented_economics", {})
         realized = hd_historical_context.get("realized", {})

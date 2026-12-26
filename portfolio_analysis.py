@@ -311,6 +311,10 @@ def build_analysis(metrics: pd.DataFrame, fund_weights: dict[str,dict[str,float]
     # No ranking is supportable with incomplete/zero-priced active exposure.
     largest_ticker = top.ticker if value > 0 and df.market_value.gt(0).all() else "N/A"
     concentration={"largest_holding_by_value":largest_ticker,"largest_holding_weight_pct":finite(top.market_value)/value*100 if largest_ticker != "N/A" else 0,"largest_income_contributor":top_income.ticker,"largest_income_weight_pct":finite(top_income.annual_income)/income*100 if income else 0,"espp_concentration_flag":bool(employer),"employer_stock":employer,"guidance":("Employer-stock concentration detected. Apply ESPP-specific context." + historical_note) if employer else "Capital concentration and income concentration should be evaluated separately."}
+    from employer_espp import espp_status_from_analysis
+    _espp=espp_status_from_analysis(df)
+    concentration.update(employer_espp=_espp,espp_participation_active=_espp['espp_participation_active'],employer_identified=_espp['employer_identified'],
+                         holds_employer_stock=_espp['holds_employer_stock'],future_employer_exposure=_espp['future_employer_exposure'])
     lookthrough=resolve_fund_lookthrough(df,fund_weights)
     direct_resolved=float(df[~df.asset_type.isin(FUND_ASSET_TYPES)&~df.sector.eq("Unresolved Direct Sector")].market_value.sum());direct_total=float(df[~df.asset_type.isin(FUND_ASSET_TYPES)].market_value.sum())
     overall_coverage=(direct_resolved+lookthrough["resolved_value"])/value*100 if value else 0

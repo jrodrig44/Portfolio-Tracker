@@ -122,7 +122,9 @@ def render_section(model,key,state):
         render_holdings(model,state)
         return
     # All section content is prevalidated; this renderer also disables HTML/links.
-    ui.markdown(section_markdown(model,key)).classes(RICH)
+    ui.markdown(section_markdown({**model,'interactive_strategy':True},key)).classes(RICH)
+    if key=='contribution_optimization' and (model['display'].get('strategy') or {}).get('projection'): render_strategy_projection(model,state)
+    if key=='long_term_projections' and model['display'].get('financial_calculations'): render_projection_ledger(model,state)
     if key=='executive_summary':
         with ui.row().classes('w-full flex-wrap gap-2'):
             for label,source in [('Opportunities','investment_opportunities'),('Recommended next steps','prioritized_action_plan')]:
@@ -158,6 +160,55 @@ def render_section(model,key,state):
                 ui.label(formatted(row.get('target_monthly_income'),'monthly_income',model['currency'])+' monthly · '+str(row['id']).split(':')[1]+' · '+str(row['status'])+' · '+formatted(row['completion_pct'],'completion_pct')+' complete').classes('text-sm break-words')
                 # The bar's own numeric label printed the raw fraction (for example 0.7815343546833333); the formatted percentage above replaces it.
                 ui.linear_progress(value=max(0,min(1,row['completion_pct']/100)),show_value=False).classes('w-full').props('aria-label="Compounded milestone progress"')
+
+
+def render_strategy_projection(model,state):
+    """Current versus recommended strategy: selectable scenario, metric and horizons, one chart and one table family."""
+    from portfolio_strategy_presentation import (METRIC_LABELS,comparison_chart_options,selected_projection_markdown,strategy_scenarios,PROJECTION_HEADERS)
+    strategy=model['display']['strategy']
+    scenarios=strategy_scenarios(strategy)
+    if not scenarios:
+        ui.markdown(__import__('portfolio_strategy_presentation').projection_markdown(strategy)).classes(RICH)
+        return
+    horizons=list(strategy['projection']['horizons'])
+    ui.label('Current versus recommended strategy projections').classes('text-lg font-semibold mt-2')
+    ui.label('Deterministic hypotheticals with identical horizons and assumptions for both strategies; not forecasts or guarantees. A higher yield is not assumed to be better.').classes('text-sm break-words')
+    for note in strategy['projection'].get('notes',[])[:1]: ui.label(note).classes('text-xs break-words')
+    with ui.element('div').classes('w-full grid grid-cols-1 sm:grid-cols-3 gap-2'):
+        scenario=ui.select(scenarios,value=state.get('strategy_scenario',scenarios[0]) if state.get('strategy_scenario') in scenarios else scenarios[0],label='Strategy scenario').classes('w-full').props('data-testid=strategy-scenario')
+        metric=ui.select({k:v for k,v in METRIC_LABELS.items()},value=state.get('strategy_metric','ending_portfolio_value'),label='Chart metric').classes('w-full').props('data-testid=strategy-metric')
+        chosen=ui.select({h:f'{h} years' for h in horizons},value=[h for h in state.get('strategy_horizons',horizons) if h in horizons] or horizons,multiple=True,label='Horizons').classes('w-full').props('use-chips data-testid=strategy-horizons')
+    chart=ui.echart({}).classes('w-full min-w-0 h-72').props('data-testid=strategy-chart')
+    body=ui.markdown('').classes(RICH).props('data-testid=strategy-table')
+    def update():
+        state['strategy_scenario']=scenario.value;state['strategy_metric']=metric.value;state['strategy_horizons']=list(chosen.value or [])
+        options=comparison_chart_options(strategy,scenario.value,metric.value,set(chosen.value or []))
+        chart.options.clear()
+        if options: chart.options.update(options)
+        chart.update()
+        body.set_content(selected_projection_markdown(strategy,scenario.value,set(chosen.value or [])))
+    for control in (scenario,metric,chosen): control.on_value_change(lambda _:update())
+    update()
+
+
+def render_projection_ledger(model,state):
+    """Complete long-term projection ledger: choose the scenario, horizons and the calculation-variant horizon."""
+    from portfolio_strategy_presentation import ledger_selection_markdown
+    package=model['display']['financial_calculations']
+    scenarios=list((package.get('long_term_projections') or {}).get('scenarios') or {})
+    if not scenarios: return
+    horizons=list((package['long_term_projections'].get('horizons')) or [1,3,5,10,15,20])
+    ui.label('Complete projection ledger').classes('text-lg font-semibold mt-2')
+    with ui.element('div').classes('w-full grid grid-cols-1 sm:grid-cols-3 gap-2'):
+        scenario=ui.select(scenarios,value=state.get('ledger_scenario') if state.get('ledger_scenario') in scenarios else scenarios[0],label='Ledger scenario').classes('w-full').props('data-testid=ledger-scenario')
+        chosen=ui.select({h:f'{h} years' for h in horizons},value=[h for h in state.get('ledger_horizons',horizons) if h in horizons] or horizons,multiple=True,label='Horizons').classes('w-full').props('use-chips data-testid=ledger-horizons')
+        variant=ui.select({h:f'{h} years' for h in horizons},value=state.get('ledger_variant',10) if state.get('ledger_variant',10) in horizons else horizons[0],label='Calculation variants at').classes('w-full').props('data-testid=ledger-variant')
+    body=ui.markdown('').classes(RICH).props('data-testid=ledger-table')
+    def update():
+        state['ledger_scenario']=scenario.value;state['ledger_horizons']=list(chosen.value or []);state['ledger_variant']=variant.value
+        body.set_content(ledger_selection_markdown(package,scenario.value,set(chosen.value or []),variant.value))
+    for control in (scenario,chosen,variant): control.on_value_change(lambda _:update())
+    update()
 
 
 def render_holdings(model,state):

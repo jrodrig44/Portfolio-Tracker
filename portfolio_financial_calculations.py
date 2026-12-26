@@ -31,7 +31,8 @@ def calculation_rows(holdings, economic_metrics, evidence=None):
     return rows
 
 
-def build_financial_calculations(holdings, economic_metrics, profile, *, as_of, external=None, export_assumptions=None):
+def build_financial_calculations(holdings, economic_metrics, profile, *, as_of, external=None, export_assumptions=None,
+                                 employer_security=None, employer_status=None):
     external, existing = external or {}, export_assumptions or {}
     evidence = external.get('calculation_evidence') or {}
     rows = calculation_rows(holdings, economic_metrics, evidence)
@@ -39,6 +40,9 @@ def build_financial_calculations(holdings, economic_metrics, profile, *, as_of, 
     frequency = existing.get('espp_purchase_frequency', '6_months')
     employer = next((r for r in holdings if str(r.get('ticker','')).upper()==profile.get('employer_stock_ticker')), {})
     months = number(employer.get('espp_purchase_frequency_months'))
+    if months is None and isinstance(employer_status, dict):
+        # A closed employer position is absent from the active holdings; the saved cadence still applies.
+        months = number(employer_status.get('purchase_frequency_months'))
     if months in (3,6,12): frequency = f'{int(months)}_months'
     supplied = external.get('projection_assumptions')
     scenarios = {name:asdict(value) for name,value in SCENARIOS.items()}
@@ -47,7 +51,8 @@ def build_financial_calculations(holdings, economic_metrics, profile, *, as_of, 
             scenarios[name] = {**scenarios.get(name,{}), **overrides} if isinstance(overrides,dict) else overrides
     elif supplied is not None:
         scenarios = {'Invalid configuration':None}
-    projected = projections(rows, profile, scenarios=scenarios, purchase_frequency=frequency, as_of=as_of, snapshot=reference)
+    projected = projections(rows, profile, scenarios=scenarios, purchase_frequency=frequency, as_of=as_of, snapshot=reference,
+                            employer_security=employer_security, employer_yield_assumption=external.get('employer_yield_assumption'))
     stress = stress_tests(rows, profile, as_of=as_of, snapshot=reference, lookthrough=evidence.get('employer_lookthrough') or [])
     missing = [str(r['ticker'])+':'+key for r in rows for key in ('market_value','annual_income') if r[key] is None]
     for key in ('regular_biweekly_contribution','espp_biweekly_contribution','investment_horizon_years','employer_stock_ticker'):
@@ -63,7 +68,11 @@ def build_financial_calculations(holdings, economic_metrics, profile, *, as_of, 
             missing=missing, coverage=coverage, status=status,
             limitations=['Hypothetical scenarios are independent, not predictions or recommendations.',
                          'Calculation coverage and mathematical validation are distinct; consult each result metadata.']),
-        configuration=dict(espp_purchase_frequency=frequency, projection_assumptions=projected['assumptions']),
+        # ``configuration`` is part of the freshness fingerprint, so it only gains a key when an explicit scenario assumption is
+        # supplied; saved assessments therefore stay comparable across the upgrade and quote movement stays market movement.
+        configuration=dict(espp_purchase_frequency=frequency, projection_assumptions=projected['assumptions'],
+                           **({'employer_yield_assumption': external['employer_yield_assumption']} if external.get('employer_yield_assumption') is not None else {})),
+        employer=dict(security=employer_security, espp=employer_status),
         stress_testing=stress, long_term_projections=projected,
         contribution_comparisons={name:value.get('incremental_impacts',[]) for name,value in projected['scenarios'].items()},
         espp_projections={name:[{k:r[k] for k in ('years','total_espp_employee_contributions','estimated_espp_discount_benefit','espp_pending_payroll_cash','metadata')}

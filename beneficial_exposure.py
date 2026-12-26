@@ -78,9 +78,17 @@ def beneficial_metrics_frame(metrics: pd.DataFrame, hd_context: dict[str, Any] |
     """
     active = _beneficial_active_frame(metrics, hd_context)
     if isinstance(metrics, pd.DataFrame) and "ticker" in metrics:
-        hd = metrics.loc[metrics["ticker"].astype(str).str.upper().eq("HD")]
-        if not hd.empty and not active["ticker"].astype(str).str.upper().eq("HD").any():
-            active.attrs["employer_stream_rows"] = hd.head(1).to_dict(orient="records")
+        # HD, or whichever security the saved profile/holding flags mark as employer stock with an ESPP stream.
+        tickers = metrics["ticker"].astype(str).str.upper()
+        def flagged(column):
+            if column not in metrics:
+                return pd.Series(False, index=metrics.index)
+            return metrics[column].fillna(False).astype(str).str.strip().str.lower().isin({"1", "true", "yes", "y"})
+        employer = tickers.eq("HD") | flagged("employer_stock") | flagged("espp_enabled")
+        held = set(active["ticker"].astype(str).str.upper()) if "ticker" in active else set()
+        carried = metrics.loc[employer & ~tickers.isin(held)]
+        if not carried.empty:
+            active.attrs["employer_stream_rows"] = carried.head(1).to_dict(orient="records")
     return active
 
 

@@ -159,7 +159,7 @@ def display_markdown(markdown):
     for line in str(markdown).split('\n'):
         found = _ALLOCATION_LINE.match(line)
         if found:
-            line = '%s: %s per contribution, %s of the regular budget; incremental annual income %s' % (
+            line = '%s: %s per contribution, %s of the regular budget; annualized income from one contribution %s' % (
                 found.group(1), money(found.group(2)), display_value('allocation_pct', float(found.group(3))), money(found.group(4)))
         else:
             line = _REFERENCE_LINE.sub(reference, line)

@@ -6,6 +6,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+OBJECTIVE_MAX_CHARS = 1000
 FIELDS = ('primary_goal', 'risk_tolerance', 'investment_horizon_years',
           'regular_biweekly_contribution', 'espp_biweekly_contribution',
           'espp_discount_pct', 'employer_stock_ticker')
@@ -22,12 +23,18 @@ def validate_profile(values):
         if field in ('primary_goal', 'risk_tolerance', 'employer_stock_ticker'):
             if not isinstance(value, str):
                 raise ValueError('Profile text fields must contain text.')
+            if field == 'primary_goal':
+                # Multiline text is allowed; line endings are normalized so the saved value,
+                # the counter and the validator all count the same characters.
+                value = value.replace('\r\n', '\n').replace('\r', '\n')
             value = value.strip()
             if not value:
                 result[field] = None
                 continue
-            if field == 'primary_goal' and (len(value) > 200 or any(ord(c) < 32 for c in value)):
-                raise ValueError('Investment objective must be at most 200 characters on one line.')
+            if field == 'primary_goal' and (len(value) > OBJECTIVE_MAX_CHARS or any(ord(c) < 32 and c not in '\n\t' for c in value) or '\x7f' in value):
+                raise ValueError('Investment objective must be at most %d characters and contain no control characters.' % OBJECTIVE_MAX_CHARS)
+            if field != 'primary_goal' and any(ord(c) < 32 for c in value):
+                raise ValueError('Profile text fields must be a single line.')
             if field == 'risk_tolerance' and value not in ('Conservative', 'Moderate', 'Aggressive'):
                 raise ValueError('Choose a supported risk tolerance.')
             if field == 'employer_stock_ticker':
@@ -53,6 +60,14 @@ def validate_profile(values):
                 value = int(value)
         result[field] = value
     return result
+
+
+def objective_for_ai(value):
+    """Single-line, bounded objective for provider context (privacy-filtered field, never executable)."""
+    if not isinstance(value, str):
+        return value
+    text = re.sub(r'\s+', ' ', ''.join(c if ord(c) >= 32 or c in '\n\t' else ' ' for c in value)).strip()
+    return text[:OBJECTIVE_MAX_CHARS]
 
 
 class InvestorProfileService:
