@@ -10,6 +10,6 @@ APPLICATION_VERSION = "2.3.6"
 # Windows 11 validation is performed manually by the owner (docs/V232_WINDOWS11_VALIDATION.md).
 # 2.3.1 (HD transactions, ESPP/DRIP reconciliation, cost-basis handling, automatic dividend
 # correction and graceful shutdown tooling) was deployed 2026-12-24; 2.3.0 was deployed 2026-12-23.
-# 2.3.6 (projection accuracy and strategy intelligence) is a RELEASE CANDIDATE (tag v2.3.6-rc1): not deployed. 2.3.5 is the released rollback target.
-# The status is shown after the version wherever the application states it; the final release sets it to "release".
-APPLICATION_RELEASE_STATUS = "release-candidate"
+# 2.3.6 (projection accuracy and strategy intelligence; see CHANGELOG) is the current release (candidate v2.3.6-rc1 verified first); 2.3.5 is the rollback target.
+# A status other than "release" is shown after the version wherever the application states it.
+APPLICATION_RELEASE_STATUS = "release"

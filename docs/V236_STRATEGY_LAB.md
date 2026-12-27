@@ -1,4 +1,4 @@
-# v2.3.6 Strategy Lab: technical notes (release candidate v2.3.6-rc1)
+# v2.3.6 Strategy Lab: technical notes (release; rollback target v2.3.5)
 
 ## Modules
 | Module | Role |
