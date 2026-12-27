@@ -15,6 +15,7 @@ Three separate things live here:
 from __future__ import annotations
 
 import math
+import sector_taxonomy as _sector_taxonomy
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from financial_calculation_common import number
@@ -243,19 +244,16 @@ def sector_weights(values, info, fund_weights=None):
         meta = info.get(ticker) or {}
         weights = (fund_weights or {}).get(ticker) if meta.get('asset_type') in FUND_TYPES else None
         if weights:
-            resolved = 0.0
-            for sector, fraction in weights.items():
-                fraction = number(fraction)
-                if fraction is None or fraction <= 0:
-                    continue
+            fractions, resolved = _sector_taxonomy.fund_fractions(weights)      # an invalid weight set resolves nothing (stays unresolved); v2.3.7: 'realestate' (provider) and 'Real Estate' (direct) are one sector
+            for sector, fraction in fractions.items():
                 totals[sector] = totals.get(sector, 0.0) + value * fraction
-                resolved += fraction
             if resolved < 1:
                 totals['Unresolved fund exposure'] = totals.get('Unresolved fund exposure', 0.0) + value * max(0.0, 1 - resolved)
         elif meta.get('asset_type') in FUND_TYPES:
             totals['Unresolved fund exposure'] = totals.get('Unresolved fund exposure', 0.0) + value
         else:
-            sector = meta.get('sector') if meta.get('sector') not in (None, '', 'Unclassified') else 'Unclassified direct sector'
+            sector = _sector_taxonomy.canonical_sector(meta.get('sector'))
+            sector = sector if sector.lower() not in ('', 'unclassified', 'unknown') else _sector_taxonomy.UNCLASSIFIED_DIRECT
             totals[sector] = totals.get(sector, 0.0) + value
     return totals
 
@@ -323,12 +321,13 @@ def _project(inputs, amounts, assumption, horizons, espp, fund_weights):
                 period_purchase = due
         if step in targets:
             out[targets[step]] = _snapshot(targets[step], values, incomes, inputs, cash, payroll, start_value, start_income, regular_total,
-                                           espp_total, benefit, appreciation, generated, reinvested, employer, fund_weights, assumption)
+                                           espp_total, benefit, appreciation, generated, reinvested, employer, fund_weights, assumption,
+                                           employer_sector=(espp or {}).get('sector'))
     return out
 
 
 def _snapshot(years, values, incomes, inputs, cash, payroll, start_value, start_income, regular_total, espp_total, benefit, appreciation,
-              generated, reinvested, employer, fund_weights, assumption):
+              generated, reinvested, employer, fund_weights, assumption, employer_sector=None):
     ending = sum(values.values()) + cash + payroll
     income = sum(incomes.values())
     weights = {t: v / ending * 100 for t, v in values.items() if ending > 0}
@@ -339,9 +338,12 @@ def _snapshot(years, values, incomes, inputs, cash, payroll, start_value, start_
         asset[key] = asset.get(key, 0.0) + value
     if cash or payroll:
         asset['Cash and pending payroll'] = cash + payroll
-    sector = sector_weights(values, {**inputs, **({employer: dict(asset_type='Stock', sector='Employer stock')} if employer and employer not in inputs else {})}, fund_weights)
+    # v2.3.7: employer stock is counted in its own economic sector (employer concentration is reported separately), never in an 'Employer stock' pseudo-sector.
+    sector = sector_weights(values, {**inputs, **({employer: dict(asset_type='Stock', sector=employer_sector)} if employer and employer not in inputs else {})}, fund_weights)
+    if cash or payroll:
+        sector[_sector_taxonomy.CASH] = cash + payroll
     sector_pct = {k: v / ending * 100 for k, v in sector.items()} if ending > 0 else {}
-    top_sector = max(sector_pct.items(), key=lambda kv: kv[1]) if sector_pct else (None, None)
+    ranked_sector = _sector_taxonomy.top_sector(sector_pct)
     top_holding = max(weights.items(), key=lambda kv: kv[1]) if weights else (None, None)
     top_income = sorted(income_share.values(), reverse=True)
     return dict(
@@ -354,7 +356,8 @@ def _snapshot(years, values, incomes, inputs, cash, payroll, start_value, start_
         cumulative_contributions=regular_total + espp_total,
         inflation_adjusted_value=ending / (1 + assumption['inflation']) ** years,
         asset_allocation_pct={k: v / ending * 100 for k, v in asset.items()} if ending > 0 else {},
-        top_sector=top_sector[0], top_sector_pct=top_sector[1], sector_exposure_pct=sector_pct,
+        top_sector=ranked_sector['name'], top_sector_pct=ranked_sector['pct'], sector_exposure_pct=sector_pct, sector_unknown_pct=ranked_sector['unknown_pct'],
+        top_sector_ranking_uncertain=ranked_sector['ranking_uncertain'],
         top_holding=top_holding[0], top_holding_pct=top_holding[1],
         holding_concentration_hhi=sum(w * w for w in weights.values()) if weights else None,
         employer_exposure_pct=values.get(employer, 0.0) / ending * 100 if employer and ending > 0 else None,
@@ -497,7 +500,11 @@ def espp_inputs(payload):
             held = income / value if value and income is not None else None
     assumption = (((payload.get('financial_calculations') or {}).get('configuration')) or {}).get('employer_yield_assumption')
     value, basis = employer_yield_basis(held, payload.get('employer_security'), assumption)
-    return dict(ticker=ticker, biweekly=biweekly, discount_pct=discount, months=int(months), basis=basis, **{'yield': value})
+    sector = (payload.get('employer_security') or {}).get('sector')
+    for row in payload.get('holdings') or []:
+        if str(row.get('ticker', '')).strip().upper() == str(ticker or '').strip().upper() and row.get('sector') not in (None, '', 'Unclassified'):
+            sector = row.get('sector')
+    return dict(ticker=ticker, biweekly=biweekly, discount_pct=discount, months=int(months), basis=basis, sector=sector, **{'yield': value})
 
 
 def strategy_sidecar(payload, enhanced_result, bundle=None):

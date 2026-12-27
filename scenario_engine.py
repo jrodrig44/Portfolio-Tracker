@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import math
 
+import sector_taxonomy as T
+
 PERIODS = 26
 HORIZONS = (1, 3, 5, 10, 15, 20)
 FUND_TYPES = ('ETF', 'Bond Fund', 'CEF', 'Mutual Fund', 'MUTUALFUND')
@@ -93,7 +95,7 @@ def _applies(event, ticker):
 # Sector exposure
 # ----------------------------------------------------------------------------------------------------------------------
 def _is_real_estate(name):
-    return str(name).replace(' ', '').replace('_', '').lower() == 'realestate'
+    return T.is_real_estate(name)
 
 
 def real_estate_split(values, specs, fund_weights):
@@ -103,13 +105,14 @@ def real_estate_split(values, specs, fund_weights):
         spec = specs.get(ticker) or {}
         weights = (fund_weights or {}).get(ticker) if spec.get('asset_type') in FUND_TYPES else None
         if weights:
-            under += value * sum(float(f) for k, f in weights.items() if _is_real_estate(k) and isinstance(f, (int, float)) and f > 0)
+            fractions, _resolved = T.fund_fractions(weights)
+            under += value * fractions.get('Real Estate', 0.0)
         elif spec.get('asset_type') not in FUND_TYPES and _is_real_estate(spec.get('sector') or ''):
             direct += value
     return direct, under
 
 
-def sector_exposure(values, specs, fund_weights, cash=0.0):
+def sector_exposure(values, specs, fund_weights, cash=0.0, issues=None):
     """Direct sector value plus provider fund look-through; each dollar once; unresolved and cash stay visible.
 
     Employer stock is classified in its own economic sector (employer ownership is reported separately)."""
@@ -118,24 +121,23 @@ def sector_exposure(values, specs, fund_weights, cash=0.0):
         spec = specs.get(ticker) or {}
         weights = (fund_weights or {}).get(ticker) if spec.get('asset_type') in FUND_TYPES else None
         if weights:
-            resolved = 0.0
-            for sector, fraction in weights.items():
-                fraction = float(fraction) if isinstance(fraction, (int, float)) else 0.0
-                if fraction <= 0:
-                    continue
+            assessed = T.assess_fund_weights(weights)             # 'realestate' (provider) and 'Real Estate' (direct) are one sector; invalid weights are never repaired
+            fractions, resolved = assessed['fractions'], assessed['resolved']
+            if assessed['status'] != 'ok' and issues is not None:
+                issues.append(dict(ticker=ticker, status=assessed['status'], reason=assessed['reason']))
+            for sector, fraction in fractions.items():
                 totals[sector] = totals.get(sector, 0.0) + value * fraction
-                resolved += fraction
             if resolved < 1:
                 unresolved += value * max(0.0, 1 - resolved)
         elif spec.get('asset_type') in FUND_TYPES:
             unresolved += value
         else:
-            sector = spec.get('sector') if spec.get('sector') not in (None, '', 'Unclassified') else 'Unclassified direct sector'
+            sector = T.canonical_sector(spec.get('sector')) if T.canonical_sector(spec.get('sector')).lower() not in ('', 'unclassified', 'unknown') else T.UNCLASSIFIED_DIRECT
             totals[sector] = totals.get(sector, 0.0) + value
     if unresolved:
-        totals['Unresolved fund exposure'] = unresolved
+        totals[T.UNRESOLVED_FUND] = unresolved
     if cash:
-        totals['Cash and pending payroll'] = cash
+        totals[T.CASH] = cash
     return totals
 
 
@@ -350,11 +352,11 @@ def _snapshot(years, step, state, specs, values, incomes, ending, income, start_
     weights = {t: v / ending * 100 for t, v in values.items() if ending > 0}
     income_share = {t: v / income * 100 for t, v in incomes.items() if income > 0}
     ranked = sorted(income_share.items(), key=lambda kv: -kv[1])
-    sectors = sector_exposure(values, specs, fund_weights, cash)
+    sector_issues = []
+    sectors = sector_exposure(values, specs, fund_weights, cash, sector_issues)
     sector_pct = {k: v / ending * 100 for k, v in sectors.items()} if ending > 0 else {}
     re_direct, re_under = real_estate_split(values, specs, fund_weights)
-    named = {k: v for k, v in sector_pct.items() if k not in ('Unresolved fund exposure', 'Cash and pending payroll')}
-    top_sector = max(named.items(), key=lambda kv: kv[1]) if named else (None, None)
+    ranked_sector = T.top_sector(sector_pct)
     asset = {}
     for ticker, value in values.items():
         key = (specs.get(ticker) or {}).get('asset_type') or 'Unclassified'
@@ -388,8 +390,9 @@ def _snapshot(years, step, state, specs, values, incomes, ending, income, start_
         cumulative_contributions=totals['regular'] + totals['espp'],
         asset_allocation_pct={k: v / ending * 100 for k, v in asset.items()} if ending > 0 else {},
         real_estate_direct_pct=re_direct / ending * 100 if ending > 0 else None, real_estate_underlying_pct=re_under / ending * 100 if ending > 0 else None,
-        sector_exposure_pct=sector_pct, sector_unresolved_pct=sector_pct.get('Unresolved fund exposure', 0.0),
-        top_sector=top_sector[0], top_sector_pct=top_sector[1],
+        sector_data_issues=sector_issues, sector_exposure_pct=sector_pct, sector_unresolved_pct=sector_pct.get('Unresolved fund exposure', 0.0),
+        top_sector=ranked_sector['name'], top_sector_pct=ranked_sector['pct'], top_sector_runner_up=ranked_sector['runner_up'],
+        top_sector_runner_up_pct=ranked_sector['runner_up_pct'], sector_unknown_pct=ranked_sector['unknown_pct'], top_sector_ranking_uncertain=ranked_sector['ranking_uncertain'],
         top_holding=top_holding[0], top_holding_pct=top_holding[1],
         top3_value_pct=sum(w for _, w in ranked_values[:3]) if ranked_values else None, top3_value_holdings=[dict(ticker=t, share_pct=w) for t, w in ranked_values[:3]],
         holding_concentration_hhi=sum(w * w for w in weights.values()) if weights else None,

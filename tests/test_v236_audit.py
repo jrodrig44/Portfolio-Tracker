@@ -17,7 +17,7 @@ from tests.test_v236_presentation import ROWS
 
 def stored(evidence=None, **kw):
     p = payload(); p['supplemental_investment_intelligence'] = [dict(ticker=t, research_summary=s) for t, s in RESEARCH.items()]
-    settings = defaults(); settings['user_amounts'] = dict(AAA=50.0, RRR=50.0)
+    settings = defaults(); settings['user_amounts'] = dict(AAA=50.0, RRR=50.0); settings['method'] = 'evidence_based'     # v2.3.7: dependent sections follow the selected method
     return p, ROWS, settings, json.loads(json.dumps(R.build_lab_package(p, comparison_rows=ROWS, settings=settings, evidence=evidence, **kw)))
 
 

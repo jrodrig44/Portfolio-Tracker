@@ -2707,7 +2707,11 @@ async def index() -> None:
         import json,lab_settings,security_evidence
         import strategy_lab_presentation as P
         from strategy_lab_report import build_lab_package
-        report=build_lab_package(prepared['payload'],comparison_rows=prepared['rows'],settings=lab_settings.load(),evidence=security_evidence.load_store().get('records'),fund_weights=prepared['weights'])
+        settings=lab_settings.load()
+        shown=(analysis_ai.get('lab_state') or {}).get('lab') or {}
+        if shown.get('method'):       # this session's displayed selection (another session may have saved a different one): the export must match what is on screen
+            settings=dict(settings,method=shown['method'],scenario=shown.get('scenario') or settings.get('scenario'),distribution_treatment=shown.get('treatment') or settings.get('distribution_treatment'))
+        report=build_lab_package(prepared['payload'],comparison_rows=prepared['rows'],settings=settings,evidence=security_evidence.load_store().get('records'),fund_weights=prepared['weights'])
         if kind=="zip":
             import io,zipfile
             if report.get('status')!='Calculated':
@@ -2766,12 +2770,15 @@ async def index() -> None:
         eligible={r['ticker']:r['current_biweekly'] or 0.0 for r in current_contributions(payload.get('holdings') or [],payload.get('investor_profile') or {}) if r['eligible']}
         def build(settings):
             return build_lab_package(payload,comparison_rows=prepared['rows'],settings=settings,evidence=security_evidence.load_store().get('records'),fund_weights=prepared['weights'])
+        def build_sections(settings,selection):
+            from strategy_lab_report import build_selection_sections
+            return build_selection_sections(payload,comparison_rows=prepared['rows'],settings=settings,evidence=security_evidence.load_store().get('records'),fund_weights=prepared['weights'],selection=selection)
         def refresh_evidence(selected):
             from security_evidence import refresh_evidence as refresh,yahoo_history_loader
             return refresh(selected,yahoo_history_loader)
         employer_ticker=str(((payload.get('employer_security') or {}).get('ticker')) or (payload.get('investor_profile') or {}).get('employer_stock_ticker') or '').strip().upper()
         evidence_tickers=tickers+([employer_ticker] if employer_ticker and employer_ticker not in tickers else [])    # a closed employer position keeps its history
-        return dict(build=build,eligible=lambda:eligible,budget=(payload.get('investor_profile') or {}).get('regular_biweekly_contribution'),tickers=tickers,evidence_tickers=evidence_tickers,
+        return dict(build=build,build_sections=build_sections,eligible=lambda:eligible,budget=(payload.get('investor_profile') or {}).get('regular_biweekly_contribution'),tickers=tickers,evidence_tickers=evidence_tickers,
             evidence_records=lambda:security_evidence.load_store().get('records',{}),refresh_evidence=refresh_evidence,
             notify=lambda message,kind='info':ui.notify(message,type=kind),protect=make_lab_protect())
 

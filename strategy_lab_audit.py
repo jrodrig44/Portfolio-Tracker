@@ -15,13 +15,15 @@ RECONCILIATION_YEARS = (1, 5, 10, 15, 20)
 SENSITIVITY_YEARS = (5, 10, 20)
 
 
-def prepare(payload, method, scenario_name, *, evidence=None, policy=None, research=None, user=None):
-    """(inputs, assumptions, employer-spec, espp, scenario) exactly as the comparison resolves them for one method and scenario."""
+def prepare(payload, method, scenario_name, *, evidence=None, policy=None, research=None, user=None, scenario_values=None):
+    """(inputs, assumptions, employer-spec, espp, scenario) exactly as the comparison resolves them for one method and scenario.
+
+    ``scenario_values`` carries the scenario with the selected distribution treatment applied (v2.3.7); the growth values are the named scenario's."""
     profile = payload.get('investor_profile') or {}
     inputs, missing = L.holding_inputs(payload.get('holdings'), profile, research)
     if missing or not inputs:
         return None
-    scenario = L.SCENARIOS[scenario_name]
+    scenario = scenario_values or L.SCENARIOS[scenario_name]
     espp, employer, _reason = L.employer_setup(payload, inputs)
     assumptions = L.resolve_assumptions(inputs, scenario, method, evidence=evidence, user=user, policy=policy)
     emp = None
@@ -69,14 +71,14 @@ def holding_reconciliation(payload, strategies, prepared, *, fund_weights=None, 
 # ----------------------------------------------------------------------------------------------------------------------
 # Historical-weighting audit
 # ----------------------------------------------------------------------------------------------------------------------
-def weighting_audit(payload, strategies, evidence, *, policy=None, research=None, fund_weights=None, scenario='Moderate', horizon=20):
+def weighting_audit(payload, strategies, evidence, *, policy=None, research=None, fund_weights=None, scenario='Moderate', horizon=20, scenario_values=None):
     """Per security: coverage, applied weighting, raw / adjusted history and the modelled growth; plus how much each security's weighting accounts for the
     difference between the default weighting and a fixed 50% weighting."""
-    default = prepare(payload, 'evidence_based', scenario, evidence=evidence, policy=dict(policy or {}, history_weight=None), research=research)
+    default = prepare(payload, 'evidence_based', scenario, evidence=evidence, policy=dict(policy or {}, history_weight=None), research=research, scenario_values=scenario_values)
     if not default:
         return None
     fixed_policy = dict(policy or {}, history_weight=0.5)
-    fixed = prepare(payload, 'evidence_based', scenario, evidence=evidence, policy=fixed_policy, research=research)
+    fixed = prepare(payload, 'evidence_based', scenario, evidence=evidence, policy=fixed_policy, research=research, scenario_values=scenario_values)
     base = default['scenario']
     rows = []
     pairs = [(t, default['assumptions'][t], fixed['assumptions'][t]) for t in sorted(default['assumptions'])]
@@ -135,38 +137,42 @@ def weighting_audit(payload, strategies, evidence, *, policy=None, research=None
 HIGH_YIELD_START = L.HIGH_YIELD_WARNING_PCT / 100.0
 
 
+STRATEGY_NAMES = {'A': 'Current contributions', 'B': 'AI-recommended', 'C': 'User-defined alternative'}
+
+
 def distribution_sensitivity(payload, strategies, evidence, *, policy=None, research=None, fund_weights=None, scenario='Moderate', years=SENSITIVITY_YEARS,
-                             cut_percentages=(0.25, 0.50)):
-    """The evidence-based projection under five distribution-sustainability variants, applied identically to every strategy.  Sensitivity tests only.
+                             cut_percentages=(0.25, 0.50), method='evidence_based', user=None, scenario_values=None, prepared=None):
+    """The SELECTED method's projection (evidence-based by default) under distribution-sustainability variants, applied identically to every strategy.  Sensitivity tests only.
 
     A  existing evidence-based assumptions;  B  distribution growth set equal to price growth for every security whose modelled yield would otherwise rise;
     C/D  a permanent 25% / 50% distribution reduction (from year 1) for every holding whose starting yield is at or above the high-yield threshold;
     E  distributions are NOT reinvested but kept as cash, which is included in total wealth (cash earns nothing in the model)."""
-    prepared = prepare(payload, 'evidence_based', scenario, evidence=evidence, policy=policy, research=research)
+    prepared = prepared or prepare(payload, method, scenario, evidence=evidence, policy=policy, research=research, user=user, scenario_values=scenario_values)
     if not prepared:
         return None
     inputs, assumptions = prepared['inputs'], prepared['assumptions']
+    method_label = {'uniform': 'uniform', 'evidence_based': 'evidence-based', 'user': 'user-configured', 'equal_total_return': 'equal-total-return diagnostic'}.get(method, method)
     high_yield = sorted(t for t, i in inputs.items() if i['value'] and i['income'] is not None and i['income'] / i['value'] >= HIGH_YIELD_START)
     rising = sorted(t for t, a in assumptions.items() if a['dividend_growth'] > a['price_growth'] + 1e-12 and (inputs.get(t) or {}).get('income'))
-    variants = [dict(key='A', label='A. Existing evidence-based assumptions', note='Unchanged primary model.', apply=lambda a: a, events=[], scenario_over={})]
+    variants = [dict(key='A', name='Baseline', label='A. Existing %s assumptions' % method_label, note='Unchanged primary model.', apply=lambda a: a, events=[], scenario_over={})]
 
     def match_growth(a):
         out = copy.deepcopy(a)
         for t in rising:
             out[t]['dividend_growth'] = out[t]['price_growth']
         return out
-    variants.append(dict(key='B', label='B. Distribution growth set equal to price growth where the modelled yield otherwise rises',
+    variants.append(dict(key='B', name='Constant yield sensitivity', label='B. Distribution growth set equal to price growth where the modelled yield otherwise rises',
                          note='Applied to: %s. Their modelled yield stays at today\'s level.' % (', '.join(rising) or 'none (no modelled yield rises)'), apply=match_growth, events=[], scenario_over={}))
     for key, pct in zip('CD', cut_percentages):
-        variants.append(dict(key=key, label='%s. Permanent %d%% distribution reduction for high-yield holdings (%s)' % (key, round(pct * 100), ', '.join(high_yield) or 'none at or above %.0f%% yield' % (HIGH_YIELD_START * 100)),
+        variants.append(dict(key=key, name='High-yield distributions reduced %d%%' % round(pct * 100), label='%s. Permanent %d%% distribution reduction for high-yield holdings (%s)' % (key, round(pct * 100), ', '.join(high_yield) or 'none at or above %.0f%% yield' % (HIGH_YIELD_START * 100)),
                              note='Starts after year 1 and never recovers; the price path is unchanged (price and distribution effects are independent).', apply=lambda a: a,
                              events=([dict(type='dividend_cut', tickers=high_yield, pct=pct, start_year=1.0, duration_years=None, recovery_years=0.0)] if high_yield else []), scenario_over={}))
     if len(high_yield) > 1:
         for ticker in high_yield:                      # one security at a time: a conclusion about "either" holding needs each run on its own
-            variants.append(dict(key='D-' + ticker, label='D. Permanent %d%% distribution reduction for %s only (other high-yield holdings unchanged)' % (round(cut_percentages[-1] * 100), ticker),
+            variants.append(dict(key='D-' + ticker, name='%s distribution reduced %d%%' % (ticker, round(cut_percentages[-1] * 100)), label='D. Permanent %d%% distribution reduction for %s only (other high-yield holdings unchanged)' % (round(cut_percentages[-1] * 100), ticker),
                                  note='Isolates %s: the other high-yield holdings keep their existing assumptions.' % ticker, apply=lambda a: a,
                                  events=[dict(type='dividend_cut', tickers=[ticker], pct=cut_percentages[-1], start_year=1.0, duration_years=None, recovery_years=0.0)], scenario_over={}))
-    variants.append(dict(key='E', label='E. No dividend reinvestment; distributions retained as cash and included in total wealth', note='Cash earns nothing in the model; income is paid only on the shares held.',
+    variants.append(dict(key='E', name='No dividend reinvestment', label='E. No dividend reinvestment; distributions retained as cash and included in total wealth', note='Cash earns nothing in the model; income is paid only on the shares held.',
                          apply=lambda a: a, events=[], scenario_over=dict(reinvest_dividends=False, dividend_cash_policy='retain')))
     out = []
     for variant in variants:
@@ -185,6 +191,7 @@ def distribution_sensitivity(payload, strategies, evidence, *, policy=None, rese
                 top3_value_holdings=s['top3_value_holdings']) for h, s in result.items()}
         ranking = {h: dict(wealth=''.join(sorted(results, key=lambda k: -results[k][h]['total_wealth'])), income=''.join(sorted(results, key=lambda k: -results[k][h]['annual_income'])))
                    for h in years}
-        out.append(dict(key=variant['key'], label=variant['label'], note=variant['note'], results=results, ranking=ranking, sensitivity=True))
-    return dict(label='Distribution-sustainability sensitivity (sensitivity scenarios, not predictions)', scenario=scenario, horizons=list(years), high_yield_holdings=high_yield,
+        out.append(dict(key=variant['key'], name=variant['name'], label=variant['label'], note=variant['note'], results=results, ranking=ranking, sensitivity=True,
+                        strategy_names={k: STRATEGY_NAMES.get(k, k) for k in results}))
+    return dict(label='Distribution-sustainability sensitivity (sensitivity scenarios, not predictions)', scenario=scenario, method=method, horizons=list(years), high_yield_holdings=high_yield,
                 rising_yield_holdings=rising, variants=out)

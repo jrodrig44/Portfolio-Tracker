@@ -56,12 +56,12 @@ def money(value: Any, empty: str = EMPTY) -> str:
 
 def percent_points(value: Any, empty: str = EMPTY) -> str:
     number = _number(value)
-    return empty if number is None else f"{number:,.2f}%"
+    return empty if number is None else f"{(round(number, 2) or 0.0):,.2f}%"      # a rounded negative zero is shown as 0.00%
 
 
 def percent_fraction(value: Any, empty: str = EMPTY) -> str:
     number = _number(value)
-    return empty if number is None else f"{number * 100:,.2f}%"
+    return empty if number is None else f"{(round(number * 100, 2) or 0.0):,.2f}%"
 
 
 def parse_instant(value: Any) -> datetime | None:

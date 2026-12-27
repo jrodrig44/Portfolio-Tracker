@@ -163,6 +163,11 @@ def _recovery(base, stressed, tolerance=1e-9):
     ``Not recovered`` with the temporary touch described, so a brief crossing is never presented as a recovery."""
     shortfall = [s < b * (1 - tolerance) for b, s in zip(base, stressed)]
     if not any(shortfall):
+        gain = [(s / b - 1) * 100 if b else 0.0 for b, s in zip(base, stressed)]
+        best = max(gain) if gain else 0.0
+        if any(s > b * (1 + tolerance) for b, s in zip(base, stressed)):
+            # v2.3.7: a stressed path that never fell below the baseline but ended ABOVE it is a favorable outcome, not "No impact".
+            return dict(status='Favorable: above the unstressed baseline', ended_above_baseline_pct=gain[-1], largest_gain_pct=best)
         return dict(status='No impact')
     first = shortfall.index(True)
     last = len(shortfall) - 1 - shortfall[::-1].index(True)
@@ -347,11 +352,15 @@ def run_espp_comparison(inputs, assumptions, amounts, scenario, horizons, *, esp
 # ----------------------------------------------------------------------------------------------------------------------
 # Explaining a uniform-growth gap between two strategies
 # ----------------------------------------------------------------------------------------------------------------------
-def explain_gap(inputs, scenario, amounts_a, amounts_b, horizon, *, espp=None, employer=None, fund_weights=None, label_a='A', label_b='B'):
+def explain_gap(inputs, scenario, amounts_a, amounts_b, horizon, *, espp=None, employer=None, fund_weights=None, label_a='A', label_b='B',
+                method='uniform', evidence=None, user=None, policy=None, method_label=None):
     """Counterfactual runs that remove one driver at a time.  Drivers interact, so the shares are not additive and are reported as
     "how much of the as-is gap disappears"; none of this is a forecast."""
+    reference_yield = average_yield(inputs)
+    method_label = method_label or {'uniform': 'uniform assumptions'}.get(method, method)
+
     def default_fn(inputs_, scenario_, employer_yield=None):
-        return L.resolve_assumptions(inputs_, scenario_, 'uniform', employer_yield=employer_yield)
+        return L.resolve_assumptions(inputs_, scenario_, method, evidence=evidence, user=user, policy=policy, employer_yield=employer_yield, reference_yield=reference_yield)
 
     def gap(inputs_, scenario_, assumptions_fn=None, espp_=espp, employer_=employer):
         fn = assumptions_fn or default_fn
@@ -373,7 +382,7 @@ def explain_gap(inputs, scenario, amounts_a, amounts_b, horizon, *, espp=None, e
                     income_gap=outcome['a']['annual_dividend_income'] - outcome['b']['annual_dividend_income'])
 
     base_scenario = dict(scenario)
-    rows = [row('As calculated (uniform assumptions)', 'The v2.3.5 comparison.', gap(inputs, base_scenario), 'baseline')]
+    rows = [row('As calculated (%s)' % method_label, 'The comparison under the selected assumption set.', gap(inputs, base_scenario), 'baseline')]
     rows.append(row('No distribution growth', 'Distribution growth set to 0%; isolates the dividend-growth assumption.', gap(inputs, dict(base_scenario, dividend_growth=0.0)), 'assumption'))
     rows.append(row('No price appreciation', 'Price growth set to 0%; isolates the capital-appreciation assumption.', gap(inputs, dict(base_scenario, capital_appreciation=0.0)), 'assumption'))
     rows.append(row('Distributions not reinvested (retained as cash)', 'Reinvestment removed.', gap(inputs, dict(base_scenario, reinvest_dividends=False, dividend_cash_policy='retain')), 'assumption'))
@@ -396,7 +405,7 @@ def explain_gap(inputs, scenario, amounts_a, amounts_b, horizon, *, espp=None, e
     sustain = {'type': 'dividend_cut', 'tickers': [t for t, i in inputs.items() if i['kind'] in ('reit', 'covered_call_fund')], 'pct': .25, 'start_year': 1.0, 'duration_years': None, 'recovery_years': 0.0}
 
     def with_events(inputs_, scenario_, employer_yield=None):
-        assumptions = L.resolve_assumptions(inputs_, scenario_, 'uniform', employer_yield=employer_yield)
+        assumptions = default_fn(inputs_, scenario_, employer_yield)
         for ticker in sustain['tickers']:
             if ticker in assumptions:
                 assumptions[ticker]['events'] = [sustain]
@@ -415,11 +424,11 @@ def explain_gap(inputs, scenario, amounts_a, amounts_b, horizon, *, espp=None, e
         waterfall.append(dict(step=name, cumulative_value_gap=value_gap, added_by_step=value_gap - previous))
         previous = value_gap
     attribution = []
-    plain = L.resolve_assumptions(inputs, base_scenario, 'uniform')
+    plain = default_fn(inputs, base_scenario)
     emp = None
     if employer and espp and employer['ticker'] not in inputs:
         stub = {employer['ticker']: dict(value=0.0, income=0.0, kind='employer_stock')}
-        emp = dict(employer, assumption=L.resolve_assumptions(stub, base_scenario, 'uniform', employer_yield=employer['yield'])[employer['ticker']])
+        emp = dict(employer, assumption=default_fn(stub, base_scenario, employer['yield'])[employer['ticker']])
     zero, _ = L.project(inputs, plain, {}, base_scenario, (horizon,), espp=espp, employer=emp, fund_weights=fund_weights)
     for ticker in sorted(set(amounts_a) | set(amounts_b)):
         one, _ = L.project(inputs, plain, {ticker: 1.0}, base_scenario, (horizon,), espp=espp, employer=emp, fund_weights=fund_weights)
@@ -434,27 +443,29 @@ def explain_gap(inputs, scenario, amounts_a, amounts_b, horizon, *, espp=None, e
     for r in rows:
         r['value_gap_change'] = r['value_gap'] - base_gap
         r['share_of_baseline_gap_removed_pct'] = (1 - r['value_gap'] / base_gap) * 100 if base_gap else None
-    return dict(horizon=horizon, label_a=label_a, label_b=label_b, rows=rows, waterfall=waterfall, ticker_attribution=attribution, average_starting_yield_pct=average_yield_ * 100,
+    return dict(horizon=horizon, method=method, method_label=method_label, label_a=label_a, label_b=label_b, rows=rows, waterfall=waterfall, ticker_attribution=attribution, average_starting_yield_pct=average_yield_ * 100,
                 note='Drivers interact, so shares are not additive. "Share removed" is the part of the as-calculated gap that disappears when the driver is removed.')
 
 
-def espp_comparison_lenses(inputs, scenario, amounts, horizons, *, espp, employer, fund_weights=None, evidence=None, **options):
-    """The ESPP comparison under the selected uniform lens and under the equal-total-return diagnostic lens.
+def espp_comparison_lenses(inputs, scenario, amounts, horizons, *, espp, employer, fund_weights=None, evidence=None, method='uniform', user=None, policy=None, **options):
+    """The ESPP comparison under the SELECTED projection method (v2.3.7) and, as an explicitly labelled diagnostic, under the equal-total-return lens.
 
-    Selling employer stock and redeploying the proceeds into a higher-yield allocation looks better under uniform growth only because
-    uniform growth pays extra total return for yield; the diagnostic lens removes that advantage so the two can be read together."""
+    Before 2.3.7 the first lens was always the uniform method whatever the owner had selected.  Selling employer stock and redeploying the proceeds into a
+    higher-yield allocation looks better under uniform growth only because uniform growth pays extra total return for yield; the diagnostic lens removes
+    that advantage so the two can be read together."""
     out = {}
     stub = {employer['ticker']: dict(value=0.0, income=0.0, kind='employer_stock')} if employer and employer['ticker'] not in inputs else {}
-    for lens in ('uniform', 'equal_total_return'):
-        if lens == 'uniform':
-            assumptions = L.resolve_assumptions(inputs, scenario, 'uniform')
-            emp_assumption = L.resolve_assumptions(stub, scenario, 'uniform', employer_yield=employer['yield']) if stub else {}
-        else:
-            reference = average_yield(inputs)
-            assumptions = parity_assumptions(inputs, scenario, reference)
-            emp_assumption = parity_assumptions(stub, scenario, reference, employer['yield']) if stub else {}
+    reference = average_yield(inputs)
+    lenses = [method] + ([] if method == 'equal_total_return' else ['equal_total_return'])
+    for lens in lenses:
+        assumptions = L.resolve_assumptions(inputs, scenario, lens, evidence=evidence, user=user, policy=policy, reference_yield=reference)
+        emp_assumption = L.resolve_assumptions(stub, scenario, lens, evidence=evidence, user=user, policy=policy, employer_yield=employer['yield'], reference_yield=reference) if stub else {}
         emp = dict(employer, assumption=emp_assumption[employer['ticker']]) if stub else employer
         out[lens] = run_espp_comparison(inputs, assumptions, amounts, scenario, horizons, espp=espp, employer=emp, fund_weights=fund_weights, **options)
+    out['selected_lens'] = method
     out['lens_note'] = ('Under uniform assumptions a higher yield earns extra total return, which favors selling employer stock and redeploying into higher-yield '
-                        'holdings. The equal-total-return lens removes that advantage; compare both before drawing a conclusion.')
+                        'holdings. The equal-total-return lens removes that advantage; compare both before drawing a conclusion. The first lens follows the selected projection method; '
+                        'the equal-total-return lens is a diagnostic comparison, not a projection.' if method == 'uniform' else
+                        'The first lens follows the selected projection method. The equal-total-return lens is an explicitly labelled diagnostic (every security earns the same total return), '
+                        'not a projection; it removes any advantage a higher yield or a higher assumed growth gives to a reallocation.')
     return out

@@ -12,24 +12,35 @@ from portfolio_strategy import PERIODS
 SCENARIO_ORDER = ('Conservative', 'Moderate', 'Optimistic')
 
 
+def _rounded(value, digits):
+    """The value rounded to the displayed precision, with a rounded negative zero (-0.0, -0.00004 shown to 1 place) turned into a plain 0."""
+    rounded = round(float(value), digits)
+    return 0.0 if rounded == 0 else rounded
+
+
 def money(value):
     if value is None:
         return 'Unavailable'
+    value = _rounded(value, 2)
     return f'{"-" if value < 0 else ""}${abs(value):,.2f}'
 
 
 def signed_money(value):
     if value is None:
         return 'Unavailable'
+    value = _rounded(value, 2)
     return f'{"+" if value > 0 else "-" if value < 0 else ""}${abs(value):,.2f}'
 
 
 def pct(value, digits=2):
-    return 'Unavailable' if value is None else f'{value:,.{digits}f}%'
+    return 'Unavailable' if value is None else f'{_rounded(value, digits):,.{digits}f}%'
 
 
 def signed_pct(value, digits=2):
-    return 'Unavailable' if value is None else f'{"+" if value > 0 else ""}{value:,.{digits}f}%'
+    if value is None:
+        return 'Unavailable'
+    value = _rounded(value, digits)
+    return f'{"+" if value > 0 else ""}{value:,.{digits}f}%'
 
 
 def _cell(value):

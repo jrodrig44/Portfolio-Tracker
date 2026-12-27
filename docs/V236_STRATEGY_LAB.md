@@ -1,5 +1,7 @@
 # v2.3.6 Strategy Lab: technical notes (release; rollback target v2.3.5)
 
+> **v2.3.7 update:** the stress tests, ESPP comparison, gap drivers, reconciliation, distribution sensitivity and interpretation now follow the single selected method, scenario and distribution treatment (they were previously calculated once for the saved method), and sector names are normalised. See `docs/V237_STRATEGY_LAB_CONSISTENCY.md`.
+
 ## Modules
 | Module | Role |
 |---|---|

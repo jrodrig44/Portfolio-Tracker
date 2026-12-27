@@ -119,7 +119,7 @@ async function desktop(URL) {
   await ensureVisible(page, 'lab-distribution-sensitivity', 'lab-distribution-sensitivity').catch(() => {});
   await open(page, 'lab-distribution-sensitivity'); await sleep(1200);
   const dist = await tid(page, 'lab-distribution-table').innerText();
-  check('Distribution sensitivity: five variants, retained cash and total wealth, labelled as sensitivity tests', /Retained cash/.test(dist) && /Total wealth/.test(dist) && /No dividend reinvestment/.test(dist) && /SENSITIVITY/.test(dist) && /Permanent 50%/.test(dist));
+  check('Distribution sensitivity: five variants, retained cash and total wealth, labelled as sensitivity tests', /Retained cash/.test(dist) && /Total wealth/.test(dist) && /No dividend reinvestment/.test(dist) && /SENSITIVITY/.test(dist) && /High-yield distributions reduced 50%/.test(dist));
   await ensureVisible(page, 'lab-reconciliation', 'lab-reconciliation').catch(() => {});
   await open(page, 'lab-reconciliation'); await sleep(1200);
   const rec = await tid(page, 'lab-reconciliation-table').innerText();
