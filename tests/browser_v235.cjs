@@ -10,6 +10,13 @@ const EXE = process.env.USERPROFILE + '/AppData/Local/ms-playwright/chromium-126
 const sleep = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(OUT, { recursive: true });
 const results = []; let browser; const children = [];
 function check(name, ok, detail = '') { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  -- ' + detail : ''}`); }
+// A data refresh that completes around the time a tab is opened leaves that tab's section on its "will refresh when opened" placeholder until it renders;
+// on a busy machine this took longer than the fixed wait.  Wait (bounded) for the real content, re-selecting the tab once like a user would.  The assertions are unchanged
+// and a placeholder that never resolves still fails them.
+async function settleTab(page, name) {
+  const pending = () => page.evaluate(() => /will refresh when opened/.test(document.body.innerText));
+  for (let i = 0; i < 40 && await pending(); i++) { if (i === 12) await page.getByRole('tab', { name, exact: true }).click().catch(() => {}); await sleep(1000); }
+}
 async function expandAll(page) { for (let i = 0; i < 6; i++) { const c = page.locator('.q-item[aria-expanded="false"]'); const n = await c.count(); if (!n) break; for (let k = 0; k < n; k++) { await c.nth(0).click({ timeout: 2000 }).catch(() => {}); await sleep(120); } } }
 async function openTab(page, name, drawer) { if (drawer) { await page.getByRole('button', { name: 'More sections', exact: true }).click(); await page.getByRole('button', { name, exact: true }).click(); } else await page.getByRole('tab', { name, exact: true }).click(); await sleep(2500); }
 const text = page => page.evaluate(() => document.body.innerText);
@@ -28,7 +35,7 @@ async function mainScenarios() {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 1100 } }); const errors = [];
   const page = await gotoApp(ctx, URL); page.on('pageerror', e => errors.push(String(e)));
   // 1. Analysis: ESPP stays Active with zero employer shares
-  await openTab(page, 'Analysis'); await expandAll(page); let body = await text(page);
+  await openTab(page, 'Analysis'); await settleTab(page, 'Analysis'); await expandAll(page); let body = await text(page);
   fs.writeFileSync(path.join(OUT, 'analysis.txt'), body); await page.screenshot({ path: path.join(OUT, 'analysis-espp.png'), fullPage: true });
   const espp = body.split('Concentration and ESPP context')[1] || '';
   check('Analysis: ESPP shown Active although no employer shares are owned', /ESPP\s*\n?\s*Active/.test(espp) && !/ESPP\s*\n?\s*Not active/.test(espp));
@@ -37,12 +44,12 @@ async function mainScenarios() {
   check('Analysis: future employer exposure stated separately', /FUTURE EMPLOYER EXPOSURE\s*\n\s*Expected from continuing purchases/.test(espp));
   const analysisAxes = axisLine(body);
   // 2. Insights
-  await openTab(page, 'Insights'); await expandAll(page); body = await text(page); fs.writeFileSync(path.join(OUT, 'insights.txt'), body);
+  await openTab(page, 'Insights'); await settleTab(page, 'Insights'); await expandAll(page); body = await text(page); fs.writeFileSync(path.join(OUT, 'insights.txt'), body);
   check('Insights: employer observation says ESPP active, not held, concentration 0.00%', /EMP is not currently held \(0\.00% concentration\); ESPP is active/.test(body));
   await page.screenshot({ path: path.join(OUT, 'insights.png'), fullPage: true });
   const insightsAxes = axisLine(body);
   // 3. Health
-  await openTab(page, 'Health'); await expandAll(page); body = await text(page); fs.writeFileSync(path.join(OUT, 'health.txt'), body);
+  await openTab(page, 'Health'); await settleTab(page, 'Health'); await expandAll(page); body = await text(page); fs.writeFileSync(path.join(OUT, 'health.txt'), body);
   check('Health: employer/ESPP status line shows an active ESPP', await page.getByTestId('health-espp-status').count() > 0 && /ESPP active/.test(await page.getByTestId('health-espp-status').first().innerText()));
   await page.screenshot({ path: path.join(OUT, 'health.png'), fullPage: true });
   const healthAxes = axisLine(body);
@@ -122,7 +129,7 @@ async function mainScenarios() {
 async function missingEvidenceScenario() {
   const URL = 'http://127.0.0.1:8798';
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 1100 } }); const page = await gotoApp(ctx, URL);
-  await openTab(page, 'Analysis'); await expandAll(page); let body = await text(page);
+  await openTab(page, 'Analysis'); await settleTab(page, 'Analysis'); await expandAll(page); let body = await text(page);
   check('Missing employer dividend: ESPP is still Active in Analysis', /ESPP\s*\n?\s*Active/.test(body.split('Concentration and ESPP context')[1] || ''));
   await openTab(page, 'AI Analysis', true); await sleep(2500);
   const header = page.locator('.q-item', { hasText: 'Long-Term Projections' }).first(); await header.click(); await sleep(2000);

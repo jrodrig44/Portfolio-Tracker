@@ -28,7 +28,7 @@ def employer_security_evidence(metrics, ticker):
     """Verified price/dividend evidence for ``ticker`` or an explicit unavailable record (never a zero or invented yield)."""
     ticker = str(ticker or '').strip().upper()
     base = dict(ticker=ticker or None, status='unavailable', price=None, annual_dividend_per_share=None, dividend_yield=None,
-                source=None, method=None, retrieved_at=None, reason=None)
+                source=None, method=None, retrieved_at=None, reason=None, sector=None)
     if not ticker:
         return dict(base, reason='No employer security is configured.')
     try:
@@ -38,6 +38,9 @@ def employer_security_evidence(metrics, ticker):
     row = next((r for r in records if str(r.get('ticker', '')).strip().upper() == ticker), None)
     if row is None:
         return dict(base, reason=f'{ticker} has no saved security record to resolve market evidence from.')
+    sector = row.get('sector') or row.get('Sector')
+    sector = str(sector) if sector not in (None, '') and str(sector).strip().lower() not in ('unclassified', 'unknown', 'none', 'nan') else None
+    base = dict(base, sector=sector)                         # the employer counts in its own economic sector (v2.3.6); None stays unavailable
     price = number(row.get('current_price'))
     dividend = reliable_per_share_dividend(row)
     if price is None or price <= 0:

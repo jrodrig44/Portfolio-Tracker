@@ -124,6 +124,12 @@ def render_section(model,key,state):
     # All section content is prevalidated; this renderer also disables HTML/links.
     ui.markdown(section_markdown({**model,'interactive_strategy':True},key)).classes(RICH)
     if key=='contribution_optimization' and (model['display'].get('strategy') or {}).get('projection'): render_strategy_projection(model,state)
+    if key in ('contribution_optimization','long_term_projections'):
+        lab=(model['display'].get('strategy') or {}).get('lab')
+        if lab and lab.get('status')=='Calculated':
+            from nicegui_app.strategy_lab_ui import render_lab_views
+            with ui.expansion('Strategy Lab: application-calculated after this AI response (hypothetical)',value=False).props(f'data-testid=ai-lab-{key} header-class="text-gray-900 dark:text-gray-100"').classes('w-full min-w-0'):
+                render_lab_views(lab,state,prefix=f'ailab-{key}')
     if key=='long_term_projections' and model['display'].get('financial_calculations'): render_projection_ledger(model,state)
     if key=='executive_summary':
         with ui.row().classes('w-full flex-wrap gap-2'):

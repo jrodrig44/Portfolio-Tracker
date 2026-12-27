@@ -504,5 +504,17 @@ def strategy_sidecar(payload, enhanced_result, bundle=None):
     """Local, deterministic sidecar stored with a captured assessment.  Failures never affect the saved assessment."""
     assumptions = (((payload.get('financial_calculations') or {}).get('long_term_projections')) or {}).get('assumptions') or {}
     package = build_strategy_package(payload, enhanced_result, assumptions, espp_info=espp_inputs(payload), bundle=bundle)
-    package['schema_version'] = 'strategy-1'
+    package['schema_version'] = 'strategy-2'
+    try:
+        # v2.3.6: the validated strategy calculations are computed locally AFTER the response (the allocation only exists once the final
+        # segment is accepted); a failure here never affects the saved assessment.
+        from strategy_lab_report import build_lab_package
+        from security_evidence import load_store
+        from lab_settings import load as load_lab_settings
+        rows = (package.get('comparison') or {}).get('rows') if (package.get('comparison') or {}).get('status') == 'Verified' else None
+        weights = (payload.get('validation_context') or {}).get('fund_weights') or {}
+        package['lab'] = build_lab_package(payload, comparison_rows=rows, settings=load_lab_settings(), evidence=load_store().get('records'), fund_weights=weights)
+        package['lab']['calculated_after_ai_response'] = True
+    except Exception as error:                                                       # noqa: BLE001 - presentation aid only
+        package['lab'] = dict(status='Unavailable', reason='Strategy Lab could not be calculated (%s).' % type(error).__name__)
     return package

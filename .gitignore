@@ -23,6 +23,8 @@ data/*.csv
 
 # Personal normalized investment evidence stays local; tests use sanitized fixtures.
 /data/hd_espp_evidence.json
+/data/strategy_lab_settings.json
+/data/security_projection_evidence.json
 
 # Local environment and secrets
 .env

@@ -1,0 +1,402 @@
+"""Security-specific scenario engine (v2.3.6).
+
+A deterministic, offline, per-security projection ledger.  Everything is hypothetical: nothing here forecasts, calls a
+provider, changes Holdings or applies a recommendation.
+
+Model (26 end-of-period steps a year, the same timing as the v2.3.5 ledgers):
+
+* Every security is a *price index* ``p`` (1.0 today) and a *dividend per unit* ``d`` (the current yield today).  A holding worth
+  ``V`` today owns ``V`` units, so value = units * p and income = units * d.
+* ``price_growth``    is annual PRICE appreciation only.
+* ``dividend_growth`` is annual growth of the distribution PER UNIT.  Distributions are paid in addition to price change, so
+  total return = price change + distributions and nothing is counted twice.  A security-level ``total_return`` input is
+  converted to price growth (total return minus the starting yield) before it is used - see ``price_growth_from_total_return``.
+* Events (distribution cuts/suspensions, price shocks, contribution pauses, zero-dividend-growth windows) are explicit, timed and
+  can recover linearly; nothing is assigned a probability.
+* Each period: (1) prices and distributions update, (2) capital gain on units held, (3) distributions on units held at the start of
+  the period are reinvested / retained as cash / withdrawn, (4) scheduled ESPP sales, (5) deposits (regular, then ESPP payroll and
+  purchase).  Units bought this period earn nothing until the next one.
+* Exact reconciliation:  ending = start + regular + ESPP payroll + discount benefit + capital gain + distributions
+  - withdrawn distributions - sale costs and taxes.  Reinvestment and sales only move money between lots and cash.
+"""
+from __future__ import annotations
+
+import math
+
+PERIODS = 26
+HORIZONS = (1, 3, 5, 10, 15, 20)
+FUND_TYPES = ('ETF', 'Bond Fund', 'CEF', 'Mutual Fund', 'MUTUALFUND')
+INCOME_TARGETS = (12000.0, 24000.0, 36000.0, 60000.0)
+
+
+class ScenarioError(ValueError):
+    """Invalid scenario input (never silently repaired)."""
+
+
+def price_growth_from_total_return(total_return, starting_yield):
+    """Total return = price change + distributions, so price growth = total return - the starting distribution yield.
+
+    Using a total-return number as price growth while also paying distributions would count them twice."""
+    return float(total_return) - float(starting_yield)
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Events
+# ----------------------------------------------------------------------------------------------------------------------
+def window_multiplier(step, pct, start_step, duration_steps, recovery_steps):
+    """Multiplier (1 - pct at full effect).  ``duration_steps=None`` is permanent unless ``recovery_steps`` brings it back.
+
+    Full effect from ``start_step`` for ``duration_steps`` (0 = an instantaneous shock); afterwards a straight-line recovery over
+    ``recovery_steps`` back to 1.0; with no recovery a finite duration simply ends and a missing duration never ends."""
+    if step < start_step:
+        return 1.0
+    full = 1.0 - pct
+    if duration_steps is None and not recovery_steps:
+        return full
+    begin_recovery = start_step + (duration_steps or 0)
+    if step < begin_recovery:
+        return full
+    if recovery_steps:
+        progress = min(1.0, (step - begin_recovery) / float(recovery_steps))
+        return full + (1.0 - full) * progress
+    return 1.0
+
+
+def normalize_event(event):
+    """Validate one event dict; times are given in years (the engine converts to steps)."""
+    kind = event.get('type')
+    if kind not in ('dividend_cut', 'price_shock', 'contribution_pause', 'zero_dividend_growth'):
+        raise ScenarioError('Unsupported event type: %r' % (kind,))
+    out = dict(event)
+    out['start_step'] = int(round(float(event.get('start_year', 0)) * PERIODS))
+    duration = event.get('duration_years')
+    out['duration_steps'] = None if duration is None else int(round(float(duration) * PERIODS))
+    out['recovery_steps'] = int(round(float(event.get('recovery_years', 0) or 0) * PERIODS))
+    if out['start_step'] < 0 or (out['duration_steps'] is not None and out['duration_steps'] < 0) or out['recovery_steps'] < 0:
+        raise ScenarioError('Event timing must not be negative.')
+    if kind in ('dividend_cut', 'price_shock'):
+        pct = float(event.get('pct', 0))
+        if not -1 <= pct <= 1:
+            raise ScenarioError('Event percentage must be a fraction between -1 and 1 (negative means an increase).')
+        out['pct'] = pct
+    if kind in ('contribution_pause', 'zero_dividend_growth') and out['duration_steps'] is None:
+        raise ScenarioError('%s needs a duration.' % kind)
+    return out
+
+
+def _applies(event, ticker):
+    targets = event.get('tickers')
+    return targets is None or ticker in targets
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Sector exposure
+# ----------------------------------------------------------------------------------------------------------------------
+def _is_real_estate(name):
+    return str(name).replace(' ', '').replace('_', '').lower() == 'realestate'
+
+
+def real_estate_split(values, specs, fund_weights):
+    """Direct real-estate holdings (by their own sector) and the real-estate share of fund look-through, in dollars.  Each dollar once."""
+    direct = under = 0.0
+    for ticker, value in values.items():
+        spec = specs.get(ticker) or {}
+        weights = (fund_weights or {}).get(ticker) if spec.get('asset_type') in FUND_TYPES else None
+        if weights:
+            under += value * sum(float(f) for k, f in weights.items() if _is_real_estate(k) and isinstance(f, (int, float)) and f > 0)
+        elif spec.get('asset_type') not in FUND_TYPES and _is_real_estate(spec.get('sector') or ''):
+            direct += value
+    return direct, under
+
+
+def sector_exposure(values, specs, fund_weights, cash=0.0):
+    """Direct sector value plus provider fund look-through; each dollar once; unresolved and cash stay visible.
+
+    Employer stock is classified in its own economic sector (employer ownership is reported separately)."""
+    totals, unresolved = {}, 0.0
+    for ticker, value in values.items():
+        spec = specs.get(ticker) or {}
+        weights = (fund_weights or {}).get(ticker) if spec.get('asset_type') in FUND_TYPES else None
+        if weights:
+            resolved = 0.0
+            for sector, fraction in weights.items():
+                fraction = float(fraction) if isinstance(fraction, (int, float)) else 0.0
+                if fraction <= 0:
+                    continue
+                totals[sector] = totals.get(sector, 0.0) + value * fraction
+                resolved += fraction
+            if resolved < 1:
+                unresolved += value * max(0.0, 1 - resolved)
+        elif spec.get('asset_type') in FUND_TYPES:
+            unresolved += value
+        else:
+            sector = spec.get('sector') if spec.get('sector') not in (None, '', 'Unclassified') else 'Unclassified direct sector'
+            totals[sector] = totals.get(sector, 0.0) + value
+    if unresolved:
+        totals['Unresolved fund exposure'] = unresolved
+    if cash:
+        totals['Cash and pending payroll'] = cash
+    return totals
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Simulation
+# ----------------------------------------------------------------------------------------------------------------------
+def simulate(specs, amounts, scenario, horizons=HORIZONS, *, espp=None, espp_policy=None, events=(), fund_weights=None,
+             start_cash=0.0):
+    """Project one strategy.
+
+    ``specs``    ticker -> dict(value, income, asset_type, sector, cost (or None), employer (bool), price_growth, dividend_growth,
+                 events (security-level, same format as ``events``), yield (only for a position that is not held yet))
+    ``amounts``  ticker -> regular biweekly dollars.
+    ``scenario`` dict(inflation, reinvest_dividends, dividend_cash_policy, contribution_growth)
+    ``espp``     None or dict(ticker, biweekly, discount_pct, months).
+    ``espp_policy`` dict(retain_pct=100, sell_hold_months=0, proceeds='cash'|'reinvest', transaction_cost_pct=0.0,
+                 tax_pct_on_gain=0.0, stop_after_years=None)
+    """
+    horizons = tuple(sorted(set(int(h) for h in horizons)))
+    reinvest = bool(scenario.get('reinvest_dividends', True))
+    cash_policy = scenario.get('dividend_cash_policy', 'retain')
+    contribution_growth = float(scenario.get('contribution_growth', 0.0) or 0.0)
+    inflation = float(scenario.get('inflation', 0.0))
+    policy = dict(retain_pct=100.0, sell_hold_months=0, proceeds='cash', transaction_cost_pct=0.0, tax_pct_on_gain=0.0, stop_after_years=None)
+    policy.update(espp_policy or {})
+    if not 0 <= policy['retain_pct'] <= 100:
+        raise ScenarioError('Retained employer share percentage must be between 0 and 100.')
+    event_list = [normalize_event(e) for e in events]
+    employer = espp['ticker'] if espp else next((t for t, s in specs.items() if s.get('employer')), None)
+    if espp and espp['ticker'] not in specs:
+        raise ScenarioError('The employer security needs an assumption record even when no shares are held.')
+
+    state = {}
+    for ticker, spec in specs.items():
+        value, income = float(spec['value']), float(spec['income'])
+        yield_ = income / value if value > 0 else spec.get('yield')
+        state[ticker] = dict(trend_p=1.0, trend_d=1.0, p=1.0, d=(yield_ or 0.0), d0=(yield_ or 0.0), yield_=yield_, units=[], deposited=0.0, reinvested=0.0,
+                             cg=(1 + float(spec['price_growth'])) ** (1.0 / PERIODS), dg=(1 + float(spec['dividend_growth'])) ** (1.0 / PERIODS),
+                             own=[normalize_event(e) for e in spec.get('events', ())])
+        if value > 0:
+            state[ticker]['units'].append(dict(kind='base', units=value, cost=spec.get('cost')))
+    start_value = sum(float(s['value']) for s in specs.values()) + start_cash
+    start_income = sum(float(s['income']) for s in specs.values())
+    known_cost = all(s.get('cost') is not None for s in specs.values() if float(s['value']) > 0)
+    start_cost = sum(float(s['cost']) for s in specs.values() if float(s['value']) > 0 and s.get('cost') is not None) if known_cost else None
+    base_income_start = start_income
+
+    cash_dividends = cash_sales = payroll = 0.0
+    totals = dict(regular=0.0, espp=0.0, benefit=0.0, gain=0.0, generated=0.0, reinvested=0.0, retained=0.0, withdrawn=0.0,
+                  sale_gross=0.0, sale_costs=0.0, sale_reinvested=0.0, reinvest_cost=0.0)
+    months = (espp or {}).get('months') or 6
+    stop_step = None
+    if espp and policy['stop_after_years'] is not None:
+        stop_step = int(round(float(policy['stop_after_years']) * PERIODS))
+    espp_stopped = stop_step == 0
+    purchases_done = 0
+    amounts = {t: a for t, a in (amounts or {}).items() if a and a > 0}
+    weights_total = sum(amounts.values())
+    horizon_steps = {h * PERIODS: h for h in horizons}
+    out, path, income_path, value_steps, deposit_steps = {}, [], [], [], []
+    p_prev = {t: 1.0 for t in specs}
+    sell_hold_steps = int(round(policy['sell_hold_months'] * PERIODS / 12.0))
+    units_now = {t: sum(l['units'] for l in st['units']) for t, st in state.items()}       # units held at the end of the previous step (= the start of this one)
+    for step in range(1, max(horizons) * PERIODS + 1):
+        years = step / PERIODS
+        for ticker, st in state.items():
+            in_zero_window = any(e['type'] == 'zero_dividend_growth' and _applies(e, ticker) and
+                                 e['start_step'] < step <= e['start_step'] + e['duration_steps'] for e in event_list)
+            st['trend_p'] *= st['cg']
+            st['trend_d'] *= 1.0 if in_zero_window else st['dg']
+            shock = cut = 1.0
+            for e in event_list + st['own']:
+                if not _applies(e, ticker):
+                    continue
+                if e['type'] == 'price_shock':
+                    shock *= window_multiplier(step, e['pct'], e['start_step'], e['duration_steps'] if e['duration_steps'] is not None else None, e['recovery_steps'])
+                elif e['type'] == 'dividend_cut':
+                    cut *= window_multiplier(step, e['pct'], e['start_step'], e['duration_steps'], e['recovery_steps'])
+            st['p'] = st['trend_p'] * shock
+            st['d'] = st['d0'] * st['trend_d'] * cut
+        gain = 0.0
+        for ticker, st in state.items():
+            held = units_now[ticker]
+            gain += held * (st['p'] - p_prev[ticker])
+            p_prev[ticker] = st['p']
+        totals['gain'] += gain
+        for ticker, st in state.items():
+            for lot in st['units']:
+                dividend = lot['units'] * st['d'] / PERIODS
+                if not dividend:
+                    continue
+                totals['generated'] += dividend
+                if reinvest:
+                    lot['units'] += dividend / st['p']
+                    st['reinvested'] += dividend
+                    totals['reinvested'] += dividend
+                    totals['reinvest_cost'] += dividend
+                    if lot.get('cost') is not None:
+                        lot['cost'] += dividend
+                elif cash_policy == 'retain':
+                    cash_dividends += dividend
+                    totals['retained'] += dividend
+                else:
+                    totals['withdrawn'] += dividend
+        # scheduled ESPP sales (after distributions)
+        if espp and policy['retain_pct'] < 100:
+            st = state[employer]
+            for lot in st['units']:
+                if lot['kind'] == 'espp' and not lot.get('sold') and step >= lot['buy_step'] + sell_hold_steps:
+                    fraction = 1 - policy['retain_pct'] / 100.0
+                    sold_units = lot['units'] * fraction
+                    gross = sold_units * st['p']
+                    basis_part = lot['purchase_market_value'] * fraction
+                    costs = gross * policy['transaction_cost_pct'] / 100.0 + max(0.0, gross - basis_part) * policy['tax_pct_on_gain'] / 100.0
+                    lot['units'] -= sold_units
+                    lot['purchase_market_value'] -= basis_part
+                    lot['cost'] = (lot['cost'] or 0.0) * (1 - fraction)
+                    lot['sold'] = True
+                    totals['sale_gross'] += gross
+                    totals['sale_costs'] += costs
+                    net = gross - costs
+                    if policy['proceeds'] == 'reinvest' and weights_total:
+                        for target, amount in amounts.items():
+                            tstate = state[target]
+                            slice_ = net * amount / weights_total
+                            _add_units(tstate, 'new', slice_ / tstate['p'], slice_)
+                        totals['sale_reinvested'] += net
+                    else:
+                        cash_sales += net
+        # deposits
+        paused = any(e['type'] == 'contribution_pause' and e['start_step'] < step <= e['start_step'] + e['duration_steps'] for e in event_list)
+        growth = (1 + contribution_growth) ** ((step - 1) // PERIODS)
+        if not paused:
+            for ticker, amount in amounts.items():
+                payment = amount * growth
+                totals['regular'] += payment
+                state[ticker]['deposited'] += payment
+                _add_units(state[ticker], 'new', payment / state[ticker]['p'], payment)
+        if espp and not espp_stopped:
+            payment = float(espp['biweekly']) * growth
+            payroll += payment
+            totals['espp'] += payment
+            due = int(step * 12 / (PERIODS * months))
+            if due > purchases_done:
+                if payroll:
+                    purchase = payroll / (1 - float(espp['discount_pct']) / 100.0)
+                    totals['benefit'] += purchase - payroll
+                    st = state[employer]
+                    units = purchase / st['p']
+                    st['units'].append(dict(kind='espp', units=units, cost=payroll, buy_step=step, purchase_market_value=purchase))
+                    payroll = 0.0
+                purchases_done = due
+                if stop_step is not None and step >= stop_step:
+                    espp_stopped = True
+        units_now = {t: sum(l['units'] for l in st['units']) for t, st in state.items()}
+        values = {t: units_now[t] * st['p'] for t, st in state.items()}
+        incomes = {t: units_now[t] * st['d'] for t, st in state.items()}
+        ending_now = sum(values.values()) + cash_dividends + cash_sales + payroll + start_cash
+        income_now = sum(incomes.values())
+        income_path.append(income_now)
+        value_steps.append(ending_now)
+        deposit_steps.append(totals['regular'] + totals['espp'])
+        if step % PERIODS == 0:
+            path.append(dict(years=step // PERIODS, ending_portfolio_value=ending_now, annual_dividend_income=income_now,
+                             inflation_adjusted_value=ending_now / (1 + inflation) ** (step // PERIODS)))
+        if not all(math.isfinite(x) for x in (ending_now, income_now)):
+            raise ScenarioError('Scenario numeric overflow.')
+        if step in horizon_steps:
+            out[horizon_steps[step]] = _snapshot(horizon_steps[step], step, state, specs, values, incomes, ending_now, income_now, start_value,
+                                                 start_income, start_cost, base_income_start, totals, cash_dividends, cash_sales, payroll, start_cash,
+                                                 inflation, employer, fund_weights, income_path, path)
+    for years, snapshot in out.items():
+        snapshot['path'] = [p for p in path if p['years'] <= years]
+    return out, dict(income_path=income_path, value_steps=value_steps, deposit_steps=deposit_steps, start_value=start_value, start_income=start_income,
+                     value_path=[p['ending_portfolio_value'] for p in path])
+
+
+def _add_units(st, kind, units, cost):
+    for lot in st['units']:
+        if lot['kind'] == kind:
+            lot['units'] += units
+            if lot.get('cost') is not None:
+                lot['cost'] += cost
+            return
+    st['units'].append(dict(kind=kind, units=units, cost=cost))
+
+
+def holding_detail(state, specs, values, incomes, ending, income):
+    """Per-security audit block.  Prices and distributions are INDEXES (1.0 = today's price / today's per-share distribution scaled to price 1.0), so the
+    yield at any date is dividend_index / price_index.  Dollar figures are nominal."""
+    out = {}
+    for ticker, st in state.items():
+        units = sum(l['units'] for l in st['units'])
+        start_value = float(specs[ticker]['value'])
+        start_yield = st['d0']
+        out[ticker] = dict(
+            price_index=st['p'], distribution_index=st['d'], units=units, units_start=start_value, value=values[ticker], income=incomes[ticker],
+            start_value=start_value, start_income=float(specs[ticker]['income']), start_yield_pct=start_yield * 100,
+            end_yield_pct=(st['d'] / st['p'] * 100) if st['p'] else None, yield_ratio=(st['d'] / st['p'] / start_yield) if start_yield and st['p'] else None,
+            deposited=st['deposited'], reinvested=st['reinvested'],
+            value_share_pct=values[ticker] / ending * 100 if ending > 0 else None, income_share_pct=incomes[ticker] / income * 100 if income > 0 else None)
+    return out
+
+
+def _snapshot(years, step, state, specs, values, incomes, ending, income, start_value, start_income, start_cost, base_income_start, totals,
+              cash_dividends, cash_sales, payroll, start_cash, inflation, employer, fund_weights, income_path, path):
+    invested = sum(values.values())
+    cash = cash_dividends + cash_sales + payroll + start_cash
+    base_income = sum(sum(l['units'] for l in st['units'] if l['kind'] == 'base') * st['d'] for st in state.values())
+    lot_costs = [l.get('cost') for st in state.values() for l in st['units']]
+    cost = sum(lot_costs) if start_cost is not None and all(c is not None for c in lot_costs) else None
+    weights = {t: v / ending * 100 for t, v in values.items() if ending > 0}
+    income_share = {t: v / income * 100 for t, v in incomes.items() if income > 0}
+    ranked = sorted(income_share.items(), key=lambda kv: -kv[1])
+    sectors = sector_exposure(values, specs, fund_weights, cash)
+    sector_pct = {k: v / ending * 100 for k, v in sectors.items()} if ending > 0 else {}
+    re_direct, re_under = real_estate_split(values, specs, fund_weights)
+    named = {k: v for k, v in sector_pct.items() if k not in ('Unresolved fund exposure', 'Cash and pending payroll')}
+    top_sector = max(named.items(), key=lambda kv: kv[1]) if named else (None, None)
+    asset = {}
+    for ticker, value in values.items():
+        key = (specs.get(ticker) or {}).get('asset_type') or 'Unclassified'
+        asset[key] = asset.get(key, 0.0) + value
+    if cash:
+        asset['Cash and pending payroll'] = cash
+    top_holding = max(weights.items(), key=lambda kv: kv[1]) if weights else (None, None)
+    ranked_values = sorted(weights.items(), key=lambda kv: -kv[1])
+    milestones = {}
+    for target in INCOME_TARGETS:
+        hit = next((i + 1 for i, v in enumerate(income_path) if v >= target), None)
+        milestones[str(int(target))] = None if hit is None else (0.0 if start_income >= target else hit / PERIODS)
+    reconciliation = ending - (start_value + totals['regular'] + totals['espp'] + totals['benefit'] + totals['gain'] + totals['generated']
+                               - totals['withdrawn'] - totals['sale_costs'])
+    return dict(
+        years=years, starting_portfolio_value=start_value, ending_portfolio_value=ending, inflation_adjusted_value=ending / (1 + inflation) ** years,
+        regular_contributions=totals['regular'], espp_employee_contributions=totals['espp'], estimated_espp_discount_benefit=totals['benefit'],
+        total_employee_contributions=totals['regular'] + totals['espp'],
+        estimated_capital_growth=totals['gain'], dividends_generated=totals['generated'], dividends_reinvested=totals['reinvested'],
+        dividends_retained_cash=totals['retained'], dividends_withdrawn=totals['withdrawn'],
+        total_investment_return_excluding_deposits=totals['gain'] + totals['generated'],
+        total_return_including_discount_benefit=totals['gain'] + totals['generated'] + totals['benefit'],
+        espp_sale_proceeds_gross=totals['sale_gross'], espp_sale_costs_and_taxes=totals['sale_costs'], espp_sale_proceeds_reinvested=totals['sale_reinvested'],
+        espp_sale_cash_retained=cash_sales, pending_espp_payroll=payroll, dividend_cash_balance=cash_dividends, invested_value=invested,
+        annual_dividend_income=income, monthly_dividend_income=income / 12.0, real_annual_dividend_income=income / (1 + inflation) ** years,
+        real_monthly_dividend_income=income / 12.0 / (1 + inflation) ** years,
+        portfolio_yield_pct=income / ending * 100 if ending > 0 else None,
+        yield_on_cost_pct=income / cost * 100 if cost else None, cost_basis_total=cost,
+        dividend_growth_excluding_new_contributions_pct=(base_income / base_income_start - 1) * 100 if base_income_start else None,
+        income_from_starting_holdings=base_income,
+        cumulative_contributions=totals['regular'] + totals['espp'],
+        asset_allocation_pct={k: v / ending * 100 for k, v in asset.items()} if ending > 0 else {},
+        real_estate_direct_pct=re_direct / ending * 100 if ending > 0 else None, real_estate_underlying_pct=re_under / ending * 100 if ending > 0 else None,
+        sector_exposure_pct=sector_pct, sector_unresolved_pct=sector_pct.get('Unresolved fund exposure', 0.0),
+        top_sector=top_sector[0], top_sector_pct=top_sector[1],
+        top_holding=top_holding[0], top_holding_pct=top_holding[1],
+        top3_value_pct=sum(w for _, w in ranked_values[:3]) if ranked_values else None, top3_value_holdings=[dict(ticker=t, share_pct=w) for t, w in ranked_values[:3]],
+        holding_concentration_hhi=sum(w * w for w in weights.values()) if weights else None,
+        employer_exposure_pct=values.get(employer, 0.0) / ending * 100 if employer and ending > 0 else None,
+        income_by_ticker=incomes, income_share_pct=income_share,
+        holdings_detail=holding_detail(state, specs, values, incomes, ending, income),
+        top_income_sources=[dict(ticker=t, share_pct=s) for t, s in ranked[:3]],
+        top_income_holding_pct=ranked[0][1] if ranked else None, top3_income_pct=sum(s for _, s in ranked[:3]) if ranked else None,
+        income_milestones_years=milestones, weights_pct=weights,
+        reconciliation_error=reconciliation, sector_reconciliation_error=sum(sectors.values()) - ending)

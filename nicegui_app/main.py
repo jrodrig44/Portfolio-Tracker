@@ -2103,14 +2103,25 @@ async def index() -> None:
                                 research_rows = await run.io_bound(research_service.successful_export_rows, tickers)
                                 fund_weights, external_context = yahoo_export_state.export_inputs(metrics, research_rows)
                                 export_kwargs.update(fund_weights=fund_weights, external_context=external_context)
-                            package = await run.io_bound(export_package, holdings, metrics, **export_kwargs)
-                            ui.download(package[filename].encode("utf-8"), filename)
+                            if filename == "strategy_lab_csv_files.zip":
+                                content = await run.io_bound(lab_export_content, await lab_live_inputs(), "zip")
+                            elif filename == "strategy_lab_comparison.csv":
+                                content = await run.io_bound(lab_export_content, await lab_live_inputs(), "csv")
+                            else:
+                                package = await run.io_bound(export_package, holdings, metrics, **export_kwargs)
+                                content = package[filename]
+                                if filename in ("portfolio_export.md", "portfolio_export.json"):
+                                    content = await run.io_bound(lab_export_content, await lab_live_inputs(), "md" if filename.endswith(".md") else "json", content)
+                            page_client.download(content if isinstance(content, bytes) else content.encode("utf-8"), filename)  # the button may be rebuilt while the (worker-thread) export is prepared
                         except Exception as exc:
-                            ui.notify(f"Export failed: {exc}", type="negative")
+                            with page_client:
+                                ui.notify(f"Export failed: {exc}", type="negative")
                     with ui.element("div").classes(RESPONSIVE_ACTIONS):
                         ui.button("Holdings CSV", icon="table_view", on_click=lambda: download_export("holdings.csv")).classes("w-full sm:w-auto min-h-11")
                         ui.button("Portfolio report", icon="description", on_click=lambda: download_export("portfolio_export.md")).classes("w-full sm:w-auto min-h-11")
                         ui.button("Structured data", icon="data_object", on_click=lambda: download_export("portfolio_export.json")).classes("w-full sm:w-auto min-h-11")
+                        ui.button("Strategy comparison (CSV)", icon="compare_arrows", on_click=lambda: download_export("strategy_lab_comparison.csv")).props('data-testid=export-lab-csv').classes("w-full sm:w-auto min-h-11")
+                        ui.button("Strategy Lab CSV files (zip)", icon="folder_zip", on_click=lambda: download_export("strategy_lab_csv_files.zip")).props('data-testid=export-lab-zip').classes("w-full sm:w-auto min-h-11")
 
             holdings_ctl["live"] = build_live
             build_live()
@@ -2679,11 +2690,112 @@ async def index() -> None:
                 return (revision,financial['revision'],tuple(sorted(statuses.items())))
         return revision
 
+    async def lab_live_inputs() -> dict[str, Any]:
+        """The live captured payload, fund weights and the latest saved AI recommendation (read only; every blocking step runs in a worker)."""
+        research=await run.io_bound(research_service.successful_export_rows,[str(r.get('ticker','')) for r in holdings])
+        weights,external=await run.io_bound(yahoo_export_state.export_inputs,metrics,research)
+        captured=await run.io_bound(prepare_snapshot,holdings,metrics,'Comprehensive Portfolio Review','not-requested','',history=history,portfolio_db_path=coordinator.portfolio_path,
+            fund_weights=weights,external_context=external,hd_historical_context=analysis_ai.get('hd_context'))
+        saved=await run.io_bound(snapshot_service.load)
+        strategy=((((saved.metadata or {}) if saved else {}).get('assessment_display') or {}).get('strategy') or {})
+        comparison=strategy.get('comparison') or {}
+        rows=comparison.get('rows') if comparison.get('status')=='Verified' else None
+        return dict(payload=captured.payload,weights=weights or {},rows=rows)
+
+    def lab_export_content(prepared: dict[str, Any], kind: str, base: str = "") -> Any:
+        """Worker thread: add the Strategy Lab to a portfolio export (read only; saved lab settings and stored evidence; no AI, no market request)."""
+        import json,lab_settings,security_evidence
+        import strategy_lab_presentation as P
+        from strategy_lab_report import build_lab_package
+        report=build_lab_package(prepared['payload'],comparison_rows=prepared['rows'],settings=lab_settings.load(),evidence=security_evidence.load_store().get('records'),fund_weights=prepared['weights'])
+        if kind=="zip":
+            import io,zipfile
+            if report.get('status')!='Calculated':
+                files={'strategy_lab_status.csv':'strategy_lab_status\n%s\n'%report.get('status','Unavailable')}
+            else:
+                files=P.lab_csv_files(report)
+            buffer=io.BytesIO()
+            with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as archive:
+                for name,text in files.items(): archive.writestr(name,text)
+            return buffer.getvalue()
+        if kind=="csv":
+            return P.comparison_csv(report) if report.get('status')=='Calculated' else 'strategy_lab_status\n%s\n'%report.get('status','Unavailable')
+        if kind=="md":
+            section=P.lab_markdown(report) or '## Strategy Lab\n\nUnavailable: %s'%(report.get('reason') or report.get('status') or 'not calculated')
+            return base.rstrip('\n')+'\n\n'+section+'\n'
+        data=json.loads(base)
+        data['strategy_lab']=json.loads(json.dumps(P.export_section(report),default=str,allow_nan=False))
+        return json.dumps(data,indent=2,allow_nan=False)
+
+    def sustainability_panel(testid: str) -> None:
+        """Lazy, read-only dividend sustainability evidence by security type (Insights and Health). No AI, no market request."""
+        with ui.expansion("Dividend sustainability evidence by security type").props(f'data-testid={testid}').classes("w-full min-w-0") as expansion:
+            body=ui.column().classes('w-full min-w-0')
+        state={'done':False}
+        async def open_panel(event, body=body, state=state) -> None:
+            if not event.value or state['done']: return
+            state['done']=True
+            with body:
+                ui.spinner(size='md')
+            try:
+                prepared=await lab_live_inputs()
+                def compute():
+                    import security_evidence
+                    from strategy_lab_report import sustainability_only
+                    return sustainability_only(prepared['payload'],security_evidence.load_store().get('records'))
+                report=await run.io_bound(compute)
+            except Exception as exc:
+                state['done']=False
+                log_event(logging.getLogger('portfolio_tracker'),'sustainability_unavailable','Dividend sustainability unavailable',error_type=type(exc).__name__)
+                body.clear()
+                with body: ui.label('Dividend sustainability evidence is unavailable (%s). The rest of this page is unaffected.'%type(exc).__name__).classes('text-sm')
+                return
+            body.clear()
+            import strategy_lab_presentation as P
+            with body:
+                ui.label('Evidence by security type. Unavailable evidence is shown as unavailable, never as unfavorable. Application-calculated; not AI output and not advice.').classes('text-sm break-words')
+                ui.markdown(P.sustainability_markdown(report)).classes('w-full min-w-0 max-w-full break-words overflow-x-auto [&_table]:text-sm')
+        expansion.on_value_change(open_panel)
+
+    def lab_context(prepared: dict[str, Any]) -> dict[str, Any]:
+        import lab_settings,security_evidence
+        from portfolio_strategy import current_contributions
+        from strategy_lab_report import build_lab_package
+        payload=prepared['payload']
+        tickers=sorted(str(r.get('ticker','')).strip().upper() for r in (payload.get('holdings') or []) if (r.get('shares') or 0)>0)
+        eligible={r['ticker']:r['current_biweekly'] or 0.0 for r in current_contributions(payload.get('holdings') or [],payload.get('investor_profile') or {}) if r['eligible']}
+        def build(settings):
+            return build_lab_package(payload,comparison_rows=prepared['rows'],settings=settings,evidence=security_evidence.load_store().get('records'),fund_weights=prepared['weights'])
+        def refresh_evidence(selected):
+            from security_evidence import refresh_evidence as refresh,yahoo_history_loader
+            return refresh(selected,yahoo_history_loader)
+        employer_ticker=str(((payload.get('employer_security') or {}).get('ticker')) or (payload.get('investor_profile') or {}).get('employer_stock_ticker') or '').strip().upper()
+        evidence_tickers=tickers+([employer_ticker] if employer_ticker and employer_ticker not in tickers else [])    # a closed employer position keeps its history
+        return dict(build=build,eligible=lambda:eligible,budget=(payload.get('investor_profile') or {}).get('regular_biweekly_contribution'),tickers=tickers,evidence_tickers=evidence_tickers,
+            evidence_records=lambda:security_evidence.load_store().get('records',{}),refresh_evidence=refresh_evidence,
+            notify=lambda message,kind='info':ui.notify(message,type=kind),protect=make_lab_protect())
+
+    def make_lab_protect():
+        """One interaction-guard token per Strategy Lab editor instance, so a clean instance can never release a dirty one."""
+        lab_protection: dict[str, Any] = {"token": None}
+
+        def lab_protect(active: bool) -> None:
+            is_active = interaction_guard.is_active(lab_protection["token"])
+            if active and not is_active:
+                lab_protection["token"] = interaction_guard.begin("strategy-lab-editor", "Portfolio Analysis")
+            elif not active and is_active:
+                end_interaction(lab_protection["token"])
+                lab_protection["token"] = None
+        return lab_protect
+
     async def refresh_analysis_intelligence() -> None:
         """Refresh approved child views only; never rebuild excluded controls."""
         if analysis_ai['summary'] is None or metrics is None: return
         from financial_source_resolution import adjustments_enabled
         if adjustments_enabled() and not analysis_ai.get('_rebuilding',False):
+            if interaction_guard.protects('Portfolio Analysis'):
+                interaction_guard.defer('Portfolio Analysis','Analysis refresh deferred while an edit is in progress.')
+                return
             analysis_ai['_rebuilding']=True
             try:
                 loaded['Portfolio Analysis']=False
@@ -2865,6 +2977,39 @@ async def index() -> None:
                         ("Estimated Months Away", "N/A" if next_milestone["estimated_months_away"] is None else format_count(next_milestone["estimated_months_away"])),
                     ])
                     analysis_ai['containers']['projections_milestones']=ui.column().classes('w-full')
+                with ui.expansion("Strategy Lab: projection methods, strategies, stress tests and ESPP (hypothetical)").props('data-testid=strategy-lab-expansion').classes("w-full min-w-0") as lab_expansion:
+                    lab_area=ui.column().classes('w-full min-w-0')
+                lab_loaded={'done':False}
+                async def open_strategy_lab(event, lab_area=lab_area, lab_loaded=lab_loaded) -> None:
+                    # The Lab is calculated only on request (offline, local): opening the page, refreshing data or expanding sections never starts it.
+                    if not event.value or lab_loaded['done'] or lab_loaded.get('button'): return
+                    lab_loaded['button']=True
+                    if analysis_ai.get('lab_requested'):
+                        await calculate_strategy_lab(); return          # already requested in this session: a rebuilt page recalculates when reopened
+                    with lab_area:
+                        ui.label('The Strategy Lab compares strategies locally from your saved data. It makes no AI, SEC or market request and changes nothing you have saved.').classes('text-sm break-words')
+                        ui.button('Calculate Strategy Lab', icon='calculate', on_click=lambda: calculate_strategy_lab()).props('data-testid=lab-calculate').classes('min-h-11')
+                async def calculate_strategy_lab(lab_area=lab_area, lab_loaded=lab_loaded) -> None:
+                    if lab_loaded['done']: return
+                    lab_loaded['done']=True
+                    analysis_ai['lab_requested']=True
+                    lab_area.clear()
+                    with lab_area:
+                        spinner_row=ui.row().classes('items-center gap-2')
+                        with spinner_row:
+                            ui.spinner(size='md'); ui.label('Preparing the Strategy Lab from your saved data (no AI or market request)...').classes('text-sm')
+                    try:
+                        prepared=await lab_live_inputs()
+                    except Exception as exc:
+                        lab_loaded['done']=False
+                        log_event(logging.getLogger('portfolio_tracker'),'strategy_lab_unavailable','Strategy Lab unavailable',error_type=type(exc).__name__)
+                        lab_area.clear()
+                        with lab_area: ui.label('Strategy Lab unavailable (%s). The rest of Analysis is unaffected.'%type(exc).__name__).classes('text-sm').props('data-testid=lab-error')
+                        return
+                    lab_area.clear()
+                    from nicegui_app.strategy_lab_ui import render_strategy_lab
+                    render_strategy_lab(lab_area, lab_context(prepared), analysis_ai.setdefault('lab_state',{}))
+                lab_expansion.on_value_change(open_strategy_lab)
                 with ui.expansion("Yahoo intelligence and supplemental historical context").classes("w-full"):
                     ui.label("Network-heavy Yahoo intelligence is demand-driven. No research refresh controls are exposed.")
                     yahoo_area = ui.column().classes("w-full")
@@ -3512,6 +3657,7 @@ async def index() -> None:
                 completeness = package.get("data_completeness", {})
                 ui.label("Data completeness").classes("text-lg font-semibold mt-3")
                 detail_cards([(human_label(key), format_field_value(key, value)) for key, value in completeness.items()])
+            sustainability_panel('insights-sustainability')
         loaded["Portfolio Insights"] = True
         previous_rebuild=insights_ai.get('_rebuilding',False)
         insights_ai['_rebuilding']=True
@@ -3571,6 +3717,7 @@ async def index() -> None:
                 health_espp = package.get("employer_espp") or {}
                 if health_espp.get("employer_identified"):
                     ui.label(f"Employer stock and ESPP: {health_espp.get('summary', '')}").classes('text-sm break-words').props('data-testid=health-espp-status')
+                sustainability_panel('health-sustainability')
                 with ui.expansion('Alert evidence and source disclosures').classes('w-full'):
                     render_section_intelligence(intelligence,'alerts',records_table)
                     for note in package.get("notes", []): ui.label(f"• {note}").classes('break-words')

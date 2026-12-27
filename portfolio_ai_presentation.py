@@ -410,6 +410,12 @@ def section_markdown(model,key):
     for ref in section['numerical_references']:
         lines.append('- Evidence '+identifier(ref['evidence_id'])+' / '+identifier(ref['field'])+': '+cell(formatted(ref['value'],ref['field'],currency)))
     lines.append('Evidence references: '+', '.join(identifier(i) for i in section['evidence_ids']))
+    # v2.3.6: the stored AI text is never rewritten. When it says allocation-specific projections were unavailable but the application then
+    # calculated them, a labelled application note says so, so the final presentation never contradicts itself.
+    if key in ('long_term_projections','contribution_optimization','stress_testing','data_quality_limitations','executive_summary'):
+        from strategy_lab_presentation import contradictory_statements,consistency_notice
+        notice=consistency_notice(contradictory_statements(lines,model['display'].get('strategy')))
+        if notice: lines.insert(1,notice)
     return '\n\n'.join(lines)
 
 
@@ -457,6 +463,10 @@ def export_markdown(model):
         lines.extend(['\n## Investor Profile',table([model['bundle'].get('profile',{})],currency=currency),
             '\n## Financial Snapshot',table([model['summary']],currency=currency)])
         for key in SECTIONS: lines.extend(['\n## '+TITLES[key],section_markdown(model,key)])
+        lab_report=(model['display'].get('strategy') or {}).get('lab')
+        if lab_report and lab_report.get('status')=='Calculated':
+            from strategy_lab_presentation import lab_markdown
+            lines.extend(['\n'+lab_markdown(lab_report).replace('## Strategy Lab','## Appendix C — Strategy Lab',1)])
         lines.extend(['\n## Appendix A — Captured financial calculation detail and methodologies',
             'Captured financial calculation detail follows. Identical repeated data is cross-referenced; all values, assumptions, coverage and methodologies are retained.',
             detail_markdown(model['display'].get('financial_calculations') or {'availability':'Full local calculation detail not retained by this older assessment; captured reference tables appear above.'},currency),
