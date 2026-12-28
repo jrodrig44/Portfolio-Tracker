@@ -3,7 +3,7 @@
 APPLICATION_NAME = "Portfolio Tracker"
 APPLICATION_VERSION = "2.3.7"
 
-# 2.3.7 (Strategy Lab consistency and calculation presentation corrections; see CHANGELOG) is a release candidate (v2.3.7-rc1); 2.3.6 is the released baseline.
+# 2.3.7 (Strategy Lab consistency, export snapshot consistency and calculation presentation corrections; see CHANGELOG) is the current release (candidate v2.3.7-rc1 verified first); 2.3.6 is the rollback target.
 # 2.3.5 (AI analysis accuracy, contribution optimization and projection improvements; see CHANGELOG) is the current release; 2.3.4 is the rollback target.
 # 2.3.3 (preserve user activity during refresh; see CHANGELOG) preceded it; 2.3.2 (bounded graceful shutdown) precedes it.
 
@@ -13,4 +13,4 @@ APPLICATION_VERSION = "2.3.7"
 # correction and graceful shutdown tooling) was deployed 2026-12-24; 2.3.0 was deployed 2026-12-23.
 # 2.3.6 (projection accuracy and strategy intelligence; see CHANGELOG) is the current release (candidate v2.3.6-rc1 verified first); 2.3.5 is the rollback target.
 # A status other than "release" is shown after the version wherever the application states it.
-APPLICATION_RELEASE_STATUS = "release-candidate"
+APPLICATION_RELEASE_STATUS = "release"

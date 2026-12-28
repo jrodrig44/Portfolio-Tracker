@@ -102,7 +102,7 @@ class ExportCompleteness(unittest.TestCase):
         files = P.lab_csv_files(self.report)
         self.assertEqual(set(files), {'strategy_comparison.csv', 'projection_assumptions.csv', 'evidence_sources.csv', 'historical_weighting_sensitivity.csv', 'stress_scenarios.csv',
                                       'espp_scenarios.csv', 'concentration.csv', 'dividend_sustainability_evidence.csv', 'missing_evidence.csv', 'calculation_limitations.csv',
-                                      'distribution_sensitivity.csv', 'holding_reconciliation.csv', 'weighting_audit.csv'})
+                                      'distribution_sensitivity.csv', 'holding_reconciliation.csv', 'weighting_audit.csv', 'calculation_snapshot.csv'})
         import csv, io
         for name, text in files.items():
             rows = list(csv.reader(io.StringIO(text)))

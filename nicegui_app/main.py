@@ -2103,15 +2103,17 @@ async def index() -> None:
                                 research_rows = await run.io_bound(research_service.successful_export_rows, tickers)
                                 fund_weights, external_context = yahoo_export_state.export_inputs(metrics, research_rows)
                                 export_kwargs.update(fund_weights=fund_weights, external_context=external_context)
-                            if filename == "strategy_lab_csv_files.zip":
-                                content = await run.io_bound(lab_export_content, await lab_live_inputs(), "zip")
-                            elif filename == "strategy_lab_comparison.csv":
-                                content = await run.io_bound(lab_export_content, await lab_live_inputs(), "csv")
+                            if filename in ("strategy_lab_csv_files.zip", "strategy_lab_comparison.csv"):
+                                content, note = await lab_export("zip" if filename.endswith(".zip") else "csv")
+                                if content is None:
+                                    with page_client:
+                                        ui.notify(note, type="warning")
+                                    return
                             else:
                                 package = await run.io_bound(export_package, holdings, metrics, **export_kwargs)
                                 content = package[filename]
                                 if filename in ("portfolio_export.md", "portfolio_export.json"):
-                                    content = await run.io_bound(lab_export_content, await lab_live_inputs(), "md" if filename.endswith(".md") else "json", content)
+                                    content, _note = await lab_export("md" if filename.endswith(".md") else "json", content)
                             page_client.download(content if isinstance(content, bytes) else content.encode("utf-8"), filename)  # the button may be rebuilt while the (worker-thread) export is prepared
                         except Exception as exc:
                             with page_client:
@@ -2695,41 +2697,78 @@ async def index() -> None:
         research=await run.io_bound(research_service.successful_export_rows,[str(r.get('ticker','')) for r in holdings])
         weights,external=await run.io_bound(yahoo_export_state.export_inputs,metrics,research)
         captured=await run.io_bound(prepare_snapshot,holdings,metrics,'Comprehensive Portfolio Review','not-requested','',history=history,portfolio_db_path=coordinator.portfolio_path,
-            fund_weights=weights,external_context=external,hd_historical_context=analysis_ai.get('hd_context'))
+            fund_weights=weights,external_context=external,**({'hd_historical_context':analysis_ai['hd_context']} if analysis_ai.get('hd_context') else {}))     # absent: prepared loads the local HD context itself (a page that never opened Analysis has none)
         saved=await run.io_bound(snapshot_service.load)
         strategy=((((saved.metadata or {}) if saved else {}).get('assessment_display') or {}).get('strategy') or {})
         comparison=strategy.get('comparison') or {}
         rows=comparison.get('rows') if comparison.get('status')=='Verified' else None
         return dict(payload=captured.payload,weights=weights or {},rows=rows)
 
-    def lab_export_content(prepared: dict[str, Any], kind: str, base: str = "") -> Any:
-        """Worker thread: add the Strategy Lab to a portfolio export (read only; saved lab settings and stored evidence; no AI, no market request)."""
-        import json,lab_settings,security_evidence
-        import strategy_lab_presentation as P
+    def lab_fresh_view(prepared: dict[str, Any]) -> dict[str, Any]:
+        """Worker thread: a Strategy Lab calculation made at export time (only when this session has no completed calculation); read only, no AI, no market request."""
+        import lab_settings,security_evidence
         from strategy_lab_report import build_lab_package
         settings=lab_settings.load()
         shown=(analysis_ai.get('lab_state') or {}).get('lab') or {}
-        if shown.get('method'):       # this session's displayed selection (another session may have saved a different one): the export must match what is on screen
+        if shown.get('method'):       # this session's chosen selection (another session may have saved a different one)
             settings=dict(settings,method=shown['method'],scenario=shown.get('scenario') or settings.get('scenario'),distribution_treatment=shown.get('treatment') or settings.get('distribution_treatment'))
-        report=build_lab_package(prepared['payload'],comparison_rows=prepared['rows'],settings=settings,evidence=security_evidence.load_store().get('records'),fund_weights=prepared['weights'])
+        return build_lab_package(prepared['payload'],comparison_rows=prepared['rows'],settings=settings,evidence=security_evidence.load_store().get('records'),fund_weights=prepared['weights'])
+
+    def lab_export_content(view: dict[str, Any] | None, kind: str, base: str = "", provenance: dict[str, Any] | None = None, reason: str = "") -> Any:
+        """Worker thread: render a Strategy Lab export from ONE completed calculation (``view``) - never from inputs re-read now.  ``view`` None: nothing is
+        exported for the Strategy Lab and ``reason`` says why."""
+        import json
+        import strategy_lab_presentation as P
+        calculated = bool(view) and view.get('status')=='Calculated'
+        status_text=(reason or (view or {}).get('reason') or (view or {}).get('status') or 'not calculated')
         if kind=="zip":
             import io,zipfile
-            if report.get('status')!='Calculated':
-                files={'strategy_lab_status.csv':'strategy_lab_status\n%s\n'%report.get('status','Unavailable')}
-            else:
-                files=P.lab_csv_files(report)
+            files=P.lab_csv_files(view,provenance) if calculated else {'strategy_lab_status.csv':'strategy_lab_status\n%s\n'%status_text.replace('\n',' ')}
             buffer=io.BytesIO()
             with zipfile.ZipFile(buffer,'w',zipfile.ZIP_DEFLATED) as archive:
                 for name,text in files.items(): archive.writestr(name,text)
             return buffer.getvalue()
         if kind=="csv":
-            return P.comparison_csv(report) if report.get('status')=='Calculated' else 'strategy_lab_status\n%s\n'%report.get('status','Unavailable')
+            return P.comparison_csv(view,provenance) if calculated else 'strategy_lab_status\n%s\n'%status_text.replace('\n',' ')
         if kind=="md":
-            section=P.lab_markdown(report) or '## Strategy Lab\n\nUnavailable: %s'%(report.get('reason') or report.get('status') or 'not calculated')
+            section=P.lab_markdown(view,provenance=provenance) if calculated else ''
+            section=section or '## Strategy Lab\n\nNot included: %s'%status_text
             return base.rstrip('\n')+'\n\n'+section+'\n'
         data=json.loads(base)
-        data['strategy_lab']=json.loads(json.dumps(P.export_section(report),default=str,allow_nan=False))
+        data['strategy_lab']=json.loads(json.dumps(P.export_section(view if calculated else dict(status='Unavailable',reason=status_text),provenance),default=str,allow_nan=False))
         return json.dumps(data,indent=2,allow_nan=False)
+
+    async def lab_export(kind: str, base: str = "") -> tuple[Any, str]:
+        """(content, note).  The export carries the completed calculation this session displays (its own immutable inputs, timestamp and fingerprint);
+        while a recalculation is pending it waits for it; after a failure or when the displayed selection was not calculated the Strategy Lab part is
+        withheld with the reason, so old and new results are never mixed.  With no calculation in this session a new one is made from the live inputs and labelled so."""
+        import asyncio,lab_snapshot as SNAP
+        exp=(analysis_ai.get('lab_state') or {}).get('lab_export')
+        if exp is not None and exp.status==SNAP.STATUS_PENDING:
+            with page_client:
+                ui.notify("Waiting for the Strategy Lab calculation to finish so the export matches what is displayed.",type="info")
+            for _ in range(400):
+                if exp.status!=SNAP.STATUS_PENDING: break
+                await asyncio.sleep(0.3)
+        exported_at=SNAP.utc_now()
+        if exp is not None and exp.status==SNAP.STATUS_READY and exp.view is not None:
+            view=exp.view; differences=None
+            if kind in ("md","json"):               # the live portfolio sections are generated now: say whether they still match the calculation's inputs
+                live=await lab_live_inputs()
+                differences=SNAP.live_differences(view.get('snapshot'),live['payload'],(live['payload'].get('investor_profile') or {}).get('regular_biweekly_contribution'))
+            provenance=dict(source='the calculation displayed in this session (inputs as captured with it)',exported_at=exported_at,differences=differences)
+            return await run.io_bound(lab_export_content,view,kind,base,provenance), ''
+        if exp is not None and exp.status!='none':
+            labels={SNAP.STATUS_PENDING:'the Strategy Lab recalculation had not finished',SNAP.STATUS_FAILED:'the Strategy Lab calculation for the displayed selection failed (%s); use Retry in Portfolio Analysis'%(exp.detail or 'error'),
+                    SNAP.STATUS_UNAVAILABLE:'the displayed selection has not been calculated for the dependent sections'}
+            reason='Strategy Lab results are not included because '+labels.get(exp.status,exp.status)+'; nothing from an earlier calculation is substituted.'
+            if kind in ("csv","zip"):
+                return None, reason
+            return await run.io_bound(lab_export_content,None,kind,base,None,reason), ''
+        prepared=await lab_live_inputs()
+        view=await run.io_bound(lab_fresh_view,prepared)
+        provenance=dict(source='calculated at export time from the live portfolio inputs (no completed Strategy Lab calculation existed in this session)',exported_at=exported_at,differences=[] if kind in ("md","json") else None)
+        return await run.io_bound(lab_export_content,view,kind,base,provenance), ''
 
     def sustainability_panel(testid: str) -> None:
         """Lazy, read-only dividend sustainability evidence by security type (Insights and Health). No AI, no market request."""

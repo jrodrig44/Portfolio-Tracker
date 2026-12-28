@@ -1,4 +1,4 @@
-# v2.3.7 Strategy Lab consistency and presentation corrections: technical notes (release candidate v2.3.7-rc1; baseline v2.3.6)
+# v2.3.7 Strategy Lab consistency and presentation corrections: technical notes (release; verified first as v2.3.7-rc1; baseline v2.3.6)
 
 ## What was wrong (root causes)
 1. **Projection method consistency.** `build_lab_package` calculated the main comparison for every method and scenario, but the stress tests, ESPP comparison,
@@ -77,5 +77,19 @@ session exports. The fingerprint deliberately excludes the selection (method, sc
 boolean or non-numeric weight, and missing weights make the fund's weights invalid: nothing is repaired, the whole fund stays unresolved exposure, and the sector table lists the issue.
 A shortfall below 100% remains visible as unresolved exposure. Aliases are summed first and the total is validated as one.
 
+## Export snapshot consistency (`lab_snapshot.py`)
+**Root cause.** The 2.3.7-rc1 export (`nicegui_app/main.py`) re-read the live portfolio inputs and rebuilt the Strategy Lab package, while the page used the snapshot prepared when it was calculated. A background market refresh, a stored-evidence change or another session's saved
+allocation / ESPP settings therefore made a download differ from the page the owner reviewed.
+
+**Correction.** `build_lab_package` records `report['snapshot']` (schema `strategy-lab-snapshot-1`): holdings with prices and values, contribution amounts of every strategy, the settings used (method, scenario, treatment, evidence policy, user assumptions, user amounts, ESPP options,
+stress configuration), the stored evidence with retrieval stamps and the fund sector weights. The Strategy Lab UI publishes, per session, an `ExportState` (`ready` with the completed view, `pending`, `failed`, `unavailable`, or none). Exports use only that view:
+`lab_snapshot.calculation_fingerprint` (selection + input fingerprint) and the calculation time appear in the Markdown header, the JSON `calculation_snapshot`, three extra CSV columns and `calculation_snapshot.csv` in the ZIP; the page shows the same line (`lab-snapshot`).
+Markdown and JSON also compare the snapshot with the live portfolio (holdings, share counts, prices/values, contribution budget) and state the differences. Pending: the export waits (up to two minutes). Failed / unavailable: the Strategy Lab part is withheld with the reason
+(CSV and ZIP are not produced); an older result is never substituted. No state (nothing calculated in this session, e.g. after a reload): a calculation is made from the live inputs and labelled `calculated at export time`, with its inputs listed; each file is calculated separately
+(same fingerprint, own timestamp). Live (non-Lab) export content is unchanged. No export makes a provider request.
+
+Revisiting the Analysis tab after a market refresh, an evidence change or another session's saved settings recalculates visibly (a new fingerprint is shown) and later exports follow the new calculation.
+
 ## Tests
-`tests/test_v237_consistency.py`, `test_v237_sector.py`, `test_v237_presentation.py`, `test_v237_rc_safeguards.py` and `tests/browser_v237.cjs` (with `tests/v237_harness.py`).
+`tests/test_v237_export_snapshot.py` (immutability of the captured inputs, fingerprints, numerical equality of the CSV, ZIP, JSON and Markdown with the displayed values after price, evidence, allocation and ESPP changes, methodology switching, the export state) and the `exportsSuite` section of `tests/browser_v237.cjs`
+(real downloads compared number by number with the page: price change, evidence change, another session's allocation and ESPP changes, export during recalculation, after a failure and recovery, after a methodology switch, after a reload, and with no earlier calculation). `tests/test_v237_consistency.py`, `test_v237_sector.py`, `test_v237_presentation.py`, `test_v237_rc_safeguards.py` and `tests/browser_v237.cjs` (with `tests/v237_harness.py`).

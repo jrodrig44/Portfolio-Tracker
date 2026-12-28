@@ -11,6 +11,7 @@ import dividend_sustainability as DS
 import scenario_engine as E
 import strategy_lab_audit as A
 import lab_selection as SEL
+import lab_snapshot as SNAP
 
 STRESS_HORIZONS = (5, 10, 20)
 GAP_HORIZONS = (10, 20)
@@ -89,6 +90,7 @@ def merge_selection(report, sections):
     for k in SELECTION_KEYS:
         view.pop(k, None)
     view.update(sections)
+    view['selection'] = dict(view['selection'], calculated_at=SNAP.utc_now())
     view['interpretation'] = application_interpretation(view)
     view['consistency'] = baseline_consistency(view)
     return view
@@ -156,6 +158,8 @@ def build_lab_package(payload, *, comparison_rows=None, settings=None, evidence=
         report['weight_sensitivity'] = weight_sensitivity(payload, strategies, evidence, fund_weights=fund_weights, research=research, settings=settings, treatment=effective['treatment'])
     report['interpretation'] = application_interpretation(report)
     report['consistency'] = baseline_consistency(report)
+    report['snapshot'] = SNAP.capture(payload, strategies=strategies, budget=budget, settings=settings, evidence=evidence, fund_weights=fund_weights)    # immutable copy of every input of this calculation
+    report['selection'] = dict(report['selection'], calculated_at=report['snapshot']['captured_at'])
     return report
 
 

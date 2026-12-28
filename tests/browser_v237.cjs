@@ -267,8 +267,8 @@ async function sessions(URL) {
   const a = await browser.newContext({ viewport: { width: 1440, height: 1100 } }); const b = await browser.newContext({ viewport: { width: 1440, height: 1100 } });
   const pa = await gotoApp(a, URL); const pb = await gotoApp(b, URL);
   await openLab(pa); await settled(pa, 'Evidence-based', 'Moderate'); await openLab(pb); await settled(pb, 'Evidence-based', 'Moderate');
-  await choose(pa, 'lab-scenario', 'Optimistic'); await settled(pa, 'Evidence-based', 'Optimistic', 180);
-  await choose(pb, 'lab-method', 'Uniform assumptions'); await choose(pb, 'lab-scenario', 'Conservative'); await settled(pb, 'Uniform assumptions', 'Conservative', 180);
+  await chooseSel(pa, 'lab-scenario', 'Optimistic', 'Scenario: Optimistic'); await settled(pa, 'Evidence-based', 'Optimistic', 180);
+  await chooseSel(pb, 'lab-method', 'Uniform assumptions', 'Uniform assumptions'); await chooseSel(pb, 'lab-scenario', 'Conservative', 'Scenario: Conservative'); await settled(pb, 'Uniform assumptions', 'Conservative', 180);
   const selA = await tid(pa, 'lab-dependents-selection').first().textContent(); const selB = await tid(pb, 'lab-dependents-selection').first().textContent();
   check('Two sessions: each keeps its own displayed selection', selA.includes('Evidence-based') && selA.includes('Optimistic') && selB.includes('Uniform assumptions') && selB.includes('Conservative'), 'A: ' + selA.slice(0, 110) + ' | B: ' + selB.slice(0, 110));
   const mainA = await mainFigures(pa, 10); await open(pa, 'lab-stress'); const baseA = await stressBaseline(pa, 10);
@@ -278,6 +278,163 @@ async function sessions(URL) {
   check('Two sessions: session A exports ITS selection (Evidence-based, Optimistic) although B saved another', /Methodology: \*\*Evidence-based\*\*\. Scenario: \*\*Optimistic\*\*/.test(fs.readFileSync(fa, 'utf8').split('Active selection.**')[1] || ''));
   await a.close(); await b.close();
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+// v2.3.7 final: export snapshot consistency.  Every export carries the completed calculation the page displays (its own captured inputs, timestamp and fingerprint)
+// and its NUMBERS equal the displayed numbers; market refreshes, evidence changes and another session's saved settings never change it silently.
+const zlib = require('zlib');
+async function downloadFile(page, label) {
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 150000 }), page.getByRole('button', { name: label }).click()]);
+  const f = path.join(OUT, 'x-' + Date.now() + '-' + dl.suggestedFilename()); await dl.saveAs(f); return fs.readFileSync(f);
+}
+function readZip(buf) {
+  const files = {}; const eocd = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06])); const count = buf.readUInt16LE(eocd + 10); let off = buf.readUInt32LE(eocd + 16);
+  for (let i = 0; i < count; i++) {
+    const method = buf.readUInt16LE(off + 10), csize = buf.readUInt32LE(off + 20), nlen = buf.readUInt16LE(off + 28), elen = buf.readUInt16LE(off + 30), clen = buf.readUInt16LE(off + 32), lho = buf.readUInt32LE(off + 42);
+    const name = buf.toString('utf8', off + 46, off + 46 + nlen); const start = lho + 30 + buf.readUInt16LE(lho + 26) + buf.readUInt16LE(lho + 28); const data = buf.subarray(start, start + csize);
+    files[name] = (method === 8 ? zlib.inflateRawSync(data) : data).toString('utf8'); off += 46 + nlen + elen + clen;
+  }
+  return files;
+}
+function parseCsv(text) {
+  const rows = []; let row = [], field = '', q = false;
+  for (let i = 0; i < text.length; i++) { const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; } else field += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(field); field = ''; } else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; } else if (c !== '\r') field += c; }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  const head = rows.shift() || []; return rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+}
+async function exportAll(page) {
+  await openTab(page, 'Holdings'); await sleep(1200);
+  const md = (await downloadFile(page, 'Portfolio report')).toString('utf8'); const js = JSON.parse((await downloadFile(page, 'Structured data')).toString('utf8'));
+  const csv = (await downloadFile(page, 'Strategy comparison (CSV)')).toString('utf8'); const zip = readZip(await downloadFile(page, 'Strategy Lab CSV files (zip)'));
+  return { md, js, csv, zip };
+}
+const METHOD_KEY = { 'Evidence-based': 'evidence_based', 'Uniform assumptions': 'uniform' };
+// What the page displays now: the calculation fingerprint and the comparison table values (strategies A, B, C) after 10 years.
+async function displayed(page, methodLabel, scenario) {
+  await openTab(page, 'Analysis'); await open(page, 'strategy-lab-expansion'); await settled(page, methodLabel, scenario, 180); await sleep(500);
+  const snap = await tid(page, 'lab-snapshot').first().textContent(); const fp = (snap.match(/fingerprint\s+`?([0-9a-f]{16})/) || [])[1];
+  const t = await tid(page, 'lab-table').innerText(); const block = t.split('After 10 years')[1] || '';
+  const raw = name => { const line = (block.match(new RegExp(name + '[^\\n]*')) || [''])[0]; return [...line.matchAll(/\$[\d,]+(?:\.\d+)?/g)].map(m => m[0]); };
+  return { fp, snap, value: raw('Ending portfolio value'), income: raw('Annual dividend income') };
+}
+// Compare every export with the displayed calculation: numbers (not only labels), fingerprint, timestamp.
+function verifyExport(label, exp, disp, methodLabel, scenario, source = /displayed in this session/) {
+  const key = METHOD_KEY[methodLabel]; const num = s => parseFloat(String(s).replace(/[$,]/g, '')); const near = (a, b) => Math.abs(a - b) < 0.51;
+  const rows = parseCsv(exp.csv).filter(r => r.assumption_set === methodLabel && r.scenario === scenario && r.horizon_years === '10');
+  const zrows = parseCsv(exp.zip['strategy_comparison.csv'] || '').filter(r => r.assumption_set === methodLabel && r.scenario === scenario && r.horizon_years === '10');
+  const lab = (exp.js.strategy_lab || {}).report && exp.js.strategy_lab.report.lab.methods[key].scenarios[scenario].strategies;
+  ['A', 'B', 'C'].forEach((s, i) => {
+    if (!disp.value[i]) return;
+    const csvRow = rows.find(r => r.strategy === s), zipRow = zrows.find(r => r.strategy === s);
+    check(`${label}: CSV ${s} ending value = displayed ${disp.value[i]}`, !!csvRow && near(parseFloat(csvRow.ending_portfolio_value), num(disp.value[i])), csvRow ? csvRow.ending_portfolio_value : 'no row');
+    check(`${label}: CSV ${s} annual income = displayed ${disp.income[i]}`, !!csvRow && near(parseFloat(csvRow.annual_dividend_income), num(disp.income[i])), csvRow ? csvRow.annual_dividend_income : 'no row');
+    check(`${label}: ZIP comparison file ${s} = displayed ${disp.value[i]}`, !!zipRow && near(parseFloat(zipRow.ending_portfolio_value), num(disp.value[i])));
+    check(`${label}: JSON ${s} = displayed ${disp.value[i]}`, !!lab && lab[s] && near(lab[s]['10'].ending_portfolio_value, num(disp.value[i])), lab && lab[s] ? String(lab[s]['10'].ending_portfolio_value) : 'missing');
+  });
+  check(`${label}: Markdown contains the displayed values`, disp.value.every(v => exp.md.includes(v)) && disp.income.every(v => exp.md.includes(v)), disp.value.join(' '));
+  const snap = (exp.js.strategy_lab || {}).calculation_snapshot || {};
+  const zsnap = Object.fromEntries(parseCsv(exp.zip['calculation_snapshot.csv'] || '').map(r => [r.item, r.value]));
+  check(`${label}: every export carries the displayed calculation fingerprint ${disp.fp}`, rows.length > 0 && rows.every(r => r.calculation_fingerprint === disp.fp) && snap.calculation_fingerprint === disp.fp && zsnap.calculation_fingerprint === disp.fp && exp.md.includes('`' + disp.fp + '`'),
+    `csv ${rows[0] && rows[0].calculation_fingerprint} json ${snap.calculation_fingerprint} zip ${zsnap.calculation_fingerprint}`);
+  const fresh = /calculated at export time/.test(source.source);          // each file of a session with no calculation is calculated separately: same fingerprint, own timestamp
+  check(`${label}: calculation timestamp present` + (fresh ? '' : ' and identical across exports'), !!snap.calculated_at && !!zsnap.calculated_at_utc && !!rows[0].calculated_at_utc && /Calculated \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC/.test(exp.md) && (fresh || (rows.every(r => r.calculated_at_utc === snap.calculated_at) && zsnap.calculated_at_utc === snap.calculated_at && exp.md.includes(snap.calculated_at.replace('T', ' ').replace('Z', '')))));
+  check(`${label}: source stated (${source})`, source.test(snap.source || '') && source.test(rows[0] ? rows[0].calculation_source : '') && source.test(zsnap.source || ''), (snap.source || '').slice(0, 90));
+  check(`${label}: JSON keeps the captured inputs (holdings, contributions, settings, evidence, fund weights)`, !!exp.js.strategy_lab.report.snapshot && ['holdings', 'contributions', 'settings', 'evidence', 'fund_weights'].every(k => k in exp.js.strategy_lab.report.snapshot));
+}
+// Choose an option and confirm the page really switched (the Lab area may be re-rendering after a revisit; a click on a replaced element is retried).
+async function chooseSel(page, id, option, expect) {
+  for (let i = 0; i < 4; i++) {
+    await choose(page, id, option);
+    for (let j = 0; j < 12; j++) { const a = await tid(page, 'lab-active-selection').first().innerText().catch(() => ''); if (a.includes(expect)) return; await sleep(500); }
+  }
+  throw new Error('selection did not switch to ' + expect);
+}
+async function exportsSuite(URL) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 1100 } }); const errors = []; const page = await gotoApp(ctx, URL); page.on('pageerror', e => errors.push(String(e)));
+  await post(URL + '/test-mode/lab-delay/0'); await post(URL + '/test-mode/lab-fail/off');
+  await openLab(page);
+  if (!((await getJson(URL + '/test-mode/state.json')).evidence_tickers || []).length) { await clickEvidenceRefresh(page); await sleep(9000); await tid(page, 'lab-disclosure').waitFor({ timeout: 60000 }); }
+  const calls0 = (await getJson(URL + '/test-mode/state.json')).history_calls.length;                // after the one manual evidence refresh
+  await choose(page, 'lab-method', 'Evidence-based'); await choose(page, 'lab-scenario', 'Moderate'); await settled(page, 'Evidence-based', 'Moderate', 180);
+  // baseline
+  let d = await displayed(page, 'Evidence-based', 'Moderate'); let e = await exportAll(page); verifyExport('Baseline export', e, d, 'Evidence-based', 'Moderate');
+  const baseUserAmounts = JSON.stringify(e.js.strategy_lab.report.snapshot.settings.user_amounts); const baseEspp = JSON.stringify(e.js.strategy_lab.report.snapshot.settings.espp_options);
+  // 1. market prices change between the calculation and the export (the live portfolio sections follow the market; the Lab part stays the displayed calculation)
+  await post(URL + '/test-mode/price/AAA/84'); await page.getByRole('button', { name: 'Refresh Data' }).click(); await sleep(12000);
+  const e1a = await exportAll(page);                                 // the page has not been revisited: it still displays the calculation made before the price change
+  verifyExport('After a market price change (before the Lab is revisited)', e1a, d, 'Evidence-based', 'Moderate');
+  check('After a market price change: the export states that the live portfolio differs from the calculation snapshot', /differ from the Strategy Lab calculation snapshot/.test(e1a.md) && /prices or market values changed/.test(e1a.md) && (e1a.js.strategy_lab.calculation_snapshot.live_portfolio_differences || []).length > 0, e1a.md.split('differ from')[1] ? 'stated' : 'not stated');
+  const d1 = await displayed(page, 'Evidence-based', 'Moderate');         // revisiting the Lab recalculates for the refreshed prices, visibly
+  check('After a market price change: revisiting the Strategy Lab shows a new calculation (new fingerprint)', d1.fp !== d.fp, d.fp + ' -> ' + d1.fp);
+  const e1b = await exportAll(page); verifyExport('After revisiting the Strategy Lab post price change', e1b, d1, 'Evidence-based', 'Moderate');
+  check('After revisiting: the export says live and calculation snapshots match', /same holdings and prices/.test(e1b.md));
+  const e1 = e1b; d = d1;
+  // 2. stored historical evidence changes between the calculation and the export
+  await post(URL + '/test-mode/evidence-bump'); await sleep(500);
+  const e2 = await exportAll(page); verifyExport('After the stored evidence changed', e2, d, 'Evidence-based', 'Moderate');
+  check('After the stored evidence changed: the export did not pick up the new evidence', JSON.stringify(e2.js.strategy_lab.report.snapshot.evidence) === JSON.stringify(e1.js.strategy_lab.report.snapshot.evidence));
+  // 3 + 4. another browser session saves an alternative allocation and ESPP options
+  const ctxB = await browser.newContext({ viewport: { width: 1440, height: 1100 } }); const pb = await gotoApp(ctxB, URL); await openLab(pb); await settled(pb, 'Evidence-based', 'Moderate', 180);
+  await open(pb, 'lab-editor'); const amounts = { AAA: 80, BBB: 40, CCC: 40, DDD: 60, EEE: 60 };
+  for (const [t, v] of Object.entries(amounts)) await tid(pb, 'lab-alt-' + t).fill(String(v)); await sleep(600);
+  const valid = /Valid/.test(await tid(pb, 'lab-alt-status').innerText()); if (valid) { await tid(pb, 'lab-alt-save').click(); await sleep(8000); }
+  const savedAlt = (await getJson(URL + '/test-mode/state.json')).lab_settings.user_amounts;
+  check('Another session saved a different alternative allocation', valid && savedAlt && savedAlt.AAA === 80, JSON.stringify(savedAlt));
+  await openLab(pb).catch(() => {}); await open(pb, 'lab-espp-options'); await tid(pb, 'lab-espp-retain').fill('40'); await tid(pb, 'lab-espp-apply').click(); await sleep(8000);
+  const savedEspp = (await getJson(URL + '/test-mode/state.json')).lab_settings.espp_options;
+  check('Another session saved different ESPP settings', savedEspp && Number(savedEspp.retain_pct) === 40, JSON.stringify(savedEspp));
+  const e3 = await exportAll(page); verifyExport("After another session changed the alternative allocation and ESPP settings", e3, d, 'Evidence-based', 'Moderate');
+  const s3 = e3.js.strategy_lab.report.snapshot.settings;
+  check('Another session changed the saved settings: this export still uses this session\'s alternative allocation', JSON.stringify(s3.user_amounts) === baseUserAmounts, JSON.stringify(s3.user_amounts));
+  check('Another session changed the saved settings: this export still uses this session\'s ESPP settings', JSON.stringify(s3.espp_options) === baseEspp, JSON.stringify(s3.espp_options));
+  const dB = await displayed(pb, 'Evidence-based', 'Moderate'); const eB = await exportAll(pb); verifyExport('The other session exports its own newer calculation', eB, dB, 'Evidence-based', 'Moderate');
+  check('The two sessions hold different calculations', dB.fp !== d.fp, d.fp + ' vs ' + dB.fp);
+  await ctxB.close();
+  // 5. export while a recalculation is pending (every format waits for the calculation, then carries the newest selection)
+  await openTab(page, 'Analysis'); await open(page, 'strategy-lab-expansion'); await settled(page, 'Evidence-based', 'Moderate', 180); await post(URL + '/test-mode/lab-delay/6'); await chooseSel(page, 'lab-scenario', 'Conservative', 'Scenario: Conservative'); await sleep(800);
+  const pending = await tid(page, 'lab-dependents-pending').count(); const e5 = await exportAll(page); const d5 = await displayed(page, 'Evidence-based', 'Conservative');
+  check('Export during recalculation: the recalculation was pending when the export was requested', pending > 0);
+  verifyExport('Export during recalculation', e5, d5, 'Evidence-based', 'Conservative'); await post(URL + '/test-mode/lab-delay/0');
+  // 6. export after a calculation failure: nothing from an older calculation is substituted
+  await post(URL + '/test-mode/lab-fail/on'); await openTab(page, 'Analysis'); await open(page, 'strategy-lab-expansion'); await settled(page, 'Evidence-based', 'Conservative', 180); await sleep(10000);          // let a deferred Analysis refresh finish: it would re-render the Lab and replace the failure notice
+  await settled(page, 'Evidence-based', 'Conservative', 180); await chooseSel(page, 'lab-scenario', 'Optimistic', 'Scenario: Optimistic');
+  for (let i = 0; i < 60 && !(await tid(page, 'lab-dependents-error').count()); i++) await sleep(500);
+  const failState = (await tid(page, 'lab-dependents-error').count()) > 0 ? 'error shown' : 'no error; pending=' + (await tid(page, 'lab-dependents-pending').count()) + ' selection=' + ((await tid(page, 'lab-dependents-selection').first().textContent().catch(() => '')) || '').slice(0, 120) + ' active=' + ((await tid(page, 'lab-active-selection').first().textContent().catch(() => '')) || '').slice(0, 120); if (!/error shown/.test(failState)) await page.screenshot({ path: path.join(OUT, 'failure-debug.png'), fullPage: true });
+  check('Calculation failure shown', (await tid(page, 'lab-dependents-error').count()) > 0, failState);
+  await openTab(page, 'Holdings'); await sleep(1000);
+  const mdF = (await downloadFile(page, 'Portfolio report')).toString('utf8'); const jsF = JSON.parse((await downloadFile(page, 'Structured data')).toString('utf8'));
+  check('Export after a failure: Markdown withholds the Strategy Lab results and says why', /Not included: Strategy Lab results are not included because the Strategy Lab calculation for the displayed selection failed/.test(mdF) && !/Strategy Lab calculation snapshot/.test(mdF));
+  check('Export after a failure: JSON marks the Strategy Lab unavailable with the reason', jsF.strategy_lab.status === 'Unavailable' && /failed/.test(jsF.strategy_lab.reason) && !jsF.strategy_lab.report);
+  let downloaded = false; page.once('download', () => { downloaded = true; }); await page.getByRole('button', { name: 'Strategy comparison (CSV)' }).click(); await sleep(4000);
+  const note = (await page.locator('.q-notification').allInnerTexts()).join(' ');
+  check('Export after a failure: the CSV is not produced and the reason is shown', !downloaded && /not included because the Strategy Lab calculation for the displayed selection failed/.test(note), note.slice(0, 160));
+  await post(URL + '/test-mode/lab-fail/off'); await openTab(page, 'Analysis'); await open(page, 'strategy-lab-expansion'); await sleep(1500); if (await tid(page, 'lab-dependents-retry').count()) await tid(page, 'lab-dependents-retry').click();       // revisiting may already have recalculated
+  const dRetry = await displayed(page, 'Evidence-based', 'Optimistic'); verifyExport('Export after recovery from the failure', await exportAll(page), dRetry, 'Evidence-based', 'Optimistic');
+  // 7. export after switching methodology
+  await openTab(page, 'Analysis'); await open(page, 'strategy-lab-expansion'); await chooseSel(page, 'lab-method', 'Uniform assumptions', 'Uniform assumptions'); const dU = await displayed(page, 'Uniform assumptions', 'Optimistic'); verifyExport('Export after switching to Uniform assumptions', await exportAll(page), dU, 'Uniform assumptions', 'Optimistic');
+  await openTab(page, 'Analysis'); await open(page, 'strategy-lab-expansion'); await chooseSel(page, 'lab-method', 'Evidence-based', 'Evidence-based'); await chooseSel(page, 'lab-scenario', 'Moderate', 'Scenario: Moderate'); const dE = await displayed(page, 'Evidence-based', 'Moderate'); verifyExport('Export after switching back to Evidence-based', await exportAll(page), dE, 'Evidence-based', 'Moderate');
+  // 8. browser reload: no calculation exists in the new page until the Lab is opened; the export calculates one from the live inputs and says so
+  await page.reload(); await page.getByText(/(Loaded|Refreshed) \d+ holding records/).waitFor({ timeout: 90000 });
+  const eR = await exportAll(page); const sR = eR.js.strategy_lab.calculation_snapshot || {};
+  check('Export after a reload without a Strategy Lab calculation: states it was calculated at export time from the live inputs', /calculated at export time from the live portfolio inputs/.test(sR.source || '') && /calculated at export time/.test(eR.md) && /calculated at export time/.test(eR.zip['calculation_snapshot.csv'] || ''), (sR.source || '').slice(0, 100));
+  check('Export after a reload: identifies its inputs (captured holdings, contributions, settings, evidence, fund weights)', ['holdings', 'contributions', 'settings', 'evidence', 'fund_weights'].every(k => k in eR.js.strategy_lab.report.snapshot) && eR.js.strategy_lab.report.snapshot.holdings.length > 0);
+  await openLab(page); const dR = await displayed(page, METHOD_LABEL[eR.js.strategy_lab.report.selection.method], eR.js.strategy_lab.report.selection.scenario);
+  verifyExport('Export after a reload equals the calculation the reloaded page then displays', eR, dR, METHOD_LABEL[eR.js.strategy_lab.report.selection.method], eR.js.strategy_lab.report.selection.scenario, /calculated at export time/);
+  verifyExport('Export from the reloaded page once its calculation is displayed', await exportAll(page), dR, METHOD_LABEL[eR.js.strategy_lab.report.selection.method], eR.js.strategy_lab.report.selection.scenario);
+  const end = await getJson(URL + '/test-mode/state.json');
+  check('No provider request for any export, selection change or refresh in this section', end.history_calls.length === calls0, `${calls0} -> ${end.history_calls.length}`);
+  check('Exports left holdings and the profile unchanged', end.holdings.length > 0 && !!end.profile);
+  check('No page errors (exports)', errors.length === 0, errors.join(' | ').slice(0, 200));
+  await ctx.close();
+  // 9. a session that never opened the Strategy Lab
+  const ctxC = await browser.newContext({ viewport: { width: 1440, height: 1100 } }); const pc = await gotoApp(ctxC, URL); const eC = await exportAll(pc); const sC = eC.js.strategy_lab.calculation_snapshot || {};
+  check('Export without any earlier Strategy Lab calculation: calculated now, labelled, with timestamp and fingerprint', /calculated at export time/.test(sC.source || '') && /^[0-9a-f]{16}$/.test(sC.calculation_fingerprint || '') && !!sC.calculated_at && eC.md.includes('`' + sC.calculation_fingerprint + '`'));
+  check('Export without any earlier calculation: inputs listed and all four files agree', eC.js.strategy_lab.report.snapshot.holdings.length > 0 && parseCsv(eC.csv).every(r => r.calculation_fingerprint === sC.calculation_fingerprint) && (eC.zip['calculation_snapshot.csv'] || '').includes(sC.calculation_fingerprint));
+  await ctxC.close();
+}
+const METHOD_LABEL = { evidence_based: 'Evidence-based', uniform: 'Uniform assumptions' };
 
 async function persistence(URL, port) {
   // browser reload
@@ -325,7 +482,7 @@ async function widths(URL) {
 (async () => {
   const PORT = 8803; const URL = `http://127.0.0.1:${PORT}`; await startHarness(PORT);
   browser = await chromium.launch({ executablePath: EXE, headless: true });
-  try { await desktop(URL); await races(URL); await persistence(URL, PORT); await widths(URL); await sessions(URL); } catch (e) { check('suite completed without an unexpected error', false, e.stack.split('\n').slice(0, 4).join(' ')); }
+  try { if (process.env.V237_ONLY === 'exports') { await exportsSuite(URL); } else { await desktop(URL); await races(URL); await persistence(URL, PORT); await widths(URL); await sessions(URL); await exportsSuite(URL); } } catch (e) { check('suite completed without an unexpected error', false, e.stack.split('\n').slice(0, 4).join(' ')); }
   await browser.close(); await stopHarness();
   console.log(`\n${results.filter(Boolean).length}/${results.length} passed`); process.exit(results.every(Boolean) ? 0 : 1);
 })();

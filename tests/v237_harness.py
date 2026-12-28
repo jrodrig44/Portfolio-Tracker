@@ -204,6 +204,26 @@ def main() -> None:
         control["lab_fail"] = mode == "on"
         return control
 
+    @app.post("/test-mode/price/{ticker}/{value}")
+    def set_price(ticker: str, value: float):
+        """Change the (fake) provider price used by the next Refresh Data."""
+        prices[ticker.upper()] = float(value)
+        return prices
+
+    @app.post("/test-mode/evidence-bump")
+    def evidence_bump():
+        """Change the stored historical evidence on disk (no provider request): halve every stored price growth and restamp it."""
+        path = root / "security_projection_evidence.json"
+        if not path.exists():
+            return {"changed": 0}
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for record in data.get("records", {}).values():
+            if isinstance(record.get("price_cagr"), (int, float)):
+                record["price_cagr"] = round(record["price_cagr"] * 0.5, 6)
+            record["retrieved_at"] = datetime.now(timezone.utc).isoformat()
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return {"changed": len(data.get("records", {}))}
+
     @app.post("/test-mode/slow/{mode}")
     def slow(mode: str):
         control["slow"] = mode == "on"

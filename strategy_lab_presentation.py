@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 
 import lab_selection as SEL
+import lab_snapshot as SNAP
 from portfolio_strategy_presentation import md_table, money, pct, signed_money, signed_pct
 
 SCENARIO_ORDER = ('Conservative', 'Moderate', 'Optimistic')
@@ -167,6 +168,12 @@ def selection_line(report, section=None):
     if section:
         text += ' (%s)' % section
     return text
+
+
+def snapshot_line(view):
+    """The calculation the page shows (and its exports carry): when it was calculated and its fingerprint."""
+    d = SNAP.describe(view)
+    return 'Calculation snapshot: calculated %s UTC; fingerprint `%s`. Exports of this selection use the inputs captured with this calculation.' % ((d['calculated_at'] or 'unknown').replace('T', ' ').rstrip('Z'), d['calculation_fingerprint'])
 
 
 def strategy_name(key):
@@ -657,7 +664,7 @@ def limitations_markdown(report):
     return '\n'.join('- ' + x for x in ((report or {}).get('limitations') or ()))
 
 
-def lab_csv_files(report):
+def lab_csv_files(report, provenance=None):
     """A collection of related CSV files (name -> text) covering every Strategy Lab area.  Raw numbers; hypothetical, not forecasts."""
     import csv, io
 
@@ -672,7 +679,9 @@ def lab_csv_files(report):
         for r in rows:
             w.writerow((sel_values if select else []) + ['' if v is None else v for v in r])
         return out.getvalue()
-    files = {'strategy_comparison.csv': comparison_csv(report)}
+    files = {'strategy_comparison.csv': comparison_csv(report, provenance)}
+    prov = provenance or {}
+    files['calculation_snapshot.csv'] = make(['item', 'value'], SNAP.snapshot_rows(report, source=prov.get('source', 'calculation'), exported_at=prov.get('exported_at'), differences=prov.get('differences')))
     lab = (report or {}).get('lab') or {}
     rows = []
     for method in available_methods(report):
@@ -790,7 +799,7 @@ def lab_csv_files(report):
     return files
 
 
-def lab_markdown(report, *, horizons=(5, 10, 20)):
+def lab_markdown(report, *, horizons=(5, 10, 20), provenance=None):
     """Everything for the Markdown export: methodology, every method and scenario, stress tests, ESPP, gap, sectors, sustainability, interpretation.
 
     Sections that depend on the selection (stress tests, ESPP, strategy-gap drivers, distribution sensitivity, reconciliation, interpretation) are calculated for the
@@ -798,7 +807,10 @@ def lab_markdown(report, *, horizons=(5, 10, 20)):
     if not report or report.get('status') != 'Calculated':
         return ''
     sel = selection_of(report)
-    parts = ['## Strategy Lab (hypothetical, application-calculated)', '', '**Active selection.** ' + selection_line(report), '', methodology_markdown(report)]
+    parts = ['## Strategy Lab (hypothetical, application-calculated)', '', '**Active selection.** ' + selection_line(report), '']
+    if provenance is not None:
+        parts += [SNAP.provenance_markdown(report, **provenance), '']
+    parts += [methodology_markdown(report)]
     for method in available_methods(report):
         for scenario in scenarios_for(report, method):
             parts += ['', '### %s - %s' % (METHOD_LABELS[method], scenario), comparison_markdown(report, method, scenario, set(horizons), detail=(scenario == sel.get('scenario', 'Moderate')))]
@@ -831,13 +843,15 @@ def lab_markdown(report, *, horizons=(5, 10, 20)):
 # ----------------------------------------------------------------------------------------------------------------------
 # Portfolio exports (v2.3.6): the Markdown report, structured JSON and a comparison CSV carry the same Strategy Lab content.
 # ----------------------------------------------------------------------------------------------------------------------
-def comparison_csv(report):
+def comparison_csv(report, provenance=None):
     """One row per assumption set, scenario, strategy and horizon: every comparison metric (raw numbers, hypothetical)."""
     import csv, io
     out = io.StringIO()
     writer = csv.writer(out, lineterminator='\n')
     metric_keys = list(TABLE_METRICS)
-    writer.writerow(['assumption_set', 'scenario', 'strategy', 'strategy_label', 'horizon_years'] + metric_keys + ['evidence_type'])
+    d = SNAP.describe(report, **{k: v for k, v in (provenance or {}).items() if k in ('source', 'exported_at')})
+    stamp = [d['calculation_fingerprint'], d['calculated_at'], d['source']]
+    writer.writerow(['assumption_set', 'scenario', 'strategy', 'strategy_label', 'horizon_years'] + metric_keys + ['evidence_type', 'calculation_fingerprint', 'calculated_at_utc', 'calculation_source'])
     labels = strategy_labels(report)
     for method in available_methods(report):
         for scenario in scenarios_for(report, method):
@@ -848,12 +862,15 @@ def comparison_csv(report):
                 for h in hkeys(strategies[key]):
                     row = hz(strategies[key], h) or {}
                     writer.writerow([METHOD_LABELS.get(method, method), scenario, key, labels.get(key, key), h] + ['' if row.get(m) is None else row.get(m) for m in metric_keys]
-                                    + ['Hypothetical projection (application-calculated, not AI, not a forecast)'])
+                                    + ['Hypothetical projection (application-calculated, not AI, not a forecast)'] + stamp)
     return out.getvalue()
 
 
-def export_section(report):
+def export_section(report, provenance=None):
     """Compact JSON block for portfolio_export.json: the calculated lab plus its methodology and labels (hypothetical)."""
     if not report or report.get('status') != 'Calculated':
         return dict(status=(report or {}).get('status', 'Unavailable'), reason=(report or {}).get('reason') or 'Strategy Lab could not be calculated from the saved data.')
-    return dict(schema='strategy-lab-export-1', evidence_type='Hypothetical projection (application-calculated, not AI, not a forecast)', report=report)
+    out = dict(schema='strategy-lab-export-1', evidence_type='Hypothetical projection (application-calculated, not AI, not a forecast)', report=report)
+    if provenance is not None:
+        out['calculation_snapshot'] = dict(SNAP.describe(report, source=provenance.get('source', 'calculation'), exported_at=provenance.get('exported_at')), live_portfolio_differences=provenance.get('differences'))
+    return out

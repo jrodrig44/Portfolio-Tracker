@@ -170,7 +170,8 @@ async function desktop(URL) {
     check('ESPP comparison: ' + w, espp.includes(w));
   await choose(page, 'lab-espp-lens', 'Equal-total-return'); check('ESPP comparison: diagnostic lens selectable', /Equal-total-return diagnostic/.test(await tid(page, 'lab-espp-table').innerText()));
   await open(page, 'lab-espp-options'); await tid(page, 'lab-espp-retain').fill('25'); await tid(page, 'lab-espp-apply').click(); await sleep(6000);
-  await open(page, 'lab-espp'); check('ESPP options: configurable retained percentage', /Retain 25% of employer shares/.test(await tid(page, 'lab-espp-table').innerText()));
+  await open(page, 'lab-espp'); let esppText = ''; for (let i = 0; i < 40; i++) { esppText = await tid(page, 'lab-espp-table').innerText().catch(() => ''); if (/Retain 25% of employer shares/.test(esppText)) break; await sleep(1000); }       // the recalculation takes several seconds
+  check('ESPP options: configurable retained percentage', /Retain 25% of employer shares/.test(esppText));
   // sustainability and interpretation
   await open(page, 'lab-sustainability'); const sus = await text(page);
   check('Sustainability: evidence summary after refresh, unavailable distinguished', /Unavailable evidence is not evidence of weakness/.test(sus) && /Adverse evidence found/.test(sus) && /AFFO payout/.test(sus) && /Not meaningful for REITs/.test(sus));

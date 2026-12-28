@@ -10,6 +10,7 @@ from __future__ import annotations
 from nicegui import ui
 
 import lab_settings
+import lab_snapshot as SNAP
 import strategy_lab_presentation as P
 
 RICH = 'w-full min-w-0 max-w-full break-words overflow-x-auto [&_table]:text-sm [&_pre]:whitespace-pre-wrap [&_a]:pointer-events-none'
@@ -46,6 +47,7 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
     methods = P.available_methods(report)
     method_options = {m: P.METHOD_LABELS[m] for m in methods}
     sticky = state.setdefault(prefix, {})
+    export = state.setdefault(prefix + '_export', SNAP.ExportState()) if selection_api else SNAP.ExportState()    # what this session may export: the completed calculation it displays
     report_sel = P.selection_of(report)
     base_sel = SEL.normalize(report_sel.get('method'), report_sel.get('scenario'), report_sel.get('treatment'))
     method0 = sticky.get('method') if sticky.get('method') in methods else (base_sel['method'] if base_sel['method'] in methods else methods[0])
@@ -128,6 +130,10 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
 
     def render_dependents(view, sel):
         """Rebuild every selection-dependent section from ``view`` (None: not available for this selection)."""
+        if view is None:
+            export.unavailable(sel, 'the dependent sections were not calculated for the displayed selection')
+        else:
+            export.ready(view, sel)
         if not clear_holders(first_dependents, second_dependents, third_dependents):
             return
         if view is None:
@@ -139,6 +145,7 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
         line = P.selection_line(view)
         with first_dependents:
             ui.markdown('Calculated for: ' + line).classes(RICH).props(f'data-testid={prefix}-dependents-selection')
+            ui.markdown(P.snapshot_line(view)).classes(RICH).props(f'data-testid={prefix}-snapshot')
             if view.get('gap'):
                 with section('What drives the difference between strategies', 'gap', 'gap'):
                     ui.markdown(line).classes(RICH).props(f'data-testid={prefix}-gap-selection')
@@ -226,6 +233,7 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
                     ui.markdown(P.interpretation_markdown(view)).classes(RICH).props(f'data-testid={prefix}-interpretation-text')
 
     def render_pending(sel):
+        export.pending(sel)
         if not clear_holders(first_dependents, second_dependents, third_dependents):
             return
         with first_dependents:
@@ -266,6 +274,7 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
         flow['token'] += 1
         mine = flow['token']
         flow['applied'] = key
+        export.pending(sel)                                       # until this selection is calculated nothing older is exportable as current
         if sel['treatment'] != base_sel['treatment']:
             if selection_api:                                   # the main comparison itself changes: a full local rebuild with the saved selection
                 render_pending(sel)
@@ -300,6 +309,7 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
                 inflight.pop(ikey, None)
             if mine == flow['token']:
                 flow['applied'] = None                          # the same selection can be requested again
+                export.failed(sel, type(error).__name__)
                 if clear_holders(first_dependents, second_dependents, third_dependents):
                     with first_dependents:
                         ui.label('Could not recalculate the sections for %s (%s). The previous results are not shown because they belong to another selection.' % (SEL.label(sel), type(error).__name__)).classes('text-sm break-words').props(f'data-testid={prefix}-dependents-error role=alert')
@@ -392,12 +402,17 @@ def render_strategy_lab(container, context, state):
     selection_api = dict(commit=commit_selection, compute=compute_sections, rebuild=rebuild_selection)
 
     async def recalc(*_):
+        sticky_lab = state.setdefault('lab', {})
+        export = state.setdefault('lab_export', SNAP.ExportState())
+        import lab_selection as SEL
+        export.pending(SEL.normalize(sticky_lab.get('method') or settings.get('method'), sticky_lab.get('scenario') or settings.get('scenario'), sticky_lab.get('treatment') or settings.get('distribution_treatment')))
         holder['body'].clear()
         with holder['body']:
             ui.spinner(size='lg'); ui.label('Calculating projections locally (no AI request, no market request)...').classes('text-sm')
         try:
             report = await run.io_bound(context['build'], settings)
         except Exception as error:                                                  # noqa: BLE001 - the page must stay usable
+            export.failed(export.selection or {}, type(error).__name__)
             holder['body'].clear()
             with holder['body']:
                 ui.label('Strategy Lab could not be calculated (%s). Existing analysis is unaffected.' % type(error).__name__).props('data-testid=lab-error')
