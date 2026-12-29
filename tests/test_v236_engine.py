@@ -87,7 +87,8 @@ def reference(sec, amounts, years, *, infl=.025, reinvest=True, retain=True, esp
             for t, a in amounts.items():
                 st[t]['units'] += a * g / st[t]['price']
                 tr['reg'] += a * g
-        if espp and not espp.get('stopped'):
+        # v2.3.8: a 'both' contribution pause also pauses the ESPP payroll deduction (v2.3.7 wrongly kept it running while labelling the stress 'both pause').
+        if espp and not espp.get('stopped') and not pause:
             payroll += espp['bw'] * g
             tr['emp'] += espp['bw'] * g
             due = int(k * 12 / (P * espp['months']))

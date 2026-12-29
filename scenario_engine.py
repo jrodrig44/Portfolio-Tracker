@@ -1,5 +1,8 @@
 """Security-specific scenario engine (v2.3.6).
 
+v2.3.8: a contribution pause names its stream (``both``, ``regular`` or ``espp``), the trace records the employer share of wealth per step, and the per-step event
+lookups are prepared once per simulation (identical results, less work).
+
 A deterministic, offline, per-security projection ledger.  Everything is hypothetical: nothing here forecasts, calls a
 provider, changes Holdings or applies a recommendation.
 
@@ -29,6 +32,9 @@ PERIODS = 26
 HORIZONS = (1, 3, 5, 10, 15, 20)
 FUND_TYPES = ('ETF', 'Bond Fund', 'CEF', 'Mutual Fund', 'MUTUALFUND')
 INCOME_TARGETS = (12000.0, 24000.0, 36000.0, 60000.0)
+
+
+PAUSE_STREAMS = ('both', 'regular', 'espp')
 
 
 class ScenarioError(ValueError):
@@ -83,6 +89,12 @@ def normalize_event(event):
         out['pct'] = pct
     if kind in ('contribution_pause', 'zero_dividend_growth') and out['duration_steps'] is None:
         raise ScenarioError('%s needs a duration.' % kind)
+    if kind == 'contribution_pause':
+        # v2.3.8: a pause can stop the regular stream, the ESPP payroll stream, or both (the v2.3.7 default).  Investment contributions only.
+        streams = event.get('streams', 'both')
+        if streams not in PAUSE_STREAMS:
+            raise ScenarioError('Unknown contribution stream: %r' % (streams,))
+        out['streams'] = streams
     return out
 
 
@@ -105,7 +117,7 @@ def real_estate_split(values, specs, fund_weights):
         spec = specs.get(ticker) or {}
         weights = (fund_weights or {}).get(ticker) if spec.get('asset_type') in FUND_TYPES else None
         if weights:
-            fractions, _resolved = T.fund_fractions(weights)
+            fractions = T.assess_fund_weights_cached(weights)['fractions']       # same assessment as ``fund_fractions`` (memoized, read-only)
             under += value * fractions.get('Real Estate', 0.0)
         elif spec.get('asset_type') not in FUND_TYPES and _is_real_estate(spec.get('sector') or ''):
             direct += value
@@ -121,7 +133,7 @@ def sector_exposure(values, specs, fund_weights, cash=0.0, issues=None):
         spec = specs.get(ticker) or {}
         weights = (fund_weights or {}).get(ticker) if spec.get('asset_type') in FUND_TYPES else None
         if weights:
-            assessed = T.assess_fund_weights(weights)             # 'realestate' (provider) and 'Real Estate' (direct) are one sector; invalid weights are never repaired
+            assessed = T.assess_fund_weights_cached(weights)             # 'realestate' (provider) and 'Real Estate' (direct) are one sector; invalid weights are never repaired
             fractions, resolved = assessed['fractions'], assessed['resolved']
             if assessed['status'] != 'ok' and issues is not None:
                 issues.append(dict(ticker=ticker, status=assessed['status'], reason=assessed['reason']))
@@ -197,25 +209,30 @@ def simulate(specs, amounts, scenario, horizons=HORIZONS, *, espp=None, espp_pol
     amounts = {t: a for t, a in (amounts or {}).items() if a and a > 0}
     weights_total = sum(amounts.values())
     horizon_steps = {h * PERIODS: h for h in horizons}
-    out, path, income_path, value_steps, deposit_steps = {}, [], [], [], []
+    out, path, income_path, value_steps, deposit_steps, employer_steps = {}, [], [], [], [], []
     p_prev = {t: 1.0 for t in specs}
     sell_hold_steps = int(round(policy['sell_hold_months'] * PERIODS / 12.0))
-    units_now = {t: sum(l['units'] for l in st['units']) for t, st in state.items()}       # units held at the end of the previous step (= the start of this one)
+    units_now = {t: _units_total(st['units']) for t, st in state.items()}       # units held at the end of the previous step (= the start of this one)
+    # v2.3.8 performance: the events that can affect each security are selected ONCE (same order as before, so every product is evaluated in the same sequence and the
+    # results are bit-identical); a run without events (every unstressed baseline) then does no per-step event work at all.
+    zero_windows, price_events, cut_events = {}, {}, {}
+    for ticker, st in state.items():
+        applicable = [e for e in event_list + st['own'] if _applies(e, ticker)]
+        zero_windows[ticker] = [e for e in event_list if e['type'] == 'zero_dividend_growth' and _applies(e, ticker)]
+        price_events[ticker] = [e for e in applicable if e['type'] == 'price_shock']
+        cut_events[ticker] = [e for e in applicable if e['type'] == 'dividend_cut']
     for step in range(1, max(horizons) * PERIODS + 1):
         years = step / PERIODS
         for ticker, st in state.items():
-            in_zero_window = any(e['type'] == 'zero_dividend_growth' and _applies(e, ticker) and
-                                 e['start_step'] < step <= e['start_step'] + e['duration_steps'] for e in event_list)
+            windows = zero_windows[ticker]
+            in_zero_window = bool(windows) and any(e['start_step'] < step <= e['start_step'] + e['duration_steps'] for e in windows)
             st['trend_p'] *= st['cg']
             st['trend_d'] *= 1.0 if in_zero_window else st['dg']
             shock = cut = 1.0
-            for e in event_list + st['own']:
-                if not _applies(e, ticker):
-                    continue
-                if e['type'] == 'price_shock':
-                    shock *= window_multiplier(step, e['pct'], e['start_step'], e['duration_steps'] if e['duration_steps'] is not None else None, e['recovery_steps'])
-                elif e['type'] == 'dividend_cut':
-                    cut *= window_multiplier(step, e['pct'], e['start_step'], e['duration_steps'], e['recovery_steps'])
+            for e in price_events[ticker]:
+                shock *= window_multiplier(step, e['pct'], e['start_step'], e['duration_steps'] if e['duration_steps'] is not None else None, e['recovery_steps'])
+            for e in cut_events[ticker]:
+                cut *= window_multiplier(step, e['pct'], e['start_step'], e['duration_steps'], e['recovery_steps'])
             st['p'] = st['trend_p'] * shock
             st['d'] = st['d0'] * st['trend_d'] * cut
         gain = 0.0
@@ -268,15 +285,18 @@ def simulate(specs, amounts, scenario, horizons=HORIZONS, *, espp=None, espp_pol
                     else:
                         cash_sales += net
         # deposits
-        paused = any(e['type'] == 'contribution_pause' and e['start_step'] < step <= e['start_step'] + e['duration_steps'] for e in event_list)
+        # A pause window covers (start, start + duration]; each stream (regular allocation, ESPP payroll) is paused independently.
+        active = [e['streams'] for e in event_list if e['type'] == 'contribution_pause' and e['start_step'] < step <= e['start_step'] + e['duration_steps']]
+        regular_paused = any(s in ('both', 'regular') for s in active)
+        espp_paused = any(s in ('both', 'espp') for s in active)
         growth = (1 + contribution_growth) ** ((step - 1) // PERIODS)
-        if not paused:
+        if not regular_paused:
             for ticker, amount in amounts.items():
                 payment = amount * growth
                 totals['regular'] += payment
                 state[ticker]['deposited'] += payment
                 _add_units(state[ticker], 'new', payment / state[ticker]['p'], payment)
-        if espp and not espp_stopped:
+        if espp and not espp_stopped and not espp_paused:
             payment = float(espp['biweekly']) * growth
             payroll += payment
             totals['espp'] += payment
@@ -292,12 +312,17 @@ def simulate(specs, amounts, scenario, horizons=HORIZONS, *, espp=None, espp_pol
                 purchases_done = due
                 if stop_step is not None and step >= stop_step:
                     espp_stopped = True
-        units_now = {t: sum(l['units'] for l in st['units']) for t, st in state.items()}
-        values = {t: units_now[t] * st['p'] for t, st in state.items()}
-        incomes = {t: units_now[t] * st['d'] for t, st in state.items()}
+        units_now, values, incomes = {}, {}, {}                       # one pass instead of three comprehensions (same products, same order, bit-identical)
+        for t, st in state.items():
+            held = _units_total(st['units'])
+            units_now[t] = held
+            values[t] = held * st['p']
+            incomes[t] = held * st['d']
         ending_now = sum(values.values()) + cash_dividends + cash_sales + payroll + start_cash
         income_now = sum(incomes.values())
         income_path.append(income_now)
+        # share of total wealth held in the employer security at the end of this step (for the employer-concentration threshold diagnostics)
+        employer_steps.append(values.get(employer, 0.0) / ending_now * 100 if employer and ending_now > 0 else 0.0)
         value_steps.append(ending_now)
         deposit_steps.append(totals['regular'] + totals['espp'])
         if step % PERIODS == 0:
@@ -311,8 +336,18 @@ def simulate(specs, amounts, scenario, horizons=HORIZONS, *, espp=None, espp_pol
                                                  inflation, employer, fund_weights, income_path, path)
     for years, snapshot in out.items():
         snapshot['path'] = [p for p in path if p['years'] <= years]
-    return out, dict(income_path=income_path, value_steps=value_steps, deposit_steps=deposit_steps, start_value=start_value, start_income=start_income,
+    return out, dict(income_path=income_path, value_steps=value_steps, deposit_steps=deposit_steps, employer_exposure_steps=employer_steps, start_value=start_value, start_income=start_income,
                      value_path=[p['ending_portfolio_value'] for p in path])
+
+
+def _units_total(lots):
+    """Units across lots, identical to ``sum(l['units'] for l in lots)`` (Python's compensated float sum; one or two terms are exact) without the generator overhead."""
+    count = len(lots)
+    if count == 1:
+        return lots[0]['units']
+    if count == 2:
+        return lots[0]['units'] + lots[1]['units']
+    return sum([lot['units'] for lot in lots])
 
 
 def _add_units(st, kind, units, cost):

@@ -6,6 +6,7 @@
 //   NODE_PATH=<node_modules> node tests/browser_refresh_preservation.cjs <python.exe> <output-dir> [--baseline]
 //
 // --baseline runs only the defect reproduction (expected to FAIL on v2.3.2 and PASS on v2.3.3).
+const WATCHDOG = require('./suite_watchdog.cjs');   // stall detection (90 s without progress, 180 s for an active calculation); loaded before Playwright on purpose
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -369,7 +370,7 @@ async function scenarios() {
   child.stderr.on('data', () => {});
   for (let i = 0; i < 120 && !ready; i++) await sleep(500);
   if (!ready) { log('harness did not start'); child.kill(); process.exit(2); }
-  browser = await chromium.launch({ executablePath: EXE, headless: true });
+  browser = await chromium.launch({ executablePath: EXE, headless: true }); WATCHDOG.start({ name: 'browser_refresh_preservation', out: OUT, getBrowser: () => browser, getChildren: () => [child] });
   try { await scenarios(); } catch (e) { check('suite completed without an unexpected error', false, e.stack.split('\n').slice(0, 3).join(' ')); }
   await browser.close();
   child.kill();

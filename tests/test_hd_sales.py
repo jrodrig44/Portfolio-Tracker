@@ -300,8 +300,8 @@ class HDSaleWiringTests(unittest.TestCase):
 
     def test_version_is_the_2_3_1_release(self):
         from application_metadata import APPLICATION_RELEASE_STATUS, APPLICATION_VERSION
-        self.assertEqual(APPLICATION_VERSION, "2.3.7")
-        self.assertEqual(APPLICATION_RELEASE_STATUS, "release")
+        self.assertEqual(APPLICATION_VERSION, "2.3.8")                      # v2.3.8 release candidate
+        self.assertEqual(APPLICATION_RELEASE_STATUS, "release-candidate")
 
     def test_refresh_passes_portfolio_path_for_recorded_sales(self):
         source = (Path(__file__).resolve().parents[1] / "nicegui_app" / "services" / "refresh.py").read_text(encoding="utf-8")

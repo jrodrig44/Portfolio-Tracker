@@ -2,6 +2,8 @@
 
 > **v2.3.7 update:** the stress tests, ESPP comparison, gap drivers, reconciliation, distribution sensitivity and interpretation now follow the single selected method, scenario and distribution treatment (they were previously calculated once for the saved method), and sector names are normalised. See `docs/V237_STRATEGY_LAB_CONSISTENCY.md`.
 
+> **v2.3.8 correction:** the "Contributions paused" stress scenarios described here did not pause the ESPP payroll in 2.3.6 and 2.3.7 although they were labelled "regular and ESPP deposits both pause". 2.3.8 fixes this, adds regular-only and ESPP-only pauses, and ranks all strategies per stress scenario; see `docs/V238_STRATEGY_LAB_AND_RESEARCH.md`.
+
 ## Modules
 | Module | Role |
 |---|---|

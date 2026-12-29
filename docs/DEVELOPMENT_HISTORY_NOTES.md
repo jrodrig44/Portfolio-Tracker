@@ -310,3 +310,15 @@ Model lists, transport and structured-output settings come from the single modul
 
 When the segmented strategy is configured (environment only), the same Run AI Analysis button shows per-segment progress (for example "Analyzing individual holdings (2 of 3)") with the existing elapsed-time counter, and a stopped run reports the failed segment without publishing partial results.
 
+
+## v2.3.8 (release candidate): expanded Strategy Lab and research evidence
+
+Built from `v2.3.7` (`25627a2`). Scope, formulas, storage and limitations: `docs/V238_STRATEGY_LAB_AND_RESEARCH.md`. Design decisions worth remembering:
+
+* New data is stored in separate files because v2.3.7 resets every Strategy Lab setting when its settings file holds an unknown key; separate files make a rollback lossless.
+* A hypothetical security reuses the engine path of the zero-share employer (zero value plus an explicit starting yield); no engine fork was needed.
+* The contribution-pause defect (ESPP payroll kept running during a "both" pause in 2.3.6 and 2.3.7) was found by an independent reference calculation and is documented as a correction, not a model change; the 3-month pause is 6 whole pay periods (6.5 rounded half-to-even).
+* Strategy keys stay single letters because rankings are stored as concatenated strings in older saved reports.
+* Deferred: lazy per-panel calculation (measured: it would move the cost, not remove it, and complicates the immutable snapshot), process-level parallel simulation, issuer-document retrieval for hypothetical securities, per-strategy ESPP configuration.
+* Release-candidate review findings (all corrected, tests added): (1) the real 20-second refresh collapsed every opened Lab section when no edit was in progress; the browser suites that "retried" controls had hidden this, so refresh behavior is now tested only by `browser_v238_refresh.cjs`, which reopens nothing; (2) an owner could type an issuer-document provenance and a reference, then "verify" it under any name and obtain "Verified issuer evidence": attestation and independent verification are now different classes with different requirements; (3) first-place counts summed above the number of scenarios because ties count for every tied strategy: outright, shared and total are now shown and exported; (4) the validation runner printed no line for a suite it never finished and nothing flagged the gap: results are now verified and a chain is complete only when every suite verifies; (5) five-strategy calculation time: profiled, 95%+ is distinct projections, a safe per-calculation memo and two lookups saved about 10%.
+* Validation lesson: the 20-second page refresh timer re-renders the Analysis page and collapses the Lab in the middle of a browser step, and a selection already calculated is shown from a per-page cache (so a failure injected for it is never reached). Suites now retry controls on fresh elements, start failure tests from a fresh page, and run under a stall watchdog (`tests/suite_watchdog.cjs`) instead of waiting silently; see section 11.1 of the technical document.

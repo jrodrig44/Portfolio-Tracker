@@ -200,8 +200,8 @@ class ExportPresentationTests(unittest.TestCase):
         from portfolio_ai_presentation import export_markdown  # noqa: F401  (import must succeed)
         import inspect, portfolio_ai_presentation as p
         self.assertNotIn("(under development)", inspect.getsource(p))
-        self.assertEqual(APPLICATION_RELEASE_STATUS, "release")
-        self.assertEqual(APPLICATION_VERSION, "2.3.7")
+        self.assertEqual(APPLICATION_RELEASE_STATUS, "release-candidate")          # v2.3.8 release candidate; publishing the release flips this to "release"
+        self.assertEqual(APPLICATION_VERSION, "2.3.8")
 
 
 if __name__ == "__main__":

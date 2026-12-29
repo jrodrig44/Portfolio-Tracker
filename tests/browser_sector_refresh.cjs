@@ -1,6 +1,7 @@
 // v2.3.4 browser regression: automatic fund-sector refresh, presentation, AI preflight, interaction protection.
 //   NODE_PATH=<node_modules> node tests/browser_sector_refresh.cjs <python.exe> <output-dir>
 // Disposable, loopback-only, synthetic data and a fake Yahoo; no provider/AI/SEC access.
+const WATCHDOG = require('./suite_watchdog.cjs');   // stall detection (90 s without progress, 180 s for an active calculation); loaded before Playwright on purpose
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs'); const path = require('path');
@@ -84,7 +85,7 @@ async function scenarios() {
   let ready = false; child.stdout.on('data', d => { if (String(d).includes('NiceGUI ready')) ready = true; }); child.stderr.on('data', () => {});
   for (let i = 0; i < 120 && !ready; i++) await sleep(500);
   if (!ready) { console.log('harness did not start'); child.kill(); process.exit(2); }
-  browser = await chromium.launch({ executablePath: EXE, headless: true });
+  browser = await chromium.launch({ executablePath: EXE, headless: true }); WATCHDOG.start({ name: 'browser_sector_refresh', out: OUT, getBrowser: () => browser, getChildren: () => [child] });
   try { await scenarios(); } catch (e) { check('suite completed without an unexpected error', false, e.stack.split('\n').slice(0, 3).join(' ')); }
   await browser.close(); child.kill();
   console.log(`\n${results.filter(Boolean).length}/${results.length} passed`); process.exit(results.every(Boolean) ? 0 : 1);

@@ -102,7 +102,10 @@ class ExportCompleteness(unittest.TestCase):
         files = P.lab_csv_files(self.report)
         self.assertEqual(set(files), {'strategy_comparison.csv', 'projection_assumptions.csv', 'evidence_sources.csv', 'historical_weighting_sensitivity.csv', 'stress_scenarios.csv',
                                       'espp_scenarios.csv', 'concentration.csv', 'dividend_sustainability_evidence.csv', 'missing_evidence.csv', 'calculation_limitations.csv',
-                                      'distribution_sensitivity.csv', 'holding_reconciliation.csv', 'weighting_audit.csv', 'calculation_snapshot.csv'})
+                                      'distribution_sensitivity.csv', 'holding_reconciliation.csv', 'weighting_audit.csv', 'calculation_snapshot.csv',
+                                      # v2.3.8 additions (every v2.3.7 file above is still required and unchanged)
+                                      # (hypothetical_securities.csv, manual_issuer_evidence.csv and sustainability_diagnostics.csv exist only when they hold rows)
+                                      'strategy_definitions.csv', 'stress_comparison.csv', 'stress_first_places.csv', 'espp_by_strategy.csv'} | ({'sustainability_diagnostics.csv'} if 'sustainability_diagnostics.csv' in files else set()))
         import csv, io
         for name, text in files.items():
             rows = list(csv.reader(io.StringIO(text)))

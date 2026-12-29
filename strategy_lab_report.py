@@ -2,10 +2,14 @@
 
 Used by the AI-assessment sidecar (calculated locally, after the validated response) and by the Analysis page (live, from the
 current holdings and the owner's saved lab settings).  Deterministic and offline: no provider, no Yahoo, no AI request.
+
+v2.3.8: the report covers every strategy (A, B, C and the named D..Z, with hypothetical securities), the cross-strategy stress comparison, per-strategy ESPP
+comparisons and the sustainability diagnostics (``build_diagnostics``, calculated for every method and scenario).
 """
 from __future__ import annotations
 
 import strategy_lab as L
+import lab_hypothetical as H
 import strategy_stress as X
 import dividend_sustainability as DS
 import scenario_engine as E
@@ -37,6 +41,19 @@ def _method_for_analysis(lab, requested):
     return 'uniform', 'The %s method could not be calculated, so the uniform method is shown instead.' % requested
 
 
+def strategy_context(payload, comparison_rows, settings):
+    """(strategies, issues, budget, check_c, hypothetical inputs, extra fund weights) for one calculation: A and B from saved data, C and the named strategies D..Z
+    from the settings, and the zero-value inputs of every hypothetical security a compared strategy funds.  Withheld strategies are reported in ``issues``."""
+    registry = settings.get('hypothetical') or {}
+    strategies, issues, budget, check = L.strategy_set(payload, comparison_rows, settings.get('user_amounts'), custom=settings.get('custom_strategies'),
+                                                      meta=settings.get('strategy_meta'), hypothetical=registry)
+    held = {str(r.get('ticker', '')).strip().upper() for r in payload.get('holdings') or []}
+    used = H.used_by(strategies, registry)
+    hypo_inputs = H.inputs_for(registry, used, held=held)
+    return strategies, issues, budget, check, hypo_inputs, H.fund_weights_for(registry, sorted(hypo_inputs))
+
+
+@L.memoized_calculation
 def build_selection_sections(payload, *, comparison_rows=None, settings=None, evidence=None, fund_weights=None, selection=None, include_stress=True):
     """Everything that depends on the projection method, scenario and distribution treatment, calculated for ONE selection (v2.3.7).
 
@@ -49,9 +66,10 @@ def build_selection_sections(payload, *, comparison_rows=None, settings=None, ev
     research = research_text_from_payload(payload)
     policy = settings.get('evidence_policy')
     user = settings.get('user_assumptions') or None
-    strategies, check, budget = L.strategy_inputs(payload, comparison_rows, settings.get('user_amounts'))
+    strategies, _issues, budget, check, hypo_inputs, hypo_weights = strategy_context(payload, comparison_rows, settings)
+    fund_weights = dict(hypo_weights, **(fund_weights or {}))          # a hypothetical fund's provider weights never override those of a held security
     scenario_values = SEL.scenario_values(sel)
-    prepared = A.prepare(payload, sel['method'], sel['scenario'], evidence=evidence, policy=policy, research=research, user=user, scenario_values=scenario_values)
+    prepared = A.prepare(payload, sel['method'], sel['scenario'], evidence=evidence, policy=policy, research=research, user=user, scenario_values=scenario_values, extra_inputs=hypo_inputs)
     effective_policy = L.normalize_policy(policy)
     out = dict(selection=dict(sel, evidence_policy=effective_policy, evidence_policy_default=effective_policy == L.DEFAULT_POLICY, label=SEL.label(sel), fingerprint=SEL.fingerprint(settings, evidence, strategies, prepared['inputs'] if prepared else None)), stress_scenario=dict(name=sel['scenario'], method=sel['method'], treatment=sel['treatment']),
                analysis_method=sel['method'])
@@ -59,17 +77,23 @@ def build_selection_sections(payload, *, comparison_rows=None, settings=None, ev
         return out
     inputs, assumptions, emp, espp = prepared['inputs'], prepared['assumptions'], prepared['employer'], prepared['espp']
     employer = L.employer_setup(payload, inputs)[1]
-    keys = [k for k in ('A', 'B', 'C') if k in strategies]
+    keys = list(strategies)
     if include_stress:
         definitions = X.stress_definitions(inputs, settings.get('stress_config'), user=user, employer=employer)
         out['stress'] = {k: X.run_stress(inputs, assumptions, strategies[k]['amounts'], scenario_values, STRESS_HORIZONS, definitions, espp=espp, employer=emp, fund_weights=fund_weights) for k in keys}
+        out['stress_comparison'] = {h: X.compare_stress(out['stress'], h) for h in STRESS_HORIZONS}
         if espp:
             options = settings.get('espp_options') or {}
-            out['espp'] = X.espp_comparison_lenses(inputs, scenario_values, strategies['A']['amounts'], STRESS_HORIZONS, espp=espp, employer=employer, fund_weights=fund_weights,
-                                                   evidence=evidence, method=sel['method'], user=user, policy=policy, retain_pct=options.get('retain_pct', 50.0),
-                                                   hold_months=options.get('hold_months', 0), cost_pct=options.get('cost_pct', 0.0), tax_pct=options.get('tax_pct', 0.0))
-            out['espp']['scenario'] = sel['scenario']
-            out['espp']['method'] = sel['method']
+            thresholds = tuple((settings.get('options') or {}).get('espp_thresholds') or X.DEFAULT_THRESHOLDS)
+            out['espp_by_strategy'] = {}
+            for k in keys:                                      # every strategy independently: its own regular allocation, the same ESPP stream
+                block = X.espp_comparison_lenses(inputs, scenario_values, strategies[k]['amounts'], STRESS_HORIZONS, espp=espp, employer=employer, fund_weights=fund_weights,
+                                                 evidence=evidence, method=sel['method'], user=user, policy=policy, retain_pct=options.get('retain_pct', 50.0),
+                                                 hold_months=options.get('hold_months', 0), cost_pct=options.get('cost_pct', 0.0), tax_pct=options.get('tax_pct', 0.0),
+                                                 thresholds=thresholds)
+                block['scenario'], block['method'], block['strategy'] = sel['scenario'], sel['method'], k
+                out['espp_by_strategy'][k] = block
+            out['espp'] = out['espp_by_strategy'].get('A') or next(iter(out['espp_by_strategy'].values()))      # the v2.3.7 key: the first (current-contributions) strategy
     if 'B' in strategies:
         out['gap'] = {h: X.explain_gap(inputs, scenario_values, strategies['A']['amounts'], strategies['B']['amounts'], h, espp=espp, employer=employer, fund_weights=fund_weights,
                                        label_a=strategies['A']['label'], label_b=strategies['B']['label'], method=sel['method'], evidence=evidence, user=user, policy=policy,
@@ -79,7 +103,8 @@ def build_selection_sections(payload, *, comparison_rows=None, settings=None, ev
     out['distribution_sensitivity'] = A.distribution_sensitivity(payload, strategies, evidence, policy=policy, research=research, fund_weights=fund_weights, scenario=sel['scenario'],
                                                                  method=sel['method'], user=user, scenario_values=scenario_values, prepared=prepared)
     if evidence and any(t in evidence for t in inputs):
-        out['weighting_audit'] = A.weighting_audit(payload, strategies, evidence, policy=policy, research=research, fund_weights=fund_weights, scenario=sel['scenario'], scenario_values=scenario_values)
+        out['weighting_audit'] = A.weighting_audit(payload, strategies, evidence, policy=policy, research=research, fund_weights=fund_weights, scenario=sel['scenario'], scenario_values=scenario_values,
+                                                   extra_inputs=hypo_inputs)
     return out
 
 
@@ -96,7 +121,7 @@ def merge_selection(report, sections):
     return view
 
 
-SELECTION_KEYS = ('selection', 'stress', 'stress_scenario', 'espp', 'gap', 'holding_reconciliation', 'distribution_sensitivity', 'weighting_audit', 'analysis_method', 'interpretation', 'consistency')
+SELECTION_KEYS = ('selection', 'stress', 'stress_comparison', 'stress_scenario', 'espp', 'espp_by_strategy', 'gap', 'holding_reconciliation', 'distribution_sensitivity', 'weighting_audit', 'analysis_method', 'interpretation', 'consistency')
 
 
 def baseline_consistency(report):
@@ -120,6 +145,7 @@ def baseline_consistency(report):
     return dict(ok=ok, checked=len(rows), rows=rows, selection=sel.get('label'))
 
 
+@L.memoized_calculation
 def build_lab_package(payload, *, comparison_rows=None, settings=None, evidence=None, fund_weights=None, scenario=None, method=None, treatment=None, include_stress=True,
                       horizons=L.HORIZONS):
     from lab_settings import defaults
@@ -128,15 +154,20 @@ def build_lab_package(payload, *, comparison_rows=None, settings=None, evidence=
     research = research_text_from_payload(payload)
     methods = ['uniform', 'evidence_based'] + (['user'] if settings.get('user_assumptions') else []) + ['equal_total_return']
     policy = settings.get('evidence_policy')
-    strategies, check, budget = L.strategy_inputs(payload, comparison_rows, settings.get('user_amounts'))
-    report = dict(schema_version=SCHEMA, hypothetical=True, budget_biweekly=budget, alternative_check=check, settings=dict(
+    strategies, issues, budget, check, hypo_inputs, hypo_weights = strategy_context(payload, comparison_rows, settings)
+    raw_fund_weights = fund_weights
+    fund_weights = dict(hypo_weights, **(fund_weights or {}))
+    report = dict(schema_version=SCHEMA, hypothetical=True, budget_biweekly=budget, alternative_check=check, strategy_issues=issues, settings=dict(
         method=requested['method'], scenario=requested['scenario'], distribution_treatment=requested['treatment'], espp_options=settings.get('espp_options'),
         stress_config=settings.get('stress_config')))
     lab = L.run_lab(payload, strategies=strategies, methods=methods, horizons=horizons, evidence=evidence, user_assumptions=settings.get('user_assumptions') or None,
-                    fund_weights=fund_weights, research_text=research, policy=policy, scenarios=SEL.scenarios_with_treatment(requested['treatment']))
+                    fund_weights=fund_weights, research_text=research, policy=policy, scenarios=SEL.scenarios_with_treatment(requested['treatment']),
+                    hypothetical=settings.get('hypothetical'))
     report['lab'] = lab
     inputs, _missing = L.holding_inputs(payload.get('holdings'), payload.get('investor_profile') or {}, research)
-    report['sustainability'] = DS.review(inputs, evidence) if inputs else None
+    import sustainability_evidence as SUE
+    manual = SUE.manual_for_review(settings.get('sustainability_evidence') or {}, inputs, evidence) if inputs and settings.get('sustainability_evidence') else None
+    report['sustainability'] = DS.review(inputs, evidence, manual=manual or None) if inputs else None
     report['limitations'] = LIMITATIONS
     if lab['status'] != 'Calculated':
         report['status'] = lab['status']
@@ -149,18 +180,37 @@ def build_lab_package(payload, *, comparison_rows=None, settings=None, evidence=
     with_employer = dict(inputs)
     if employer and employer['ticker'] not in with_employer:          # a closed (zero-share) employer position still has history worth showing
         with_employer[employer['ticker']] = dict(value=0.0, income=0.0, kind='employer_stock', kind_basis='saved employer ticker (no shares currently held)')
-    report['evidence_matrix'] = DS.evidence_matrix(with_employer, evidence, user=settings.get('user_assumptions'))
-    report['evidence_summary'] = evidence_summary(with_employer, evidence)
-    sections = build_selection_sections(payload, comparison_rows=comparison_rows, settings=settings, evidence=evidence, fund_weights=fund_weights, selection=effective, include_stress=include_stress)
+    with_hypothetical = dict(with_employer, **hypo_inputs)
+    report['evidence_matrix'] = DS.evidence_matrix(with_hypothetical, evidence, user=settings.get('user_assumptions'), manual=manual or None)
+    report['evidence_summary'] = evidence_summary(with_hypothetical, evidence)
+    sections = build_selection_sections(payload, comparison_rows=comparison_rows, settings=settings, evidence=evidence, fund_weights=raw_fund_weights, selection=effective, include_stress=include_stress)
     sections['selection'] = dict(sections['selection'], requested_method=requested['method'], fallback_reason=fallback)
     report.update(sections)
     if evidence and any(t in evidence for t in inputs):
-        report['weight_sensitivity'] = weight_sensitivity(payload, strategies, evidence, fund_weights=fund_weights, research=research, settings=settings, treatment=effective['treatment'])
+        report['weight_sensitivity'] = weight_sensitivity(payload, strategies, evidence, fund_weights=fund_weights, research=research, settings=settings, treatment=effective['treatment'],
+                                                          hypothetical=settings.get('hypothetical'))
+    report['diagnostics'] = build_diagnostics(report, evidence, manual, effective)
     report['interpretation'] = application_interpretation(report)
     report['consistency'] = baseline_consistency(report)
-    report['snapshot'] = SNAP.capture(payload, strategies=strategies, budget=budget, settings=settings, evidence=evidence, fund_weights=fund_weights)    # immutable copy of every input of this calculation
+    report['snapshot'] = SNAP.capture(payload, strategies=strategies, budget=budget, settings=settings, evidence=evidence, fund_weights=fund_weights,      # immutable copy of every input of this calculation
+                                      hypothetical=settings.get('hypothetical'), issues=issues)
     report['selection'] = dict(report['selection'], calculated_at=report['snapshot']['captured_at'])
     return report
+
+
+def build_diagnostics(report, evidence, manual, selection=None):
+    """Distribution-sustainability diagnostics (v2.3.8) for EVERY method and scenario (they are cheap, pure functions of the calculated lab), keyed ``method|scenario``.
+    They report where an assumption exceeds what the stored history supports; they never cap, reduce or hide a calculated figure."""
+    import lab_diagnostics as D
+    out = {}
+    for method, mblock in ((report.get('lab') or {}).get('methods') or {}).items():
+        for scenario, block in (mblock.get('scenarios') or {}).items():
+            ledger, strategies = block.get('assumptions') or {}, block.get('strategies') or {}
+            horizons = tuple(h for h in (5, 10, 20) if any(h in (v or {}) or str(h) in (v or {}) for v in strategies.values())) or (5, 10, 20)
+            warnings, skipped = D.diagnose_with_skips(ledger, evidence or {}, strategies, manual=manual or None, horizons=horizons)
+            out['%s|%s' % (method, scenario)] = dict(method=method, scenario=scenario, warnings=warnings, skipped=skipped, summary=D.summarize(warnings),
+                                                     assumption_effects={t: D.explain_assumption_effect(row, (evidence or {}).get(t)) for t, row in sorted(ledger.items())})
+    return dict(by_selection=out, note='Diagnostics report where an assumption exceeds what the stored history supports. They never cap, reduce or hide any calculated figure; thresholds are application diagnostics, not market rules.')
 
 
 LIMITATIONS = (
@@ -203,7 +253,7 @@ SENSITIVITY_WEIGHTS = (0.0, 0.25, 0.5, 0.75, 1.0)
 SENSITIVITY_HORIZONS = (5, 10, 20)
 
 
-def weight_sensitivity(payload, strategies, evidence, *, fund_weights=None, research=None, settings=None, treatment='reinvest'):
+def weight_sensitivity(payload, strategies, evidence, *, fund_weights=None, research=None, settings=None, treatment='reinvest', hypothetical=None):
     """SENSITIVITY scenarios, not predictions: the same evidence-based projection with the historical weighting fixed at 0/25/50/75/100% for every security
     (the default rule is years/20 capped at 50%), plus the cut-policy variants at the default weighting."""
     base_policy = dict((settings or {}).get('evidence_policy') or {})
@@ -214,7 +264,7 @@ def weight_sensitivity(payload, strategies, evidence, *, fund_weights=None, rese
     out = []
     for key, policy, label in variants:
         lab = L.run_lab(payload, strategies=strategies, methods=('evidence_based',), horizons=SENSITIVITY_HORIZONS, evidence=evidence, fund_weights=fund_weights,
-                        research_text=research, policy=policy, scenarios=SEL.scenarios_with_treatment(treatment))
+                        research_text=research, policy=policy, scenarios=SEL.scenarios_with_treatment(treatment), hypothetical=hypothetical)
         method = (lab.get('methods') or {}).get('evidence_based') or {}
         results = {}
         for name, block in (method.get('scenarios') or {}).items():
@@ -254,8 +304,8 @@ def application_interpretation(report, scenario=None, horizon=20):
     labels = {k: v['label'] for k, v in lab['strategies'].items()}
     statements = []
     a = runs['A'][horizon]
-    for key in ('B', 'C'):
-        if key not in runs or horizon not in runs[key]:
+    for key in [k for k in runs if k != 'A']:
+        if horizon not in runs[key]:
             continue
         b = runs[key][horizon]
         statements.append('Under %s, %s scenario assumptions (%s) after %d years, "%s" ends at %s versus %s for "%s" (%s) with annual dividend income of %s versus %s (%s).' % (

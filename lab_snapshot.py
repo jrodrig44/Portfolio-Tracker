@@ -1,4 +1,4 @@
-"""Strategy Lab calculation snapshot (v2.3.7).
+"""Strategy Lab calculation snapshot (v2.3.7; v2.3.8 adds strategy descriptions, hypothetical securities, withheld-strategy reasons and manual issuer evidence).
 
 A completed Strategy Lab calculation is recorded together with an immutable copy of every input it used: holdings and prices, contribution
 amounts (current, AI-recommended and user-defined), ESPP options, stress configuration, evidence policy, the stored historical evidence (with
@@ -43,13 +43,22 @@ def holdings_view(payload):
     return sorted(rows, key=lambda r: r['ticker'])
 
 
-def capture(payload, *, strategies, budget, settings, evidence, fund_weights, captured_at=None):
+def _hypothetical_view(registry):
+    """The evidence a calculation used for each registered hypothetical security (its own record, so a later retrieval or edit never changes an export)."""
+    keep = ('name', 'asset_type', 'sector', 'category', 'price', 'price_date', 'valuation_cutoff', 'annual_distribution_per_share', 'ttm_payments', 'yield', 'expense_ratio',
+            'expense_source', 'fund_sector_weights', 'source', 'retrieved_at', 'source_urls', 'provenance', 'status', 'missing', 'limitations', 'alignment', 'total_returns')
+    return {t: {k: r.get(k) for k in keep if r.get(k) is not None} for t, r in sorted(((registry or {}).get('securities') or {}).items())}
+
+
+def capture(payload, *, strategies, budget, settings, evidence, fund_weights, captured_at=None, hypothetical=None, issues=None):
     """An immutable (deep-copied, JSON-safe) record of the inputs of one calculation."""
     settings = settings or {}
     snapshot = dict(
         schema=SCHEMA, captured_at=captured_at or utc_now(),
         holdings=holdings_view(payload),
-        contributions=dict(budget_biweekly=_num(budget), strategies={k: dict(label=v.get('label'), source=v.get('source'), amounts={t: _num(a) for t, a in sorted((v.get('amounts') or {}).items())})
+        contributions=dict(budget_biweekly=_num(budget), strategies={k: dict(label=v.get('label'), source=v.get('source'), amounts={t: _num(a) for t, a in sorted((v.get('amounts') or {}).items())},
+                                                                         **({'description': v.get('description'), 'custom': True} if v.get('custom') else {}),
+                                                                         **({'hypothetical_securities': list(v['hypothetical'])} if v.get('hypothetical') else {}))
                                                                 for k, v in sorted((strategies or {}).items())}),
         settings=dict(method=settings.get('method'), scenario=settings.get('scenario'), distribution_treatment=settings.get('distribution_treatment'),
                       evidence_policy=copy.deepcopy(settings.get('evidence_policy') or {}), user_assumptions=copy.deepcopy(settings.get('user_assumptions') or {}),
@@ -58,6 +67,13 @@ def capture(payload, *, strategies, budget, settings, evidence, fund_weights, ca
         evidence=[dict(ticker=t, retrieved_at=(r or {}).get('retrieved_at'), source=(r or {}).get('source'), price_cagr=_num((r or {}).get('price_cagr')),
                        dividend_cagr=_num((r or {}).get('dividend_cagr'))) for t, r in sorted((evidence or {}).items())],
         fund_weights=copy.deepcopy(fund_weights or {}))
+    if (hypothetical or {}).get('securities'):
+        snapshot['hypothetical_securities'] = _hypothetical_view(hypothetical)
+    manual = [e for e in ((settings.get('sustainability_evidence') or {}).get('entries') or []) if e.get('verification_status') != 'superseded']
+    if manual:
+        snapshot['manual_evidence'] = copy.deepcopy(manual)          # the owner-entered / verified issuer evidence used by the diagnostics of this calculation
+    if issues:
+        snapshot['strategy_issues'] = copy.deepcopy(issues)          # strategies withheld from the comparison, with the reason
     return json.loads(json.dumps(snapshot, default=str, allow_nan=False))
 
 

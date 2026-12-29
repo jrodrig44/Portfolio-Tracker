@@ -2,6 +2,8 @@
 
 Display only: every number was calculated by ``strategy_lab`` / ``strategy_stress``; nothing here recalculates or estimates.
 Keys may be integers (fresh) or strings (after a JSON round trip), so every lookup goes through ``hz``.
+v2.3.8: strategies are discovered from the report (``strategy_keys``), named from it (``strategy_name``) and can be limited for display (``subset_view``);
+the new sections live in ``lab_comparison_presentation``.
 """
 from __future__ import annotations
 
@@ -14,7 +16,24 @@ from portfolio_strategy_presentation import md_table, money, pct, signed_money, 
 SCENARIO_ORDER = ('Conservative', 'Moderate', 'Optimistic')
 METHOD_LABELS = {'uniform': 'Uniform assumptions', 'evidence_based': 'Evidence-based', 'user': 'User-configured', 'equal_total_return': 'Equal-total-return diagnostic (not a projection)'}
 STRATEGY_NAMES = {'A': 'Current contributions', 'B': 'AI-recommended', 'C': 'User-defined alternative'}
-STRATEGY_STYLES = {'A': dict(type='solid', symbol='circle'), 'B': dict(type='dashed', symbol='rect'), 'C': dict(type='dotted', symbol='triangle')}
+STRATEGY_STYLES = {'A': dict(type='solid', symbol='circle'), 'B': dict(type='dashed', symbol='rect'), 'C': dict(type='dotted', symbol='triangle'),
+                   'D': dict(type='solid', symbol='diamond'), 'E': dict(type='dashed', symbol='pin'), 'F': dict(type='dotted', symbol='arrow')}
+LINE_TYPES = ('solid', 'dashed', 'dotted')
+SYMBOLS = ('circle', 'rect', 'triangle', 'diamond', 'pin', 'arrow', 'roundRect')
+
+
+def strategy_keys(report):
+    """Strategy keys of the calculated report in display order (A, B, C, then the named strategies D..Z)."""
+    found = ((((report or {}).get('lab') or {}).get('strategies')) or {})
+    return [k for k in sorted(found)]
+
+
+def strategy_style(key):
+    """Line type and marker for a strategy; every strategy gets a distinct pairing so charts do not rely on colour alone."""
+    if key in STRATEGY_STYLES:
+        return STRATEGY_STYLES[key]
+    index = max(ord(str(key)[:1] or 'A') - ord('A'), 0)
+    return dict(type=LINE_TYPES[index % 3], symbol=SYMBOLS[index % len(SYMBOLS)])
 LEGEND = (('Verified financial information', 'Prices, holdings, dividends and settings the application records or retrieved from a provider.'),
           ('Historical evidence', 'Observed past price or distribution history; never treated as an expectation.'),
           ('Application calculation', 'Arithmetic performed locally by the application.'),
@@ -176,15 +195,16 @@ def snapshot_line(view):
     return 'Calculation snapshot: calculated %s UTC; fingerprint `%s`. Exports of this selection use the inputs captured with this calculation.' % ((d['calculated_at'] or 'unknown').replace('T', ' ').rstrip('Z'), d['calculation_fingerprint'])
 
 
-def strategy_name(key):
-    """Readable name of a strategy key (A, B, C) for tables and rankings."""
-    return STRATEGY_NAMES.get(key, key)
+def strategy_name(key, report=None):
+    """Readable name of a strategy key for tables and rankings: the calculated report's own short name first, then the built-in A/B/C names."""
+    found = (((((report or {}).get('lab') or {}).get('strategies')) or {}).get(key) or {})
+    return found.get('short') or STRATEGY_NAMES.get(key, key)
 
 
-def ranking_text(ranking):
+def ranking_text(ranking, report=None):
     """'ACB' (or ['A','C','B']) as 'Current contributions > User-defined alternative > AI-recommended'."""
     keys = list(ranking or '')
-    return ' > '.join(strategy_name(k) for k in keys) if keys else ''
+    return ' > '.join(strategy_name(k, report) for k in keys) if keys else ''
 
 
 def top_sector_text(row, digits=2):
@@ -212,7 +232,7 @@ def comparison_markdown(report, method, scenario, horizons=None, detail=True):
     if not strategies:
         return 'Unavailable.'
     labels = strategy_labels(report)
-    keys = [k for k in 'ABC' if k in strategies]
+    keys = [k for k in strategy_keys(report) if k in strategies]
     chosen = [h for h in hkeys(strategies[keys[0]]) if not horizons or h in horizons]
     scenario_values = block.get('scenario') or {}
     parts = ['Assumption set: **%s**, scenario **%s** (price growth %s, distribution growth %s, inflation %s, distributions %s). Identical for every strategy. Hypothetical.' % (
@@ -252,7 +272,7 @@ def comparison_markdown(report, method, scenario, horizons=None, detail=True):
 def sector_markdown(report, method, scenario, horizon):
     block = runs(report, method, scenario)
     strategies = block.get('strategies') or {}
-    keys = [k for k in 'ABC' if k in strategies]
+    keys = [k for k in strategy_keys(report) if k in strategies]
     if not keys or not hz(strategies[keys[0]], horizon):
         return 'Unavailable.'
     labels = strategy_labels(report)
@@ -286,21 +306,21 @@ def lab_chart_options(report, method, scenario, metric, horizons=None):
     if not strategies or metric not in METRICS:
         return None
     labels = strategy_labels(report)
-    keys = [k for k in 'ABC' if k in strategies]
+    keys = [k for k in strategy_keys(report) if k in strategies]
     series, xs = [], []
     if metric in PATH_METRICS:
         longest = max(hkeys(strategies[keys[0]]))
         for k in keys:
             path = (hz(strategies[k], longest) or {}).get('path') or []
             xs = [p['years'] for p in path]
-            series.append(dict(name=labels[k], type='line', data=[round(p[PATH_METRICS[metric]], 2) for p in path], symbol=STRATEGY_STYLES[k]['symbol'], symbolSize=7,
-                               lineStyle={'type': STRATEGY_STYLES[k]['type'], 'width': 2}))
+            series.append(dict(name=labels[k], type='line', data=[round(p[PATH_METRICS[metric]], 2) for p in path], symbol=strategy_style(k)['symbol'], symbolSize=7,
+                               lineStyle={'type': strategy_style(k)['type'], 'width': 2}))
         axis = [f'{x} yr' for x in xs]
     else:
         xs = [h for h in hkeys(strategies[keys[0]]) if not horizons or h in horizons]
         for k in keys:
             series.append(dict(name=labels[k], type='line', data=[None if (hz(strategies[k], h) or {}).get(metric) is None else round(hz(strategies[k], h)[metric], 2) for h in xs],
-                               symbol=STRATEGY_STYLES[k]['symbol'], symbolSize=8, lineStyle={'type': STRATEGY_STYLES[k]['type'], 'width': 2}))
+                               symbol=strategy_style(k)['symbol'], symbolSize=8, lineStyle={'type': strategy_style(k)['type'], 'width': 2}))
         axis = [f'{x} yr' for x in xs]
     if not xs:
         return None
@@ -422,8 +442,9 @@ def espp_lens_options(report):
     return out
 
 
-def espp_markdown(report, lens=None, horizon=10, banner=True):
-    espp = (report or {}).get('espp')
+def espp_markdown(report, lens=None, horizon=10, banner=True, strategy='A'):
+    """The ESPP comparison of one strategy (v2.3.8: any strategy; the default keeps the v2.3.7 output for strategy A)."""
+    espp = ((report or {}).get('espp_by_strategy') or {}).get(strategy) or ((report or {}).get('espp') if strategy == 'A' else None)
     lens = lens if lens in (espp or {}) else (espp or {}).get('selected_lens') or 'uniform'
     block = (espp or {}).get(lens)
     if not isinstance(block, dict) or not block:
@@ -437,8 +458,8 @@ def espp_markdown(report, lens=None, horizon=10, banner=True):
                      r.get('funding', ''), money(h['annual_dividend_income']), signed_money(d['annual_income']),
                      money(h['espp_employee_contributions']), money(h['estimated_espp_discount_benefit']), money(h['estimated_capital_growth']), money(h['dividends_generated']),
                      money(h['espp_sale_proceeds_gross']), money(h['espp_sale_cash_retained']), money(h['espp_sale_proceeds_reinvested']), pct(h['employer_exposure_pct'])])
-    return '\n'.join(([selection_line(report), ''] if banner else []) + ['Lens: **%s**. Strategy: current saved contributions. After %d years. Hypothetical.%s' % (
-        METHOD_LABELS.get(lens, lens), horizon, ' Diagnostic comparison with a different methodology than the selected one; it is not a projection.' if lens == 'equal_total_return' and (espp or {}).get('selected_lens') != 'equal_total_return' else ''),
+    return '\n'.join(([selection_line(report), ''] if banner else []) + ['Lens: **%s**. Strategy: %s. After %d years. Hypothetical.%s' % (
+        METHOD_LABELS.get(lens, lens), 'current saved contributions' if strategy == 'A' else strategy_labels(report).get(strategy, strategy), horizon, ' Diagnostic comparison with a different methodology than the selected one; it is not a projection.' if lens == 'equal_total_return' and (espp or {}).get('selected_lens') != 'equal_total_return' else ''),
                       md_table(('ESPP strategy', 'Total wealth (investments plus cash)', 'vs retain all', 'Employee deposits (all)', 'Gain after deposits', 'Funding', 'Annual income', 'vs retain all', 'ESPP payroll', 'Discount benefit', 'Capital appreciation',
                                 'Distributions', 'Sale proceeds', 'Proceeds held as cash', 'Proceeds reinvested', 'Employer exposure'), rows),
                       '', espp['lens_note'], block['not_modelled'], block.get('reading_note', '')])
@@ -540,15 +561,16 @@ def sensitivity_markdown(report, scenario='Moderate', horizon=20):
     rows = []
     for v in block['variants']:
         res = (v['results'].get(scenario) or {})
-        vals = {k: hz(res.get(k) or {}, horizon) for k in 'ABC' if k in res}
+        skeys = strategy_keys(report)
+        vals = {k: hz(res.get(k) or {}, horizon) for k in skeys if k in res}
         if not vals:
             continue
         by_value = ''.join(sorted(vals, key=lambda k: -vals[k]['ending_value']))
         by_income = ''.join(sorted(vals, key=lambda k: -vals[k]['annual_income']))
-        rows.append([v['label']] + ['%s / %s' % (money(vals[k]['ending_value']), money(vals[k]['annual_income'])) if k in vals else '' for k in 'ABC'] + [ranking_text(by_value), ranking_text(by_income)])
+        rows.append([v['label']] + ['%s / %s' % (money(vals[k]['ending_value']), money(vals[k]['annual_income'])) if k in vals else '' for k in strategy_keys(report)] + [ranking_text(by_value, report), ranking_text(by_income, report)])
     return '\n'.join(['**Diagnostic comparison - evidence-based method, whatever projection method is selected.** %s' % block['label'],
         '%s scenario, after %d years. Cells show ending value / annual income. These are SENSITIVITY scenarios: they show how much the historical weighting changes the result and do not assume history will continue.' % (scenario, horizon),
-        md_table(('Variant',) + tuple(strategy_name(k) for k in 'ABC') + ('Ranking by value (highest first)', 'Ranking by income (highest first)'), rows)])
+        md_table(('Variant',) + tuple(strategy_name(k, report) for k in strategy_keys(report)) + ('Ranking by value (highest first)', 'Ranking by income (highest first)'), rows)])
 
 
 def _variant_name(variant, block):
@@ -574,10 +596,10 @@ def distribution_sensitivity_rows(report, horizon=20):
     block = (report or {}).get('distribution_sensitivity') or {}
     out = []
     for v in block.get('variants') or []:
-        for k in 'ABC':
+        for k in strategy_keys(report):
             r = (v['results'].get(k) or {}).get(horizon) or (v['results'].get(k) or {}).get(str(horizon))
             if r:
-                out.append(dict(variant_key=v['key'], scenario=_variant_name(v, block), strategy_key=k, strategy=strategy_name(k), metrics=r))
+                out.append(dict(variant_key=v['key'], scenario=_variant_name(v, block), strategy_key=k, strategy=strategy_name(k, report), metrics=r))
     return out
 
 
@@ -593,7 +615,7 @@ def distribution_sensitivity_markdown(report, horizon=20, banner=True):
                      pct(r['yield_on_invested_pct']), '%s %s' % (r['top_income_source'] or '', pct(r['top_income_source_pct'], 0)), pct(r['top3_income_pct'], 0), pct(r['top3_value_pct'], 0)])
     for v in block['variants']:
         rk = (v.get('ranking') or {}).get(horizon) or (v.get('ranking') or {}).get(str(horizon)) or {}
-        ranks.append([_variant_name(v, block), ranking_text(rk.get('wealth', '')), ranking_text(rk.get('income', '')), v.get('note', '')])
+        ranks.append([_variant_name(v, block), ranking_text(rk.get('wealth', ''), report), ranking_text(rk.get('income', ''), report), v.get('note', '')])
     return '\n'.join(([selection_line(report), ''] if banner else []) + [
         '**%s.** %s scenario, after %d years, **%s** assumptions (the selected projection method). Same assumptions applied to every strategy. These are SENSITIVITY tests: the primary model is unchanged and no variant is a prediction.' % (
             block['label'], block['scenario'], horizon, METHOD_LABELS.get(method, method)),
@@ -680,6 +702,9 @@ def lab_csv_files(report, provenance=None):
             w.writerow((sel_values if select else []) + ['' if v is None else v for v in r])
         return out.getvalue()
     files = {'strategy_comparison.csv': comparison_csv(report, provenance)}
+    import lab_comparison_presentation as CP
+    files.update(CP.csv_files(report))
+    files.update(CP.diagnostics_csv_files(report))
     prov = provenance or {}
     files['calculation_snapshot.csv'] = make(['item', 'value'], SNAP.snapshot_rows(report, source=prov.get('source', 'calculation'), exported_at=prov.get('exported_at'), differences=prov.get('differences')))
     lab = (report or {}).get('lab') or {}
@@ -721,9 +746,9 @@ def lab_csv_files(report, provenance=None):
             for h in hkeys(by_h):
                 x = hz(by_h, h)
                 rk = (v.get('ranking') or {}).get(str(h), (v.get('ranking') or {}).get(h, {}))
-                rows.append([_variant_name(v, dist_block), strategy_name(k), v['key'], v['label'], 'sensitivity scenario', k, h, x['invested_value'], x['retained_cash'], x['total_wealth'], x['annual_income'], x['monthly_income'],
+                rows.append([_variant_name(v, dist_block), strategy_name(k, report), v['key'], v['label'], 'sensitivity scenario', k, h, x['invested_value'], x['retained_cash'], x['total_wealth'], x['annual_income'], x['monthly_income'],
                              x['yield_on_invested_pct'], x['yield_on_total_wealth_pct'], x['top_income_source'], x['top_income_source_pct'], x['top3_income_pct'], x['top_holding'], x['top_holding_pct'],
-                             x['top3_value_pct'], rk.get('wealth'), rk.get('income'), ranking_text(rk.get('wealth', '')), ranking_text(rk.get('income', ''))])
+                             x['top3_value_pct'], rk.get('wealth'), rk.get('income'), ranking_text(rk.get('wealth', ''), report), ranking_text(rk.get('income', ''), report)])
     files['distribution_sensitivity.csv'] = make(['scenario', 'investment_strategy', 'variant', 'description', 'kind', 'strategy', 'horizon_years', 'ending_investment_value', 'retained_cash', 'total_wealth', 'annual_dividend_income',
                                                   'monthly_dividend_income', 'yield_on_invested_value_pct', 'yield_on_total_wealth_pct', 'largest_income_source', 'largest_income_source_share_of_income_pct',
                                                   'top3_income_share_of_income_pct', 'largest_holding', 'largest_holding_share_of_market_value_pct', 'top3_holdings_share_of_market_value_pct',
@@ -811,6 +836,10 @@ def lab_markdown(report, *, horizons=(5, 10, 20), provenance=None):
     if provenance is not None:
         parts += [SNAP.provenance_markdown(report, **provenance), '']
     parts += [methodology_markdown(report)]
+    import lab_comparison_presentation as CP
+    parts += ['', '### Strategies compared', CP.strategy_definitions_markdown(report)]
+    if CP.hypothetical_items(report):
+        parts += ['', '### Hypothetical securities', CP.hypothetical_markdown(report)]
     for method in available_methods(report):
         for scenario in scenarios_for(report, method):
             parts += ['', '### %s - %s' % (METHOD_LABELS[method], scenario), comparison_markdown(report, method, scenario, set(horizons), detail=(scenario == sel.get('scenario', 'Moderate')))]
@@ -824,17 +853,20 @@ def lab_markdown(report, *, horizons=(5, 10, 20), provenance=None):
     if report.get('stress'):
         for strategy in sorted(report['stress']):
             parts += ['', '### Stress tests - %s' % strategy_labels(report).get(strategy, strategy), stress_markdown(report, strategy, 10)]
+    for h in CP.stress_comparison_horizons(report):
+        parts += ['', '### Stress comparison across strategies (%d years)' % h, CP.stress_comparison_markdown(report, h, banner=False)]
     if report.get('espp'):
         for lens in espp_lens_options(report):
-            parts += ['', '### ESPP strategies - %s lens' % METHOD_LABELS.get(lens, lens), espp_markdown(report, lens, 10)]
+            parts += ['', '### ESPP strategies - %s lens' % METHOD_LABELS.get(lens, lens), CP.espp_by_strategy_markdown(report, lens, 10, banner=False)]
     parts += ['', '### Stored historical evidence (sources, periods, missing evidence)', evidence_summary_markdown(report)]
     parts += ['', '### Historical-weighting sensitivity (diagnostic, evidence-based method)', sensitivity_markdown(report, sel.get('scenario') or 'Moderate')]
     parts += ['', '### Historical weighting audit (diagnostic, evidence-based method; coverage, weights, raw and final growth)', weighting_audit_markdown(report)]
     parts += ['', '### Distribution-sustainability sensitivity (sensitivity scenarios, not predictions)', distribution_sensitivity_markdown(report, 20)]
     for method in (report.get('holding_reconciliation') or {}):
-        for strategy in 'ABC':
+        for strategy in strategy_keys(report):
             parts += ['', '### Holding-by-holding reconciliation - %s - %s' % (METHOD_LABELS.get(method, method), strategy_labels(report).get(strategy, strategy)),
                       holding_reconciliation_markdown(report, method, strategy)]
+    parts += ['', '### Distribution-sustainability diagnostics (selected assumption set)', CP.diagnostics_markdown(report), '', '### Manual issuer evidence (owner-entered or verified; never silently overwritten)', CP.manual_evidence_markdown(report)]
     parts += ['', '### Dividend sustainability evidence', sustainability_markdown(report), '', '### Evidence matrix by metric', matrix_markdown(report),
               '', '### Calculation limitations', limitations_markdown(report), '', interpretation_markdown(report)]
     return '\n'.join(p for p in parts if p is not None)
@@ -856,7 +888,7 @@ def comparison_csv(report, provenance=None):
     for method in available_methods(report):
         for scenario in scenarios_for(report, method):
             strategies = runs(report, method, scenario).get('strategies') or {}
-            for key in 'ABC':
+            for key in strategy_keys(report):
                 if key not in strategies:
                     continue
                 for h in hkeys(strategies[key]):
@@ -874,3 +906,41 @@ def export_section(report, provenance=None):
     if provenance is not None:
         out['calculation_snapshot'] = dict(SNAP.describe(report, source=provenance.get('source', 'calculation'), exported_at=provenance.get('exported_at')), live_portfolio_differences=provenance.get('differences'))
     return out
+
+
+def subset_view(report, keys):
+    """A display-only view of ``report`` limited to the strategies in ``keys`` (always at least one; unknown keys ignored).
+
+    Used by the interactive selector (v2.3.8) so tables, charts, rankings and stress comparisons show only the chosen strategies.  The report itself is never modified and
+    exports always use the full report.  Rankings of the stress comparison are recalculated for the subset, never filtered from the full ranking."""
+    all_keys = strategy_keys(report)
+    chosen = [k for k in all_keys if k in set(keys or ())] or all_keys
+    if chosen == all_keys:
+        return report
+    import copy
+    import strategy_stress as X
+    view = dict(report)
+    lab = dict(report['lab'])
+    lab['strategies'] = {k: v for k, v in lab['strategies'].items() if k in chosen}
+    methods = {}
+    for m, mblock in (lab.get('methods') or {}).items():
+        scenarios = {}
+        for name, sblock in (mblock.get('scenarios') or {}).items():
+            scenarios[name] = dict(sblock, strategies={k: v for k, v in (sblock.get('strategies') or {}).items() if k in chosen})
+        methods[m] = dict(mblock, scenarios=scenarios)
+    lab['methods'] = methods
+    view['lab'] = lab
+    for name in ('stress', 'espp_by_strategy'):
+        if report.get(name):
+            view[name] = {k: v for k, v in report[name].items() if k in chosen}
+    if report.get('stress'):
+        view['stress_comparison'] = {h: X.compare_stress(view['stress'], int(h)) for h in (report.get('stress_comparison') or {})}
+    for name in ('holding_reconciliation',):
+        if report.get(name):
+            view[name] = {m: dict(block, rows=[r for r in block['rows'] if r['strategy'] in chosen]) for m, block in report[name].items()}
+    for name in ('distribution_sensitivity', 'weight_sensitivity'):
+        block = report.get(name)
+        if block:
+            view[name] = dict(block, variants=[dict(v, results={k: r for k, r in v['results'].items() if k in chosen} if name == 'distribution_sensitivity' else {s: {k: r for k, r in res.items() if k in chosen} for s, res in v['results'].items()})
+                                               for v in block['variants']])
+    return view

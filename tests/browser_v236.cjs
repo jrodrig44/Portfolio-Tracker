@@ -2,6 +2,7 @@
 // security evidence refresh (fake provider), stress tests, ESPP strategies, persistence, refresh protection, 320-1440 px accessibility.
 //   NODE_PATH=<node_modules> node tests/browser_v236.cjs <python.exe> <output-dir>
 // Disposable, loopback-only, synthetic data; provider transport blocked; no AI, SEC, Yahoo or production access.
+const WATCHDOG = require('./suite_watchdog.cjs');   // stall detection (90 s without progress, 180 s for an active calculation); loaded before Playwright on purpose
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs'); const path = require('path');
@@ -37,6 +38,21 @@ async function openLab(page) { await openTab(page, 'Analysis'); await open(page,
 async function stable(page, id) { let last = null, same = 0; for (let i = 0; i < 60 && same < 3; i++) { const cur = await tid(page, id).first().getAttribute('id').catch(() => null); same = cur && cur === last ? same + 1 : 0; last = cur; await sleep(1000); } }
 // An expansion can be collapsed by a rebuild that lands between open() and the next action: re-open until the control is visible.
 async function ensureVisible(page, id, parentId) { for (let i = 0; i < 8; i++) { if (await tid(page, id).first().isVisible().catch(() => false)) return; await open(page, parentId); await sleep(1200); } }
+// A deferred Analysis refresh (a read-only timer, about every 20 s) can replace the Lab between a control being found and the action on it, losing the typed value.
+// Retry the action on a fresh control until the same control is still there afterwards; the assertions themselves are unchanged.
+async function fillSteady(page, id, parentId, value) {
+  for (let i = 0; i < 6; i++) {
+    await ensureVisible(page, id, parentId); const before = await tid(page, id).first().getAttribute('id').catch(() => null);
+    try { await tid(page, id).fill(value, { timeout: 8000 }); } catch (e) { await sleep(1500); continue; }
+    await sleep(2500); const now = await tid(page, id).first().getAttribute('id').catch(() => null);
+    if (before && before === now && (await tid(page, id).inputValue().catch(() => null)) !== null && parseFloat(await tid(page, id).inputValue()) === parseFloat(value)) return;
+  }
+  throw new Error('fillSteady: ' + id + ' did not keep the value ' + value + ' after 6 attempts');       // never continue silently with a value that was not entered
+}
+async function clickSteady(page, id, parentId) {
+  for (let i = 0; i < 6; i++) { await ensureVisible(page, id, parentId); try { await tid(page, id).click({ timeout: 8000 }); return; } catch (e) { await sleep(1500); } }
+  await tid(page, id).click({ timeout: 8000 });
+}
 const getJson = async (url) => (await fetch(url)).json();
 
 async function desktop(URL) {
@@ -65,7 +81,7 @@ async function desktop(URL) {
   check('Sectors: asset classification is a separate table and the employer counts in its own economic sector', /Asset classification/.test(sec) && /Industrials/.test(sec));
   // alternative allocation: validation, never saved to holdings
   await open(page, 'lab-editor'); await stable(page, 'lab-alt-AAA'); await ensureVisible(page, 'lab-alt-AAA', 'lab-editor');
-  await tid(page, 'lab-alt-AAA').fill('250'); await sleep(500);
+  await fillSteady(page, 'lab-alt-AAA', 'lab-editor', '250'); await sleep(500);
   const status = await tid(page, 'lab-alt-status').innerText();
   check('Alternative: an allocation over the saved budget is rejected with the amount', /exceeds the saved biweekly budget/.test(status), status.slice(0, 120));
   check('Alternative: Save is disabled while invalid', await tid(page, 'lab-alt-save').isDisabled());
@@ -89,7 +105,7 @@ async function desktop(URL) {
   check('Alternative: stored only in the lab settings file', after.lab_settings && after.lab_settings.user_amounts && after.lab_settings.user_amounts.AAA === 60);
   // evidence: manual refresh through the fake provider
   await open(page, 'lab-evidence');
-  await stable(page, 'lab-evidence-refresh'); await ensureVisible(page, 'lab-evidence-refresh', 'lab-evidence'); await tid(page, 'lab-evidence-refresh').click(); await sleep(9000);
+  await stable(page, 'lab-evidence-refresh'); await clickSteady(page, 'lab-evidence-refresh', 'lab-evidence'); await sleep(9000);
   const ev = await tid(page, 'lab-evidence-status').innerText();
   check('Evidence refresh: stored for every held security', /Stored evidence for 6 of 6 securities/.test(ev), ev);
   const afterEv = await getJson(URL + '/test-mode/state.json');
@@ -169,7 +185,7 @@ async function desktop(URL) {
   for (const w of ['Retain all employer shares', 'Sell employer shares after purchase', 'Retain 50% of employer shares', 'Stop ESPP', 'Total wealth', 'Gain after deposits', 'ESPP payroll', 'Discount benefit', 'Capital appreciation', 'Distributions', 'Sale proceeds', 'Proceeds held as cash', 'Proceeds reinvested', 'NOT verified or assumed'])
     check('ESPP comparison: ' + w, espp.includes(w));
   await choose(page, 'lab-espp-lens', 'Equal-total-return'); check('ESPP comparison: diagnostic lens selectable', /Equal-total-return diagnostic/.test(await tid(page, 'lab-espp-table').innerText()));
-  await open(page, 'lab-espp-options'); await tid(page, 'lab-espp-retain').fill('25'); await tid(page, 'lab-espp-apply').click(); await sleep(6000);
+  await open(page, 'lab-espp-options'); await fillSteady(page, 'lab-espp-retain', 'lab-espp-options', '25'); await clickSteady(page, 'lab-espp-apply', 'lab-espp-options'); await sleep(6000);
   await open(page, 'lab-espp'); let esppText = ''; for (let i = 0; i < 40; i++) { esppText = await tid(page, 'lab-espp-table').innerText().catch(() => ''); if (/Retain 25% of employer shares/.test(esppText)) break; await sleep(1000); }       // the recalculation takes several seconds
   check('ESPP options: configurable retained percentage', /Retain 25% of employer shares/.test(esppText));
   // sustainability and interpretation
@@ -221,7 +237,13 @@ async function widths(URL) {
   for (const w of [320, 390, 430, 768, 1440]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 900 } }); const page = await gotoApp(ctx, URL); const errors = []; page.on('pageerror', e => errors.push(String(e)));
     await openLab(page);
-    for (const id of ['lab-methodology', 'lab-sectors', 'lab-editor', 'lab-evidence', 'lab-gap', 'lab-stress', 'lab-espp', 'lab-espp-options']) await open(page, id);
+    // a deferred Analysis refresh (about every 20 s) can replace the Lab and collapse the sections: open them again until the controls measured below are present
+    for (let attempt = 0; attempt < 5; attempt++) {
+      for (const id of ['lab-methodology', 'lab-sectors', 'lab-editor', 'lab-evidence', 'lab-gap', 'lab-stress', 'lab-espp', 'lab-espp-options']) await open(page, id).catch(() => {});
+      await sleep(1500);
+      const present = await page.evaluate(() => ['lab-method', 'lab-chart', 'lab-stress-chart', 'lab-alt-save', 'lab-evidence-refresh'].every(i => document.querySelector('[data-testid=' + i + ']')));
+      if (present) break;
+    }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     check(`${w}px: no horizontal page overflow`, overflow <= 2, `overflow=${overflow}`);
     const boxes = await page.evaluate(() => { const vw = window.innerWidth; const bad = []; for (const sel of ['[data-testid=lab-method]', '[data-testid=lab-chart]', '[data-testid=lab-stress-chart]', '[data-testid=lab-alt-save]', '[data-testid=lab-evidence-refresh]']) { const e = document.querySelector(sel); if (!e) { bad.push(sel + ':missing'); continue; } const r = e.getBoundingClientRect(); if (r.right > vw + 2 || r.left < -2) bad.push(sel + ':' + Math.round(r.left) + '-' + Math.round(r.right)); } return bad; });
@@ -273,7 +295,7 @@ async function refreshPlaceholders() {
 
 (async () => {
   const URL = 'http://127.0.0.1:8801'; await startHarness(8801);
-  browser = await chromium.launch({ executablePath: EXE, headless: true });
+  browser = await chromium.launch({ executablePath: EXE, headless: true }); WATCHDOG.start({ name: 'browser_v236', out: OUT, getBrowser: () => browser, getChildren: () => children });
   try { await desktop(URL); await widths(URL); await refreshPlaceholders(); } catch (e) { check('suite completed without an unexpected error', false, e.stack.split('\n').slice(0, 4).join(' ')); }
   await browser.close(); children.forEach(c => c.kill());
   console.log(`\n${results.filter(Boolean).length}/${results.length} passed`); process.exit(results.every(Boolean) ? 0 : 1);

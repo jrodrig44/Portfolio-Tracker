@@ -2706,9 +2706,9 @@ async def index() -> None:
 
     def lab_fresh_view(prepared: dict[str, Any]) -> dict[str, Any]:
         """Worker thread: a Strategy Lab calculation made at export time (only when this session has no completed calculation); read only, no AI, no market request."""
-        import lab_settings,security_evidence
+        import lab_workspace,security_evidence
         from strategy_lab_report import build_lab_package
-        settings=lab_settings.load()
+        settings=lab_workspace.load_settings()
         shown=(analysis_ai.get('lab_state') or {}).get('lab') or {}
         if shown.get('method'):       # this session's chosen selection (another session may have saved a different one)
             settings=dict(settings,method=shown['method'],scenario=shown.get('scenario') or settings.get('scenario'),distribution_treatment=shown.get('treatment') or settings.get('distribution_treatment'))
@@ -2815,10 +2815,16 @@ async def index() -> None:
         def refresh_evidence(selected):
             from security_evidence import refresh_evidence as refresh,yahoo_history_loader
             return refresh(selected,yahoo_history_loader)
+        def retrieve_hypothetical(ticker,asset_type):
+            """Explicit, owner-requested retrieval for ONE hypothetical security (history and profile, one Yahoo request each), aligned to the holdings' evidence date."""
+            import lab_hypothetical
+            from security_evidence import yahoo_history_loader
+            cutoff=lab_hypothetical.common_cutoff(security_evidence.load_store().get('records',{}))
+            return lab_hypothetical.retrieve(ticker,history_loader=yahoo_history_loader,profile_loader=lab_hypothetical.yahoo_profile_loader,cutoff=cutoff,asset_type=asset_type)
         employer_ticker=str(((payload.get('employer_security') or {}).get('ticker')) or (payload.get('investor_profile') or {}).get('employer_stock_ticker') or '').strip().upper()
         evidence_tickers=tickers+([employer_ticker] if employer_ticker and employer_ticker not in tickers else [])    # a closed employer position keeps its history
         return dict(build=build,build_sections=build_sections,eligible=lambda:eligible,budget=(payload.get('investor_profile') or {}).get('regular_biweekly_contribution'),tickers=tickers,evidence_tickers=evidence_tickers,
-            evidence_records=lambda:security_evidence.load_store().get('records',{}),refresh_evidence=refresh_evidence,
+            evidence_records=lambda:security_evidence.load_store().get('records',{}),refresh_evidence=refresh_evidence,retrieve_hypothetical=retrieve_hypothetical,
             notify=lambda message,kind='info':ui.notify(message,type=kind),protect=make_lab_protect())
 
     def make_lab_protect():
@@ -3023,8 +3029,9 @@ async def index() -> None:
                         ("Estimated Months Away", "N/A" if next_milestone["estimated_months_away"] is None else format_count(next_milestone["estimated_months_away"])),
                     ])
                     analysis_ai['containers']['projections_milestones']=ui.column().classes('w-full')
-                with ui.expansion("Strategy Lab: projection methods, strategies, stress tests and ESPP (hypothetical)").props('data-testid=strategy-lab-expansion').classes("w-full min-w-0") as lab_expansion:
+                with ui.expansion("Strategy Lab: projection methods, strategies, stress tests and ESPP (hypothetical)",value=False).props('data-testid=strategy-lab-expansion').classes("w-full min-w-0") as lab_expansion:
                     lab_area=ui.column().classes('w-full min-w-0')
+                lab_expansion.on_value_change(lambda e: analysis_ai.__setitem__('lab_open',bool(e.value)))      # a rebuilt Analysis page reopens the Lab the owner had open (v2.3.8)
                 lab_loaded={'done':False}
                 async def open_strategy_lab(event, lab_area=lab_area, lab_loaded=lab_loaded) -> None:
                     # The Lab is calculated only on request (offline, local): opening the page, refreshing data or expanding sections never starts it.
@@ -3056,6 +3063,8 @@ async def index() -> None:
                     from nicegui_app.strategy_lab_ui import render_strategy_lab
                     render_strategy_lab(lab_area, lab_context(prepared), analysis_ai.setdefault('lab_state',{}))
                 lab_expansion.on_value_change(open_strategy_lab)
+                if analysis_ai.get('lab_open') and analysis_ai.get('lab_requested'):
+                    lab_expansion.set_value(True)             # fires open_strategy_lab, which recalculates locally (no AI, SEC or market request) because the owner had requested the Lab
                 with ui.expansion("Yahoo intelligence and supplemental historical context").classes("w-full"):
                     ui.label("Network-heavy Yahoo intelligence is demand-driven. No research refresh controls are exposed.")
                     yahoo_area = ui.column().classes("w-full")

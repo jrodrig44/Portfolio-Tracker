@@ -1,7 +1,7 @@
 from pathlib import Path
 import unittest
 
-from application_metadata import APPLICATION_NAME, APPLICATION_VERSION
+from application_metadata import APPLICATION_NAME, APPLICATION_RELEASE_STATUS, APPLICATION_VERSION
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,7 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class ApplicationMetadataTests(unittest.TestCase):
     def test_product_identity_and_release_version_are_centralized(self) -> None:
         self.assertEqual(APPLICATION_NAME, "Portfolio Tracker")
-        self.assertEqual(APPLICATION_VERSION, "2.3.7")
+        self.assertEqual(APPLICATION_VERSION, "2.3.8")
+        self.assertEqual(APPLICATION_RELEASE_STATUS, "release-candidate")   # v2.3.8 release candidate; publishing the release flips this to "release"
 
     def test_both_interfaces_and_startup_logs_use_shared_metadata(self) -> None:
         nicegui_source = (ROOT / "nicegui_app" / "main.py").read_text(encoding="utf-8")

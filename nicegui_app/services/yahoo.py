@@ -114,6 +114,38 @@ def sector_lookup_allowed(ticker: str, now: datetime | None = None) -> bool:
     return age >= (SECTOR_UNAVAILABLE_RECHECK_SECONDS if outcome["status"] == "unavailable" else SECTOR_FAILURE_BACKOFF_SECONDS)
 
 
+def ticker_profile(ticker: str) -> dict[str, Any]:
+    """On-demand profile of ONE security for the Strategy Lab's explicit hypothetical-security retrieval: name, type, category, expense ratio and fund sector weights.
+
+    Makes provider requests (``info`` and, for funds, ``funds_data``) only when called; never from a render or a keystroke.  ``netExpenseRatio`` is reported by Yahoo in
+    PERCENT (0.03 means 0.03%), so it is converted to a fraction here.  Missing pieces are simply absent from the result (never filled in).
+    """
+    proxy = yf.Ticker(ticker)
+    info = proxy.info or {}
+    quote_type = str(info.get("quoteType") or "").upper()
+    out: dict[str, Any] = dict(name=info.get("longName") or info.get("shortName"), quote_type=quote_type, category=info.get("category"), legal_type=info.get("legalType"),
+                               source_urls=[f"https://finance.yahoo.com/quote/{ticker}", f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{ticker}"])
+    if quote_type == "ETF":
+        out["asset_type"] = "ETF"
+    elif quote_type == "MUTUALFUND":
+        out["asset_type"] = "Mutual Fund"
+    ratio = info.get("netExpenseRatio")
+    if ratio is None:
+        ratio = info.get("annualReportExpenseRatio")
+        ratio = ratio * 100.0 if isinstance(ratio, (int, float)) and ratio < 0.2 else ratio     # annualReportExpenseRatio is already a fraction
+    if isinstance(ratio, (int, float)) and ratio >= 0:
+        out["expense_ratio"] = float(ratio) / 100.0
+        out["expense_source"] = "Yahoo Finance netExpenseRatio (provider-reported)"
+    if quote_type in ("ETF", "MUTUALFUND"):
+        try:
+            raw = getattr(proxy.funds_data, "sector_weightings", None)
+            if hasattr(raw, "items"):
+                out["fund_sector_weights"] = {str(k): float(v) for k, v in raw.items()}
+        except Exception:                                                  # noqa: BLE001 - optional look-through; absence is reported as missing evidence
+            LOGGER.info("Fund sector weights unavailable for %s.", ticker)
+    return out
+
+
 def _load_fund_sector_weights(ticker: str, proxy: Any, asset_type: object) -> dict[str, float]:
     """Return optional fund look-through data only for classified fund holdings."""
     if canonical_asset_type(asset_type) not in FUND_ASSET_TYPES:

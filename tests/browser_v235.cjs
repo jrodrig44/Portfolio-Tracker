@@ -2,6 +2,7 @@
 // complete projection ledger, selectable horizons, evidence vocabulary, desktop and mobile.
 //   NODE_PATH=<node_modules> node tests/browser_v235.cjs <python.exe> <output-dir>
 // Disposable, loopback-only, synthetic data; provider transport blocked; no AI, SEC or production access.
+const WATCHDOG = require('./suite_watchdog.cjs');   // stall detection (90 s without progress, 180 s for an active calculation); loaded before Playwright on purpose
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs'); const path = require('path');
@@ -143,7 +144,7 @@ async function missingEvidenceScenario() {
 
 (async () => {
   await startHarness(8797); await startHarness(8798, ['--employer-dividend', 'missing']);
-  browser = await chromium.launch({ executablePath: EXE, headless: true });
+  browser = await chromium.launch({ executablePath: EXE, headless: true }); WATCHDOG.start({ name: 'browser_v235', out: OUT, getBrowser: () => browser, getChildren: () => children });
   try { await mainScenarios(); await missingEvidenceScenario(); } catch (e) { check('suite completed without an unexpected error', false, e.stack.split('\n').slice(0, 3).join(' ')); }
   await browser.close(); children.forEach(c => c.kill());
   console.log(`\n${results.filter(Boolean).length}/${results.length} passed`); process.exit(results.every(Boolean) ? 0 : 1);

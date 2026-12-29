@@ -3,6 +3,7 @@ distribution-sustainability sensitivity.
 
 Everything here re-uses the scenario engine and the same assumption resolver as the comparison; nothing is capped, replaced or tuned.  The
 sensitivity variants are SENSITIVITY SCENARIOS, not predictions, and never replace the primary model.  No provider, Yahoo or AI call is made.
+v2.3.8: works for any number of strategies and includes hypothetical securities (``extra_inputs``).
 """
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ RECONCILIATION_YEARS = (1, 5, 10, 15, 20)
 SENSITIVITY_YEARS = (5, 10, 20)
 
 
-def prepare(payload, method, scenario_name, *, evidence=None, policy=None, research=None, user=None, scenario_values=None):
+def prepare(payload, method, scenario_name, *, evidence=None, policy=None, research=None, user=None, scenario_values=None, extra_inputs=None):
     """(inputs, assumptions, employer-spec, espp, scenario) exactly as the comparison resolves them for one method and scenario.
 
     ``scenario_values`` carries the scenario with the selected distribution treatment applied (v2.3.7); the growth values are the named scenario's."""
@@ -23,6 +24,8 @@ def prepare(payload, method, scenario_name, *, evidence=None, policy=None, resea
     inputs, missing = L.holding_inputs(payload.get('holdings'), profile, research)
     if missing or not inputs:
         return None
+    if extra_inputs:                                   # hypothetical securities funded by a compared strategy: zero-value inputs, never actual holdings
+        inputs = dict(inputs, **{t: i for t, i in extra_inputs.items() if t not in inputs})
     scenario = scenario_values or L.SCENARIOS[scenario_name]
     espp, employer, _reason = L.employer_setup(payload, inputs)
     assumptions = L.resolve_assumptions(inputs, scenario, method, evidence=evidence, user=user, policy=policy)
@@ -56,7 +59,7 @@ def holding_reconciliation(payload, strategies, prepared, *, fund_weights=None, 
                 scale = d['units'] / d['units_start'] if d['units_start'] else None
                 dps0 = (income0 or 0.0) / shares0 if has_position else None
                 rows.append(dict(
-                    strategy=key, years=horizon, ticker=ticker,
+                    strategy=key, years=horizon, ticker=ticker, hypothetical=bool((prepared['inputs'].get(ticker) or {}).get('hypothetical')),
                     start_price=price0 if has_position else None, end_price=price0 * d['price_index'] if has_position else None,
                     start_dividend_per_share=dps0, end_dividend_per_share=(dps0 * d['distribution_index'] / (d['start_yield_pct'] / 100.0)) if has_position and d['start_yield_pct'] else None,
                     start_shares=shares0 if has_position else None, end_shares=shares0 * scale if has_position and scale is not None else None,
@@ -71,14 +74,14 @@ def holding_reconciliation(payload, strategies, prepared, *, fund_weights=None, 
 # ----------------------------------------------------------------------------------------------------------------------
 # Historical-weighting audit
 # ----------------------------------------------------------------------------------------------------------------------
-def weighting_audit(payload, strategies, evidence, *, policy=None, research=None, fund_weights=None, scenario='Moderate', horizon=20, scenario_values=None):
+def weighting_audit(payload, strategies, evidence, *, policy=None, research=None, fund_weights=None, scenario='Moderate', horizon=20, scenario_values=None, extra_inputs=None):
     """Per security: coverage, applied weighting, raw / adjusted history and the modelled growth; plus how much each security's weighting accounts for the
     difference between the default weighting and a fixed 50% weighting."""
-    default = prepare(payload, 'evidence_based', scenario, evidence=evidence, policy=dict(policy or {}, history_weight=None), research=research, scenario_values=scenario_values)
+    default = prepare(payload, 'evidence_based', scenario, evidence=evidence, policy=dict(policy or {}, history_weight=None), research=research, scenario_values=scenario_values, extra_inputs=extra_inputs)
     if not default:
         return None
     fixed_policy = dict(policy or {}, history_weight=0.5)
-    fixed = prepare(payload, 'evidence_based', scenario, evidence=evidence, policy=fixed_policy, research=research, scenario_values=scenario_values)
+    fixed = prepare(payload, 'evidence_based', scenario, evidence=evidence, policy=fixed_policy, research=research, scenario_values=scenario_values, extra_inputs=extra_inputs)
     base = default['scenario']
     rows = []
     pairs = [(t, default['assumptions'][t], fixed['assumptions'][t]) for t in sorted(default['assumptions'])]
@@ -106,8 +109,6 @@ def weighting_audit(payload, strategies, evidence, *, policy=None, research=None
         return snap['ending_portfolio_value'], snap['annual_dividend_income']
     reconciliation = {}
     for key, item in strategies.items():
-        if key not in ('A', 'B', 'C'):
-            continue
         base_value, base_income = run(default['assumptions'], item['amounts'], default['employer'])
         fixed_value, fixed_income = run(fixed['assumptions'], item['amounts'], fixed['employer'])
         parts = []
@@ -178,8 +179,6 @@ def distribution_sensitivity(payload, strategies, evidence, *, policy=None, rese
     for variant in variants:
         results = {}
         for key, item in strategies.items():
-            if key not in ('A', 'B', 'C'):
-                continue
             result, _trace = L.project(inputs, variant['apply'](assumptions), item['amounts'], dict(prepared['scenario'], **variant['scenario_over']), years, espp=prepared['espp'],
                                        employer=prepared['employer'], events=variant['events'], fund_weights=fund_weights)
             results[key] = {h: dict(
@@ -192,6 +191,6 @@ def distribution_sensitivity(payload, strategies, evidence, *, policy=None, rese
         ranking = {h: dict(wealth=''.join(sorted(results, key=lambda k: -results[k][h]['total_wealth'])), income=''.join(sorted(results, key=lambda k: -results[k][h]['annual_income'])))
                    for h in years}
         out.append(dict(key=variant['key'], name=variant['name'], label=variant['label'], note=variant['note'], results=results, ranking=ranking, sensitivity=True,
-                        strategy_names={k: STRATEGY_NAMES.get(k, k) for k in results}))
+                        strategy_names={k: (strategies[k].get('short') or STRATEGY_NAMES.get(k, k)) for k in results}))
     return dict(label='Distribution-sustainability sensitivity (sensitivity scenarios, not predictions)', scenario=scenario, method=method, horizons=list(years), high_yield_holdings=high_yield,
                 rising_yield_holdings=rising, variants=out)

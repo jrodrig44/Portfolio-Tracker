@@ -1,6 +1,12 @@
 # Portfolio Tracker NiceGUI Production UI
 
-The NiceGUI interface is the production UI (port 8501 by default, started by `Start Portfolio Tracker.bat` and `run_nicegui.ps1`). Version 2.3.2 is the current release (2.3.1 is the rollback target; Windows 11 validation is manual, see `docs/V232_WINDOWS11_VALIDATION.md`); see the [root README](../README.md) for the user guide and the [CHANGELOG](../CHANGELOG.md) for history.
+The NiceGUI interface is the production UI (port 8501 by default, started by `Start Portfolio Tracker.bat` and `run_nicegui.ps1`). Version 2.3.7 is the current release and 2.3.8 is a release candidate (2.3.7 is its rollback target; the older Windows 11 validation notes are in `docs/V232_WINDOWS11_VALIDATION.md`); see the [root README](../README.md) for the user guide and the [CHANGELOG](../CHANGELOG.md) for history.
+
+## Strategy Lab in the NiceGUI app (v2.3.8, release candidate)
+
+The Strategy Lab page (Analysis) gains a strategy manager (named strategies D..Z, an allocation editor showing dollars, percent of budget and annual amounts, delete confirmation), a hypothetical-securities panel (explicit one-ticker retrieval, manual entry), an issuer-evidence panel, a display-only **Strategies shown** selector, a cross-strategy stress comparison with a chart, per-strategy ESPP tables and a diagnostics section. Issuer evidence distinguishes owner attestation from independent verification (a reviewer other than the owner, a traceable reference, a review method and date, and the reviewed document's SHA-256). The editors are in `nicegui_app/strategy_manager_ui.py` and take part in the existing refresh-protection interaction guard (unsaved edits are never discarded by a background refresh). They re-read their files immediately before saving, so two sessions never overwrite each other with a stale copy. See `docs/V238_STRATEGY_LAB_AND_RESEARCH.md`.
+
+**Refresh behavior.** Every Strategy Lab editor (strategy name, description and allocations, hypothetical-security fields, security assumptions, ESPP scenario settings, issuer-evidence form) registers an `InteractionGuard` interaction while it differs from what is saved or holds focus; the page's 20-second refresh then defers the Analysis rebuild instead of replacing the controls, and an open confirmation dialog is protected the same way. With no edit in progress a rebuild runs and the Lab reopens its sections from per-session memory (`state['expanded']`, `analysis_ai['lab_open']`). `tests/browser_v238_refresh.cjs` verifies this on the real 20-second timer (desktop and mobile).
 
 ## AI Analysis in the NiceGUI app
 

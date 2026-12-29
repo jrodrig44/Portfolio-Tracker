@@ -1,4 +1,4 @@
-"""Security-type-specific dividend sustainability review (v2.3.6).
+"""Security-type-specific dividend sustainability review (v2.3.6; v2.3.8 can also show manual issuer evidence, see ``sustainability_evidence``).
 
 Principles
 * A different question is asked of each kind of security: REITs are not judged by earnings payout ratios, funds are not judged like
@@ -123,8 +123,11 @@ def overall(indicators):
     return 'Insufficient evidence'
 
 
-def review(inputs, evidence=None, coverage=None, income_total=None):
-    """Per-security rows plus portfolio income dependency.  ``inputs`` as produced by ``strategy_lab.holding_inputs``."""
+def review(inputs, evidence=None, coverage=None, income_total=None, manual=None):
+    """Per-security rows plus portfolio income dependency.  ``inputs`` as produced by ``strategy_lab.holding_inputs``.
+
+    ``manual`` (v2.3.8, ``sustainability_evidence.manual_for_review``) adds a ``type_metrics`` list to the rows of securities that have manual issuer evidence.
+    It never changes an indicator, status or summary, and without it the output is identical to v2.3.7."""
     income_total = income_total if income_total is not None else sum(i['income'] or 0 for i in inputs.values())
     rows = []
     for ticker, item in sorted(inputs.items()):
@@ -144,6 +147,8 @@ def review(inputs, evidence=None, coverage=None, income_total=None):
         rows.append(dict(ticker=ticker, kind=kind, method=METHODS.get(kind, METHODS['unclassified']), classification_basis=item.get('kind_basis'), yield_pct=yield_pct,
                          income_share_pct=share, indicators=indicators, summary=summary, sustainability_verified=not coverage_missing and summary.startswith('Evidence supportive'),
                          unavailable_count=sum(i['status'] == 'unavailable' for i in indicators)))
+        if (manual or {}).get(ticker):
+            rows[-1]['type_metrics'] = manual[ticker]
     ranked = sorted(((r['income_share_pct'] or 0, r['ticker']) for r in rows), reverse=True)
     top3 = sum(s for s, _ in ranked[:3])
     return dict(rows=rows, portfolio=dict(top3_income_pct=top3, top3_tickers=[t for _, t in ranked[:3]],
@@ -166,7 +171,7 @@ def _cell(provenance, detail='', value=None):
     return dict(provenance=provenance, detail=detail, value=value)
 
 
-def evidence_matrix(inputs, evidence=None, coverage=None, user=None):
+def evidence_matrix(inputs, evidence=None, coverage=None, user=None, manual=None):
     """Per security and per metric: Verified (supplied and sourced to the application), Derived (calculated by the application from observations),
     Historical observation (provider-reported history), Scenario assumption (a user-entered value), Unavailable (applicable but no evidence) or Not applicable.
 
@@ -234,6 +239,8 @@ def evidence_matrix(inputs, evidence=None, coverage=None, user=None):
             for name in MATRIX_METRICS[4:]:
                 cells.setdefault(name, _cell('Unavailable', 'Unclassified security: applicability unknown.'))
         rows.append(dict(ticker=ticker, kind=kind, cells={m: cells.get(m, _cell('Unavailable')) for m in MATRIX_METRICS}))
+        if (manual or {}).get(ticker):
+            rows[-1]['type_metrics'] = manual[ticker]   # v2.3.8 manual issuer evidence; the cells above are unchanged
     return dict(metrics=list(MATRIX_METRICS), provenance=list(PROVENANCE), rows=rows,
                 notes=['Only metrics marked Verified come from sourced coverage data supplied to the application; Derived metrics are calculations from observed history; '
                        'Historical observations are provider-reported and not independently verified.',

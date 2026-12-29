@@ -4,6 +4,7 @@
 // interpretation WITHOUT navigation or a reload, never show a result under a selection it was not calculated for, make no Yahoo/SEC/AI request, and survive a
 // reload and an application restart.  Also: largest sector with its name, readable distribution-sensitivity labels, labels above each section, 320-1440 px.
 // Disposable, loopback-only, synthetic data; the provider transport is blocked (the evidence refresh uses the harness's fake provider only).
+const WATCHDOG = require('./suite_watchdog.cjs');   // stall detection (90 s without progress, 180 s for an active calculation); loaded before Playwright on purpose
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs'); const path = require('path');
@@ -38,6 +39,16 @@ async function open(page, id) { const header = tid(page, id).locator('.q-item').
 async function openLab(page) { await openTab(page, 'Analysis'); await open(page, 'strategy-lab-expansion'); if (await tid(page, 'lab-calculate').count()) await tid(page, 'lab-calculate').click(); await tid(page, 'lab-disclosure').waitFor({ timeout: 60000 }); await sleep(800); }
 async function clickEvidenceRefresh(page) { for (let i = 0; i < 4; i++) { try { await open(page, 'lab-evidence'); await tid(page, 'lab-evidence-refresh').click({ timeout: 8000 }); return; } catch (e) { await sleep(2500); } } await open(page, 'lab-evidence'); await tid(page, 'lab-evidence-refresh').click({ timeout: 20000 }); }
 const getJson = async (url) => (await fetch(url)).json();
+// A read-only timer refreshes the Analysis page about every 20 s and that replaces the Lab (collapsing its sections) unless an edit is in progress.  A step that starts
+// editing right before such a refresh loses its controls, so start it just after one: wait until the Lab is replaced (at most 30 s), then continue.  No assertion changes.
+async function afterRebuild(page) {
+  await page.evaluate(() => { const n = document.querySelector('[data-testid=lab-disclosure]'); if (n) n.dataset.rb = 'x'; });
+  for (let i = 0; i < 60; i++) {
+    const kept = await page.evaluate(() => { const n = document.querySelector('[data-testid=lab-disclosure]'); return !!n && n.dataset.rb === 'x'; });
+    if (!kept) break; await sleep(500);
+  }
+  await tid(page, 'lab-disclosure').waitFor({ timeout: 60000 }).catch(() => {}); await sleep(1200);
+}
 const money = s => parseFloat(String(s).replace(/[$,]/g, ''));
 // Wait until the dependent sections are calculated for the expected selection (no pending notice, banner names the method and scenario).
 async function settled(page, methodLabel, scenario, seconds = 120) {
@@ -144,7 +155,7 @@ async function desktop(URL) {
   check('Evidence-based -> Uniform: baseline returns to the uniform value', v && v.base.value === uniformStress, `${uniformStress} vs ${v && v.base.value}`);
   check('Method switches still needed no reload', (await page.evaluate(() => window.__v237_marker)) === 'kept');
   // --- user-defined
-  await open(page, 'lab-evidence'); await tid(page, 'lab-user-BBB-price_growth').fill('-3'); await tid(page, 'lab-user-BBB-dividend_growth').fill('-2'); await tid(page, 'lab-user-save').click({ timeout: 10000 }); await sleep(7000);
+  await afterRebuild(page); await open(page, 'lab-evidence'); await tid(page, 'lab-user-BBB-price_growth').fill('-3'); await tid(page, 'lab-user-BBB-dividend_growth').fill('-2'); await tid(page, 'lab-user-save').click({ timeout: 10000 }); await sleep(7000);
   await tid(page, 'lab-disclosure').waitFor({ timeout: 60000 });
   await choose(page, 'lab-method', 'User-configured'); v = await verifySelection(page, 'Evidence-based/Uniform -> User-defined', 'User-configured', 'Moderate');
   await choose(page, 'lab-method', 'Evidence-based'); v = await verifySelection(page, 'User-defined -> Evidence-based', 'Evidence-based', 'Moderate');
@@ -248,6 +259,9 @@ async function races(URL) {
   check('Export while recalculation is pending carries the newest selection (Optimistic)', pendingNow > 0 && /Active selection\.\*\*\s+Methodology: \*\*Uniform assumptions\*\*\. Scenario: \*\*Optimistic\*\*/.test(md), 'pending at click: ' + pendingNow);
   await openTab(page, 'Analysis'); await open(page, 'strategy-lab-expansion'); await settled(page, 'Uniform assumptions', 'Optimistic', 180); await choose(page, 'lab-method', 'Evidence-based'); await choose(page, 'lab-scenario', 'Moderate'); await settled(page, 'Evidence-based', 'Moderate', 180);
   // 11: calculation failure and recovery
+  // A selection already calculated for the same inputs is shown from the per-session cache (no calculation, so nothing to fail).  Start the failure test from a fresh page
+  // session, whose cache is empty, so that the requested selection really is calculated and the injected failure is exercised whether or not the inputs changed meanwhile.
+  await page.reload(); await page.getByText(/(Loaded|Refreshed) \d+ holding records/).waitFor({ timeout: 90000 }); await openLab(page); await settled(page, 'Evidence-based', 'Moderate', 180); await sleep(1000);
   await post(URL + '/test-mode/lab-delay/0'); await post(URL + '/test-mode/lab-fail/on');
   await choose(page, 'lab-scenario', 'Optimistic');
   let errorShown = false; for (let i = 0; i < 80 && !errorShown; i++) { errorShown = (await tid(page, 'lab-dependents-error').count()) > 0; await sleep(500); }
@@ -269,7 +283,9 @@ async function sessions(URL) {
   await openLab(pa); await settled(pa, 'Evidence-based', 'Moderate'); await openLab(pb); await settled(pb, 'Evidence-based', 'Moderate');
   await chooseSel(pa, 'lab-scenario', 'Optimistic', 'Scenario: Optimistic'); await settled(pa, 'Evidence-based', 'Optimistic', 180);
   await chooseSel(pb, 'lab-method', 'Uniform assumptions', 'Uniform assumptions'); await chooseSel(pb, 'lab-scenario', 'Conservative', 'Scenario: Conservative'); await settled(pb, 'Uniform assumptions', 'Conservative', 180);
-  const selA = await tid(pa, 'lab-dependents-selection').first().textContent(); const selB = await tid(pb, 'lab-dependents-selection').first().textContent();
+  // The page timer rebuilds the Analysis page about every 20 s and the Lab is absent for a few seconds each time (longer while two sessions calculate), so wait until each session shows ITS OWN selection again
+  // (the same text the assertion below requires; a session that never shows it fails the check) instead of reading the banner at one instant with a 30 s element wait.
+  const selA = (await settled(pa, 'Evidence-based', 'Optimistic', 120)) || ''; const selB = (await settled(pb, 'Uniform assumptions', 'Conservative', 120)) || '';
   check('Two sessions: each keeps its own displayed selection', selA.includes('Evidence-based') && selA.includes('Optimistic') && selB.includes('Uniform assumptions') && selB.includes('Conservative'), 'A: ' + selA.slice(0, 110) + ' | B: ' + selB.slice(0, 110));
   const mainA = await mainFigures(pa, 10); await open(pa, 'lab-stress'); const baseA = await stressBaseline(pa, 10);
   check('Two sessions: session A is still internally consistent after session B changed the saved selection', mainA.value === baseA.value);
@@ -314,10 +330,18 @@ const METHOD_KEY = { 'Evidence-based': 'evidence_based', 'Uniform assumptions': 
 // What the page displays now: the calculation fingerprint and the comparison table values (strategies A, B, C) after 10 years.
 async function displayed(page, methodLabel, scenario) {
   await openTab(page, 'Analysis'); await open(page, 'strategy-lab-expansion'); await settled(page, methodLabel, scenario, 180); await sleep(500);
-  const snap = await tid(page, 'lab-snapshot').first().textContent(); const fp = (snap.match(/fingerprint\s+`?([0-9a-f]{16})/) || [])[1];
-  const t = await tid(page, 'lab-table').innerText(); const block = t.split('After 10 years')[1] || '';
-  const raw = name => { const line = (block.match(new RegExp(name + '[^\\n]*')) || [''])[0]; return [...line.matchAll(/\$[\d,]+(?:\.\d+)?/g)].map(m => m[0]); };
-  return { fp, snap, value: raw('Ending portfolio value'), income: raw('Annual dividend income') };
+  // A page re-render can leave the table empty for a moment: read again (at most 15 s) until the 10-year figures can be parsed, and fall through with what was read.
+  let result = null;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const snap = (await tid(page, 'lab-snapshot').first().textContent({ timeout: 3000 }).catch(() => '')) || ''; const fp = (snap.match(/fingerprint\s+`?([0-9a-f]{16})/) || [])[1];
+    const t = (await tid(page, 'lab-table').innerText({ timeout: 3000 }).catch(() => '')) || ''; const block = t.split('After 10 years')[1] || '';
+    const raw = name => { const line = (block.match(new RegExp(name + '[^\\n]*')) || [''])[0]; return [...line.matchAll(/\$[\d,]+(?:\.\d+)?/g)].map(m => m[0]); };
+    result = { fp, snap, value: raw('Ending portfolio value'), income: raw('Annual dividend income') };
+    if (result.value.length >= 3 && result.income.length >= 3 && fp) break;
+    if (!fp && attempt % 6 === 5) { await openTab(page, 'Analysis').catch(() => {}); await open(page, 'strategy-lab-expansion').catch(() => {}); }          // a re-render may have collapsed the Lab
+    await sleep(500);
+  }
+  return result;
 }
 // Compare every export with the displayed calculation: numbers (not only labels), fingerprint, timestamp.
 function verifyExport(label, exp, disp, methodLabel, scenario, source = /displayed in this session/) {
@@ -325,6 +349,7 @@ function verifyExport(label, exp, disp, methodLabel, scenario, source = /display
   const rows = parseCsv(exp.csv).filter(r => r.assumption_set === methodLabel && r.scenario === scenario && r.horizon_years === '10');
   const zrows = parseCsv(exp.zip['strategy_comparison.csv'] || '').filter(r => r.assumption_set === methodLabel && r.scenario === scenario && r.horizon_years === '10');
   const lab = (exp.js.strategy_lab || {}).report && exp.js.strategy_lab.report.lab.methods[key].scenarios[scenario].strategies;
+  check(`${label}: the displayed 10-year figures of A, B and C were read`, disp.value.length >= 3 && disp.income.length >= 3, disp.value.join(' '));       // a silent skip would hide a missing comparison
   ['A', 'B', 'C'].forEach((s, i) => {
     if (!disp.value[i]) return;
     const csvRow = rows.find(r => r.strategy === s), zipRow = zrows.find(r => r.strategy === s);
@@ -481,8 +506,9 @@ async function widths(URL) {
 
 (async () => {
   const PORT = 8803; const URL = `http://127.0.0.1:${PORT}`; await startHarness(PORT);
-  browser = await chromium.launch({ executablePath: EXE, headless: true });
-  try { if (process.env.V237_ONLY === 'exports') { await exportsSuite(URL); } else { await desktop(URL); await races(URL); await persistence(URL, PORT); await widths(URL); await sessions(URL); await exportsSuite(URL); } } catch (e) { check('suite completed without an unexpected error', false, e.stack.split('\n').slice(0, 4).join(' ')); }
+  browser = await chromium.launch({ executablePath: EXE, headless: true }); WATCHDOG.start({ name: 'browser_v237', out: OUT, getBrowser: () => browser, getChildren: () => [child] });
+  try { if (process.env.V237_ONLY === 'exports') { await exportsSuite(URL); } else if (process.env.V237_ONLY === 'sessions') { await sessions(URL); }       // V237_ONLY: targeted troubleshooting only; the release chain never sets it
+     else { await desktop(URL); await races(URL); await persistence(URL, PORT); await widths(URL); await sessions(URL); await exportsSuite(URL); } } catch (e) { check('suite completed without an unexpected error', false, e.stack.split('\n').slice(0, 4).join(' ')); try { let n = 0; for (const c of browser.contexts()) for (const p of c.pages()) await p.screenshot({ path: path.join(OUT, 'unexpected-error-' + (n++) + '.png') }).catch(() => {}); } catch (e2) { /* diagnostics only */ } }
   await browser.close(); await stopHarness();
   console.log(`\n${results.filter(Boolean).length}/${results.length} passed`); process.exit(results.every(Boolean) ? 0 : 1);
 })();

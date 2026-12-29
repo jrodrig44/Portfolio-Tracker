@@ -1,5 +1,8 @@
 """Stress tests, ESPP policy comparisons and the uniform-gap explanation (v2.3.6).
 
+v2.3.8: contribution pauses name the stream they pause (regular, ESPP or both; the 2.3.6/2.3.7 "both" did not pause the ESPP payroll), ``compare_stress`` ranks all
+strategies per question, and the ESPP comparison reports when employer-concentration thresholds are reached.
+
 All scenarios are hypothetical and unweighted: no probability is attached to any of them and none is a forecast.
 Support is stated per security: a stress that needs evidence the application does not have (for example the duration of a
 fixed-rate bond fund) is reported as unsupported for that security instead of being guessed.
@@ -23,6 +26,7 @@ DEFAULT_STRESS = {
     'employer_decline': dict(pct=.40, start_year=1.0, recovery_years=3.0),
     'contribution_pause': dict(start_year=1.0, months=6),
     'contribution_pause_long': dict(start_year=1.0, months=12),
+    'contribution_pauses': dict(start_year=1.0, months=(3, 6, 12)),     # v2.3.8: regular-only, ESPP-only and both-stream pauses of 3, 6 and 12 months
     'zero_dividend_growth': dict(start_year=0.0, duration_years=5.0),
 }
 EQUITY_KINDS = ('stock', 'equity_fund', 'covered_call_fund', 'reit', 'employer_stock', 'unclassified')
@@ -81,7 +85,9 @@ def stress_definitions(inputs, config=None, user=None, employer=None):
     """The named stress scenarios for this portfolio, each with its events and an explicit support statement."""
     defs = []
     cuts = _cfg(config, 'dividend_cuts')
-    payers = [t for t, i in inputs.items() if (i['income'] or 0) > 0]
+    # A hypothetical security funded by a compared strategy has no income today (it is not owned) but WILL pay distributions in that strategy, so it gets
+    # its own distribution-cut scenarios; for strategies that do not fund it those rows have no effect, exactly like a held security with a tiny position.
+    payers = [t for t, i in inputs.items() if (i['income'] or 0) > 0 or i.get('hypothetical')]
     for ticker in payers:
         for pct in cuts['percents']:
             defs.append(dict(key='cut_%s_%d' % (ticker, round(pct * 100)), group='Individual distribution cut', label='%s distribution cut %d%%%s' % (ticker, round(pct * 100), ' (suspension)' if pct >= 1 else ''),
@@ -144,6 +150,22 @@ def stress_definitions(inputs, config=None, user=None, employer=None):
     longer = _cfg(config, 'contribution_pause_long')
     defs.append(dict(key='contribution_pause_long', group='Contributions', label='Contributions paused for %d months from year %.1f' % (longer['months'], longer['start_year']),
                      events=[dict(type='contribution_pause', start_year=longer['start_year'], duration_years=longer['months'] / 12.0)], support='supported (regular and ESPP deposits both pause)'))
+    # v2.3.8 contribution-pause matrix.  The 6- and 12-month "both streams" rows above keep their keys and labels; these add the 3-month both-stream row and the
+    # regular-only and ESPP-only variants so the effect of each investment contribution stream can be seen on its own.  Investment contributions only.
+    matrix = _cfg(config, 'contribution_pauses')
+    for months in matrix['months']:
+        if months != 6 and months != 12:
+            defs.append(dict(key='pause_both_%d' % months, group='Contributions', label='Contributions paused for %d months from year %.1f' % (months, matrix['start_year']),
+                             events=[dict(type='contribution_pause', streams='both', start_year=matrix['start_year'], duration_years=months / 12.0)],
+                             support='supported (regular and ESPP deposits both pause)'))
+    for months in matrix['months']:
+        defs.append(dict(key='pause_regular_%d' % months, group='Contributions', label='Regular contributions paused for %d months from year %.1f' % (months, matrix['start_year']),
+                         events=[dict(type='contribution_pause', streams='regular', start_year=matrix['start_year'], duration_years=months / 12.0)],
+                         support='supported (the regular allocation pauses; ESPP payroll continues)'))
+    for months in matrix['months']:
+        defs.append(dict(key='pause_espp_%d' % months, group='Contributions', label='ESPP contributions paused for %d months from year %.1f' % (months, matrix['start_year']),
+                         events=[dict(type='contribution_pause', streams='espp', start_year=matrix['start_year'], duration_years=months / 12.0)], requires_espp=True,
+                         support='supported (ESPP payroll pauses; regular contributions continue)'))
     zero = _cfg(config, 'zero_dividend_growth')
     defs.append(dict(key='zero_growth', group='Distribution growth', label='No distribution growth for %.0f years' % zero['duration_years'],
                      events=[dict(type='zero_dividend_growth', start_year=zero['start_year'], duration_years=zero['duration_years'])], support='supported'))
@@ -244,6 +266,10 @@ def run_stress(inputs, assumptions, amounts, scenario, horizons, definitions, *,
     base, base_trace = L.project(inputs, assumptions, amounts, scenario, horizons, espp=espp, employer=employer, espp_policy=espp_policy, fund_weights=fund_weights)
     rows = []
     for definition in definitions:
+        if definition.get('requires_espp') and espp is None:
+            rows.append(dict(key=definition['key'], group=definition['group'], label=definition['label'], support='not applicable: no active ESPP stream', status='Not calculated',
+                             disclosure=definition['disclosure']))
+            continue
         if not definition['events']:
             rows.append(dict(key=definition['key'], group=definition['group'], label=definition['label'], support=definition['support'], status='Not calculated',
                              disclosure=definition['disclosure']))
@@ -319,7 +345,21 @@ def _wealth(snapshot, extra_cash=0.0, extra_deposits=0.0):
                 cash_held=(snapshot.get('dividend_cash_balance') or 0.0) + (snapshot.get('espp_sale_cash_retained') or 0.0) + extra_cash)
 
 
-def run_espp_comparison(inputs, assumptions, amounts, scenario, horizons, *, espp, employer, fund_weights=None, **policy_options):
+DEFAULT_THRESHOLDS = (5.0, 10.0, 15.0, 20.0, 25.0)        # employer-concentration diagnostic thresholds (percent of total wealth); scenario controls, never trading rules
+
+
+def threshold_years(trace, thresholds):
+    """First year (end of the first pay period) at which the employer security's share of total wealth reaches each threshold, or None when it does not within
+    the longest horizon.  A diagnostic reading of a projected path: it triggers nothing and recommends no sale."""
+    path = trace.get('employer_exposure_steps') or []
+    out = {}
+    for t in thresholds:
+        step = next((i + 1 for i, share in enumerate(path) if share >= t), None)
+        out[('%g' % t)] = None if step is None else step / E.PERIODS
+    return out
+
+
+def run_espp_comparison(inputs, assumptions, amounts, scenario, horizons, *, espp, employer, fund_weights=None, thresholds=DEFAULT_THRESHOLDS, **policy_options):
     rows = []
     reference = None
     total_regular = sum(amounts.values())
@@ -330,13 +370,14 @@ def run_espp_comparison(inputs, assumptions, amounts, scenario, horizons, *, esp
             use_amounts = {t: v * (total_regular + espp['biweekly']) / total_regular for t, v in amounts.items()}     # same dollars, regular portfolio
         if item.get('cash'):
             extra_cash_per_year = espp['biweekly'] * E.PERIODS
-        result, _ = L.project(inputs, assumptions, use_amounts, scenario, horizons, espp=stream, employer=employer, espp_policy=item['policy'], fund_weights=fund_weights)
+        result, trace = L.project(inputs, assumptions, use_amounts, scenario, horizons, espp=stream, employer=employer, espp_policy=item['policy'], fund_weights=fund_weights)
         compact = {h: L.compact(s) for h, s in result.items()}
         wealth = {h: _wealth(compact[h], extra_cash=extra_cash_per_year * h, extra_deposits=extra_cash_per_year * h) for h in horizons}
         if item['key'] == 'retain_all':
             reference = compact, wealth
         rows.append(dict(key=item['key'], label=item['label'], policy=item['policy'], participates=item['espp'], horizons=compact, wealth=wealth,
-                         funding=('reduced employee funding' if item.get('funding') == 'reduced' else 'same employee dollars')))
+                         funding=('reduced employee funding' if item.get('funding') == 'reduced' else 'same employee dollars'),
+                         employer_threshold_years=threshold_years(trace, thresholds)))
     for row in rows:
         row['difference_vs_retain_all'] = {h: dict(ending_value=row['horizons'][h]['ending_portfolio_value'] - reference[0][h]['ending_portfolio_value'],
                                                     total_wealth=row['wealth'][h]['total_wealth'] - reference[1][h]['total_wealth'],
@@ -345,7 +386,7 @@ def run_espp_comparison(inputs, assumptions, amounts, scenario, horizons, *, esp
                                                     annual_income=row['horizons'][h]['annual_dividend_income'] - reference[0][h]['annual_dividend_income'],
                                                     employer_exposure_pct=(row['horizons'][h]['employer_exposure_pct'] or 0) - (reference[0][h]['employer_exposure_pct'] or 0))
                                            for h in horizons}
-    return dict(rows=rows, not_modelled=ESPP_NOT_MODELLED, hypothetical=True,
+    return dict(rows=rows, not_modelled=ESPP_NOT_MODELLED, hypothetical=True, thresholds=[float(t) for t in thresholds],
                 reading_note='Total wealth includes retained cash. Employee deposits show whether a row funds less (stop ESPP) or the same (every other row); the discount benefit is shown apart from deposits, market appreciation and distributions.')
 
 
@@ -469,3 +510,108 @@ def espp_comparison_lenses(inputs, scenario, amounts, horizons, *, espp, employe
                         'The first lens follows the selected projection method. The equal-total-return lens is an explicitly labelled diagnostic (every security earns the same total return), '
                         'not a projection; it removes any advantage a higher yield or a higher assumed growth gives to a reallocation.')
     return out
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Comparative reading of the stress tests across strategies (v2.3.8)
+# ----------------------------------------------------------------------------------------------------------------------
+RANK_TOLERANCE_USD = 0.005            # two ending values (or incomes) within half a cent are one rank
+RANK_TOLERANCE_PCT = 0.05             # two percentage changes within 0.05 percentage points are one rank (the precision the tables display)
+RANK_QUESTIONS = (('ending_wealth', 'Highest ending wealth', 'ending_value', RANK_TOLERANCE_USD),
+                  ('ending_income', 'Highest ending dividend income', 'annual_income', RANK_TOLERANCE_USD),
+                  ('smallest_wealth_reduction', 'Smallest percentage wealth reduction', 'value_change_pct', RANK_TOLERANCE_PCT),
+                  ('smallest_income_reduction', 'Smallest percentage income reduction', 'income_change_pct', RANK_TOLERANCE_PCT))
+
+
+def _ranked_groups(values, tolerance):
+    """Strategies ordered best (largest) first as groups of ties; a value that is None is left out rather than ranked last."""
+    items = sorted(((k, v) for k, v in values.items() if v is not None), key=lambda kv: -kv[1])
+    groups = []
+    for key, value in items:
+        if groups and groups[-1]['value'] - value <= tolerance:
+            groups[-1]['strategies'].append(key)
+        else:
+            groups.append(dict(value=value, strategies=[key]))
+    return groups
+
+
+def tally_first_places(scenarios, strategy_keys=None):
+    """Tie-aware first-place tally per question, computed from the displayed scenarios' rankings (v2.3.8).
+
+    A first place is *outright* when one strategy alone leads a scenario and *shared* when two or more tie for the lead within the stated rounding tolerance.  Every tied strategy
+    receives a first place, so the total number of first-place appearances can exceed the number of scenarios by exactly ``sum(tied strategies - 1)`` over the tied scenarios;
+    the numbers are descriptive counts over a fixed list of scenarios, never probabilities.  A scenario in which no strategy has a calculated value for the question is
+    ``excluded`` (reported, never ranked)."""
+    questions = {}
+    for name, *_ in RANK_QUESTIONS:
+        outright, shared = {}, {}
+        evaluated = excluded = tied = 0
+        for entry in scenarios:
+            groups = ((entry.get('rankings') or {}).get(name)) or []
+            if not groups:
+                excluded += 1
+                continue
+            evaluated += 1
+            leaders = groups[0]['strategies']
+            if len(leaders) == 1:
+                outright[leaders[0]] = outright.get(leaders[0], 0) + 1
+            else:
+                tied += 1
+                for key in leaders:
+                    shared[key] = shared.get(key, 0) + 1
+        keys = set(outright) | set(shared) | set(strategy_keys or ())
+        total = {k: outright.get(k, 0) + shared.get(k, 0) for k in sorted(keys)}
+        questions[name] = dict(scenarios=len(scenarios), evaluated=evaluated, excluded=excluded, scenarios_with_tie_for_first=tied, outright={k: outright.get(k, 0) for k in sorted(keys)},
+                               shared={k: shared.get(k, 0) for k in sorted(keys)}, total=total, total_first_place_appearances=sum(total.values()),
+                               exceeds_scenarios_because_of_ties=sum(total.values()) > evaluated)
+    return questions
+
+
+def compare_stress(stress, horizon):
+    """Rank the strategies for EVERY stress scenario on four separate questions, and report the three recovery measures per strategy.
+
+    The questions are kept apart on purpose: the strategy that ends with the most money is usually not the one that lost the least in percentage terms, and a
+    strategy is never described as winning "every" scenario unless the complete ranking shows it.  Ranking counts are descriptive of this set of scenarios; they
+    are NOT probabilities and carry no likelihood.  ``stress`` maps strategy key -> ``run_stress`` result."""
+    rows = {}
+    for key, block in (stress or {}).items():
+        for row in block.get('stresses') or []:
+            entry = rows.setdefault(row['key'], dict(key=row['key'], label=row['label'], group=row['group'], strategies={}))
+            if row.get('status') != 'Calculated':
+                entry['strategies'][key] = dict(status=row.get('status'), support=row.get('support'))
+                continue
+            impact = row['impact'].get(horizon) or row['impact'].get(str(horizon)) or {}
+            recovery = row.get('recovery') or {}
+            entry['strategies'][key] = dict(
+                status='Calculated', support=row.get('support'), ending_value=impact.get('ending_value'), annual_income=impact.get('annual_income'),
+                value_change_pct=impact.get('value_change_pct'), income_change_pct=impact.get('income_change_pct'),
+                recovery_to_baseline_value=(row.get('value_recovery') or {}).get('status'), recovery_to_baseline_income=(row.get('income_recovery') or {}).get('status'),
+                recovery_to_pre_shock_value_including_contributions=(recovery.get('pre_shock_value_including_deposits') or {}).get('status'),
+                recovery_to_pre_shock_value_excluding_contributions=(recovery.get('pre_shock_value_excluding_deposits') or {}).get('status'),
+                recovery_to_pre_shock_income=(recovery.get('pre_shock_income') or {}).get('status'))
+    first_place = {name: {} for name, *_ in RANK_QUESTIONS}
+    for entry in rows.values():
+        calc = {k: v for k, v in entry['strategies'].items() if v.get('status') == 'Calculated'}
+        entry['rankings'] = {}
+        for name, _label, field, tolerance in RANK_QUESTIONS:
+            groups = _ranked_groups({k: v.get(field) for k, v in calc.items()}, tolerance)
+            entry['rankings'][name] = groups
+            if groups:
+                for k in groups[0]['strategies']:
+                    first_place[name][k] = first_place[name].get(k, 0) + 1
+    ordered = list(rows.values())
+    severe = {}
+    for key in (stress or {}):
+        worst_v = min(((e['strategies'][key]['value_change_pct'], e) for e in ordered if (e['strategies'].get(key) or {}).get('status') == 'Calculated' and e['strategies'][key].get('value_change_pct') is not None),
+                      key=lambda x: x[0], default=None)
+        worst_i = min(((e['strategies'][key]['income_change_pct'], e) for e in ordered if (e['strategies'].get(key) or {}).get('status') == 'Calculated' and e['strategies'][key].get('income_change_pct') is not None),
+                      key=lambda x: x[0], default=None)
+        severe[key] = dict(value=dict(label=worst_v[1]['label'], pct=worst_v[0]) if worst_v else None, income=dict(label=worst_i[1]['label'], pct=worst_i[0]) if worst_i else None)
+    leaders = {name: sorted(counts, key=lambda k: (-counts[k], k)) for name, counts in first_place.items()}
+    results = [v for e in ordered for v in e['strategies'].values()]
+    detail = tally_first_places(ordered, list(stress or {}))
+    single = {name: (len(counts) == 1 and sum(1 for e in ordered if e['rankings'].get(name)) == next(iter(counts.values()), 0)) for name, counts in first_place.items()}
+    return dict(horizon=horizon, questions={name: label for name, label, *_ in RANK_QUESTIONS}, scenarios=ordered, first_place_counts=first_place, first_place_detail=detail,
+                results_not_calculated=sum(1 for v in results if v.get('status') != 'Calculated'), results_with_partial_support=sum(1 for v in results if str(v.get('support') or '').startswith('partial')), leaders=leaders,
+                single_leader_in_every_scenario=single, most_severe=severe,
+                note='Counts of first places describe only this fixed list of hypothetical scenarios. They are not probabilities, not a forecast and not a ranking of likelihood. A tie for first place counts for every tied strategy, so the total can exceed the number of scenarios.')

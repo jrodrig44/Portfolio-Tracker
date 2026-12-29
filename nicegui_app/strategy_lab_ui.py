@@ -1,4 +1,4 @@
-"""Strategy Lab views (v2.3.6).
+"""Strategy Lab views (v2.3.6; v2.3.8 adds the strategy subset selector, strategy definitions, stress comparison, per-strategy ESPP and diagnostics sections).
 
 ``render_lab_views`` draws any lab report read-only (used for a saved assessment and as the body of the Analysis page).
 ``render_strategy_lab`` adds the editors: the alternative contribution allocation (validated against the saved budget, never written to
@@ -11,6 +11,7 @@ from nicegui import ui
 
 import lab_settings
 import lab_snapshot as SNAP
+import lab_workspace
 import strategy_lab_presentation as P
 
 RICH = 'w-full min-w-0 max-w-full break-words overflow-x-auto [&_table]:text-sm [&_pre]:whitespace-pre-wrap [&_a]:pointer-events-none'
@@ -19,8 +20,15 @@ GRID = 'w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2'
 HORIZONS = (1, 3, 5, 10, 15, 20)
 
 
-def _expansion(title, testid, value=False):
-    return ui.expansion(title, value=value).props(f'data-testid={testid} header-class="text-gray-900 dark:text-gray-100"').classes('w-full min-w-0')
+def _expansion(title, testid, value=False, memory=None):
+    """A Strategy Lab section.  ``memory`` is the per-browser-session dict (``state['expanded']``): the section opens as the owner left it, so the Analysis page rebuild
+    that follows a processed market refresh never collapses a section the owner opened (v2.3.8)."""
+    if memory is not None:
+        value = memory.get(testid, value)
+    expansion = ui.expansion(title, value=value).props(f'data-testid={testid} header-class="text-gray-900 dark:text-gray-100"').classes('w-full min-w-0')
+    if memory is not None:
+        expansion.on_value_change(lambda event, key=testid: memory.__setitem__(key, bool(event.value)))
+    return expansion
 
 
 SELECTION_GRID = 'w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2'
@@ -35,14 +43,16 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
     ``selection_api['compute']`` when the selection changes; while that runs they are removed and replaced by a notice, so a result is never shown under a
     selection it was not calculated for.  Without an API (a saved assessment) they are shown only for the selection they were calculated for.
     ``selection_api``: dict(commit=async f(selection), compute=async f(selection) -> sections, rebuild=async f(selection)); none makes a network request."""
+    import lab_comparison_presentation as CP
     import lab_selection as SEL
     import strategy_lab_report as R
+    memory = state.setdefault('expanded', {})
     if not report or report.get('status') != 'Calculated':
         reason = (report or {}).get('reason') or ((report or {}).get('lab') or {}).get('missing_inputs') or 'Required captured values are unavailable; nothing was substituted.'
         ui.label('Strategy Lab unavailable: %s' % (reason if isinstance(reason, str) else ', '.join(reason))).classes('text-sm break-words').props(f'data-testid={prefix}-unavailable')
         return
     ui.label('Hypothetical projections calculated by the application. Not forecasts, not AI output and not advice. Nothing here changes your holdings or saved contributions.').classes('text-sm break-words').props(f'data-testid={prefix}-disclosure')
-    with _expansion('Projection methodology, assumptions and limitations', f'{prefix}-methodology'):
+    with _expansion('Projection methodology, assumptions and limitations', f'{prefix}-methodology', memory=memory):
         ui.markdown(P.methodology_markdown(report)).classes(RICH)
     methods = P.available_methods(report)
     method_options = {m: P.METHOD_LABELS[m] for m in methods}
@@ -68,23 +78,32 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
         metric_options = {k: v[0] for k, v in P.METRICS.items()}
         metric = ui.select(metric_options, value=sticky.get('metric', 'ending_portfolio_value'), label='Chart metric').classes('w-full').props(f'data-testid={prefix}-metric')
         horizons = ui.select({h: f'{h} years' for h in HORIZONS}, value=[h for h in sticky.get('horizons', (5, 10, 20))], multiple=True, label='Horizons').classes('w-full').props(f'use-chips data-testid={prefix}-horizons')
+    all_keys = P.strategy_keys(report)
+    shown = ui.select({k: '%s - %s' % (k, P.strategy_name(k, report)) for k in all_keys}, value=[k for k in sticky.get('shown', all_keys) if k in all_keys] or all_keys, multiple=True,
+                      label='Strategies shown (display only; exports include every strategy)').classes('w-full').props(f'use-chips data-testid={prefix}-strategies-shown')
+    shown.set_visibility(len(all_keys) > 1)
     active = ui.markdown('').classes(RICH).props(f'data-testid={prefix}-active-selection role=status')
     notice = ui.label('').classes('text-xs break-words').props(f'data-testid={prefix}-method-note')
     warn_line = ui.label('').classes('text-sm break-words').props(f'data-testid={prefix}-warnings role=status')
     chart = ui.echart({}).classes('w-full min-w-0 h-72').props(f'data-testid={prefix}-chart role=img aria-label="Strategy comparison chart"')
     body = ui.markdown('').classes(RICH).props(f'data-testid={prefix}-table')
-    with _expansion('Economic sector exposure and asset classification', f'{prefix}-sectors'):
+    with _expansion('Economic sector exposure and asset classification', f'{prefix}-sectors', memory=memory):
         sectors_banner = ui.markdown('').classes(RICH).props(f'data-testid={prefix}-sector-selection')
         sectors = ui.markdown('').classes(RICH).props(f'data-testid={prefix}-sector-table')
-    with _expansion('Assumption ledger (every security, with basis, source and freshness)', f'{prefix}-ledger'):
+    with _expansion('Assumption ledger (every security, with basis, source and freshness)', f'{prefix}-ledger', memory=memory):
         ledger_banner = ui.markdown('').classes(RICH).props(f'data-testid={prefix}-ledger-selection')
         ledger = ui.markdown('').classes(RICH).props(f'data-testid={prefix}-ledger-table')
+    with _expansion('Strategies compared (dollars, percent of budget and annual amounts)', f'{prefix}-strategies', memory=memory):
+        ui.markdown(CP.strategy_definitions_markdown(report)).classes(RICH).props(f'data-testid={prefix}-strategy-definitions')
+    if CP.hypothetical_items(report):
+        with _expansion('Hypothetical securities used in the comparison (not holdings)', f'{prefix}-hypothetical', memory=memory):
+            ui.markdown(CP.hypothetical_markdown(report)).classes(RICH).props(f'data-testid={prefix}-hypothetical-table')
     first_dependents = ui.column().classes(CARD).props(f'data-testid={prefix}-dependents-1')
     if report.get('evidence_summary'):
-        with _expansion('Stored historical evidence (sources, periods, retrieval dates, missing evidence)', f'{prefix}-evidence'):
+        with _expansion('Stored historical evidence (sources, periods, retrieval dates, missing evidence)', f'{prefix}-evidence', memory=memory):
             ui.markdown(P.evidence_summary_markdown(report)).classes(RICH)
     if report.get('weight_sensitivity'):
-        with _expansion('Historical-weighting sensitivity (diagnostic: evidence-based method; sensitivity scenarios, not predictions)', f'{prefix}-sensitivity'):
+        with _expansion('Historical-weighting sensitivity (diagnostic: evidence-based method; sensitivity scenarios, not predictions)', f'{prefix}-sensitivity', memory=memory):
             ui.markdown('**Diagnostic comparison.** It always uses the evidence-based method, whichever projection method is selected above.').classes(RICH)
             with ui.element('div').classes('w-full grid grid-cols-1 sm:grid-cols-2 gap-2'):
                 sens_scenario = ui.select(['Conservative', 'Moderate', 'Optimistic'], value=sticky.get('sens_scenario', base_sel['scenario']), label='Scenario').classes('w-full').props(f'data-testid={prefix}-sensitivity-scenario')
@@ -98,17 +117,19 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
             sens_h.on_value_change(sens_refresh)
             sens_refresh()
     second_dependents = ui.column().classes(CARD).props(f'data-testid={prefix}-dependents-2')
-    with _expansion('Dividend sustainability evidence by security type', f'{prefix}-sustainability'):
+    with _expansion('Dividend sustainability evidence by security type', f'{prefix}-sustainability', memory=memory):
         ui.markdown(P.sustainability_markdown(report)).classes(RICH)
         if report.get('evidence_matrix'):
             ui.label('Which metrics are actually supported (provenance of each)').classes('text-base font-semibold')
             ui.markdown(P.matrix_markdown(report)).classes(RICH).props(f'data-testid={prefix}-evidence-matrix')
+        ui.label('Manual issuer evidence (owner-entered or verified)').classes('text-base font-semibold')
+        ui.markdown(CP.manual_evidence_markdown(report)).classes(RICH).props(f'data-testid={prefix}-manual-evidence')
     if report.get('limitations'):
-        with _expansion('Calculation limitations', f'{prefix}-limitations'):
+        with _expansion('Calculation limitations', f'{prefix}-limitations', memory=memory):
             ui.markdown(P.limitations_markdown(report)).classes(RICH)
     third_dependents = ui.column().classes(CARD).props(f'data-testid={prefix}-dependents-3')
 
-    flow = dict(token=0, applied=None)
+    flow = dict(token=0, applied=None, rendered=None)
     inflight = state.setdefault('inflight', {})
 
     def selection():
@@ -116,7 +137,7 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
 
     def section(title, key, testid, default=False):
         opened = sticky.setdefault('open', {})
-        expansion = _expansion(title, f'{prefix}-{testid}', value=opened.get(key, default))
+        expansion = _expansion(title, f'{prefix}-{testid}', value=opened.get(key, default))   # its own memory (``sticky['open']``)
         expansion.on_value_change(lambda e, k=key: opened.__setitem__(k, bool(e.value)))
         return expansion
 
@@ -132,8 +153,11 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
         """Rebuild every selection-dependent section from ``view`` (None: not available for this selection)."""
         if view is None:
             export.unavailable(sel, 'the dependent sections were not calculated for the displayed selection')
+            flow['rendered'] = None
         else:
             export.ready(view, sel)
+            flow['rendered'] = (view, sel)
+            view = P.subset_view(view, shown.value)           # display only: the export state above keeps the full calculation
         if not clear_holders(first_dependents, second_dependents, third_dependents):
             return
         if view is None:
@@ -183,6 +207,30 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
                     for c in (strat, horizon, group, which):
                         c.on_value_change(stress_refresh)
                     stress_refresh()
+            if view.get('stress_comparison'):
+                with section('Stress comparison across strategies (full rankings; counts are not probabilities)', 'stresscmp', 'stress-comparison'):
+                    ui.markdown(line).classes(RICH).props(f'data-testid={prefix}-stress-comparison-selection')
+                    hs = CP.stress_comparison_horizons(view)
+                    cgroups = sorted({r['group'] for r in view['stress'][sorted(view['stress'])[0]]['stresses']})
+                    with ui.element('div').classes(GRID):
+                        c_h = ui.select({h: f'{h} years' for h in hs}, value=sticky.get('cmp_h') if sticky.get('cmp_h') in hs else hs[-2 if len(hs) > 1 else 0], label='Horizon').classes('w-full').props(f'data-testid={prefix}-stress-comparison-horizon')
+                        c_q = ui.select(CP.RANK_LABELS, value=sticky.get('cmp_q', 'smallest_wealth_reduction'), label='Chart').classes('w-full').props(f'data-testid={prefix}-stress-comparison-question')
+                        c_g = ui.select(cgroups, value=[g for g in sticky.get('cmp_groups', cgroups) if g in cgroups] or cgroups, multiple=True, label='Scenario groups').classes('w-full').props(f'use-chips data-testid={prefix}-stress-comparison-groups')
+                    cmp_chart = ui.echart({}).classes('w-full min-w-0 h-96').props(f'data-testid={prefix}-stress-comparison-chart role=img aria-label="Stress comparison across strategies"')
+                    cmp_body = ui.markdown('').classes(RICH).props(f'data-testid={prefix}-stress-comparison-table')
+
+                    def cmp_refresh(*_):
+                        sticky.update(cmp_h=c_h.value, cmp_q=c_q.value, cmp_groups=list(c_g.value or []))
+                        chosen = set(c_g.value or cgroups)
+                        options = CP.stress_comparison_options(view, c_h.value, c_q.value, chosen)
+                        cmp_chart.options.clear()
+                        if options:
+                            cmp_chart.options.update(options)
+                        cmp_chart.update()
+                        cmp_body.set_content(CP.stress_comparison_markdown(view, c_h.value, chosen, banner=False))
+                    for c in (c_h, c_q, c_g):
+                        c.on_value_change(cmp_refresh)
+                    cmp_refresh()
             if view.get('espp'):
                 with section('ESPP strategies: retain, sell, partially retain, or stop', 'espp', 'espp'):
                     ui.markdown(line).classes(RICH).props(f'data-testid={prefix}-espp-selection')
@@ -194,11 +242,14 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
 
                     def espp_refresh(*_):
                         sticky.update(espp_lens=lens.value, espp_h=eh.value)
-                        espp_body.set_content(P.espp_markdown(view, lens.value, eh.value, banner=False))
+                        espp_body.set_content(CP.espp_by_strategy_markdown(view, lens.value, eh.value, banner=False))
                     lens.on_value_change(espp_refresh)
                     eh.on_value_change(espp_refresh)
                     espp_refresh()
         with second_dependents:
+            if view.get('diagnostics'):
+                with section('Distribution-sustainability diagnostics (reasons shown; nothing is capped)', 'diagnostics', 'diagnostics'):
+                    ui.markdown(CP.diagnostics_markdown(view)).classes(RICH).props(f'data-testid={prefix}-diagnostics-table')
             if view.get('weighting_audit'):
                 with section('Historical weighting audit (diagnostic: evidence-based method; coverage, applied weights, raw and final growth, fixed-50% reconciliation)', 'audit', 'weighting-audit'):
                     ui.markdown(P.weighting_audit_markdown(view)).classes(RICH).props(f'data-testid={prefix}-weighting-audit-table')
@@ -234,6 +285,7 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
 
     def render_pending(sel):
         export.pending(sel)
+        flow['rendered'] = None
         if not clear_holders(first_dependents, second_dependents, third_dependents):
             return
         with first_dependents:
@@ -254,15 +306,16 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
         active.set_content('**Active selection.** ' + banner)
         sectors_banner.set_content(banner)
         ledger_banner.set_content(banner)
-        warn_line.set_text(P.warnings_summary(report, sel['method'], keep))
-        options = P.lab_chart_options(report, sel['method'], keep, metric.value, set(horizons.value or []))
+        vr = P.subset_view(report, shown.value)
+        warn_line.set_text(P.warnings_summary(vr, sel['method'], keep))
+        options = P.lab_chart_options(vr, sel['method'], keep, metric.value, set(horizons.value or []))
         chart.options.clear()
         if options:
             chart.options.update(options)
         chart.update()
-        body.set_content(P.comparison_markdown(report, sel['method'], keep, set(horizons.value or []) or {5, 10, 20}))
+        body.set_content(P.comparison_markdown(vr, sel['method'], keep, set(horizons.value or []) or {5, 10, 20}))
         longest = max(horizons.value or [20])
-        sectors.set_content(P.sector_markdown(report, sel['method'], keep, longest if longest in HORIZONS else 20))
+        sectors.set_content(P.sector_markdown(vr, sel['method'], keep, longest if longest in HORIZONS else 20))
         ledger.set_content(P.assumptions_markdown(report, sel['method'], keep))
         return sel
 
@@ -331,6 +384,13 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
 
     for control in (method, scenario, treatment, metric, horizons):
         control.on_value_change(apply_selection)
+
+    def on_shown(*_):
+        sticky['shown'] = list(shown.value or [])
+        refresh_main(selection())
+        if flow['rendered']:
+            render_dependents(*flow['rendered'])
+    shown.on_value_change(on_shown)
     sel0 = refresh_main(selection())
     if SEL.key(sel0) == SEL.key(base_sel):
         flow['applied'] = SEL.key(sel0)
@@ -350,9 +410,11 @@ def render_strategy_lab(container, context, state):
     refresh_evidence(tickers) -> outcome dict (manual Yahoo retrieval), tickers, notify(message, type)."""
     from nicegui import run
     holder = {}
-    settings = lab_settings.load()
+    memory = state.setdefault('expanded', {})
+    settings = lab_workspace.load_settings()
     focus = {'count': 0}
     editors = {'alt': {}, 'user': {}, 'espp': {}}
+    extra_dirty = []                                    # dirty checks of the v2.3.8 editors (strategies, hypothetical securities, issuer evidence)
 
     def is_dirty():
         """True while any editor differs from what is saved (or holds focus): the Analysis rebuild must wait (v2.3.3 interaction guard)."""
@@ -372,6 +434,8 @@ def render_strategy_lab(container, context, state):
         for key, field in editors['espp'].items():
             if float(field.value or 0) != float(options.get(key, 0)):
                 return True
+        if any(check() for check in extra_dirty):
+            return True
         return focus['count'] > 0
 
     def sync_protection(*_):
@@ -388,7 +452,8 @@ def render_strategy_lab(container, context, state):
         """Remember the owner's selection in the lab settings file (never Holdings or contribution settings), so a reload, a restart and every export use it."""
         nonlocal settings
         try:
-            settings = lab_settings.save(dict(lab_settings.load(), method=sel['method'], scenario=sel['scenario'], distribution_treatment=sel['treatment']))    # re-read: another session may have saved meanwhile
+            lab_settings.save(dict(lab_settings.load(), method=sel['method'], scenario=sel['scenario'], distribution_treatment=sel['treatment']))
+            settings = lab_workspace.load_settings()    # re-read: another session may have saved meanwhile
         except ValueError:
             pass
 
@@ -402,6 +467,8 @@ def render_strategy_lab(container, context, state):
     selection_api = dict(commit=commit_selection, compute=compute_sections, rebuild=rebuild_selection)
 
     async def recalc(*_):
+        nonlocal settings
+        settings = lab_workspace.load_settings()       # another session may have saved strategies, securities or evidence
         sticky_lab = state.setdefault('lab', {})
         export = state.setdefault('lab_export', SNAP.ExportState())
         import lab_selection as SEL
@@ -419,12 +486,15 @@ def render_strategy_lab(container, context, state):
             return
         holder['body'].clear()
         with holder['body']:
+            holder['report'] = report
+            if hooks.get('report_changed'):
+                hooks['report_changed']()
             render_lab_views(report, state, selection_api=selection_api if context.get('build_sections') else None)
         sync_protection()
 
     with container:
         ui.label('Compare the current saved contributions, the latest saved AI recommendation and your own alternative under consistent, clearly labelled assumptions. Nothing here is saved to Holdings or your contribution instructions.').classes('text-sm break-words')
-        with _expansion('Your alternative allocation (strategy C)', 'lab-editor'):
+        with _expansion('Your alternative allocation (strategy C)', 'lab-editor', memory=memory):
             eligible = context['eligible']()
             budget = context['budget']
             ui.label('Biweekly regular budget from your saved profile: ${:,.2f}. Enter dollars per security; the total cannot exceed the budget.'.format(budget or 0)).classes('text-sm break-words')
@@ -448,12 +518,14 @@ def render_strategy_lab(container, context, state):
                 check = update_status()
                 if not check['ok']:
                     return
-                settings = lab_settings.save(dict(lab_settings.load(), user_amounts=check['amounts']))
+                lab_settings.save(dict(lab_settings.load(), user_amounts=check['amounts']))
+                settings = lab_workspace.load_settings()
                 context['notify']('Alternative saved for comparison only. Holdings and contribution instructions are unchanged.', 'positive')
                 await recalc()
             async def reset_alt():
                 nonlocal settings
-                settings = lab_settings.save(dict(lab_settings.load(), user_amounts=None))
+                lab_settings.save(dict(lab_settings.load(), user_amounts=None))
+                settings = lab_workspace.load_settings()
                 for t, i in inputs.items():
                     i.value = eligible[t]
                 context['notify']('Alternative cleared.', 'info')
@@ -464,7 +536,7 @@ def render_strategy_lab(container, context, state):
                 save = ui.button('Save alternative for comparison', icon='save', on_click=save_alt).props('data-testid=lab-alt-save').classes('min-h-11')
                 ui.button('Clear alternative', icon='restart_alt', on_click=reset_alt).props('data-testid=lab-alt-reset flat').classes('min-h-11')
             update_status()
-        with _expansion('Security evidence and your own assumptions', 'lab-evidence'):
+        with _expansion('Security evidence and your own assumptions', 'lab-evidence', memory=memory):
             ui.label('Verified price and distribution history adjusts the evidence-based method only when it exists. Refreshing makes a Yahoo Finance request for each holding (manual, never automatic).').classes('text-sm break-words')
             evidence_note = ui.label('').classes('text-sm break-words').props('data-testid=lab-evidence-status')
             def evidence_text():
@@ -515,13 +587,14 @@ def render_strategy_lab(container, context, state):
                     if entry:
                         payload[ticker] = entry
                 try:
-                    settings = lab_settings.save(dict(lab_settings.load(), user_assumptions=payload))
+                    lab_settings.save(dict(lab_settings.load(), user_assumptions=payload))
+                    settings = lab_workspace.load_settings()
                 except ValueError as error:
                     assumption_status.set_text(str(error)); return
                 assumption_status.set_text('Saved %d security assumption set(s) for comparison only.' % len(payload))
                 await recalc()
             ui.button('Save my assumptions', icon='save', on_click=save_assumptions).props('data-testid=lab-user-save').classes('min-h-11')
-        with _expansion('ESPP scenario options', 'lab-espp-options'):
+        with _expansion('ESPP scenario options', 'lab-espp-options', memory=memory):
             ui.label('Sale eligibility, holding rules, taxes and costs are NOT assumed: these inputs are explicit scenario values (default 0 for costs and taxes).').classes('text-sm break-words')
             options = settings.get('espp_options') or lab_settings.ESPP_DEFAULTS
             with ui.element('div').classes('w-full grid grid-cols-2 sm:grid-cols-4 gap-2'):
@@ -534,10 +607,18 @@ def render_strategy_lab(container, context, state):
             async def save_espp():
                 nonlocal settings
                 try:
-                    settings = lab_settings.save(dict(lab_settings.load(), espp_options=dict(retain_pct=retain.value or 0, hold_months=hold.value or 0, cost_pct=cost.value or 0, tax_pct=tax.value or 0)))
+                    lab_settings.save(dict(lab_settings.load(), espp_options=dict(retain_pct=retain.value or 0, hold_months=hold.value or 0, cost_pct=cost.value or 0, tax_pct=tax.value or 0)))
+                    settings = lab_workspace.load_settings()
                 except ValueError as error:
                     context['notify'](str(error), 'negative'); return
                 await recalc()
             ui.button('Apply ESPP options', icon='tune', on_click=save_espp).props('data-testid=lab-espp-apply').classes('min-h-11')
+        hooks = dict(budget=context['budget'], eligible=context['eligible'], report=lambda: holder.get('report'), recalc=recalc, notify=context['notify'], watch=watch, dirty=extra_dirty,
+                     tickers=context.get('tickers') or [], retrieve_hypothetical=context.get('retrieve_hypothetical'), sticky=state.setdefault('strategy_manager', {}), expanded=memory)
+        import nicegui_app.strategy_manager_ui as MGR
+        MGR.render_strategy_manager(hooks)
+        if context.get('retrieve_hypothetical'):
+            MGR.render_hypothetical_panel(hooks)
+        MGR.render_evidence_panel(hooks)
         holder['body'] = ui.column().classes(CARD).props('data-testid=lab-body')
         ui.timer(0.05, recalc, once=True)

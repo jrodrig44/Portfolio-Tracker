@@ -4,6 +4,8 @@ A ``Selection`` is the projection method, market scenario and distribution treat
 (main comparison, charts, assumption ledger, stress tests, distribution sensitivity, ESPP comparison, holding reconciliation, concentration,
 income milestones, interpretations and every export) is calculated for the SAME selection, and carries it, so a result can be recognised as
 current or stale.  Nothing here touches the network: a selection change is a local recalculation.
+v2.3.8: the input fingerprint also covers named strategies, the hypothetical-security registry and manual issuer evidence (only when present, so a plain A/B/C
+Lab hashes as before).
 
 Before 2.3.7 only the main comparison followed the on-screen method; the stress tests, ESPP comparison and other sections kept the method
 saved when the report was generated, so two sections of one page could describe different assumptions.
@@ -66,5 +68,18 @@ def fingerprint(settings, evidence, strategies=None, inputs=None):
                  stress=settings.get('stress_config') or {},
                  evidence=sorted((t, str((r or {}).get('retrieved_at')), (r or {}).get('price_cagr'), (r or {}).get('dividend_cagr')) for t, r in (evidence or {}).items()),
                  strategies={k: sorted((v.get('amounts') or {}).items()) for k, v in (strategies or {}).items()},
-                 holdings=sorted((t, round(float(i.get('value') or 0), 2), round(float(i.get('income') or 0), 2)) for t, i in (inputs or {}).items()))
+                 holdings=sorted((t, round(float(i.get('value') or 0), 2), round(float(i.get('income') or 0), 2)) for t, i in (inputs or {}).items() if not i.get('hypothetical')))
+    # v2.3.8: names, descriptions and hypothetical securities change what is shown and calculated; they are added only when present so a plain A/B/C Lab hashes as before.
+    named = {k: (v.get('label'), v.get('description') or '') for k, v in (strategies or {}).items() if v.get('custom') or k == 'C' and v.get('label') != 'User-defined alternative'}
+    if named:
+        parts['named_strategies'] = named
+    hypo = sorted((t, round(float(i.get('yield') or 0), 8), i.get('kind'), i.get('asset_type')) for t, i in (inputs or {}).items() if i.get('hypothetical'))
+    if hypo:
+        parts['hypothetical'] = hypo
+    registry = (settings.get('hypothetical') or {}).get('securities') or {}
+    if registry:                     # price, distribution, expense ratio and fund sector weights of every registered hypothetical security
+        parts['hypothetical_registry'] = {t: [r.get('price'), r.get('annual_distribution_per_share'), r.get('expense_ratio'), sorted((r.get('fund_sector_weights') or {}).items()), r.get('status')] for t, r in sorted(registry.items())}
+    manual = (settings.get('sustainability_evidence') or {}).get('entries') or []
+    if manual:                       # manual issuer evidence changes diagnostics and the evidence matrix
+        parts['manual_evidence'] = sorted((e.get('id'), e.get('verification_status'), str(e.get('value'))) for e in manual)
     return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode('utf-8')).hexdigest()[:16]

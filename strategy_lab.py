@@ -1,5 +1,8 @@
 """Strategy Lab (v2.3.6): projection methods, strategies, stress tests, ESPP policies and gap explanation.
 
+v2.3.8: ``strategy_set`` builds any number of strategies (A, B, C and the named D..Z) and ``run_lab`` accepts hypothetical securities (zero-value inputs with an
+evidence-derived starting yield).  A strategy that cannot be calculated is withheld with its reason, never altered.
+
 Orchestrates ``scenario_engine`` over a captured, resolved portfolio.  Pure and offline; it reads rows, never writes Holdings, and
 never applies a recommendation.  Everything it returns is labelled hypothetical.
 
@@ -11,7 +14,12 @@ Projection methods
 """
 from __future__ import annotations
 
+import contextlib
+import contextvars
 import copy
+import functools
+import json
+import pickle
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 import scenario_engine as E
@@ -95,6 +103,16 @@ def normalize_policy(policy):
     return out
 
 
+def _starting_yield(item, fallback=None):
+    """Starting distribution yield of an input.  A held security uses its own income / value; a position that does not exist yet (the zero-share employer or a
+    hypothetical security) uses its evidence-derived ``yield``; otherwise ``fallback``.  Nothing is ever defaulted to a typical number."""
+    if item.get('value') and item.get('income') is not None:
+        return item['income'] / item['value']
+    if item.get('yield') is not None:
+        return item['yield']
+    return fallback
+
+
 def equal_total_return_assumptions(inputs, scenario, employer_yield=None, reference_yield=None, mode='effective'):
     """DIAGNOSTIC, not a projection method: every security earns the same total return, with price and distributions growing together.
 
@@ -106,7 +124,7 @@ def equal_total_return_assumptions(inputs, scenario, employer_yield=None, refere
     target = (1 + scenario['capital_appreciation'] + reference) ** (1 / 26)
     out = {}
     for ticker, item in inputs.items():
-        y = item['income'] / item['value'] if item['value'] and item['income'] is not None else employer_yield
+        y = _starting_yield(item, employer_yield)
         if y is None:
             growth = scenario['capital_appreciation']
         elif mode == 'effective':
@@ -131,7 +149,7 @@ def resolve_assumptions(inputs, scenario, method, *, evidence=None, user=None, e
         cap, div = float(scenario['capital_appreciation']), float(scenario['dividend_growth'])
         row = dict(ticker=ticker, kind=item['kind'], price_growth=cap, dividend_growth=div, events=[],
                    basis=dict(price_growth=_entry(cap, 'scenario value'), dividend_growth=_entry(div, 'scenario value')), notes=[], warnings=[])
-        yield_ = item['income'] / item['value'] if item['value'] and item['income'] is not None else employer_yield
+        yield_ = _starting_yield(item, employer_yield)
         if method == 'evidence_based':
             record = (evidence or {}).get(ticker) or {}
             state = V.freshness(record) if record else None
@@ -284,6 +302,8 @@ def build_specs(inputs, assumptions, employer_spec=None):
         a = assumptions[ticker]
         specs[ticker] = dict(value=item['value'], income=item['income'], asset_type=item['asset_type'], sector=item['sector'], cost=item['cost'],
                              employer=item['employer'], price_growth=a['price_growth'], dividend_growth=a['dividend_growth'], events=a['events'], kind=item['kind'])
+        if not item['value'] and item.get('yield') is not None:        # hypothetical position: starts empty, only its evidence-derived yield is known
+            specs[ticker]['yield'] = item['yield']
     if employer_spec and employer_spec['ticker'] not in specs:
         a = employer_spec['assumption']
         specs[employer_spec['ticker']] = dict(value=0.0, income=0.0, asset_type='Stock', sector=employer_spec.get('sector') or 'Unclassified', cost=0.0, employer=True,
@@ -350,24 +370,69 @@ def validate_alternative(amounts, budget, eligible):
                 unallocated=unallocated)
 
 
-def strategy_inputs(payload, comparison_rows=None, user_amounts=None):
-    """Current / AI-recommended / user strategies as ticker -> biweekly dollars (the saved values are only ever read)."""
+def strategy_set(payload, comparison_rows=None, user_amounts=None, *, custom=None, meta=None, hypothetical=None):
+    """Every strategy the Lab can compare, with the reason any requested strategy had to be withheld (v2.3.8).
+
+    A (current saved contributions) and B (latest saved AI recommendation) are read-only views of saved data.  C is the user-defined alternative kept in the
+    settings file (``user_amounts``); ``custom`` is a list of named strategies D..Z from ``lab_strategies``.  A hypothetical allocation may fund a registered
+    hypothetical security (``hypothetical`` is the ``lab_hypothetical`` registry) only when its evidence is usable; otherwise the strategy is withheld
+    with the missing evidence named.  Nothing is written anywhere and nothing is applied to Holdings.
+
+    Returns (strategies, issues, budget, check_c).  ``strategies`` is an ordered dict key -> dict(label, short, description, amounts, source, custom,
+    hypothetical); ``issues`` maps a withheld strategy key to dict(label, errors)."""
+    import lab_strategies as S
+    import lab_hypothetical as H
     from portfolio_strategy import current_contributions
     profile = payload.get('investor_profile') or {}
     holdings = payload.get('holdings') or []
     current_rows = current_contributions(holdings, profile)
     eligible = {r['ticker'] for r in current_rows if r['eligible']}
     current = {r['ticker']: r['current_biweekly'] for r in current_rows if r['eligible'] and r['current_biweekly']}
-    strategies = {'A': dict(label='Current saved contributions', amounts=current, source='saved Holdings settings')}
+    meta_c = (meta or {}).get('C') or {}
+    registry = (hypothetical or {}).get('securities') or {}
+    held = {str(r.get('ticker', '')).strip().upper() for r in holdings}
+    usable = {t for t, r in registry.items() if r.get('status') == 'usable' and t not in held}
+    blocked = {t: r for t, r in registry.items() if r.get('status') != 'usable' and t not in held}
+    strategies = {'A': dict(label='Current saved contributions', short='Current contributions', description='', amounts=current, source='saved Holdings settings', custom=False, hypothetical=[])}
     if comparison_rows:
         recommended = {r['ticker']: r['recommended_biweekly'] for r in comparison_rows if r.get('in_regular_stream') and r.get('recommended_biweekly')}
-        strategies['B'] = dict(label='AI-recommended contributions', amounts=recommended, source='saved AI assessment (not applied)')
+        strategies['B'] = dict(label='AI-recommended contributions', short='AI-recommended', description='', amounts=recommended, source='saved AI assessment (not applied)', custom=False, hypothetical=[])
     budget = number(profile.get('regular_biweekly_contribution'))
-    check = None
+    issues, check_c = {}, None
+
+    def checked(key, label, short, description, amounts, source, is_custom):
+        wanted_blocked = sorted(t for t, a in (amounts or {}).items() if t in blocked and a not in (None, '', 0, 0.0, '0'))
+        check = S.check_allocation(amounts, budget, eligible, usable | set(blocked))
+        errors = list(check['errors'])
+        for t in wanted_blocked:
+            errors.append('%s: evidence is incomplete (missing %s), so this strategy is withheld rather than estimated.' % (t, '; '.join(blocked[t].get('missing') or ['evidence'])))
+        if errors:
+            issues[key] = dict(label=label, errors=errors)
+        else:
+            strategies[key] = dict(label=label, short=short, description=description, amounts=check['amounts'], source=source, custom=is_custom,
+                                   hypothetical=check['hypothetical_used'])
+        return check
+
     if user_amounts is not None:
-        check = validate_alternative(user_amounts, budget, eligible)
-        if check['ok']:
-            strategies['C'] = dict(label='User-defined alternative', amounts=check['amounts'], source='your alternative (not saved to Holdings)')
+        name = meta_c.get('name') or S.DEFAULT_NAMES['C']
+        check_c = checked('C', name, name if meta_c.get('name') else S.SHORT_NAMES['C'], meta_c.get('description') or '', user_amounts, 'your alternative (not saved to Holdings)', False)
+    for item in custom or []:
+        checked(item['key'], item['name'], item['name'], item.get('description') or '', item.get('amounts') or {},
+                'hypothetical strategy "%s" (not saved to Holdings)' % item['name'], True)
+    ordered = {k: strategies[k] for k in sorted(strategies)}
+    return ordered, issues, budget, check_c
+
+
+def strategy_inputs(payload, comparison_rows=None, user_amounts=None, **named):
+    """Current / AI-recommended / user strategies as ticker -> biweekly dollars (the saved values are only ever read).
+
+    The v2.3.7 return shape (strategies, check of C, budget) is kept; named strategies and hypothetical securities are optional keyword arguments
+    (see ``strategy_set``) and withheld strategies are reported by ``strategy_set`` itself."""
+    strategies, _issues, budget, check = strategy_set(payload, comparison_rows, user_amounts, **named)
+    if check is not None and not check['ok']:
+        return strategies, dict(check, ok=False), budget
+    if check is not None:
+        check = dict(check, ok=True)
     return strategies, check, budget
 
 
@@ -381,18 +446,71 @@ def compact(snapshot, *, keep_path=False):
     return out
 
 
+_MEMO = contextvars.ContextVar('strategy_lab_simulation_memo', default=None)
+
+
+@contextlib.contextmanager
+def simulation_memo():
+    """Within one calculation (one ``build_lab_package`` or ``build_selection_sections`` call, one browser session, one thread of work) an identical projection is
+    simulated once (v2.3.8 performance).  The memo key is the COMPLETE input of the projection (every argument, in order), so a hit can only return what a fresh run would
+    return; the stored result is private to the memo (pickled bytes) and every caller receives its own copy, so no caller can alter another's numbers.  The memo is discarded when the
+    calculation ends: nothing is shared between calculations, sessions or evidence versions, and nothing is ever kept across a refresh."""
+    if _MEMO.get() is not None:                      # a calculation that contains another one (the package contains its selection sections) shares one memo
+        yield _MEMO.get()
+        return
+    token = _MEMO.set({'results': {}, 'hits': 0, 'misses': 0})
+    try:
+        yield _MEMO.get()
+    finally:
+        _MEMO.reset(token)
+
+
+def memoized_calculation(function):
+    """Run ``function`` inside ``simulation_memo()`` (see there)."""
+    @functools.wraps(function)
+    def wrapper(*args, **kwargs):
+        with simulation_memo():
+            return function(*args, **kwargs)
+    return wrapper
+
+
+def _memo_key(*parts):
+    try:
+        return json.dumps(parts, default=repr, allow_nan=True)             # insertion order is part of the key: float sums are order-sensitive, so a different order is a different run
+    except (TypeError, ValueError):
+        return None
+
+
 def project(inputs, assumptions, amounts, scenario, horizons, *, espp=None, employer=None, espp_policy=None, events=(), fund_weights=None, start_cash=0.0):
+    memo = _MEMO.get()
+    key = _memo_key(inputs, assumptions, amounts, scenario, horizons, espp, employer, espp_policy, events, fund_weights, start_cash) if memo is not None else None
+    if key is not None and key in memo['results']:
+        memo['hits'] += 1
+        return pickle.loads(memo['results'][key])
     specs = build_specs(inputs, assumptions, employer)
     result, trace = E.simulate(specs, amounts, scenario, horizons, espp=espp, espp_policy=espp_policy, events=events, fund_weights=fund_weights, start_cash=start_cash)
+    if key is not None:
+        memo['misses'] += 1
+        memo['results'][key] = pickle.dumps((result, trace), protocol=pickle.HIGHEST_PROTOCOL)      # a private, immutable copy (bytes): each hit unpickles its own object
     return result, trace
 
 
+def combined_inputs(payload, strategies, *, research_text=None, hypothetical=None):
+    """(inputs, missing, hypothetical_inputs): the actual holdings plus a zero-value input for every hypothetical security that at least one compared strategy funds.
+
+    The hypothetical inputs exist only inside the projection: ``holding_inputs`` (and everything that reports the ACTUAL portfolio) never sees them."""
+    import lab_hypothetical as H
+    inputs, missing = holding_inputs(payload.get('holdings'), payload.get('investor_profile') or {}, research_text)
+    hypo = H.inputs_for(hypothetical, H.used_by(strategies, hypothetical), held=inputs) if hypothetical else {}
+    return dict(inputs, **hypo), missing, hypo
+
+
 def run_lab(payload, *, strategies, methods=('uniform', 'evidence_based'), scenarios=None, horizons=HORIZONS, evidence=None, user_assumptions=None,
-            fund_weights=None, research_text=None, espp_policy=None, employer_spec_override=None, policy=None):
+            fund_weights=None, research_text=None, espp_policy=None, employer_spec_override=None, policy=None, hypothetical=None):
     """Every strategy under every method and scenario with identical conditions.  Returns a JSON-serialisable package."""
     scenarios = scenarios or SCENARIOS
     profile = payload.get('investor_profile') or {}
-    inputs, missing = holding_inputs(payload.get('holdings'), profile, research_text)
+    inputs, missing, hypo = combined_inputs(payload, strategies, research_text=research_text, hypothetical=hypothetical)
     package = dict(schema_version='lab-1', status='Calculated', evidence_policy=normalize_policy(policy), missing_inputs=sorted(set(missing)), horizons=list(horizons), methods={}, strategies={},
                    notes=[FUTURE_FUND_WEIGHTS_NOTE, UNIFORM_LIMITATION, 'Hypothetical scenarios, not forecasts or guarantees; no fees, taxes or transaction costs are modelled.'],
                    classification={t: dict(kind=i['kind'], basis=i['kind_basis']) for t, i in inputs.items()})
@@ -402,8 +520,11 @@ def run_lab(payload, *, strategies, methods=('uniform', 'evidence_based'), scena
         return package
     espp, employer, espp_reason = employer_setup(payload, inputs)
     package['espp'] = dict(included=espp is not None, reason=espp_reason, basis=(employer or {}).get('basis'), yield_=(employer or {}).get('yield'))
+    package['hypothetical_securities'] = {t: dict(name=i.get('name'), asset_type=i['asset_type'], kind=i['kind'], starting_yield=i.get('yield'), starting_value=0.0, starting_cost=0.0,
+                                                  note='Hypothetical: zero actual ownership, no cost and no transactions; it only receives the contributions a strategy assigns to it.') for t, i in hypo.items()}
     for key, item in strategies.items():
-        package['strategies'][key] = dict(label=item['label'], amounts=item['amounts'], source=item['source'], total_biweekly=sum(item['amounts'].values()))
+        package['strategies'][key] = dict(label=item['label'], short=item.get('short') or item['label'], description=item.get('description') or '', custom=bool(item.get('custom')),
+                                          hypothetical=list(item.get('hypothetical') or []), amounts=item['amounts'], source=item['source'], total_biweekly=sum(item['amounts'].values()))
     for method in methods:
         if method == 'user' and not user_assumptions:
             package['methods'][method] = dict(status='Not configured', note='No user-defined security assumptions have been saved.', scenarios={})

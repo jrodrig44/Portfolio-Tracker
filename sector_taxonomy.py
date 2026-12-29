@@ -9,6 +9,8 @@ guess), and "Unclassified direct sector", "Unresolved fund exposure" and cash ar
 """
 from __future__ import annotations
 
+import functools
+
 UNCLASSIFIED_DIRECT = 'Unclassified direct sector'
 UNRESOLVED_FUND = 'Unresolved fund exposure'
 CASH = 'Cash and pending payroll'
@@ -33,11 +35,16 @@ def _key(label):
     return ''.join(c for c in str(label).lower() if c.isalnum())
 
 
-def canonical_sector(label):
-    """The canonical name of an economic sector, or the label unchanged (stripped) when it is not a recognised equivalent."""
-    text = str(label).strip() if label is not None else ''
+@functools.lru_cache(maxsize=4096)
+def _canonical_text(text):
     key = _key(text)
     return _KEYS.get(key) or _ALIASES.get(key) or text
+
+
+def canonical_sector(label):
+    """The canonical name of an economic sector, or the label unchanged (stripped) when it is not a recognised equivalent.  (v2.3.8 performance: the text lookup is memoized.)"""
+    text = str(label).strip() if label is not None else ''
+    return _canonical_text(text)
 
 
 def is_economic_sector(name):
@@ -96,3 +103,17 @@ def fund_fractions(weights):
     """(canonical sector -> fraction, resolved fraction) for one fund; an invalid weight set resolves nothing (see ``assess_fund_weights``)."""
     result = assess_fund_weights(weights)
     return result['fractions'], result['resolved']
+
+
+@functools.lru_cache(maxsize=1024)
+def _assess_cached(items):
+    return assess_fund_weights(dict(items))
+
+
+def assess_fund_weights_cached(weights):
+    """``assess_fund_weights`` memoized by the weight set (v2.3.8 performance: a projection assesses the same few funds thousands of times).  The returned dict is shared;
+    callers must treat it as read-only.  Anything that cannot be hashed is assessed directly."""
+    try:
+        return _assess_cached(tuple(sorted(weights.items(), key=lambda kv: str(kv[0]))))
+    except (TypeError, AttributeError):
+        return assess_fund_weights(weights)
