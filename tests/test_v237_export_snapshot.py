@@ -72,7 +72,7 @@ class SnapshotCapture(unittest.TestCase):
 
     def test_selection_carries_the_calculation_time_and_a_stable_fingerprint(self):
         view, _pl, _s = build()
-        self.assertEqual(view['selection']['calculated_at'], view['snapshot']['captured_at'])
+        self.assertGreaterEqual(view['selection']['calculated_at'], view['snapshot']['captured_at'])         # inputs are frozen when the calculation starts, calculated_at is when it finished (rc2)
         again, _p, _s2 = build()
         self.assertEqual(SNAP.calculation_fingerprint(view), SNAP.calculation_fingerprint(again))     # same inputs and selection: same fingerprint
         other = R.merge_selection(view, R.build_selection_sections(payload(), comparison_rows=ROWS, settings=dict(lab_settings.defaults(), user_amounts=dict(AAA=50.0, RRR=50.0)),

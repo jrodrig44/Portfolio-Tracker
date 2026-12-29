@@ -2800,6 +2800,10 @@ async def index() -> None:
                 ui.markdown(P.sustainability_markdown(report)).classes('w-full min-w-0 max-w-full break-words overflow-x-auto [&_table]:text-sm')
         expansion.on_value_change(open_panel)
 
+    def lab_calc_cache_module():
+        import lab_calc_cache
+        return lab_calc_cache
+
     def lab_context(prepared: dict[str, Any]) -> dict[str, Any]:
         import lab_settings,security_evidence
         from portfolio_strategy import current_contributions
@@ -2807,8 +2811,20 @@ async def index() -> None:
         payload=prepared['payload']
         tickers=sorted(str(r.get('ticker','')).strip().upper() for r in (payload.get('holdings') or []) if (r.get('shares') or 0)>0)
         eligible={r['ticker']:r['current_biweekly'] or 0.0 for r in current_contributions(payload.get('holdings') or [],payload.get('investor_profile') or {}) if r['eligible']}
+        def calculation_key(settings):
+            import lab_calc_cache
+            return lab_calc_cache.inputs_key(payload,prepared['rows'],settings,security_evidence.load_store().get('records'),prepared['weights'])
+        def peek(settings):
+            """The completed calculation of this session when EVERY input is unchanged (see lab_calc_cache), else None.  Reads local files only."""
+            return analysis_ai.setdefault('lab_calc_cache',lab_calc_cache_module().CalculationCache()).peek(calculation_key(settings))
         def build(settings):
-            return build_lab_package(payload,comparison_rows=prepared['rows'],settings=settings,evidence=security_evidence.load_store().get('records'),fund_weights=prepared['weights'])
+            cache=analysis_ai.setdefault('lab_calc_cache',lab_calc_cache_module().CalculationCache())
+            key=calculation_key(settings)
+            report=cache.peek(key)
+            if report is not None: return report
+            report=build_lab_package(payload,comparison_rows=prepared['rows'],settings=settings,evidence=security_evidence.load_store().get('records'),fund_weights=prepared['weights'])
+            cache.store(key,report)
+            return report
         def build_sections(settings,selection):
             from strategy_lab_report import build_selection_sections
             return build_selection_sections(payload,comparison_rows=prepared['rows'],settings=settings,evidence=security_evidence.load_store().get('records'),fund_weights=prepared['weights'],selection=selection)
@@ -2823,7 +2839,7 @@ async def index() -> None:
             return lab_hypothetical.retrieve(ticker,history_loader=yahoo_history_loader,profile_loader=lab_hypothetical.yahoo_profile_loader,cutoff=cutoff,asset_type=asset_type)
         employer_ticker=str(((payload.get('employer_security') or {}).get('ticker')) or (payload.get('investor_profile') or {}).get('employer_stock_ticker') or '').strip().upper()
         evidence_tickers=tickers+([employer_ticker] if employer_ticker and employer_ticker not in tickers else [])    # a closed employer position keeps its history
-        return dict(build=build,build_sections=build_sections,eligible=lambda:eligible,budget=(payload.get('investor_profile') or {}).get('regular_biweekly_contribution'),tickers=tickers,evidence_tickers=evidence_tickers,
+        return dict(build=build,peek=peek,build_sections=build_sections,eligible=lambda:eligible,budget=(payload.get('investor_profile') or {}).get('regular_biweekly_contribution'),tickers=tickers,evidence_tickers=evidence_tickers,
             evidence_records=lambda:security_evidence.load_store().get('records',{}),refresh_evidence=refresh_evidence,retrieve_hypothetical=retrieve_hypothetical,
             notify=lambda message,kind='info':ui.notify(message,type=kind),protect=make_lab_protect())
 

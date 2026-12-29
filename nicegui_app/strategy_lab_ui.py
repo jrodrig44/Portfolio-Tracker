@@ -122,7 +122,7 @@ def render_lab_views(report, state, *, prefix='lab', selection_api=None):
         if report.get('evidence_matrix'):
             ui.label('Which metrics are actually supported (provenance of each)').classes('text-base font-semibold')
             ui.markdown(P.matrix_markdown(report)).classes(RICH).props(f'data-testid={prefix}-evidence-matrix')
-        ui.label('Manual issuer evidence (owner-entered or verified)').classes('text-base font-semibold')
+        ui.label('Manual issuer evidence (owner-entered, owner-attested or second-party review recorded; none is independently authenticated)').classes('text-base font-semibold')
         ui.markdown(CP.manual_evidence_markdown(report)).classes(RICH).props(f'data-testid={prefix}-manual-evidence')
     if report.get('limitations'):
         with _expansion('Calculation limitations', f'{prefix}-limitations', memory=memory):
@@ -473,11 +473,15 @@ def render_strategy_lab(container, context, state):
         export = state.setdefault('lab_export', SNAP.ExportState())
         import lab_selection as SEL
         export.pending(SEL.normalize(sticky_lab.get('method') or settings.get('method'), sticky_lab.get('scenario') or settings.get('scenario'), sticky_lab.get('treatment') or settings.get('distribution_treatment')))
-        holder['body'].clear()
-        with holder['body']:
-            ui.spinner(size='lg'); ui.label('Calculating projections locally (no AI request, no market request)...').classes('text-sm')
+        # v2.3.8 rc2: when this session's last completed calculation used exactly these inputs (lab_calc_cache), show it again at once: no spinner, no recalculation, the original
+        # calculated-at time and fingerprint.  Any changed input (a price, a setting, evidence, a new day) misses and calculates exactly as before.
+        reused = await run.io_bound(context['peek'], settings) if context.get('peek') else None
+        if reused is None:
+            holder['body'].clear()
+            with holder['body']:
+                ui.spinner(size='lg'); ui.label('Calculating projections locally (no AI request, no market request)...').classes('text-sm')
         try:
-            report = await run.io_bound(context['build'], settings)
+            report = reused if reused is not None else await run.io_bound(context['build'], settings)
         except Exception as error:                                                  # noqa: BLE001 - the page must stay usable
             export.failed(export.selection or {}, type(error).__name__)
             holder['body'].clear()
@@ -537,7 +541,7 @@ def render_strategy_lab(container, context, state):
                 ui.button('Clear alternative', icon='restart_alt', on_click=reset_alt).props('data-testid=lab-alt-reset flat').classes('min-h-11')
             update_status()
         with _expansion('Security evidence and your own assumptions', 'lab-evidence', memory=memory):
-            ui.label('Verified price and distribution history adjusts the evidence-based method only when it exists. Refreshing makes a Yahoo Finance request for each holding (manual, never automatic).').classes('text-sm break-words')
+            ui.label('Stored price and distribution history (provider-reported; not verified by the application) adjusts the evidence-based method only when it exists. Refreshing makes a Yahoo Finance request for each holding (manual, never automatic).').classes('text-sm break-words')
             evidence_note = ui.label('').classes('text-sm break-words').props('data-testid=lab-evidence-status')
             def evidence_text():
                 records = context['evidence_records']()

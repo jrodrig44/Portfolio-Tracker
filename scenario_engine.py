@@ -187,6 +187,9 @@ def simulate(specs, amounts, scenario, horizons=HORIZONS, *, espp=None, espp_pol
         value, income = float(spec['value']), float(spec['income'])
         yield_ = income / value if value > 0 else spec.get('yield')
         state[ticker] = dict(trend_p=1.0, trend_d=1.0, p=1.0, d=(yield_ or 0.0), d0=(yield_ or 0.0), yield_=yield_, units=[], deposited=0.0, reinvested=0.0,
+                             # v2.3.8 rc2 per-security ledger (bookkeeping only; no calculation reads these): ESPP payroll converted to shares, the discount benefit received as shares,
+                             # sale proceeds reinvested INTO this security, gross sales OUT of it, and the price gain on the units held through each step
+                             espp_payroll=0.0, espp_benefit=0.0, sale_in=0.0, sale_out=0.0, gain=0.0,
                              cg=(1 + float(spec['price_growth'])) ** (1.0 / PERIODS), dg=(1 + float(spec['dividend_growth'])) ** (1.0 / PERIODS),
                              own=[normalize_event(e) for e in spec.get('events', ())])
         if value > 0:
@@ -238,6 +241,7 @@ def simulate(specs, amounts, scenario, horizons=HORIZONS, *, espp=None, espp_pol
         gain = 0.0
         for ticker, st in state.items():
             held = units_now[ticker]
+            st['gain'] += held * (st['p'] - p_prev[ticker])
             gain += held * (st['p'] - p_prev[ticker])
             p_prev[ticker] = st['p']
         totals['gain'] += gain
@@ -273,6 +277,7 @@ def simulate(specs, amounts, scenario, horizons=HORIZONS, *, espp=None, espp_pol
                     lot['purchase_market_value'] -= basis_part
                     lot['cost'] = (lot['cost'] or 0.0) * (1 - fraction)
                     lot['sold'] = True
+                    st['sale_out'] += gross
                     totals['sale_gross'] += gross
                     totals['sale_costs'] += costs
                     net = gross - costs
@@ -281,6 +286,7 @@ def simulate(specs, amounts, scenario, horizons=HORIZONS, *, espp=None, espp_pol
                             tstate = state[target]
                             slice_ = net * amount / weights_total
                             _add_units(tstate, 'new', slice_ / tstate['p'], slice_)
+                            tstate['sale_in'] += slice_
                         totals['sale_reinvested'] += net
                     else:
                         cash_sales += net
@@ -306,6 +312,8 @@ def simulate(specs, amounts, scenario, horizons=HORIZONS, *, espp=None, espp_pol
                     purchase = payroll / (1 - float(espp['discount_pct']) / 100.0)
                     totals['benefit'] += purchase - payroll
                     st = state[employer]
+                    st['espp_payroll'] += payroll
+                    st['espp_benefit'] += purchase - payroll
                     units = purchase / st['p']
                     st['units'].append(dict(kind='espp', units=units, cost=payroll, buy_step=step, purchase_market_value=purchase))
                     payroll = 0.0
@@ -372,7 +380,8 @@ def holding_detail(state, specs, values, incomes, ending, income):
             price_index=st['p'], distribution_index=st['d'], units=units, units_start=start_value, value=values[ticker], income=incomes[ticker],
             start_value=start_value, start_income=float(specs[ticker]['income']), start_yield_pct=start_yield * 100,
             end_yield_pct=(st['d'] / st['p'] * 100) if st['p'] else None, yield_ratio=(st['d'] / st['p'] / start_yield) if start_yield and st['p'] else None,
-            deposited=st['deposited'], reinvested=st['reinvested'],
+            deposited=st['deposited'], reinvested=st['reinvested'], espp_payroll=st['espp_payroll'], espp_discount_benefit=st['espp_benefit'],
+            sale_proceeds_reinvested_in=st['sale_in'], espp_sold_gross=st['sale_out'], capital_appreciation=st['gain'],
             value_share_pct=values[ticker] / ending * 100 if ending > 0 else None, income_share_pct=incomes[ticker] / income * 100 if income > 0 else None)
     return out
 
@@ -404,6 +413,11 @@ def _snapshot(years, step, state, specs, values, incomes, ending, income, start_
     for target in INCOME_TARGETS:
         hit = next((i + 1 for i, v in enumerate(income_path) if v >= target), None)
         milestones[str(int(target))] = None if hit is None else (0.0 if start_income >= target else hit / PERIODS)
+    # Employer exposure, split (rc2): shares ACTUALLY OWNED (value at the end price), of which ESPP lots bought but not yet sold under the policy (a sell-all policy still owns the lot
+    # bought in the final period until the next period's scheduled sale), versus payroll CASH awaiting the next purchase, which is not owned stock and is excluded from
+    # employer_exposure_pct.  The economic exposure adds the pending payroll because that cash is committed to the employer purchase; it is disclosed apart, never merged.
+    employer_owned = values.get(employer, 0.0) if employer else 0.0
+    employer_unsold = sum(l['units'] for l in state[employer]['units'] if l['kind'] == 'espp' and not l.get('sold')) * state[employer]['p'] if employer in state else 0.0
     reconciliation = ending - (start_value + totals['regular'] + totals['espp'] + totals['benefit'] + totals['gain'] + totals['generated']
                                - totals['withdrawn'] - totals['sale_costs'])
     return dict(
@@ -432,6 +446,9 @@ def _snapshot(years, step, state, specs, values, incomes, ending, income, start_
         top3_value_pct=sum(w for _, w in ranked_values[:3]) if ranked_values else None, top3_value_holdings=[dict(ticker=t, share_pct=w) for t, w in ranked_values[:3]],
         holding_concentration_hhi=sum(w * w for w in weights.values()) if weights else None,
         employer_exposure_pct=values.get(employer, 0.0) / ending * 100 if employer and ending > 0 else None,
+        employer_owned_value=employer_owned if employer else None, employer_unsold_espp_value=employer_unsold if employer else None,
+        employer_pending_purchase_cash=payroll if employer else None,
+        employer_economic_exposure_pct=(employer_owned + payroll) / ending * 100 if employer and ending > 0 else None,
         income_by_ticker=incomes, income_share_pct=income_share,
         holdings_detail=holding_detail(state, specs, values, incomes, ending, income),
         top_income_sources=[dict(ticker=t, share_pct=s) for t, s in ranked[:3]],

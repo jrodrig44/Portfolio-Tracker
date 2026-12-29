@@ -215,12 +215,62 @@ def main() -> None:
                 time.sleep(float(control["lab_delay"]))
             if control.get("lab_fail"):
                 raise RuntimeError("injected calculation failure")
-        return original_sections(*a, **kw)
+        import time as _t
+        t0 = _t.perf_counter()
+        try:
+            return original_sections(*a, **kw)
+        finally:
+            if sys._getframe(1).f_code.co_name == "build_sections":
+                control["section_seconds"] = control.get("section_seconds", 0.0) + (_t.perf_counter() - t0)
     lab_report.build_selection_sections = controlled_sections
+
+    # Instrumentation of the Strategy Lab calculation path (idle-recalculation measurements): how many full builds, selection builds and input preparations ran, how long they took and how much
+    # CPU the server process used.  Read-only wrappers; results are unchanged.
+    import time as _time
+    lab_counts = {"builds": 0, "build_seconds": 0.0, "prepares": 0, "prepare_seconds": 0.0}
+    _build = lab_report.build_lab_package
+
+    def counted_build(*a, **kw):
+        t0 = _time.perf_counter()
+        try:
+            return _build(*a, **kw)
+        finally:
+            lab_counts["builds"] += 1
+            lab_counts["build_seconds"] += _time.perf_counter() - t0
+    lab_report.build_lab_package = counted_build
+
+    from nicegui_app.services import integrated_ai as _integrated
+    _prepare = application.prepare_snapshot
+
+    def counted_prepare(*a, **kw):
+        t0 = _time.perf_counter()
+        try:
+            return _prepare(*a, **kw)
+        finally:
+            lab_counts["prepares"] += 1
+            lab_counts["prepare_seconds"] += _time.perf_counter() - t0
+    application.prepare_snapshot = counted_prepare
 
     @app.get("/test-mode/refresh-count")
     def refresh_count():
-        return counts
+        try:
+            import lab_calc_cache
+            cache = lab_calc_cache.totals()
+        except ImportError:       # the rc1 tree has no calculation cache (before/after measurements)
+            cache = {"hits": 0, "misses": 0}
+        return dict(counts, lab=dict(lab_counts, section_builds=control.get("section_calls", 0), section_seconds=control.get("section_seconds", 0.0), cache=cache),
+                    cpu_seconds=_time.process_time())
+
+    @app.post("/test-mode/strategies/{n}")
+    def make_strategies(n: int):
+        """Create D, E, ... so that the Lab compares 3 + n strategies (allocations always add up to the saved regular budget)."""
+        import lab_strategies as S
+        store = S.load()
+        for i in range(n):
+            amounts = {"AAA": 100.0 - i * 5, "BBB": 60.0 + i * 5, "CCC": 60.0, "DDD": 40.0, "EEE": 20.0}
+            store, _key = S.create(store, "Measured strategy %d" % (i + 1), "instrumentation only", amounts)
+        S.save(store)
+        return {"strategies": [item["key"] for item in S.load()["strategies"]]}
 
     @app.post("/test-mode/lab-delay/{seconds}")
     def lab_delay(seconds: float):

@@ -413,7 +413,7 @@ class Diagnostics(unittest.TestCase):
         self.assertEqual(report['snapshot']['manual_evidence'][0]['verification_status'], 'owner_entered')
         text = P.lab_markdown(report)
         self.assertIn('Manual issuer evidence', text)
-        self.assertNotIn('verified_issuer', json.dumps(report['snapshot']['manual_evidence']))
+        self.assertNotIn('second_party_review', json.dumps(report['snapshot']['manual_evidence']))
 
 
 class NoProviderRequests(unittest.TestCase):

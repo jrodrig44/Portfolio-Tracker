@@ -15,11 +15,16 @@ Audit of what is reused (no second research framework is created):
 Rules
 * Different definitions are never interchanged: FFO, Core FFO, MFFO and AFFO are separate metrics, and a coverage ratio is derived only
   from the matching per-share metric and the distribution per share of the SAME reporting period.
-* Owner-entered evidence is never labelled verified, however the owner confirms it.  The owner can ATTEST an entry (``attest_entry``: they compared it with the cited
-  source; class 'owner_attested', "not independently verified").  Only ``verify_entry`` makes an entry 'verified' ('Verified issuer evidence'), and it demands what the
+* Evidence vocabulary (rc2).  The application can NOT authenticate a second-party reviewer (it has no identity check) and can NOT open or read the document a review cites,
+  so it never claims that evidence is independently verified.  It distinguishes, weakest claim first: 'owner_entered' (typed in, nothing else), 'owner_attested' (the owner says
+  they compared it with the cited source), 'provider_reported' (a data provider's figure, not verified by the application), 'second_party_review' (a RECORD that a named person other
+  than the owner reviewed the document: the record is complete and traceable, but the reviewer's identity and the document are not authenticated by the application) and
+  'independently_authenticated' (reserved in the vocabulary; NEVER assigned by this application, there is no code path that produces it).
+* The owner can ATTEST an entry (``attest_entry``).  Only ``record_second_party_review`` (legacy name ``verify_entry``) records a second-party review, and it demands what the
   owner's own confirmation cannot supply: a traceable source reference, a named reviewer other than the owner, a closed review method, a plausible review date and the SHA-256
-  of the reviewed document.  A stored record without that review is downgraded to 'owner_attested' when read, so editing the file cannot create verified evidence either.
-  Imports are always 'owner_entered'.
+  of the reviewed document.  A stored record without that review is downgraded to 'owner_attested' when read, so editing the file cannot create a recorded review either.
+  The persisted status value for a recorded review stays 'verified' (stores written by earlier 2.3.8 builds remain readable); it is always DISPLAYED as "Second-party review
+  recorded".  Imports are always 'owner_entered'.
 * The ledger is append-only.  A conflicting entry is refused unless a replace reason is given; the old entry is kept, marked
   'superseded', and the replacement starts again at 'owner_entered'.
 * Nothing here contacts a provider, the SEC or an AI service, and no secrets are stored (only whitelisted fields; credentials in
@@ -43,24 +48,28 @@ VERSION = 1
 
 # Evidence classes.  'owner_entered' and 'owner_attested' are additions to the six requested classes.  An issuer-document figure typed in by the owner is 'owner_entered'.  When the
 # owner records that they compared it with the cited document it becomes 'owner_attested': a statement by the same person who typed it, so it is NEVER 'verified_issuer'.
-# 'verified_issuer' needs an independent review record (a named reviewer other than the owner, a traceable document reference and the SHA-256 of the document reviewed) that
-# the owner's own confirmation cannot supply (see ``verify_entry``).
-VERIFIED_ISSUER, PROVIDER_REPORTED, HISTORICAL, DERIVED, SCENARIO, UNAVAILABLE, OWNER_ENTERED, OWNER_ATTESTED = (
-    'verified_issuer', 'provider_reported', 'historical_observation', 'derived', 'scenario_assumption', 'unavailable', 'owner_entered', 'owner_attested')
-EVIDENCE_CLASSES = (VERIFIED_ISSUER, PROVIDER_REPORTED, HISTORICAL, DERIVED, SCENARIO, UNAVAILABLE, OWNER_ENTERED, OWNER_ATTESTED)
+# 'second_party_review' needs a review record (a named reviewer other than the owner, a traceable document reference and the SHA-256 of the document reviewed) that the owner's own
+# confirmation cannot supply (see ``record_second_party_review``).  It is a RECORD of a review, not authentication: the application cannot verify who the reviewer is or read the document.
+SECOND_PARTY_REVIEW, PROVIDER_REPORTED, HISTORICAL, DERIVED, SCENARIO, UNAVAILABLE, OWNER_ENTERED, OWNER_ATTESTED = (
+    'second_party_review', 'provider_reported', 'historical_observation', 'derived', 'scenario_assumption', 'unavailable', 'owner_entered', 'owner_attested')
+INDEPENDENTLY_AUTHENTICATED = 'independently_authenticated'       # vocabulary only: this application has no way to authenticate a reviewer or a document, so it never assigns this class
+EVIDENCE_CLASSES = (SECOND_PARTY_REVIEW, PROVIDER_REPORTED, HISTORICAL, DERIVED, SCENARIO, UNAVAILABLE, OWNER_ENTERED, OWNER_ATTESTED)      # every class an entry or metric can actually have
 CLASS_LABELS = {
-    VERIFIED_ISSUER: 'Verified issuer evidence (independent review recorded)',
-    PROVIDER_REPORTED: 'Provider-reported (not independently verified)',
-    HISTORICAL: 'Historical observation',
+    SECOND_PARTY_REVIEW: 'Second-party review recorded (reviewer and document not authenticated by the application)',
+    PROVIDER_REPORTED: 'Provider-reported (not verified by the application)',
+    HISTORICAL: 'Historical observation (provider-reported, not verified by the application)',
     DERIVED: 'Derived by the application',
     SCENARIO: 'Scenario assumption',
     UNAVAILABLE: 'Unavailable',
-    OWNER_ENTERED: 'Owner-entered (not verified)',
-    OWNER_ATTESTED: 'Owner-attested (not independently verified)',
+    OWNER_ENTERED: 'Owner-entered (no attestation or review)',
+    OWNER_ATTESTED: 'Owner-attested (not reviewed by a second party)',
+    INDEPENDENTLY_AUTHENTICATED: 'Independently authenticated (never assigned by this application)',
 }
+AUTHENTICATION_LIMIT = ('The application cannot authenticate a second-party reviewer and cannot inspect the document a review cites. A recorded review states who claims to have '
+                        'reviewed which document (by SHA-256); it is not independently authenticated evidence.')
 OWNER_ENTERED_STATUS, ATTESTED, VERIFIED, REJECTED, SUPERSEDED = 'owner_entered', 'owner_attested', 'verified', 'rejected', 'superseded'
 VERIFICATION_STATUSES = (OWNER_ENTERED_STATUS, ATTESTED, VERIFIED, REJECTED, SUPERSEDED)
-STATUS_LABELS = {OWNER_ENTERED_STATUS: 'Owner-entered, not verified', ATTESTED: 'Owner-attested, not independently verified', VERIFIED: 'Independently verified', REJECTED: 'Rejected', SUPERSEDED: 'Superseded'}
+STATUS_LABELS = {OWNER_ENTERED_STATUS: 'Owner-entered, no attestation or review', ATTESTED: 'Owner-attested, not reviewed by a second party', VERIFIED: 'Second-party review recorded (not authenticated)', REJECTED: 'Rejected', SUPERSEDED: 'Superseded'}
 PROVENANCES = ('issuer_document', 'provider', 'owner_calculation', 'other')
 
 REQUIRED_FIELDS = ('security', 'metric', 'value', 'unit', 'reporting_period', 'source', 'source_ref', 'entered_on', 'provenance')
@@ -362,7 +371,7 @@ def traceable_reference(reference):
 
 def attest_entry(store, entry_id, attested_by, method, attested_on):
     """The owner records that THEY compared the figure with the cited source.  This is an attestation by the person who entered it: it is labelled 'Owner-attested, not
-    independently verified' everywhere and never becomes 'Verified issuer evidence'."""
+    reviewed by a second party' everywhere and never becomes a recorded second-party review."""
     entry = _find(store, entry_id)
     problems = []
     if entry['verification_status'] not in (OWNER_ENTERED_STATUS, ATTESTED):
@@ -379,31 +388,31 @@ def attest_entry(store, entry_id, attested_by, method, attested_on):
     if problems:
         raise ValueError(' '.join(problems))
     entry['verification_status'] = ATTESTED
-    entry['verification'] = dict(kind='owner_attestation', independent=False, attested_by=str(attested_by).strip(), method=str(method).strip(), attested_on=str(attested_on))
+    entry['verification'] = dict(kind='owner_attestation', second_party=False, authenticated=False, attested_by=str(attested_by).strip(), method=str(method).strip(), attested_on=str(attested_on))
     return entry
 
 
-def verify_entry(store, entry_id, reviewer, method, verified_on, document_sha256, *, today=None):
-    """The only way to reach 'verified' (and so 'Verified issuer evidence'): an INDEPENDENT review is recorded.  Every one of these is required and checked, and the owner's own
+def record_second_party_review(store, entry_id, reviewer, method, verified_on, document_sha256, *, today=None):
+    """The only way to reach the persisted status 'verified' (displayed as 'Second-party review recorded'): a SECOND-PARTY review is recorded.  Every one of these is required and checked, and the owner's own
     confirmation can supply none of them by itself: a traceable source reference (SEC accession number or https document URL), a named reviewer who is not the owner (and not the
     person who entered the entry), one of the closed review methods, the review date (not before the entry, not in the future) and the SHA-256 of the exact document reviewed, so
-    anyone can re-check the figure against the same file.  The application cannot authenticate the reviewer or read the document: the record states who claims the review and
-    what they reviewed; it does not turn the entry into a fact the application established itself."""
+    anyone can re-check the figure against the same file.  The application cannot authenticate the reviewer or read the document (AUTHENTICATION_LIMIT): the record states who claims
+    the review and what they reviewed; it does not turn the entry into a fact the application established itself, and it never produces 'independently_authenticated'."""
     entry = _find(store, entry_id)
     problems = []
     if entry['verification_status'] not in (OWNER_ENTERED_STATUS, ATTESTED):
-        problems.append('Only an owner-entered or owner-attested entry can be verified (this one is %s).' % STATUS_LABELS.get(entry['verification_status'], entry['verification_status']))
+        problems.append('Only an owner-entered or owner-attested entry can have a second-party review recorded (this one is %s).' % STATUS_LABELS.get(entry['verification_status'], entry['verification_status']))
     if entry.get('provenance') not in ('issuer_document', 'provider'):
-        problems.append('Only an entry whose provenance is an issuer document or a provider can be independently verified (this one is %s).' % (entry.get('provenance') or 'unstated'))
+        problems.append('Only an entry whose provenance is an issuer document or a provider can have a second-party review recorded (this one is %s).' % (entry.get('provenance') or 'unstated'))
     if not traceable_reference(entry.get('source_ref')):
-        problems.append('Independent verification needs a traceable source reference (an SEC accession number or an https link to the document); %r is not one.' % str(entry.get('source_ref') or ''))
+        problems.append('A recorded second-party review needs a traceable source reference (an SEC accession number or an https link to the document); %r is not one.' % str(entry.get('source_ref') or ''))
     name = ' '.join(str(reviewer or '').split())
     entered_by = ' '.join(str(entry.get('entered_by') or 'owner').split()).lower()
     attested_by = ' '.join(str((entry.get('verification') or {}).get('attested_by') or '').split()).lower()
     if name.lower() in OWNER_NAMES or (name and (name.lower() == entered_by or (attested_by and name.lower() == attested_by))):
-        problems.append('The reviewer must be someone other than the owner who entered (or attested) the figure; the owner confirming their own entry is an attestation, not a verification.')
+        problems.append('The reviewer must be someone other than the owner who entered (or attested) the figure; the owner confirming their own entry is an attestation, not a second-party review.')
     elif len(name) < 3:
-        problems.append('A named independent reviewer is required.')
+        problems.append('A named second-party reviewer is required.')
     if str(method or '').strip() not in INDEPENDENT_METHODS:
         problems.append('Review method must be one of: %s.' % ', '.join(INDEPENDENT_METHODS))
     digest = str(document_sha256 or '').strip().lower()
@@ -420,9 +429,12 @@ def verify_entry(store, entry_id, reviewer, method, verified_on, document_sha256
     if problems:
         raise ValueError(' '.join(problems))
     entry['verification_status'] = VERIFIED
-    entry['verification'] = dict(kind='independent_review', independent=True, reviewer=name, method=str(method).strip(), verified_on=str(verified_on), document_sha256=digest,
+    entry['verification'] = dict(kind='second_party_review', second_party=True, authenticated=False, reviewer=name, method=str(method).strip(), verified_on=str(verified_on), document_sha256=digest,
                                  previously_attested_by=(entry.get('verification') or {}).get('attested_by'))
     return entry
+
+
+verify_entry = record_second_party_review       # legacy name kept for callers written against the first 2.3.8 release candidate; it records a review, it does not authenticate one
 
 
 def reject_entry(store, entry_id, reason, rejected_on=None):
@@ -460,19 +472,19 @@ def rows_from_csv(text):
 # Evidence view
 # ----------------------------------------------------------------------------------------------------------------------
 def _independent(entry):
-    """A 'verified' entry whose stored record really contains an independent review (a hand-edited file cannot create verified evidence by setting a status)."""
+    """A 'verified' (recorded-review) entry whose stored record really contains a second-party review (a hand-edited file cannot create one by setting a status)."""
     record = entry.get('verification') or {}
-    return (entry.get('verification_status') == VERIFIED and record.get('independent') is True and bool(_SHA256.match(str(record.get('document_sha256') or '')))
+    return (entry.get('verification_status') == VERIFIED and record.get('second_party') is True and bool(_SHA256.match(str(record.get('document_sha256') or '')))
             and str(record.get('method') or '') in INDEPENDENT_METHODS and bool(str(record.get('reviewer') or '').strip()) and traceable_reference(entry.get('source_ref')))
 
 
 def entry_class(entry):
-    """'verified_issuer' only for an issuer-document entry with a recorded INDEPENDENT review.  The owner's own confirmation gives 'owner_attested'; everything else keeps an
+    """'second_party_review' only for an issuer-document entry with a recorded SECOND-PARTY review (never 'independently_authenticated': the application cannot authenticate).  The owner's own confirmation gives 'owner_attested'; everything else keeps an
     honest, weaker class."""
     if entry.get('provenance') == 'provider':
         return PROVIDER_REPORTED
     if _independent(entry) and entry.get('provenance') == 'issuer_document':
-        return VERIFIED_ISSUER
+        return SECOND_PARTY_REVIEW
     if entry.get('verification_status') in (ATTESTED, VERIFIED):
         return OWNER_ATTESTED
     return OWNER_ENTERED
@@ -530,7 +542,7 @@ def _derive(metric, row, entries, dps_by_period):
                    inputs=[dict(metric=source_key, value=entry['value'], period=entry['reporting_period'], verification_status=entry['verification_status']),
                            dict(metric='distribution_per_share', value=float(dps[period]), period=entry['reporting_period'], verification_status='stored distribution history')],
                    formula='%s (period %s: %s / %s)' % (formula, entry['reporting_period'], entry['value'], dps[period]),
-                   input_status='independently verified inputs' if independent else 'owner-attested inputs' if attested else 'unverified inputs')
+                   input_status='second-party-reviewed inputs (review not authenticated)' if independent else 'owner-attested inputs' if attested else 'unverified inputs')
         return row
     positive = [e for e in candidates if is_coverage or e['value'] > 0]
     row['reason'] = ('No distribution per share for the same period as the %s entered (%s); periods are never mixed.' % (source_def['label'], ', '.join(e['reporting_period'] for e in candidates))

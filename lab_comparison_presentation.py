@@ -2,10 +2,11 @@
 
 These renderers read the calculated report only (never live inputs), so they are safe to use from a snapshot or an export.  Everything is labelled
 hypothetical; counts of first places are never probabilities and are always split into outright, shared and total (a tie counts for every tied strategy, so a total can exceed the number of
-scenarios); a hypothetical security is always marked and never described as a holding; manual issuer evidence is shown with its class (owner-entered, owner-attested or independently verified).
+scenarios); a hypothetical security is always marked and never described as a holding; manual issuer evidence is shown with its class (owner-entered, owner-attested or second-party review recorded; never independently authenticated).
 """
 from __future__ import annotations
 
+import lab_hypothetical as LH
 import strategy_lab_presentation as P
 import strategy_stress as X
 from portfolio_strategy_presentation import md_table, money, pct, signed_money, signed_pct
@@ -83,7 +84,7 @@ def hypothetical_markdown(report):
     for r in items:
         rows.append([r['ticker'], r.get('name') or 'Unavailable', r.get('asset_type') or 'Unavailable', money(r.get('price')) if r.get('price') is not None else 'Unavailable',
                      r.get('price_date') or 'Unavailable', money(r.get('annual_distribution_per_share')) if r.get('annual_distribution_per_share') is not None else 'Unavailable',
-                     pct(float(r['expense_ratio']) * 100.0, 2) if r.get('expense_ratio') is not None else 'Unavailable', r.get('source') or 'Unavailable',
+                     LH.expense_ratio_text(r.get('expense_ratio')), r.get('source') or 'Unavailable',
                      (r.get('retrieved_at') or 'Unavailable').replace('T', ' ')[:19], ', '.join(names[k] for k in r['used_by']) or 'not used',
                      '; '.join(r.get('missing') or []) or 'none'])
     return '\n'.join(['Hypothetical securities are NOT holdings: zero shares, zero cost, no transactions, and no effect on valuation, income, Health or saved AI assessments. They only receive the '
@@ -118,7 +119,7 @@ def stress_comparison_markdown(report, horizon=10, groups=None, banner=True):
             r = (s['strategies'] or {}).get(k) or {}
             cells.append('%s / %s' % (money(r['ending_value']), money(r['annual_income'])) if r.get('status') == 'Calculated' else 'Not calculated')
         rk = s.get('rankings') or {}
-        rows.append([s['label']] + cells + [_ranking(rk.get(q), report) for q in RANK_LABELS])
+        rows.append([s['label'] + (' (%d biweekly pay periods skipped)' % s['pay_periods_skipped'] if s.get('pay_periods_skipped') else '')] + cells + [_ranking(rk.get(q), report) for q in RANK_LABELS])
     shown = [s for s in comp['scenarios'] if not groups or s['group'] in groups]               # the counts describe the scenarios on display, so a group filter changes them consistently
     detail = X.tally_first_places(shown, keys)
     count_rows = [[RANK_LABELS[q]] + ['%d + %d = %d' % (detail[q]['outright'].get(k, 0), detail[q]['shared'].get(k, 0), detail[q]['total'].get(k, 0)) for k in keys]
@@ -175,6 +176,18 @@ def espp_strategy_block(report, strategy, lens=None):
     return (block if isinstance(block, dict) else None), lens, espp
 
 
+def threshold_cell(row, threshold, horizon=None):
+    """One employer-concentration cell, from the shared strategy_stress.threshold_outcome (so the Markdown, the CSV, the JSON and the UI cannot disagree):
+    'year 4.5' for a first crossing, 'not reached' (or 'not reached within N years') when the projected path never gets there, 'unavailable' when no exposure path exists."""
+    import strategy_stress as X
+    status, year = X.threshold_outcome(row, threshold, horizon)
+    if status == 'reached':
+        return 'year %s' % ('%.2f' % year).rstrip('0').rstrip('.')
+    if status == 'not_reached':
+        return 'not reached' if horizon is None else 'not reached within %s years' % horizon
+    return 'unavailable'
+
+
 def espp_threshold_markdown(report, strategy, lens=None):
     block, lens, _ = espp_strategy_block(report, strategy, lens)
     if not block or not block.get('thresholds'):
@@ -182,9 +195,10 @@ def espp_threshold_markdown(report, strategy, lens=None):
     thresholds = block['thresholds']
     rows = []
     for r in block['rows']:
-        t = r.get('employer_threshold_years') or {}
-        rows.append([r['label']] + [('year %s' % t[str(x)] if str(x) in t and t[str(x)] is not None else ('year %s' % t[x] if x in t and t[x] is not None else 'not reached')) for x in thresholds])
-    return md_table(('ESPP strategy',) + tuple('Employer stock reaches %s%%' % ('%g' % x) for x in thresholds), rows)
+        peak = r.get('employer_peak_exposure_pct')
+        rows.append([r['label']] + [threshold_cell(r, x) for x in thresholds]
+                    + [('unavailable' if peak is None else '%.2f%% (never owned)' % peak if r.get('employer_peak_exposure_year') is None else '%.2f%% (year %s)' % (peak, ('%.2f' % r['employer_peak_exposure_year']).rstrip('0').rstrip('.')))])
+    return md_table(('ESPP strategy',) + tuple('Employer stock reaches %s%%' % ('%g' % x) for x in thresholds) + ('Peak employer exposure',), rows)
 
 
 def espp_by_strategy_markdown(report, lens=None, horizon=10, banner=True):
@@ -193,6 +207,8 @@ def espp_by_strategy_markdown(report, lens=None, horizon=10, banner=True):
         return 'No active ESPP stream to compare.'
     names = _names(report)
     parts = ([P.selection_line(report), ''] if banner else []) + [
+        'Employer exposure counts only employer shares OWNED at the end date, at the end price, as a share of total wealth. Payroll deducted but not yet used to buy shares is cash, not owned stock, and is reported apart (pending payroll cash; the economic exposure column adds it back). '
+        'Under a sell policy the lot bought in the final pay period is still owned until its scheduled sale in the next period, so a sell-all row can show a small residual exposure equal to that one purchase; it is not a retained position. '
         'Each strategy is evaluated independently with the same ESPP assumptions ($ amount, discount and cadence are inputs, never advice). Thresholds are scenario controls that show when '
         'employer-stock concentration is reached; they are not trading rules, and no sale eligibility or tax is assumed.']
     for k in keys:
@@ -245,8 +261,8 @@ def csv_files(report):
                                             [[r['strategy'], r['name'], r['security'], r['biweekly'], r['percent_of_budget'], r['annual'], 'yes' if r['hypothetical'] else 'no'] for r in strategy_rows(report)])
     items = hypothetical_items(report)
     if items:
-        files['hypothetical_securities.csv'] = make(['ticker', 'name', 'asset_type', 'price', 'price_date', 'trailing_distribution_per_share', 'expense_ratio', 'source', 'retrieved_at', 'used_by_strategies', 'missing_evidence'],
-                                               [[r.get('ticker'), r.get('name'), r.get('asset_type'), r.get('price'), r.get('price_date'), r.get('annual_distribution_per_share'), r.get('expense_ratio'),
+        files['hypothetical_securities.csv'] = make(['ticker', 'name', 'asset_type', 'price', 'price_date', 'trailing_distribution_per_share', 'expense_ratio_fraction', 'expense_ratio_percent', 'source', 'retrieved_at', 'used_by_strategies', 'missing_evidence'],
+                                               [[r.get('ticker'), r.get('name'), r.get('asset_type'), r.get('price'), r.get('price_date'), r.get('annual_distribution_per_share'), r.get('expense_ratio'), LH.expense_ratio_percent(r.get('expense_ratio')),
                                                  r.get('source'), r.get('retrieved_at'), ' '.join(r['used_by']), '; '.join(r.get('missing') or [])] for r in items])
     keys = P.strategy_keys(report)
     rows = []
@@ -256,7 +272,7 @@ def csv_files(report):
             rk = s.get('rankings') or {}
             for k in keys:
                 r = (s['strategies'] or {}).get(k) or {}
-                rows.append([h, s['key'], s['label'], s['group'], k, P.strategy_name(k, report), r.get('status'), r.get('ending_value'), r.get('annual_income'), r.get('value_change_pct'), r.get('income_change_pct'),
+                rows.append([h, s['key'], s['label'], s['group'], s.get('pay_periods_skipped'), k, P.strategy_name(k, report), r.get('status'), r.get('ending_value'), r.get('annual_income'), r.get('value_change_pct'), r.get('income_change_pct'),
                              r.get('recovery_to_baseline_value'), r.get('recovery_to_baseline_income'), r.get('recovery_to_pre_shock_value_including_contributions'),
                              r.get('recovery_to_pre_shock_value_excluding_contributions'), r.get('recovery_to_pre_shock_income')]
                             + [_ranking(rk.get(q), report) for q in RANK_LABELS])
@@ -273,7 +289,7 @@ def csv_files(report):
     files['stress_first_places.csv'] = make(['horizon_years', 'scope', 'question', 'strategy', 'strategy_name', 'outright_first_places', 'shared_first_places', 'total_first_place_appearances_for_strategy',
                                              'scenarios_evaluated', 'scenarios_excluded', 'scenarios_in_list', 'scenarios_with_tie_for_first', 'total_first_place_appearances_all_strategies',
                                              'total_exceeds_scenarios_because_of_ties', 'note'], place_rows)
-    files['stress_comparison.csv'] = make(['horizon_years', 'scenario_key', 'scenario', 'group', 'strategy', 'strategy_name', 'status', 'ending_value', 'annual_income', 'value_change_pct', 'income_change_pct',
+    files['stress_comparison.csv'] = make(['horizon_years', 'scenario_key', 'scenario', 'group', 'biweekly_pay_periods_skipped', 'strategy', 'strategy_name', 'status', 'ending_value', 'annual_income', 'value_change_pct', 'income_change_pct',
                                            'recovery_to_baseline_value', 'recovery_to_baseline_income', 'recovery_to_pre_shock_value_including_contributions',
                                            'recovery_to_pre_shock_value_excluding_contributions', 'recovery_to_pre_shock_income'] + ['rank_' + q for q in RANK_LABELS], rows)
     rows = []
@@ -285,12 +301,13 @@ def csv_files(report):
                 for h in P.hkeys(r['horizons']):
                     x = P.hz(r['horizons'], h)
                     w = P.hz(r.get('wealth') or {}, h) or {}
-                    thresholds = r.get('employer_threshold_years') or {}
+                    peak = r.get('employer_peak_exposure_pct')
                     rows.append([k, P.strategy_name(k, report), P.METHOD_LABELS.get(lens, lens), r['key'], r['label'], h, w.get('total_wealth', x['ending_portfolio_value']), x['annual_dividend_income'],
-                                 w.get('cash_held'), x['employer_exposure_pct'], '; '.join('%s%%: %s' % (t, thresholds.get(str(t), thresholds.get(t)) if thresholds.get(str(t), thresholds.get(t)) is not None else 'not reached')
-                                                                                      for t in block.get('thresholds') or [])])
+                                 w.get('cash_held'), x['employer_exposure_pct'], x.get('employer_owned_value'), x.get('employer_unsold_espp_value'), x.get('pending_espp_payroll'), x.get('employer_economic_exposure_pct'),
+                                 '; '.join('%s%%: %s' % ('%g' % t, threshold_cell(r, t, h)) for t in block.get('thresholds') or []),
+                                 peak, r.get('employer_peak_exposure_year')])
     files['espp_by_strategy.csv'] = make(['strategy', 'strategy_name', 'assumption_set', 'espp_strategy_key', 'espp_strategy', 'horizon_years', 'total_wealth', 'annual_income', 'cash_held',
-                                          'employer_exposure_pct', 'employer_threshold_years'], rows)
+                                          'employer_exposure_pct', 'employer_owned_value', 'employer_value_in_lots_awaiting_scheduled_sale', 'pending_payroll_cash_not_owned_stock', 'employer_economic_exposure_pct_incl_pending_payroll', 'employer_threshold_years', 'peak_employer_exposure_pct_all_horizons', 'peak_employer_exposure_year'], rows)
     return files
 
 
@@ -335,12 +352,12 @@ def _evidence_class(entry):
 
 
 def _evidence_who(entry):
-    """Who stands behind the verification step: the owner's attestation, or the named independent reviewer, with the reviewed document's SHA-256."""
+    """Who stands behind the confirmation step: the owner's attestation, or the named second-party reviewer, with the reviewed document's SHA-256.  Neither is authenticated by the application."""
     record = entry.get('verification') or {}
-    if record.get('independent') is True:
-        return 'Independent review by %s (%s, %s); document SHA-256 %s' % (record.get('reviewer'), str(record.get('method') or '').replace('_', ' '), record.get('verified_on'), record.get('document_sha256'))
+    if record.get('second_party') is True:
+        return 'Second-party review recorded: reviewer %s (%s, %s); document SHA-256 %s; reviewer and document not authenticated by the application' % (record.get('reviewer'), str(record.get('method') or '').replace('_', ' '), record.get('verified_on'), record.get('document_sha256'))
     if record.get('attested_by'):
-        return 'Owner attestation by %s (%s, %s); not independently verified' % (record.get('attested_by'), record.get('method'), record.get('attested_on'))
+        return 'Owner attestation by %s (%s, %s); not reviewed by a second party' % (record.get('attested_by'), record.get('method'), record.get('attested_on'))
     return ''
 
 

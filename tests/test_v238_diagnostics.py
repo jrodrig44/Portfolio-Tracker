@@ -217,12 +217,12 @@ class Reductions(unittest.TestCase):
 
 class ReturnOfCapital(unittest.TestCase):
     def manual(self, value):
-        return {'REITX': [dict(key='return_of_capital_pct', value=value, period='2025', source='Issuer tax notice', display_label='Verified issuer evidence', verification_status='verified')]}
+        return {'REITX': [dict(key='return_of_capital_pct', value=value, period='2025', source='Issuer tax notice', display_label='Second-party review recorded (reviewer and document not authenticated by the application)', verification_status='verified')]}
 
     def test_documented_only(self):
         out = run(manual=self.manual(35.0))
         self.assertEqual((codes(out), out[0]['severity']), (['return_of_capital_documented'], 'info'))
-        for text in ('35.0%', 'Issuer tax notice', '2025', 'Verified issuer evidence'):
+        for text in ('35.0%', 'Issuer tax notice', '2025', 'Second-party review recorded'):
             self.assertIn(text, out[0]['reason'])
         self.assertEqual(run(manual=self.manual(60.0))[0]['severity'], 'caution')
 

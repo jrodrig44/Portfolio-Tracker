@@ -149,6 +149,7 @@ def baseline_consistency(report):
 def build_lab_package(payload, *, comparison_rows=None, settings=None, evidence=None, fund_weights=None, scenario=None, method=None, treatment=None, include_stress=True,
                       horizons=L.HORIZONS):
     from lab_settings import defaults
+    inputs_captured_at = SNAP.utc_now()           # the inputs are frozen when the calculation STARTS; calculated_at (below) is when it finished, so the two differ by the calculation time
     settings = settings or defaults()
     requested = SEL.normalize(method or settings.get('method'), scenario or settings.get('scenario'), treatment or settings.get('distribution_treatment'))
     research = research_text_from_payload(payload)
@@ -183,6 +184,7 @@ def build_lab_package(payload, *, comparison_rows=None, settings=None, evidence=
     with_hypothetical = dict(with_employer, **hypo_inputs)
     report['evidence_matrix'] = DS.evidence_matrix(with_hypothetical, evidence, user=settings.get('user_assumptions'), manual=manual or None)
     report['evidence_summary'] = evidence_summary(with_hypothetical, evidence)
+    report['evidence_limitation'] = DS.evidence_limitation(report['evidence_matrix'], [e for e in ((settings.get('sustainability_evidence') or {}).get('entries') or []) if e.get('verification_status') != 'superseded'])
     sections = build_selection_sections(payload, comparison_rows=comparison_rows, settings=settings, evidence=evidence, fund_weights=raw_fund_weights, selection=effective, include_stress=include_stress)
     sections['selection'] = dict(sections['selection'], requested_method=requested['method'], fallback_reason=fallback)
     report.update(sections)
@@ -193,8 +195,8 @@ def build_lab_package(payload, *, comparison_rows=None, settings=None, evidence=
     report['interpretation'] = application_interpretation(report)
     report['consistency'] = baseline_consistency(report)
     report['snapshot'] = SNAP.capture(payload, strategies=strategies, budget=budget, settings=settings, evidence=evidence, fund_weights=fund_weights,      # immutable copy of every input of this calculation
-                                      hypothetical=settings.get('hypothetical'), issues=issues)
-    report['selection'] = dict(report['selection'], calculated_at=report['snapshot']['captured_at'])
+                                      hypothetical=settings.get('hypothetical'), issues=issues, captured_at=inputs_captured_at)
+    report['selection'] = dict(report['selection'], calculated_at=SNAP.utc_now())
     return report
 
 
@@ -218,10 +220,13 @@ LIMITATIONS = (
     'The 50% ceiling on how far stored history may move an assumption (and the years/20 credibility weight) is an APPLICATION modelling assumption, not a documented financial standard.',
     'Historical price and distribution growth are observations from provider data; they are not assumed to continue. The sensitivity table shows how much the weighting matters.',
     'A recorded distribution cut caps later distribution growth at 0% only under the stated cut policy (an application assumption); it does not predict permanent zero growth.',
-    'Sustainability coverage metrics (earnings, free cash flow, FFO/AFFO, return of capital, fund composition) are not retrieved by the application; where unavailable no sustainability conclusion is verified.',
+    'Sustainability coverage metrics (earnings, free cash flow, FFO/AFFO, return of capital, fund composition) are not retrieved by the application; where unavailable no sustainability conclusion can be drawn, and no issuer evidence in this report is independently authenticated.',
     'Fund look-through weights are today\'s provider weights applied to the future; taxes, fees, transaction costs, sale eligibility and ESPP holding rules are not modelled unless entered.',
     'Fixed-rate bond funds respond to rate stress only when you supply a duration; cash held (retained distributions, sale proceeds, stopped ESPP dollars) earns nothing.',
-    'Provider history is not independently verified; splits and spin-offs are restated by the provider and noted per security.')
+    'Provider history is not independently verified; splits and spin-offs are restated by the provider and noted per security.',
+    'Evidence classes: the application cannot authenticate a second-party reviewer and cannot inspect any document a review cites. "Owner-attested" is the owner\'s own statement; "second-party review recorded" '
+    'is a record that a named other person reviewed a document (identified by SHA-256) and is not authenticated; "provider-reported" figures are not verified by the application; no figure in this report is independently authenticated.',
+    'Modelled distribution income is a projection from assumed growth rates, never verified or sustainable income: where coverage evidence is unavailable, or only owner-entered, a distribution is not shown to be sustainable, and a very high modelled yield is a warning to examine, not a result to rely on.')
 
 
 def evidence_summary(inputs, evidence):
@@ -342,14 +347,17 @@ def application_interpretation(report, scenario=None, horizon=20):
     evidence = (lab.get('methods') or {}).get('evidence_based') or {}
     coverage = (evidence.get('evidence_coverage') or {})
     if evidence and not coverage.get('securities_with_security_specific_assumptions'):
-        statements.append('No security has verified price or distribution history stored, so the evidence-based method currently equals the uniform method. Refresh security evidence on the Analysis page to populate it.')
+        statements.append('No security has stored price or distribution history (provider-reported, not verified by the application), so the evidence-based method currently equals the uniform method. Refresh security evidence on the Analysis page to populate it.')
     elif coverage:
-        statements.append('%d of %d securities have verified history that adjusts their evidence-based assumptions (never more than half-way from the scenario value).' % (
+        statements.append('%d of %d securities have stored provider history (not verified by the application) that adjusts their evidence-based assumptions (never more than half-way from the scenario value).' % (
             coverage['securities_with_security_specific_assumptions'], coverage['securities']))
     sustain = report.get('sustainability') or {}
     if (sustain.get('portfolio') or {}).get('flagged'):
         p = sustain['portfolio']
         statements.append('Income dependency: the top three income sources (%s) produce %.0f%% of income. That is concentration, not a judgement of any issuer.' % (', '.join(p['top3_tickers']), p['top3_income_pct']))
+    limitation = report.get('evidence_limitation')
+    if limitation:
+        statements.append(limitation['text'])
     statements.append('These statements are generated by the application from the calculations above. They are hypothetical, are not forecasts and are not investment advice.')
     return statements
 

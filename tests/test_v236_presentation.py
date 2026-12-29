@@ -105,7 +105,9 @@ class ExportCompleteness(unittest.TestCase):
                                       'distribution_sensitivity.csv', 'holding_reconciliation.csv', 'weighting_audit.csv', 'calculation_snapshot.csv',
                                       # v2.3.8 additions (every v2.3.7 file above is still required and unchanged)
                                       # (hypothetical_securities.csv, manual_issuer_evidence.csv and sustainability_diagnostics.csv exist only when they hold rows)
-                                      'strategy_definitions.csv', 'stress_comparison.csv', 'stress_first_places.csv', 'espp_by_strategy.csv'} | ({'sustainability_diagnostics.csv'} if 'sustainability_diagnostics.csv' in files else set()))
+                                      'strategy_definitions.csv', 'stress_comparison.csv', 'stress_first_places.csv', 'espp_by_strategy.csv',
+                                      # v2.3.8 rc2 additions
+                                      'projection_bridge.csv', 'evidence_limitation.csv'} | ({'sustainability_diagnostics.csv'} if 'sustainability_diagnostics.csv' in files else set()))
         import csv, io
         for name, text in files.items():
             rows = list(csv.reader(io.StringIO(text)))

@@ -377,7 +377,7 @@ async function cacheAndFailureSuite(URL) {
 }
 
 
-// Owner attestation versus independent verification (v2.3.8 release candidate): the owner's own confirmation never produces "Verified issuer evidence".
+// Owner attestation versus a recorded second-party review (v2.3.8 rc2 vocabulary): the owner's own confirmation never produces a recorded review, and nothing is ever "independently authenticated".
 async function evidenceIntegritySuite(URL) {
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 } }); const page = await gotoApp(ctx, URL); await openLabStable(page); await open(page, 'lab-sustain-evidence');
   const status = () => tid(page, 'lab-sevid-status').innerText();
@@ -385,22 +385,22 @@ async function evidenceIntegritySuite(URL) {
   await field('lab-sevid-security', 'BBB'); await field('lab-sevid-value', '0.91'); await field('lab-sevid-period', 'FY2025'); await field('lab-sevid-source', 'Synthetic annual report'); await field('lab-sevid-reference', 'https://example.invalid/bbb/ar2025.pdf');
   await clickSteady(page, 'lab-sevid-add'); await sleep(2500);
   const listText = async () => (await tid(page, 'lab-sevid-list').innerText());
-  check('Evidence: a new entry is listed as owner-entered, not verified', /BBB .*Owner-entered \(not verified\)/.test(await listText()), (await listText()).slice(0, 200));
+  check('Evidence: a new entry is listed as owner-entered, with no attestation or review', /BBB .*Owner-entered \(no attestation or review\)/.test(await listText()), (await listText()).slice(0, 200));
   const id = ((await listText()).match(/SE-\d{6}/) || [''])[0] || ((await tid(page, 'lab-sevid-list').locator('[data-testid^=lab-sevid-row-]').first().getAttribute('data-testid')) || '').replace('lab-sevid-row-', '');
   const today = new Date().toISOString().slice(0, 10);
   // the owner confirming their own entry
   await field('lab-sevid-verify-id', id); await field('lab-sevid-verifier', 'owner'); await field('lab-sevid-method', 'compared with the annual report'); await field('lab-sevid-verified-on', today);
   await clickSteady(page, 'lab-sevid-verify'); await sleep(1500);
-  check('Evidence: the owner cannot record an independent verification of their own entry', /someone other than the owner/.test(await status()), await status());
-  check('Evidence: the entry is still not verified after that attempt', !/Verified issuer evidence/.test(await listText()));
+  check('Evidence: the owner cannot record a second-party review of their own entry', /someone other than the owner/.test(await status()), await status());
+  check('Evidence: the entry has no recorded review after that attempt', !/Second-party review recorded/.test(await listText()));
   await clickSteady(page, 'lab-sevid-attest'); await sleep(2500);
-  check('Evidence: the owner attestation is recorded as "Owner-attested (not independently verified)"', /Owner-attested \(not independently verified\)/.test(await listText()) && !/Verified issuer evidence/.test(await listText()), (await listText()).slice(0, 220));
+  check('Evidence: the owner attestation is recorded as "Owner-attested (not reviewed by a second party)"', /Owner-attested \(not reviewed by a second party\)/.test(await listText()) && !/Second-party review recorded/.test(await listText()), (await listText()).slice(0, 220));
   // an independent review needs every element
   await field('lab-sevid-verifier', 'Dana Reviewer'); await clickSteady(page, 'lab-sevid-verify'); await sleep(1500);
-  check('Evidence: an independent review without method and document hash is refused with the reasons', /Review method must be one of/.test(await status()) && /SHA-256/.test(await status()), await status());
+  check('Evidence: a second-party review without method and document hash is refused with the reasons', /Review method must be one of/.test(await status()) && /SHA-256/.test(await status()), await status());
   await tid(page, 'lab-sevid-review-method').click(); await sleep(300); await page.locator('.q-menu .q-item', { hasText: 'compared to issuer filing' }).first().click(); await sleep(300);
   await field('lab-sevid-sha256', 'ab'.repeat(32)); await clickSteady(page, 'lab-sevid-verify'); await sleep(2500);
-  check('Evidence: a complete independent review makes the entry "Verified issuer evidence (independent review recorded)"', /Verified issuer evidence \(independent review recorded\)/.test(await listText()), (await listText()).slice(0, 240));
+  check('Evidence: a complete review record makes the entry "Second-party review recorded (reviewer and document not authenticated by the application)", never "independently authenticated"', /Second-party review recorded \(reviewer and document not authenticated by the application\)/.test(await listText()) && !/ndependently (verified|authenticated)/.test(await listText()), (await listText()).slice(0, 240));
   await ctx.close();
 }
 

@@ -160,7 +160,7 @@ def review(inputs, evidence=None, coverage=None, income_total=None, manual=None)
 # ----------------------------------------------------------------------------------------------------------------------
 # Evidence matrix (v2.3.6 verification): which metric is actually supported, and how
 # ----------------------------------------------------------------------------------------------------------------------
-PROVENANCE = ('Verified', 'Derived', 'Historical observation', 'Scenario assumption', 'Unavailable', 'Not applicable')
+PROVENANCE = ('Supplied', 'Derived', 'Historical observation', 'Scenario assumption', 'Unavailable', 'Not applicable')
 MATRIX_METRICS = ('Distribution history', 'Dividend growth', 'Distribution cuts', 'Distribution volatility', 'Earnings coverage', 'Free-cash-flow coverage',
                   'REIT FFO/AFFO coverage', 'Return of capital', 'Fund distribution composition', 'Historical total return', 'Bond duration / rate sensitivity')
 _OPERATING = ('stock', 'employer_stock')
@@ -172,11 +172,11 @@ def _cell(provenance, detail='', value=None):
 
 
 def evidence_matrix(inputs, evidence=None, coverage=None, user=None, manual=None):
-    """Per security and per metric: Verified (supplied and sourced to the application), Derived (calculated by the application from observations),
+    """Per security and per metric: Supplied (a coverage figure given to the application with its source; the application did not authenticate it), Derived (calculated by the application from observations),
     Historical observation (provider-reported history), Scenario assumption (a user-entered value), Unavailable (applicable but no evidence) or Not applicable.
 
     A coverage metric (earnings, free cash flow, AFFO/FFO, return of capital, fund composition) is Unavailable unless the application was actually
-    given it: the application does not retrieve financial statements, REIT supplements or fund tax notices, so no sustainability conclusion is verified."""
+    given it: the application does not retrieve financial statements, REIT supplements or fund tax notices, so no sustainability conclusion is verified, and a supplied figure is not authenticated by the application."""
     rows = []
     for ticker, item in sorted(inputs.items()):
         kind = item['kind']
@@ -202,8 +202,8 @@ def evidence_matrix(inputs, evidence=None, coverage=None, user=None, manual=None
                 record.get('years_of_prices') or 0, '%.1f%%' % (record['total_return_cagr'] * 100) if record.get('total_return_cagr') is not None else 'n/a'), tr)
                                                 if tr is not None else _cell('Unavailable', 'Insufficient price history.'))
         if kind in _OPERATING:
-            cells['Earnings coverage'] = _cell('Verified', 'Supplied to the application', cov['payout_ratio']) if cov.get('payout_ratio') is not None else _cell('Unavailable', 'Earnings are not retrieved by the application.')
-            cells['Free-cash-flow coverage'] = _cell('Verified', 'Supplied to the application', cov['fcf_payout']) if cov.get('fcf_payout') is not None else _cell('Unavailable', 'Cash-flow statements are not retrieved by the application.')
+            cells['Earnings coverage'] = _cell('Supplied', 'Supplied to the application (not authenticated)', cov['payout_ratio']) if cov.get('payout_ratio') is not None else _cell('Unavailable', 'Earnings are not retrieved by the application.')
+            cells['Free-cash-flow coverage'] = _cell('Supplied', 'Supplied to the application (not authenticated)', cov['fcf_payout']) if cov.get('fcf_payout') is not None else _cell('Unavailable', 'Cash-flow statements are not retrieved by the application.')
             cells['REIT FFO/AFFO coverage'] = _cell('Not applicable', 'Operating company.')
             cells['Return of capital'] = _cell('Not applicable', 'Ordinary dividends of an operating company; tax composition is not assessed.')
             cells['Fund distribution composition'] = _cell('Not applicable', 'Not a fund.')
@@ -212,17 +212,17 @@ def evidence_matrix(inputs, evidence=None, coverage=None, user=None, manual=None
             cells['Earnings coverage'] = _cell('Not applicable', 'Earnings payout is not meaningful for REITs; FFO/AFFO is used.')
             cells['Free-cash-flow coverage'] = _cell('Not applicable', 'Use FFO/AFFO for REITs.')
             affo = cov.get('affo_payout') if cov.get('affo_payout') is not None else cov.get('ffo_payout')
-            cells['REIT FFO/AFFO coverage'] = _cell('Verified', 'Supplied to the application', affo) if affo is not None else _cell('Unavailable', 'FFO/AFFO is not retrieved by the application (REIT supplementals).')
-            cells['Return of capital'] = (_cell('Verified', 'Supplied to the application', cov['return_of_capital_pct']) if cov.get('return_of_capital_pct') is not None
+            cells['REIT FFO/AFFO coverage'] = _cell('Supplied', 'Supplied to the application (not authenticated)', affo) if affo is not None else _cell('Unavailable', 'FFO/AFFO is not retrieved by the application (REIT supplementals).')
+            cells['Return of capital'] = (_cell('Supplied', 'Supplied to the application (not authenticated)', cov['return_of_capital_pct']) if cov.get('return_of_capital_pct') is not None
                                           else _cell('Unavailable', 'Tax composition notices are not retrieved by the application.'))
             cells['Fund distribution composition'] = _cell('Not applicable', 'Not a fund.')
             cells['Bond duration / rate sensitivity'] = _cell('Not applicable', 'Not a bond fund.')
         elif kind in _FUNDS:
             for name in ('Earnings coverage', 'Free-cash-flow coverage', 'REIT FFO/AFFO coverage'):
                 cells[name] = _cell('Not applicable', 'Company coverage ratios do not apply to funds.')
-            cells['Return of capital'] = (_cell('Verified', 'Supplied to the application', cov['return_of_capital_pct']) if cov.get('return_of_capital_pct') is not None
+            cells['Return of capital'] = (_cell('Supplied', 'Supplied to the application (not authenticated)', cov['return_of_capital_pct']) if cov.get('return_of_capital_pct') is not None
                                           else _cell('Unavailable', 'Fund tax-composition (return of capital) notices are not retrieved by the application.'))
-            cells['Fund distribution composition'] = (_cell('Verified', 'Supplied to the application', cov.get('credit_pressure')) if cov.get('credit_pressure') is not None
+            cells['Fund distribution composition'] = (_cell('Supplied', 'Supplied to the application (not authenticated)', cov.get('credit_pressure')) if cov.get('credit_pressure') is not None
                                                       else _cell('Unavailable', 'Income/premium/return-of-capital composition is not retrieved by the application.'))
             if kind in ('bond_fund', 'floating_rate_bond_fund'):
                 duration = ((user or {}).get(ticker) or {}).get('duration_years')
@@ -242,6 +242,30 @@ def evidence_matrix(inputs, evidence=None, coverage=None, user=None, manual=None
         if (manual or {}).get(ticker):
             rows[-1]['type_metrics'] = manual[ticker]   # v2.3.8 manual issuer evidence; the cells above are unchanged
     return dict(metrics=list(MATRIX_METRICS), provenance=list(PROVENANCE), rows=rows,
-                notes=['Only metrics marked Verified come from sourced coverage data supplied to the application; Derived metrics are calculations from observed history; '
-                       'Historical observations are provider-reported and not independently verified.',
+                notes=['Only metrics marked Supplied come from sourced coverage data given to the application, which does not authenticate it; Derived metrics are calculations from observed history; '
+                       'Historical observations are provider-reported and not verified by the application.',
                        'A sustainability conclusion is NOT verified when its required coverage evidence is Unavailable; history-based indicators describe the past only.'])
+
+
+def evidence_limitation(matrix, manual_entries=None):
+    """What the sustainability evidence actually is, in counts and one disclosure sentence (rc2).  ``matrix`` is ``evidence_matrix(...)``; ``manual_entries`` the owner's manual
+    issuer-evidence ledger entries used by the calculation.
+
+    The counts are per metric cell and per manual entry.  'second_party_review' counts entries with a RECORDED second-party review and 'independently_authenticated' is always 0: the
+    application cannot authenticate a reviewer or read a document, so it never assigns that class.  Modelled distribution income is a scenario projection from assumed growth rates;
+    it is never described as verified or sustainable income, however high or low it is."""
+    import sustainability_evidence as SE
+    cells = {}
+    for row in (matrix or {}).get('rows') or []:
+        for cell in row['cells'].values():
+            cells[cell['provenance']] = cells.get(cell['provenance'], 0) + 1
+    classes = {c: 0 for c in (SE.OWNER_ENTERED, SE.OWNER_ATTESTED, SE.SECOND_PARTY_REVIEW)}
+    for entry in manual_entries or []:
+        if entry.get('verification_status') not in ('superseded', 'rejected'):
+            classes[SE.entry_class(entry)] = classes.get(SE.entry_class(entry), 0) + 1
+    reviewed = classes.get(SE.SECOND_PARTY_REVIEW, 0)
+    text = ('Evidence limitation: of %d sustainability metric cells, %s. Manual issuer evidence entries: %d owner-entered, %d owner-attested, %d with a second-party review recorded; 0 independently authenticated. '
+            '%s Modelled distribution income is a projection from assumed growth rates, never verified or sustainable income; a very high modelled yield is a warning to examine, not a result to rely on.' % (
+                sum(cells.values()), ', '.join('%d %s' % (n, k.lower()) for k, n in sorted(cells.items(), key=lambda kv: -kv[1])) or 'none',
+                classes.get(SE.OWNER_ENTERED, 0), classes.get(SE.OWNER_ATTESTED, 0), reviewed, SE.AUTHENTICATION_LIMIT))
+    return dict(metric_cells=cells, manual_entries=classes, second_party_review_recorded=reviewed, independently_authenticated=0, text=text)

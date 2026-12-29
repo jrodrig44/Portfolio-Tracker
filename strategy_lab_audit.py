@@ -41,17 +41,41 @@ def prepare(payload, method, scenario_name, *, evidence=None, policy=None, resea
 # ----------------------------------------------------------------------------------------------------------------------
 # Holding-by-holding reconciliation
 # ----------------------------------------------------------------------------------------------------------------------
+def projection_bridge_row(strategy, horizon, s):
+    """One strategy/horizon: every dollar from the starting value to total wealth, from the engine's own ledger totals.  Employee contributions = regular deposits + ESPP payroll
+    (the discount benefit is NOT a contribution: it is the employer's purchase discount, shown on its own line and never added to contributions).  Payroll deducted but not yet
+    converted to shares is cash (pending), part of total wealth and of employee contributions, and in no security's row.  Each check is the difference between two figures that the
+    engine tracks separately, so a defect would show as a non-zero error rather than being hidden by construction."""
+    cash = s['dividend_cash_balance'] + s['espp_sale_cash_retained']
+    paid_in = s['regular_contributions'] + s['espp_employee_contributions']
+    return dict(
+        strategy=strategy, years=horizon, starting_value=s['starting_portfolio_value'], regular_contributions=s['regular_contributions'], espp_employee_payroll=s['espp_employee_contributions'],
+        total_employee_contributions=s['total_employee_contributions'], espp_discount_benefit=s['estimated_espp_discount_benefit'], capital_appreciation=s['estimated_capital_growth'],
+        distributions_generated=s['dividends_generated'], distributions_reinvested=s['dividends_reinvested'], distributions_retained_as_cash=s['dividends_retained_cash'],
+        distributions_withdrawn=s['dividends_withdrawn'], espp_purchases_at_employee_cost=s['espp_employee_contributions'] - s['pending_espp_payroll'],
+        espp_purchases_at_market_value=s['espp_employee_contributions'] - s['pending_espp_payroll'] + s['estimated_espp_discount_benefit'],
+        espp_sales_gross=s['espp_sale_proceeds_gross'], espp_sale_costs_and_taxes=s['espp_sale_costs_and_taxes'], espp_sales_reinvested=s['espp_sale_proceeds_reinvested'],
+        espp_sale_cash_retained=s['espp_sale_cash_retained'], pending_espp_payroll_cash=s['pending_espp_payroll'], retained_cash=cash, invested_value=s['invested_value'],
+        total_wealth=s['ending_portfolio_value'],
+        employee_contributions_check=s['total_employee_contributions'] - paid_in,
+        wealth_bridge_error=s['ending_portfolio_value'] - (s['starting_portfolio_value'] + paid_in + s['estimated_espp_discount_benefit'] + s['estimated_capital_growth']
+                                                         + s['dividends_generated'] - s['dividends_withdrawn'] - s['espp_sale_costs_and_taxes']),
+        composition_error=s['ending_portfolio_value'] - (s['invested_value'] + cash + s['pending_espp_payroll']),
+        distribution_error=s['dividends_generated'] - (s['dividends_reinvested'] + s['dividends_retained_cash'] + s['dividends_withdrawn']))
+
+
 def holding_reconciliation(payload, strategies, prepared, *, fund_weights=None, years=RECONCILIATION_YEARS):
     """Per security, per strategy, at each year: price, distribution per share, shares, deposits, reinvested distributions, value, income, yield and shares of
     portfolio value and income.  Prices and shares are scaled from the captured holding (price index x captured price; units / starting units x captured shares).
     A security with no captured shares (a closed employer position) is shown in dollars only."""
     holdings = {str(r.get('ticker', '')).upper(): r for r in payload.get('holdings') or []}
-    rows = []
+    rows, bridge = [], []
     for key, item in strategies.items():
         result, _trace = L.project(prepared['inputs'], prepared['assumptions'], item['amounts'], prepared['scenario'], years, espp=prepared['espp'], employer=prepared['employer'],
                                    fund_weights=fund_weights)
         for horizon in years:
             snap = result[horizon]
+            bridge.append(projection_bridge_row(key, horizon, snap))
             for ticker, d in snap['holdings_detail'].items():
                 row = holdings.get(ticker) or {}
                 shares0, price0, income0 = row.get('shares'), row.get('current_price'), row.get('annual_income')
@@ -63,10 +87,15 @@ def holding_reconciliation(payload, strategies, prepared, *, fund_weights=None, 
                     start_price=price0 if has_position else None, end_price=price0 * d['price_index'] if has_position else None,
                     start_dividend_per_share=dps0, end_dividend_per_share=(dps0 * d['distribution_index'] / (d['start_yield_pct'] / 100.0)) if has_position and d['start_yield_pct'] else None,
                     start_shares=shares0 if has_position else None, end_shares=shares0 * scale if has_position and scale is not None else None,
-                    employee_contributions=d['deposited'], reinvested_distributions=d['reinvested'], end_value=d['value'], end_annual_income=d['income'],
+                    regular_contributions=d['deposited'], espp_employee_payroll=d['espp_payroll'], employee_contributions=d['deposited'] + d['espp_payroll'],
+                    espp_discount_benefit=d['espp_discount_benefit'], sale_proceeds_reinvested_in=d['sale_proceeds_reinvested_in'], espp_sold_gross=d['espp_sold_gross'],
+                    capital_appreciation=d['capital_appreciation'], start_market_value=d['start_value'],
+                    ledger_error=d['value'] - (d['start_value'] + d['deposited'] + d['espp_payroll'] + d['espp_discount_benefit'] + d['sale_proceeds_reinvested_in'] + d['reinvested']
+                                               - d['espp_sold_gross'] + d['capital_appreciation']),
+                    reinvested_distributions=d['reinvested'], end_value=d['value'], end_annual_income=d['income'],
                     start_yield_pct=d['start_yield_pct'] if has_position or d['start_yield_pct'] else None, end_yield_pct=d['end_yield_pct'],
                     yield_multiple=d['yield_ratio'], income_share_pct=d['income_share_pct'], value_share_pct=d['value_share_pct']))
-    return dict(years=list(years), rows=rows, assumption_set=prepared.get('label'),
+    return dict(years=list(years), rows=rows, bridge=bridge, assumption_set=prepared.get('label'),
                 note=('Prices and distributions are driven only by the modelled growth rates; yield at any date = distribution per share / price. A yield that rises over time means distributions '
                       'are assumed to grow faster (or fall more slowly) than the price. Reinvested distributions buy more units at that date\'s price, so a rising yield compounds.'))
 

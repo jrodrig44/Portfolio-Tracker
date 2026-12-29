@@ -206,7 +206,7 @@ class Matrix(unittest.TestCase):
         with_duration = DS.evidence_matrix(inputs, evidence, user={'BND': dict(duration_years=6.0)})
         self.assertEqual({r['ticker']: r['cells'] for r in with_duration['rows']}['BND']['Bond duration / rate sensitivity']['provenance'], 'Scenario assumption')
         supplied = DS.evidence_matrix(inputs, evidence, coverage={'STK': dict(payout_ratio=.5, fcf_payout=.6)})
-        self.assertEqual({r['ticker']: r['cells'] for r in supplied['rows']}['STK']['Earnings coverage']['provenance'], 'Verified')
+        self.assertEqual({r['ticker']: r['cells'] for r in supplied['rows']}['STK']['Earnings coverage']['provenance'], 'Supplied')
         review = {r['ticker']: r for r in DS.review(inputs, evidence)['rows']}
         for t in ('STK', 'RE', 'BND'):
             self.assertFalse(review[t]['sustainability_verified'])

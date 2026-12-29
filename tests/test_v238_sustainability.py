@@ -147,7 +147,7 @@ class Ledger(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(self.store, e['id'], **over)
         verify(self.store, e['id'])
-        self.assertEqual(e['verification'], dict(kind='independent_review', independent=True, reviewer='Dana Reviewer', method='compared_to_issuer_filing', verified_on='2026-02-01',
+        self.assertEqual(e['verification'], dict(kind='second_party_review', second_party=True, authenticated=False, reviewer='Dana Reviewer', method='compared_to_issuer_filing', verified_on='2026-02-01',
                                                  document_sha256=SHA, previously_attested_by=None))
         with self.assertRaises(ValueError):
             verify(self.store, e['id'], verified_on='2026-02-02')
@@ -241,18 +241,18 @@ class EffectiveMetrics(unittest.TestCase):
         self.assertIn('never substituted', self.row(rows, 'distribution_coverage_ffo')['reason'])
         self.assertIn('stored distribution history', self.row(rows, 'distribution_reductions_history')['reason'])
 
-    def test_owner_entered_never_verified_issuer(self):
+    def test_owner_entered_never_a_recorded_second_party_review(self):
         e = SE.add_entry(self.store, entry(), kind='reit')
         r = self.row(SE.effective_metrics('REITX', 'reit', self.store), 'ffo_per_share')
         self.assertEqual((r['evidence_class'], r['value'], r['period']), ('owner_entered', 4.0, 'FY2025'))
         SE.attest_entry(self.store, e['id'], 'the owner', 'compared with the annual report', '2026-02-01')       # the owner confirming their own entry
         r = self.row(SE.effective_metrics('REITX', 'reit', self.store), 'ffo_per_share')
         self.assertEqual((r['evidence_class'], r['verification_status']), ('owner_attested', 'owner_attested'))
-        self.assertEqual(r['display_label'], 'Owner-attested (not independently verified)')
+        self.assertEqual(r['display_label'], 'Owner-attested (not reviewed by a second party)')
         verify(self.store, e['id'])
         r = self.row(SE.effective_metrics('REITX', 'reit', self.store), 'ffo_per_share')
-        self.assertEqual((r['evidence_class'], r['verification_status']), ('verified_issuer', 'verified'))
-        self.assertEqual(r['display_label'], 'Verified issuer evidence (independent review recorded)')
+        self.assertEqual((r['evidence_class'], r['verification_status']), ('second_party_review', 'verified'))
+        self.assertEqual(r['display_label'], 'Second-party review recorded (reviewer and document not authenticated by the application)')
 
     def test_verified_provider_entry_is_not_issuer_class(self):
         e = SE.add_entry(self.store, entry(provenance='provider'), kind='reit')
@@ -300,7 +300,7 @@ class EffectiveMetrics(unittest.TestCase):
         self.assertEqual(r['input_status'], 'owner-attested inputs')
         verify(self.store, e['id'])
         r = self.row(SE.effective_metrics('REITX', 'reit', self.store, distribution_per_share_by_period={'FY2025': 0.1}), 'distribution_coverage_affo')
-        self.assertEqual((r['value'], r['input_status'], r['evidence_class']), (3.0, 'independently verified inputs', 'derived'))
+        self.assertEqual((r['value'], r['input_status'], r['evidence_class']), (3.0, 'second-party-reviewed inputs (review not authenticated)', 'derived'))
 
     def test_stock_payout_requires_positive_earnings(self):
         SE.add_entry(self.store, entry(security='AAA', metric='eps', value=-1.0, unit='usd_per_share'), kind='stock')

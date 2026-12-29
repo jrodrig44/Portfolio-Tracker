@@ -34,15 +34,16 @@ class OwnerAttestationIsNotIndependentVerification(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(self.store, self.e['id'], reviewer='pat smith')
         verify(self.store, self.e['id'], reviewer='Dana Reviewer')
-        self.assertEqual(self.cls(), 'verified_issuer')
+        self.assertEqual(self.cls(), 'second_party_review')
         self.assertEqual(self.e['verification']['previously_attested_by'], 'Pat Smith')
 
-    def test_attestation_never_reaches_verified_issuer(self):
+    def test_attestation_never_reaches_a_recorded_second_party_review(self):
         SE.attest_entry(self.store, self.e['id'], 'the owner', 'compared', '2026-02-01')
         self.assertEqual(self.cls(), 'owner_attested')
         self.assertEqual(self.e['verification_status'], 'owner_attested')
-        self.assertFalse(self.e['verification']['independent'])
-        self.assertIn('not independently verified', SE.CLASS_LABELS['owner_attested'])
+        self.assertFalse(self.e['verification']['second_party'])
+        self.assertFalse(self.e['verification']['authenticated'])
+        self.assertIn('not reviewed by a second party', SE.CLASS_LABELS['owner_attested'])
 
     def test_a_reference_another_person_cannot_follow_is_refused(self):
         for ref in ('doc-1', 'my notes', 'http://example.invalid/a.pdf', 'https://localhost/a.pdf', 'https://127.0.0.1/a.pdf', 'https://example.invalid/', 'https://example/a.pdf', 'ftp://example.invalid/a.pdf'):
@@ -66,17 +67,17 @@ class OwnerAttestationIsNotIndependentVerification(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(self.store, calc['id'])
 
-    def test_a_hand_edited_store_cannot_create_verified_issuer_evidence(self):
+    def test_a_hand_edited_store_cannot_create_a_recorded_second_party_review(self):
         for edit in (dict(verification_status='verified', verification=None),
                      dict(verification_status='verified', verification=dict(verifier='x', method='filing check', verified_on='2026-02-01')),                           # the 2.3.8-dev record shape
-                     dict(verification_status='verified', verification=dict(independent=True, reviewer='Dana', method='compared_to_issuer_filing', document_sha256='nope')),
-                     dict(verification_status='verified', verification=dict(independent=True, reviewer='', method='compared_to_issuer_filing', document_sha256=SHA)),
-                     dict(verification_status='verified', verification=dict(independent=True, reviewer='Dana', method='by eye', document_sha256=SHA))):
+                     dict(verification_status='verified', verification=dict(second_party=True, reviewer='Dana', method='compared_to_issuer_filing', document_sha256='nope')),
+                     dict(verification_status='verified', verification=dict(second_party=True, reviewer='', method='compared_to_issuer_filing', document_sha256=SHA)),
+                     dict(verification_status='verified', verification=dict(second_party=True, reviewer='Dana', method='by eye', document_sha256=SHA))):
             e = copy.deepcopy(self.e)
             e.update(edit)
             self.assertEqual(SE.entry_class(e), 'owner_attested', str(edit))
         e = copy.deepcopy(self.e)
-        e.update(verification_status='verified', source_ref='notes', verification=dict(independent=True, reviewer='Dana', method='compared_to_issuer_filing', document_sha256=SHA))
+        e.update(verification_status='verified', source_ref='notes', verification=dict(second_party=True, reviewer='Dana', method='compared_to_issuer_filing', document_sha256=SHA))
         self.assertEqual(SE.entry_class(e), 'owner_attested')                                              # the reference is no longer traceable
 
     def test_an_edited_figure_restarts_at_owner_entered(self):
@@ -92,7 +93,7 @@ class OwnerAttestationIsNotIndependentVerification(unittest.TestCase):
         SE.attest_entry(self.store, self.e['id'], 'the owner', 'compared', '2026-02-01')
         self.assertEqual(status(), 'owner-attested inputs')
         verify(self.store, self.e['id'])
-        self.assertEqual(status(), 'independently verified inputs')
+        self.assertEqual(status(), 'second-party-reviewed inputs (review not authenticated)')
 
     def test_exports_state_the_class_and_who_stands_behind_it(self):
         SE.attest_entry(self.store, self.e['id'], 'the owner', 'compared', '2026-02-01')
@@ -100,17 +101,17 @@ class OwnerAttestationIsNotIndependentVerification(unittest.TestCase):
         files = CP.diagnostics_csv_files(report)
         rows = list(csv.DictReader(io.StringIO(files['manual_issuer_evidence.csv'])))
         self.assertEqual(rows[0]['evidence_class'], 'owner_attested')
-        self.assertIn('not independently verified', rows[0]['verification_record'])
+        self.assertIn('not reviewed by a second party', rows[0]['verification_record'])
         self.assertIn('Owner-attested', CP.manual_evidence_markdown(report))
         verify(self.store, self.e['id'])
         rows = list(csv.DictReader(io.StringIO(CP.diagnostics_csv_files(dict(snapshot=dict(manual_evidence=self.store['entries'])))['manual_issuer_evidence.csv'])))
-        self.assertEqual(rows[0]['evidence_class'], 'verified_issuer')
+        self.assertEqual(rows[0]['evidence_class'], 'second_party_review')
         self.assertIn(SHA, rows[0]['verification_record'])
 
 
 class EvidenceClassesAndMissingEvidence(unittest.TestCase):
     def test_all_seven_requested_classes_exist_and_are_distinct(self):
-        for needed in ('verified_issuer', 'provider_reported', 'historical_observation', 'derived', 'scenario_assumption', 'owner_entered', 'unavailable'):
+        for needed in ('second_party_review', 'provider_reported', 'historical_observation', 'derived', 'scenario_assumption', 'owner_entered', 'unavailable'):
             self.assertIn(needed, SE.EVIDENCE_CLASSES)
         self.assertEqual(len(set(SE.CLASS_LABELS.values())), len(SE.CLASS_LABELS))
 

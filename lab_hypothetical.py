@@ -94,6 +94,22 @@ def derive(record):
     return out
 
 
+EXPENSE_RATIO_UNIT = 'fraction'      # the ONE stored unit: 0.0003 means 0.03% of assets per year (converted from the provider's percent exactly once, at retrieval)
+
+
+def expense_ratio_percent(fraction):
+    """Presentation helper: the stored expense-ratio FRACTION (0.0003) as percentage points (0.03), converted exactly once; None stays None.  Every display (UI,
+    Markdown, CSV, acceptance report) must go through this function or ``expense_ratio_text``; never format the stored fraction as a percentage directly (that printed
+    0.0003 as '3.00%' in the rc1 acceptance narrative).  It is descriptive only: the projection engine never reads it because fund costs are already reflected in the
+    historical prices and total returns the projections are built from, so subtracting it again would double count."""
+    return None if fraction is None else float(fraction) * 100.0
+
+
+def expense_ratio_text(fraction, places=2):
+    percent = expense_ratio_percent(fraction)
+    return 'Unavailable' if percent is None else '%.*f%%' % (places, percent)
+
+
 def validate_record(record):
     """Clean one registry record or raise HypotheticalError.  Every number is range-checked; text is trimmed; nothing is repaired silently."""
     ticker = S.normalize_ticker(record.get('ticker'))
@@ -296,7 +312,7 @@ def retrieve(ticker, *, history_loader, profile_loader=None, cutoff=None, now=No
         alignment = 'The provider history ends %s, before the requested cutoff %s.' % (last_available, cutoff_day)
     record = dict(ticker=ticker, name=profile.get('name'), asset_type=asset_type or profile.get('asset_type'), sector=profile.get('sector'), category=profile.get('category'),
                   description=profile.get('description'), price=price, price_date=price_day.isoformat(), valuation_cutoff=cutoff_day.isoformat(), annual_distribution_per_share=ttm,
-                  ttm_payments=payments, expense_ratio=profile.get('expense_ratio'), expense_source=profile.get('expense_source'),
+                  ttm_payments=payments, expense_ratio=profile.get('expense_ratio'), expense_ratio_unit=(EXPENSE_RATIO_UNIT if profile.get('expense_ratio') is not None else None), expense_source=profile.get('expense_source'),
                   fund_sector_weights=profile.get('fund_sector_weights'), source='Yahoo Finance (existing application adapter)', retrieved_at=now.isoformat(),
                   source_urls=list(profile.get('source_urls') or []), provenance='provider', history_stored=True, alignment=alignment,
                   total_returns=total_return_windows(adj_c, cutoff_day), retrieval=dict(requests=requests),

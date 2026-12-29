@@ -174,7 +174,30 @@ def stress_definitions(inputs, config=None, user=None, employer=None):
                      events=combined, support='supported; components that do not apply to this portfolio are omitted'))
     for d in defs:
         d['disclosure'] = NO_PROBABILITY
+        skipped = pause_pay_periods(d['events'])
+        if skipped:
+            d['pay_periods_skipped'] = skipped['periods']
+            d['support'] = '%s; %s%s' % (d['support'], 'contribution-pause component: ' if d['key'] == 'combined' else '', skipped['note'])
     return defs
+
+
+def pause_pay_periods(events):
+    """The number of biweekly pay periods a contribution-pause scenario actually skips, and the sentence that says so (None when the scenario has no pause).
+
+    The engine pauses whole pay periods: a pause of M months covers round_half_even(M x 26 / 12) of the 26 biweekly pay periods per year, computed by the engine's own
+    ``normalize_event`` so the disclosure cannot drift from the calculation.  6 months = exactly 13 periods and 12 months = 26; 3 months = 6.5 periods, which the engine
+    rounds (half to even) to 6, so the three-month scenario skips six pay periods (about 2.8 months of pay), not seven.  The methodology is unchanged since v2.3.7."""
+    for event in events:
+        if event.get('type') != 'contribution_pause':
+            continue
+        normalized = E.normalize_event(event)
+        periods = normalized['duration_steps']
+        months = float(event.get('duration_years') or 0.0) * 12.0
+        exact = months * E.PERIODS / 12.0
+        basis = ('%g months = exactly %d biweekly pay periods' % (months, periods)) if abs(exact - periods) < 1e-9 else \
+                ('%g months = %.1f biweekly pay periods, rounded half to even to %d' % (months, exact, periods))
+        return dict(periods=periods, note='%d biweekly pay periods skipped in each paused stream (%s; 26 pay periods per year)' % (periods, basis))
+    return None
 
 
 def _recovery(base, stressed, tolerance=1e-9):
@@ -271,7 +294,7 @@ def run_stress(inputs, assumptions, amounts, scenario, horizons, definitions, *,
                              disclosure=definition['disclosure']))
             continue
         if not definition['events']:
-            rows.append(dict(key=definition['key'], group=definition['group'], label=definition['label'], support=definition['support'], status='Not calculated',
+            rows.append(dict(key=definition['key'], group=definition['group'], label=definition['label'], support=definition['support'], pay_periods_skipped=definition.get('pay_periods_skipped'), status='Not calculated',
                              disclosure=definition['disclosure']))
             continue
         stressed, trace = L.project(inputs, assumptions, amounts, scenario, horizons, espp=espp, employer=employer, espp_policy=espp_policy, events=definition['events'],
@@ -296,7 +319,7 @@ def run_stress(inputs, assumptions, amounts, scenario, horizons, definitions, *,
                          worst_value_change_pct=min(value_gap), worst_income_change_pct=min(income_gap),
                          value_change_pct_after_first_active_year=(value_gap[window][-1] if value_gap[window] else None),
                          income_change_pct_after_first_active_year=(income_gap[window][-1] if income_gap[window] else None))
-        rows.append(dict(key=definition['key'], group=definition['group'], label=definition['label'], support=definition['support'], status='Calculated', explanation=definition.get('explanation'),
+        rows.append(dict(key=definition['key'], group=definition['group'], label=definition['label'], support=definition['support'], pay_periods_skipped=definition.get('pay_periods_skipped'), status='Calculated', explanation=definition.get('explanation'),
                          immediate=immediate, impact=impact, recovery=recovery_detail(base_trace, trace, _stress_begin_index(definition['events'])),
                          value_recovery=_recovery(base_trace['value_steps'], trace['value_steps']), income_recovery=_recovery(base_trace['income_path'], trace['income_path']),
                          events=definition['events'], disclosure=definition['disclosure']))
@@ -348,15 +371,46 @@ def _wealth(snapshot, extra_cash=0.0, extra_deposits=0.0):
 DEFAULT_THRESHOLDS = (5.0, 10.0, 15.0, 20.0, 25.0)        # employer-concentration diagnostic thresholds (percent of total wealth); scenario controls, never trading rules
 
 
+def threshold_key(value):
+    """The ONE canonical dictionary key for an employer-concentration threshold: ``'%g' % float(value)`` ('5', '12.5').  ``str(5.0)`` is '5.0', so a lookup that
+    formats the threshold any other way silently misses every entry (the v2.3.8-rc1 defect that reported every threshold as "not reached")."""
+    return '%g' % float(value)
+
+
 def threshold_years(trace, thresholds):
     """First year (end of the first pay period) at which the employer security's share of total wealth reaches each threshold, or None when it does not within
-    the longest horizon.  A diagnostic reading of a projected path: it triggers nothing and recommends no sale."""
+    the longest horizon.  A first crossing is never forgotten: exposure that later declines still reports the year it was first reached.  A diagnostic reading
+    of a projected path: it triggers nothing and recommends no sale.  Keys are :func:`threshold_key`; a missing path is "unavailable", see :func:`threshold_summary`."""
     path = trace.get('employer_exposure_steps') or []
     out = {}
     for t in thresholds:
         step = next((i + 1 for i, share in enumerate(path) if share >= t), None)
-        out[('%g' % t)] = None if step is None else step / E.PERIODS
+        out[threshold_key(t)] = None if step is None else step / E.PERIODS
     return out
+
+
+def threshold_summary(trace, thresholds):
+    """Everything the exports and the UI need about the employer-exposure path, computed once from the period-by-period ledger:
+    ``peak_pct`` / ``peak_year`` (the highest exposure on the path), ``available`` (False when the projection produced no exposure path, which is NOT the same as
+    "never reached") and ``years`` (:func:`threshold_years`)."""
+    path = trace.get('employer_exposure_steps') or []
+    peak = max(path) if path else None
+    return dict(available=bool(path), peak_pct=peak, peak_year=(path.index(peak) + 1) / E.PERIODS if path and peak > 0 else None, years=threshold_years(trace, thresholds))      # no peak year when no employer stock was ever owned
+
+
+def threshold_outcome(row, threshold, horizon=None):
+    """(status, year) for one threshold of one ESPP row, tolerant of float, int and string keys.  status is ``reached`` (year given; with a horizon, only when
+    the first crossing is within it), ``not_reached`` (the path never gets there, within the horizon when one is given) or ``unavailable`` (no exposure path)."""
+    if not row.get('employer_exposure_available', True):
+        return 'unavailable', None
+    years = {threshold_key(k): v for k, v in (row.get('employer_threshold_years') or {}).items()}
+    key = threshold_key(threshold)
+    if key not in years:
+        return 'unavailable', None
+    year = years[key]
+    if year is None or (horizon is not None and year > horizon + 1e-9):
+        return 'not_reached', None
+    return 'reached', year
 
 
 def run_espp_comparison(inputs, assumptions, amounts, scenario, horizons, *, espp, employer, fund_weights=None, thresholds=DEFAULT_THRESHOLDS, **policy_options):
@@ -371,13 +425,15 @@ def run_espp_comparison(inputs, assumptions, amounts, scenario, horizons, *, esp
         if item.get('cash'):
             extra_cash_per_year = espp['biweekly'] * E.PERIODS
         result, trace = L.project(inputs, assumptions, use_amounts, scenario, horizons, espp=stream, employer=employer, espp_policy=item['policy'], fund_weights=fund_weights)
+        summary = threshold_summary(trace, thresholds)
         compact = {h: L.compact(s) for h, s in result.items()}
         wealth = {h: _wealth(compact[h], extra_cash=extra_cash_per_year * h, extra_deposits=extra_cash_per_year * h) for h in horizons}
         if item['key'] == 'retain_all':
             reference = compact, wealth
         rows.append(dict(key=item['key'], label=item['label'], policy=item['policy'], participates=item['espp'], horizons=compact, wealth=wealth,
                          funding=('reduced employee funding' if item.get('funding') == 'reduced' else 'same employee dollars'),
-                         employer_threshold_years=threshold_years(trace, thresholds)))
+                         employer_threshold_years=summary['years'], employer_exposure_available=summary['available'],
+                         employer_peak_exposure_pct=summary['peak_pct'], employer_peak_exposure_year=summary['peak_year']))
     for row in rows:
         row['difference_vs_retain_all'] = {h: dict(ending_value=row['horizons'][h]['ending_portfolio_value'] - reference[0][h]['ending_portfolio_value'],
                                                     total_wealth=row['wealth'][h]['total_wealth'] - reference[1][h]['total_wealth'],
@@ -576,7 +632,7 @@ def compare_stress(stress, horizon):
     rows = {}
     for key, block in (stress or {}).items():
         for row in block.get('stresses') or []:
-            entry = rows.setdefault(row['key'], dict(key=row['key'], label=row['label'], group=row['group'], strategies={}))
+            entry = rows.setdefault(row['key'], dict(key=row['key'], label=row['label'], group=row['group'], pay_periods_skipped=row.get('pay_periods_skipped'), strategies={}))
             if row.get('status') != 'Calculated':
                 entry['strategies'][key] = dict(status=row.get('status'), support=row.get('support'))
                 continue

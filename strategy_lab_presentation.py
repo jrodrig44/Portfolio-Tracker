@@ -7,6 +7,7 @@ the new sections live in ``lab_comparison_presentation``.
 """
 from __future__ import annotations
 
+import json
 import re
 
 import lab_selection as SEL
@@ -192,7 +193,7 @@ def selection_line(report, section=None):
 def snapshot_line(view):
     """The calculation the page shows (and its exports carry): when it was calculated and its fingerprint."""
     d = SNAP.describe(view)
-    return 'Calculation snapshot: calculated %s UTC; fingerprint `%s`. Exports of this selection use the inputs captured with this calculation.' % ((d['calculated_at'] or 'unknown').replace('T', ' ').rstrip('Z'), d['calculation_fingerprint'])
+    return 'Calculation snapshot: calculated %s UTC; calculation fingerprint `%s` (it identifies this selection on these inputs; the input fingerprint is in the exports). Exports of this selection use the inputs captured with this calculation.' % ((d['calculated_at'] or 'unknown').replace('T', ' ').rstrip('Z'), d['calculation_fingerprint'])
 
 
 def strategy_name(key, report=None):
@@ -482,7 +483,9 @@ def sustainability_markdown(report):
         detail += ['', '**%s** (%s): %s' % (r['ticker'], r['kind'].replace('_', ' '), r['method']),
                    md_table(('Indicator', 'Status', 'Value', 'Detail'), [[i['name'], labels[i['status']], '' if i['value'] is None else '%.3g' % i['value'], i['detail'] or ''] for i in r['indicators']])]
     p = review['portfolio']
-    return '\n'.join(['Each security type is evaluated by its own method. **Unavailable evidence is not evidence of weakness**; a summary is only "supportive" when verified indicators say so.',
+    limitation = (report or {}).get('evidence_limitation') or {}
+    head, _, rest = (limitation.get('text') or '').partition(':')
+    return '\n'.join((['**' + head + ':**' + rest, ''] if limitation.get('text') else []) + ['Each security type is evaluated by its own method. **Unavailable evidence is not evidence of weakness**; a summary is only "supportive" when the supplied coverage indicators say so, and none of that evidence is authenticated by the application.',
                       md_table(('Security', 'Type', 'Yield', 'Share of income', 'Evidence summary', 'Indicator counts'), rows),
                       '', 'Top three income sources: %s = %s of income%s.' % (', '.join(p['top3_tickers']), pct(p['top3_income_pct'], 0), ' (flagged: at or above %.0f%%)' % p['threshold_pct'] if p['flagged'] else ''),
                       *review['notes'], *detail])
@@ -626,6 +629,35 @@ def distribution_sensitivity_markdown(report, horizon=20, banner=True):
             ', '.join(block.get('high_yield_holdings') or []) or 'none', ', '.join(block.get('rising_yield_holdings') or []) or 'none')])
 
 
+BRIDGE_COLUMNS = ('strategy', 'years', 'starting_value', 'regular_contributions', 'espp_employee_payroll', 'total_employee_contributions', 'espp_discount_benefit', 'capital_appreciation',
+                  'distributions_generated', 'distributions_reinvested', 'distributions_retained_as_cash', 'distributions_withdrawn', 'espp_purchases_at_employee_cost',
+                  'espp_purchases_at_market_value', 'espp_sales_gross', 'espp_sale_costs_and_taxes', 'espp_sales_reinvested', 'espp_sale_cash_retained', 'pending_espp_payroll_cash',
+                  'retained_cash', 'invested_value', 'total_wealth', 'employee_contributions_check', 'wealth_bridge_error', 'composition_error', 'distribution_error')
+BRIDGE_NOTE = ('Projection bridge: starting value + regular contributions + ESPP employee payroll + purchase discount benefit + capital appreciation + distributions generated - distributions withdrawn - '
+               'ESPP sale costs and taxes = total wealth. Total wealth = invested value + retained cash (distribution cash and ESPP sale cash) + pending payroll cash. Total employee contributions = regular '
+               'contributions + ESPP payroll; the discount benefit is the employer purchase discount and is never counted as a contribution. Pending payroll is deducted pay not yet converted to employer shares: '
+               'it is cash, not owned stock. Every check column is a difference between independently tracked figures and should be zero to the cent.')
+
+
+def projection_bridge_markdown(report, method='evidence_based', strategy='A', years=None):
+    block = ((report or {}).get('holding_reconciliation') or {}).get(method) or {}
+    rows = [r for r in block.get('bridge') or [] if r['strategy'] == strategy and (not years or r['years'] in years)]
+    if not rows:
+        return ''
+    lines = [('Starting value', 'starting_value'), ('Regular contributions', 'regular_contributions'), ('ESPP employee payroll', 'espp_employee_payroll'),
+             ('Total employee contributions', 'total_employee_contributions'), ('ESPP purchase discount benefit (employer, not a contribution)', 'espp_discount_benefit'),
+             ('Capital appreciation', 'capital_appreciation'), ('Distributions generated', 'distributions_generated'), ('Distributions reinvested', 'distributions_reinvested'),
+             ('Distributions retained as cash', 'distributions_retained_as_cash'), ('Distributions withdrawn', 'distributions_withdrawn'),
+             ('ESPP purchases at employee cost', 'espp_purchases_at_employee_cost'), ('ESPP purchases at market value', 'espp_purchases_at_market_value'),
+             ('ESPP sales (gross)', 'espp_sales_gross'), ('ESPP sale costs and taxes', 'espp_sale_costs_and_taxes'), ('ESPP sale proceeds reinvested', 'espp_sales_reinvested'),
+             ('ESPP sale cash retained', 'espp_sale_cash_retained'), ('Pending payroll cash (not owned stock)', 'pending_espp_payroll_cash'), ('Retained cash', 'retained_cash'),
+             ('Ending invested value', 'invested_value'), ('Total wealth', 'total_wealth'), ('Check: wealth bridge', 'wealth_bridge_error'),
+             ('Check: invested + cash + pending = wealth', 'composition_error'), ('Check: contributions', 'employee_contributions_check')]
+    table = md_table(('Line',) + tuple('%s years' % r['years'] for r in rows),
+                     [[label] + [(('%.2f' % r[key]) if key.endswith('error') or key.endswith('check') else money(r[key])) for r in rows] for label, key in lines])
+    return '\n'.join(['**Projection bridge, strategy %s** (%s)' % (strategy_labels(report).get(strategy, strategy), METHOD_LABELS.get(method, method)), table, BRIDGE_NOTE])
+
+
 def holding_reconciliation_markdown(report, method='evidence_based', strategy='A', tickers=None, years=None, banner=True):
     block = ((report or {}).get('holding_reconciliation') or {}).get(method)
     if not block:
@@ -636,13 +668,14 @@ def holding_reconciliation_markdown(report, method='evidence_based', strategy='A
             continue
         has = r['start_price'] is not None
         rows.append([r['ticker'], r['years'], ('$%.2f' % r['end_price']) if has else 'n/a', ('$%.3f' % r['end_dividend_per_share']) if has and r['end_dividend_per_share'] is not None else 'n/a',
-                     ('%.2f' % r['end_shares']) if has else 'n/a', money(r['employee_contributions']), money(r['reinvested_distributions']), money(r['end_value']), money(r['end_annual_income']),
+                     ('%.2f' % r['end_shares']) if has else 'n/a', money(r['regular_contributions']), money(r['espp_employee_payroll']), money(r['reinvested_distributions']), money(r['end_value']), money(r['end_annual_income']),
                      '%s to %s' % (pct(r['start_yield_pct']), pct(r['end_yield_pct'])) if r['end_yield_pct'] is not None else 'n/a', pct(r['income_share_pct'], 1), pct(r['value_share_pct'], 1)])
     start = {r['ticker']: r for r in block['rows'] if r['strategy'] == strategy and r['years'] == block['years'][0] and r['start_price'] is not None}
     starts = ['%s: price $%.2f, distribution/share $%.3f, shares %.3f' % (t, r['start_price'], r['start_dividend_per_share'], r['start_shares']) for t, r in sorted(start.items()) if not tickers or t in tickers]
-    return '\n'.join(([selection_line(report), ''] if banner else []) + ['Strategy **%s**, assumption set: %s. Starting values: %s.' % (strategy_labels(report).get(strategy, strategy), METHOD_LABELS.get(method, method), '; '.join(starts)),
-                      md_table(('Security', 'Year', 'Price', 'Distribution per share', 'Shares', 'Employee contributions (cumulative)', 'Reinvested distributions (cumulative)', 'Market value',
-                                'Annual income', 'Yield (start to year)', 'Share of portfolio income', 'Share of portfolio value'), rows), block['note']])
+    bridge = projection_bridge_markdown(report, method, strategy, years)
+    return '\n'.join(([selection_line(report), ''] if banner else []) + (([bridge, ''] if bridge else [])) + ['Strategy **%s**, assumption set: %s. Starting values: %s.' % (strategy_labels(report).get(strategy, strategy), METHOD_LABELS.get(method, method), '; '.join(starts)),
+                      md_table(('Security', 'Year', 'Price', 'Distribution per share', 'Shares', 'Regular contributions (cumulative)', 'ESPP payroll converted to shares (cumulative)', 'Reinvested distributions (cumulative)', 'Market value',
+                                'Annual income', 'Yield (start to year)', 'Share of portfolio income', 'Share of portfolio value'), rows), block['note'] + ' The Regular and ESPP columns are shown separately because a security row holds only the money invested in it: regular contributions are deposited into each holding by the strategy, ESPP payroll is converted to employer shares (the employer row), and payroll deducted but not yet converted is cash that belongs to no security (see the projection bridge). The purchase discount is the employer benefit, not an employee contribution, and is in the projection bridge only.'])
 
 
 def weighting_audit_markdown(report):
@@ -757,11 +790,18 @@ def lab_csv_files(report, provenance=None):
     for method, block in ((report or {}).get('holding_reconciliation') or {}).items():
         for r in block['rows']:
             rows.append([METHOD_LABELS.get(method, method), r['strategy'], r['years'], r['ticker'], r['start_price'], r['end_price'], r['start_dividend_per_share'], r['end_dividend_per_share'],
-                         r['start_shares'], r['end_shares'], r['employee_contributions'], r['reinvested_distributions'], r['end_value'], r['end_annual_income'], r['start_yield_pct'], r['end_yield_pct'],
-                         r['income_share_pct'], r['value_share_pct']])
+                         r['start_shares'], r['end_shares'], r['regular_contributions'], r['espp_employee_payroll'], r['employee_contributions'], r['espp_discount_benefit'], r['reinvested_distributions'],
+                         r['sale_proceeds_reinvested_in'], r['espp_sold_gross'], r['capital_appreciation'], r['start_market_value'], r['end_value'], r['end_annual_income'], r['start_yield_pct'], r['end_yield_pct'],
+                         r['income_share_pct'], r['value_share_pct'], r['ledger_error']])
     files['holding_reconciliation.csv'] = make(['assumption_set', 'strategy', 'horizon_years', 'security', 'start_price', 'end_price', 'start_distribution_per_share', 'end_distribution_per_share', 'start_shares',
-                                                'end_shares', 'employee_contributions_cumulative', 'reinvested_distributions_cumulative', 'end_market_value', 'end_annual_income', 'start_yield_pct',
-                                                'end_yield_pct', 'share_of_portfolio_income_pct', 'share_of_portfolio_value_pct'], rows, select=True)
+                                                'end_shares', 'regular_contributions_cumulative', 'espp_employee_payroll_cumulative', 'employee_contributions_cumulative_regular_plus_espp', 'espp_discount_benefit_cumulative',
+                                                'reinvested_distributions_cumulative', 'sale_proceeds_reinvested_in_cumulative', 'espp_sold_gross_cumulative', 'capital_appreciation_cumulative', 'start_market_value', 'end_market_value',
+                                                'end_annual_income', 'start_yield_pct', 'end_yield_pct', 'share_of_portfolio_income_pct', 'share_of_portfolio_value_pct', 'ledger_error'], rows, select=True)
+    rows = []
+    for method, block in ((report or {}).get('holding_reconciliation') or {}).items():
+        for r in block.get('bridge') or []:
+            rows.append([METHOD_LABELS.get(method, method)] + [r[c] for c in BRIDGE_COLUMNS])
+    files['projection_bridge.csv'] = make(['assumption_set'] + list(BRIDGE_COLUMNS), rows, select=True)
     rows = [[r['ticker'], r['first_date'], r['last_date'], r['years_of_prices'], r['complete_dividend_years'], r['price_weight'], r['distribution_weight'], r['raw_price_growth'],
              r['raw_distribution_growth'], r['adjusted_price_growth'], r['adjusted_distribution_growth'], r['scenario_price_growth'], r['scenario_distribution_growth'], r['final_price_growth'],
              r['final_distribution_growth'], r['fixed50_price_growth'], r['fixed50_distribution_growth'], 'yes' if r['price_uses_uniform_fallback'] else 'no',
@@ -774,16 +814,16 @@ def lab_csv_files(report, provenance=None):
     for k, block in ((report or {}).get('stress') or {}).items():
         for r in block['stresses']:
             if r['status'] != 'Calculated':
-                rows.append([k, r['key'], r['label'], r['support'], 'not calculated'] + [None] * 16); continue
+                rows.append([k, r['key'], r['label'], r['support'], r.get('pay_periods_skipped'), 'not calculated'] + [None] * 16); continue
             im = r.get('immediate') or {}
             for h in hkeys(r['impact']):
                 i = hz(r['impact'], h)
-                rows.append([k, r['key'], r['label'], r['support'], 'calculated', h, i['ending_value'], i['value_change_pct'], i['annual_income'], i['income_change_pct'], i['monthly_income'],
+                rows.append([k, r['key'], r['label'], r['support'], r.get('pay_periods_skipped'), 'calculated', h, i['ending_value'], i['value_change_pct'], i['annual_income'], i['income_change_pct'], i['monthly_income'],
                              im.get('value_change_pct_first_period'), im.get('income_change_pct_first_period'), r['value_recovery'].get('status'), r['value_recovery'].get('recovered_after_years'),
                              recovery_text(r['income_recovery']), recovery_text((r.get('recovery') or {}).get('pre_shock_value_including_deposits')),
                              recovery_text((r.get('recovery') or {}).get('pre_shock_value_excluding_deposits')), recovery_text((r.get('recovery') or {}).get('pre_shock_income')),
                              r['value_recovery'].get('temporary_touch_years'), 'No probability assigned'])
-    files['stress_scenarios.csv'] = make(['strategy', 'stress_key', 'stress', 'support', 'status', 'horizon_years', 'ending_value', 'value_change_pct', 'annual_income', 'income_change_pct',
+    files['stress_scenarios.csv'] = make(['strategy', 'stress_key', 'stress', 'support', 'biweekly_pay_periods_skipped', 'status', 'horizon_years', 'ending_value', 'value_change_pct', 'annual_income', 'income_change_pct',
                                           'monthly_income', 'immediate_value_change_pct', 'immediate_income_change_pct', 'value_vs_unstressed_baseline', 'value_recovered_after_years',
                                           'income_vs_unstressed_baseline', 'pre_shock_value_including_deposits', 'pre_shock_value_excluding_deposits', 'pre_shock_income',
                                           'value_temporarily_at_baseline_years', 'disclosure'], rows, select=True)
@@ -808,8 +848,13 @@ def lab_csv_files(report, provenance=None):
     files['concentration.csv'] = make(['assumption_set', 'scenario', 'strategy', 'horizon_years', 'largest_holding', 'largest_holding_pct', 'top3_income_pct', 'employer_exposure_pct',
                                        'direct_real_estate_pct', 'real_estate_in_funds_pct', 'largest_sector', 'largest_sector_pct', 'unknown_sector_exposure_pct', 'largest_sector_ranking_uncertain', 'unresolved_fund_exposure_pct', 'top_income_sources', 'holding_concentration_hhi'], rows)
     matrix = (report or {}).get('evidence_matrix') or {}
-    rows = [[r['ticker'], r['kind'], m, c['provenance'], c.get('value'), c.get('detail')] for r in matrix.get('rows', []) for m, c in r['cells'].items()]
-    files['dividend_sustainability_evidence.csv'] = make(['security', 'type', 'metric', 'provenance', 'value', 'detail'], rows)
+    rows = [[r['ticker'], r['kind'], m, c['provenance'], 'not authenticated by the application' if c['provenance'] in ('Supplied', 'Derived', 'Historical observation', 'Scenario assumption') else 'not applicable', c.get('value'), c.get('detail')]
+            for r in matrix.get('rows', []) for m, c in r['cells'].items()]
+    files['dividend_sustainability_evidence.csv'] = make(['security', 'type', 'metric', 'provenance', 'authentication', 'value', 'detail'], rows)
+    limitation = (report or {}).get('evidence_limitation') or {}
+    files['evidence_limitation.csv'] = make(['item', 'value'], [['statement', limitation.get('text')], ['metric_cells_by_provenance', json.dumps(limitation.get('metric_cells') or {}, sort_keys=True)],
+                                                                  ['manual_entries_by_class', json.dumps(limitation.get('manual_entries') or {}, sort_keys=True)], ['second_party_review_recorded', limitation.get('second_party_review_recorded')],
+                                                                  ['independently_authenticated', limitation.get('independently_authenticated')]])
     rows = []
     for r in (report or {}).get('evidence_summary') or []:
         for item in r.get('missing') or []:

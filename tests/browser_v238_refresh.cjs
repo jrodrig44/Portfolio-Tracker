@@ -82,6 +82,30 @@ async function session(label, viewport, URL) {
   const keptIdle = await survivors(page, SECTIONS);
   console.log(`INFO  ${label}: Lab sections not rebuilt by the idle refreshes: ${keptIdle.length}/${SECTIONS.length}`);
 
+  // ---- A2. unchanged inputs (rc2): the 20 s rebuild reuses the completed calculation instead of recalculating -------------------------------------------------------------
+  // The harness re-stamps its provider answers on every call, so every timer refresh reports "metrics changed" and rebuilds Analysis exactly as an idle production page did.
+  // With no price, setting or evidence change the Strategy Lab must show the same calculation (same calculated-at time and fingerprint) without running a calculation.
+  const snapshotBefore = await tid(page, 'lab-snapshot').innerText();
+  const scrollIdle = await page.evaluate(() => window.scrollY);
+  await mark(page, ['lab-strat-select']);
+  const idle0 = await getJson(URL + '/test-mode/refresh-count');
+  for (let waited = 0; waited < 100000; waited += 1000) { const now = await getJson(URL + '/test-mode/refresh-count'); if (now.calls - idle0.calls >= 3) break; await sleep(1000); }
+  await sleep(4500);
+  const idle1 = await getJson(URL + '/test-mode/refresh-count');
+  check(`${label}: ${idle1.calls - idle0.calls} timer refreshes with unchanged inputs ran no Strategy Lab calculation`, idle1.calls - idle0.calls >= 3 && idle1.lab.builds === idle0.lab.builds, `builds ${idle0.lab.builds} -> ${idle1.lab.builds}; refreshes ${idle1.calls - idle0.calls}`);
+  check(`${label}: the unchanged calculation was reused from this session's cache (hits increased, no new miss)`, idle1.lab.cache.hits > idle0.lab.cache.hits && idle1.lab.cache.misses === idle0.lab.cache.misses, JSON.stringify([idle0.lab.cache, idle1.lab.cache]));
+  const snapshotIdle = await tid(page, 'lab-snapshot').innerText();
+  check(`${label}: the reused calculation keeps its original calculated-at time and fingerprint (no refreshed copy is passed off as new)`, snapshotIdle === snapshotBefore, snapshotBefore.slice(0, 120));
+  const idleSections = {}; for (const id of SECTIONS) idleSections[id] = await expanded(page, id);
+  check(`${label}: opened sections, scroll position and the Lab itself are unchanged after the reused rebuilds`, SECTIONS.every(id => idleSections[id] === 'true') && Math.abs((await page.evaluate(() => window.scrollY)) - scrollIdle) <= 4, JSON.stringify(idleSections));
+  // a genuine market-price change is a changed input: it must recalculate, with a new snapshot
+  const priced0 = await getJson(URL + '/test-mode/refresh-count');
+  await processedRefresh(URL);
+  let snapshotPriced = snapshotIdle;
+  for (let waited = 0; waited < 90000 && snapshotPriced === snapshotIdle; waited += 1000) { await sleep(1000); snapshotPriced = await tid(page, 'lab-snapshot').innerText().catch(() => snapshotIdle); }
+  const priced1 = await getJson(URL + '/test-mode/refresh-count');
+  check(`${label}: a genuine price change recalculates the Strategy Lab (a new calculation with a new snapshot)`, priced1.lab.builds > priced0.lab.builds && snapshotPriced !== snapshotIdle, `builds ${priced0.lab.builds} -> ${priced1.lab.builds}`);
+
   // ---- B. an active editing session ------------------------------------------------------------------------------------------------------------------------------------
   await clickOpen(page, 'lab-strategy-manager');
   await tid(page, 'lab-strat-select').click(); await sleep(300); await page.locator('.q-menu .q-item', { hasText: '+ New strategy' }).first().click(); await sleep(800);

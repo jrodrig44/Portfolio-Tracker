@@ -5,8 +5,8 @@ the database, the Investor Profile or contribution instructions.  Every handler 
 other's work with a stale copy.  Retrieval of a hypothetical security is an explicit button; typing a ticker never makes a request.
 
 Refresh behavior: every editor registers a ``hooks['dirty']`` check; while one reports unsaved input the page's 20-second refresh defers the Analysis rebuild (see ``interaction_guard``), and the open
-state of every section lives in ``hooks['expanded']`` so a rebuild reopens what the owner had open.  The evidence panel keeps owner attestation (``attest_entry``) apart from independent verification
-(``verify_entry``); the owner's own confirmation never produces "Verified issuer evidence".
+state of every section lives in ``hooks['expanded']`` so a rebuild reopens what the owner had open.  The evidence panel keeps owner attestation (``attest_entry``) apart from a recorded second-party review
+(``record_second_party_review``); the owner's own confirmation never produces a recorded review, and nothing the application offers is "independently authenticated" (it cannot authenticate a reviewer or read a document).
 
 ``hooks``: dict(budget, eligible() -> {ticker: biweekly}, report() -> last calculated report or None, recalc(): async, notify(msg, kind), watch(field), dirty: list of callables, sticky: optional per-session dict that remembers the selected strategy across a page rebuild).
 """
@@ -335,10 +335,10 @@ def render_hypothetical_panel(hooks):
 
 
 def render_evidence_panel(hooks):
-    """Enter, import, verify and reject manual issuer evidence for sustainability metrics.  Owner-entered values are never shown as verified."""
-    with _expansion('Issuer evidence for dividend sustainability (manual entry, import and verification)', 'lab-sustain-evidence', hooks.get('expanded')):
-        ui.label('Record figures from an issuer document (for example FFO or AFFO per share, payout ratios, return of capital). Entries start as owner-entered. Your own confirmation makes an entry owner-attested; only a recorded independent review '
-                 'makes it verified. A conflicting entry never silently overwrites an existing one: replace it with a stated reason and the old entry is kept as superseded.').classes('text-sm break-words')
+    """Enter, import, record reviews of and reject manual issuer evidence for sustainability metrics.  Owner-entered values are never shown as reviewed or verified."""
+    with _expansion('Issuer evidence for dividend sustainability (manual entry, import and review records)', 'lab-sustain-evidence', hooks.get('expanded')):
+        ui.label('Record figures from an issuer document (for example FFO or AFFO per share, payout ratios, return of capital). Entries start as owner-entered. Your own confirmation makes an entry owner-attested; only a recorded second-party review '
+                 'makes it "second-party review recorded" (never "independently authenticated": the application cannot authenticate a reviewer or read a document). A conflicting entry never silently overwrites an existing one: replace it with a stated reason and the old entry is kept as superseded.').classes('text-sm break-words')
         listing = ui.column().classes(CARD).props('data-testid=lab-sevid-list')
         status = ui.label('').classes('text-sm break-words').props('data-testid=lab-sevid-status role=status')
 
@@ -397,16 +397,16 @@ def render_evidence_panel(hooks):
             render_list()
             await hooks['recalc']()
         ui.button('Add evidence', icon='add', on_click=add).props('data-testid=lab-sevid-add').classes('min-h-11')
-        ui.label('Confirming a figure and independently verifying it are different. Owner attestation: you record that you compared the figure with the cited document; the entry is labelled "Owner-attested, '
-                 'not independently verified" and is never shown as verified issuer evidence. Independent verification: someone other than you reviewed the document; it needs a traceable reference '
-                 '(an SEC accession number or an https link to the document), the reviewer\'s name, a review method, the review date and the SHA-256 of the reviewed document. '
-                 'The application cannot read the document or authenticate the reviewer; it records who states the review and what they reviewed.').classes('text-sm break-words mt-2')
+        ui.label('Confirming a figure yourself and having a second party review it are different. Owner attestation: you record that you compared the figure with the cited document; the entry is labelled "Owner-attested, '
+                 'not reviewed by a second party". Second-party review: someone other than you reviewed the document; it needs a traceable reference '
+                 '(an SEC accession number or an https link to the document), the reviewer\'s name, a review method, the review date and the SHA-256 of the reviewed document, and is labelled '
+                 '"Second-party review recorded". The application cannot read the document or authenticate the reviewer, so neither record is independently authenticated evidence; it records who states the review and what they reviewed.').classes('text-sm break-words mt-2')
         with ui.element('div').classes('w-full grid grid-cols-2 sm:grid-cols-4 gap-2'):
             entry_id = ui.input('Entry id (e.g. SE-000001)').props('data-testid=lab-sevid-verify-id dense').classes('w-full')
-            verifier = ui.input('Attested by (owner) / reviewer (independent)').props('data-testid=lab-sevid-verifier dense').classes('w-full')
+            verifier = ui.input('Attested by (owner) / reviewer (second party)').props('data-testid=lab-sevid-verifier dense').classes('w-full')
             method = ui.input('How the owner compared it (attestation only)').props('data-testid=lab-sevid-method dense').classes('w-full')
             on = ui.input('Date (YYYY-MM-DD)').props('data-testid=lab-sevid-verified-on dense').classes('w-full')
-            review_method = ui.select({m: m.replace('_', ' ') for m in SE.INDEPENDENT_METHODS}, label='Independent review method', value=None).props('data-testid=lab-sevid-review-method dense clearable').classes('w-full')
+            review_method = ui.select({m: m.replace('_', ' ') for m in SE.INDEPENDENT_METHODS}, label='Second-party review method', value=None).props('data-testid=lab-sevid-review-method dense clearable').classes('w-full')
             digest = ui.input('SHA-256 of the reviewed document').props('data-testid=lab-sevid-sha256 dense').classes('w-full')
         for field in (entry_id, verifier, method, on, review_method, digest):
             hooks['watch'](field)
@@ -419,22 +419,22 @@ def render_evidence_panel(hooks):
             except (ValueError, KeyError) as error:
                 status.set_text(str(error))
                 return
-            status.set_text('Entry %s recorded as owner-attested (not independently verified).' % entry_id.value)
+            status.set_text('Entry %s recorded as owner-attested (not reviewed by a second party).' % entry_id.value)
             render_list()
             await hooks['recalc']()
 
         async def verify():
             store = SE.load()
             try:
-                SE.verify_entry(store, entry_id.value, verifier.value, review_method.value, on.value, digest.value)
+                SE.record_second_party_review(store, entry_id.value, verifier.value, review_method.value, on.value, digest.value)
                 SE.save(store)
             except (ValueError, KeyError) as error:
                 status.set_text(str(error))
                 return
-            status.set_text('Entry %s recorded as independently verified by %s (review recorded; the application cannot authenticate the reviewer).' % (entry_id.value, verifier.value))
+            status.set_text('Entry %s: second-party review recorded for %s (the application cannot authenticate the reviewer or read the document; this is not independently authenticated evidence).' % (entry_id.value, verifier.value))
             render_list()
             await hooks['recalc']()
         with ui.element('div').classes('w-full flex flex-wrap gap-2'):
             ui.button('Record owner attestation', icon='fact_check', on_click=attest).props('data-testid=lab-sevid-attest flat').classes('min-h-11')
-            ui.button('Record independent verification', icon='verified', on_click=verify).props('data-testid=lab-sevid-verify flat').classes('min-h-11')
+            ui.button('Record second-party review', icon='rate_review', on_click=verify).props('data-testid=lab-sevid-verify flat').classes('min-h-11')
     hooks['dirty'].append(lambda: any(v not in (None, '') for v in (security.value, value.value, period.value, source.value, reference.value, replace.value, entry_id.value, verifier.value, method.value, on.value, review_method.value, digest.value)))      # the metric selector always holds a default, so it is not an edit
