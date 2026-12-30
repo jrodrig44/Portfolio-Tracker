@@ -208,7 +208,7 @@ def espp_by_strategy_markdown(report, lens=None, horizon=10, banner=True):
     names = _names(report)
     parts = ([P.selection_line(report), ''] if banner else []) + [
         'Employer exposure counts only employer shares OWNED at the end date, at the end price, as a share of total wealth. Payroll deducted but not yet used to buy shares is cash, not owned stock, and is reported apart (pending payroll cash; the economic exposure column adds it back). '
-        'Under a sell policy the lot bought in the final pay period is still owned until its scheduled sale in the next period, so a sell-all row can show a small residual exposure equal to that one purchase; it is not a retained position. '
+        'Under a sell policy the lot bought in the final pay period is still owned until its scheduled sale in the next period, so a sell-all row can show a small residual exposure equal to that one purchase; it is not a retained position. Employer-stock fields: owned = all shares owned; retained = owned and not scheduled for sale; lot awaiting disposition = whole ESPP lots not yet through a scheduled sale (0 when the policy keeps everything); scheduled for sale = the part of those lots the policy will sell (0 for retain-all; the lot value times the share not retained for a partial policy); sold and its proceeds (kept as cash or reinvested) are separate columns. '
         'Each strategy is evaluated independently with the same ESPP assumptions ($ amount, discount and cadence are inputs, never advice). Thresholds are scenario controls that show when '
         'employer-stock concentration is reached; they are not trading rules, and no sale eligibility or tax is assumed.']
     for k in keys:
@@ -303,11 +303,12 @@ def csv_files(report):
                     w = P.hz(r.get('wealth') or {}, h) or {}
                     peak = r.get('employer_peak_exposure_pct')
                     rows.append([k, P.strategy_name(k, report), P.METHOD_LABELS.get(lens, lens), r['key'], r['label'], h, w.get('total_wealth', x['ending_portfolio_value']), x['annual_dividend_income'],
-                                 w.get('cash_held'), x['employer_exposure_pct'], x.get('employer_owned_value'), x.get('employer_unsold_espp_value'), x.get('pending_espp_payroll'), x.get('employer_economic_exposure_pct'),
+                                 w.get('cash_held'), x['employer_exposure_pct'], x.get('employer_owned_value'), x.get('employer_value_retained'), x.get('employer_lot_value_awaiting_disposition'), x.get('employer_value_scheduled_for_sale'),
+                                 x.get('espp_sale_proceeds_gross'), x.get('espp_sale_cash_retained'), x.get('espp_sale_proceeds_reinvested'), x.get('pending_espp_payroll'), x.get('employer_economic_exposure_pct'),
                                  '; '.join('%s%%: %s' % ('%g' % t, threshold_cell(r, t, h)) for t in block.get('thresholds') or []),
                                  peak, r.get('employer_peak_exposure_year')])
     files['espp_by_strategy.csv'] = make(['strategy', 'strategy_name', 'assumption_set', 'espp_strategy_key', 'espp_strategy', 'horizon_years', 'total_wealth', 'annual_income', 'cash_held',
-                                          'employer_exposure_pct', 'employer_owned_value', 'employer_value_in_lots_awaiting_scheduled_sale', 'pending_payroll_cash_not_owned_stock', 'employer_economic_exposure_pct_incl_pending_payroll', 'employer_threshold_years', 'peak_employer_exposure_pct_all_horizons', 'peak_employer_exposure_year'], rows)
+                                          'employer_exposure_pct', 'employer_owned_value', 'employer_value_retained_not_scheduled_for_sale', 'employer_lot_value_awaiting_disposition', 'employer_value_scheduled_for_sale', 'employer_shares_sold_gross_proceeds', 'sale_proceeds_retained_as_cash', 'sale_proceeds_reinvested', 'pending_payroll_cash_not_owned_stock', 'employer_economic_exposure_pct_incl_pending_payroll', 'employer_threshold_years', 'peak_employer_exposure_pct_all_horizons', 'peak_employer_exposure_year'], rows)
     return files
 
 

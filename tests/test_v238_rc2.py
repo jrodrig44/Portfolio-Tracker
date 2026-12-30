@@ -430,6 +430,64 @@ class Reconciliation(unittest.TestCase):
         self.assertIn('never counted as a contribution', markdown)
 
 
+class EmployerAccountingEveryRow(unittest.TestCase):
+    """Every ESPP comparison row, lens, strategy, treatment and horizon of a five-strategy report, and the exports built from it."""
+
+    def setUp(self):
+        _, self.report = cached('five')
+        self.files = exports(self.report)
+
+    def rows(self):
+        for k, espp in self.report['espp_by_strategy'].items():
+            for lens, block in espp.items():
+                if isinstance(block, dict) and 'rows' in block:
+                    for r in block['rows']:
+                        for h, x in r['horizons'].items():
+                            yield k, lens, r, int(h), x
+
+    def test_scheduled_sale_value_is_consistent_for_every_row(self):
+        count = 0
+        for k, lens, r, h, x in self.rows():
+            ctx = (k, lens, r['key'], h)
+            retain = (r['policy'] or {}).get('retain_pct', 100.0)
+            self.assertLessEqual(x['employer_value_scheduled_for_sale'], x['employer_owned_value'] + 1e-6, ctx)
+            self.assertLessEqual(x['employer_value_scheduled_for_sale'], x['employer_lot_value_awaiting_disposition'] + 1e-9, ctx)
+            self.assertAlmostEqual(x['employer_value_retained'] + x['employer_value_scheduled_for_sale'], x['employer_owned_value'], places=6, msg=ctx)
+            self.assertAlmostEqual(x['employer_value_scheduled_for_sale'], x['employer_lot_value_awaiting_disposition'] * (1 - retain / 100.0), places=6, msg=ctx)
+            if retain >= 100:
+                self.assertEqual(x['employer_value_scheduled_for_sale'], 0.0, ctx)                # retain-all (and every stop policy): nothing is scheduled
+                self.assertEqual(x['employer_lot_value_awaiting_disposition'], 0.0, ctx)
+                self.assertEqual(x['espp_sale_proceeds_gross'], 0.0, ctx)
+            if not r['participates']:
+                self.assertEqual(x['employer_owned_value'], 0.0, ctx)
+            self.assertAlmostEqual(x['employer_exposure_pct'], x['employer_owned_value'] / x['ending_portfolio_value'] * 100 if x['employer_owned_value'] else 0.0, places=7, msg=ctx)   # pending payroll is not in the numerator
+            self.assertAlmostEqual(x['employer_economic_exposure_pct'], (x['employer_owned_value'] + x['pending_espp_payroll']) / x['ending_portfolio_value'] * 100, places=7, msg=ctx)
+            count += 1
+        self.assertGreater(count, 50)
+
+    def test_csv_columns_agree_with_the_json_for_every_row(self):
+        rows = csv_rows(self.files['espp_by_strategy.csv'])
+        self.assertNotIn('employer_value_in_lots_awaiting_scheduled_sale', rows[0])
+        by = {}
+        for k, lens, r, h, x in self.rows():
+            by[(k, P.METHOD_LABELS.get(lens, lens), r['key'], h)] = x
+        self.assertEqual(len(rows), len(by))
+        for c in rows:
+            x = by[(c['strategy'], c['assumption_set'], c['espp_strategy_key'], int(c['horizon_years']))]
+            for column, key in (('employer_owned_value', 'employer_owned_value'), ('employer_value_retained_not_scheduled_for_sale', 'employer_value_retained'),
+                                ('employer_lot_value_awaiting_disposition', 'employer_lot_value_awaiting_disposition'), ('employer_value_scheduled_for_sale', 'employer_value_scheduled_for_sale'),
+                                ('employer_shares_sold_gross_proceeds', 'espp_sale_proceeds_gross'), ('sale_proceeds_retained_as_cash', 'espp_sale_cash_retained'),
+                                ('sale_proceeds_reinvested', 'espp_sale_proceeds_reinvested'), ('pending_payroll_cash_not_owned_stock', 'pending_espp_payroll')):
+                self.assertAlmostEqual(float(c[column] or 0), x[key], places=6, msg=(c['strategy'], c['espp_strategy_key'], column))
+
+    def test_markdown_defines_the_fields_and_json_round_trips(self):
+        text = CP.espp_by_strategy_markdown(self.report, None, 10, banner=False)
+        self.assertIn('scheduled for sale = the part of those lots the policy will sell (0 for retain-all', text)
+        again = json.loads(json.dumps(self.report['espp_by_strategy'], default=str))
+        row = again['A']['evidence_based']['rows'][0]['horizons']['10' if '10' in again['A']['evidence_based']['rows'][0]['horizons'] else 10]
+        self.assertEqual(row['employer_value_scheduled_for_sale'], 0.0)                         # first row is retain-all
+
+
 class EmployerExposure(unittest.TestCase):
     def run_policy(self, years, **policy):
         out, trace = E.simulate(SPECS_FLAT, AMOUNTS, SCEN_FLAT, (years,), espp=ESPP, espp_policy=dict(policy))
@@ -450,11 +508,48 @@ class EmployerExposure(unittest.TestCase):
         period).  It is stock actually owned, bought with that period's payroll, and equals exactly one purchase at the end price."""
         snap, trace = self.run_policy(2, retain_pct=0, sell_hold_months=0, proceeds='cash')
         self.assertGreater(snap['employer_owned_value'], 0)
-        self.assertAlmostEqual(snap['employer_owned_value'], snap['employer_unsold_espp_value'], places=9)           # all of it is the unsold ESPP lot, none is the starting position
+        self.assertAlmostEqual(snap['employer_owned_value'], snap['employer_lot_value_awaiting_disposition'], places=9)           # all of it is the lot awaiting its scheduled sale, none is the starting position
         purchase = ESPP['biweekly'] * 13 / (1 - ESPP['discount_pct'] / 100.0)          # six months (13 pay periods) of payroll converted at the discount, valued at the purchase price
-        self.assertAlmostEqual(snap['employer_unsold_espp_value'], purchase, places=6)
+        self.assertAlmostEqual(snap['employer_lot_value_awaiting_disposition'], purchase, places=6)
+        self.assertAlmostEqual(snap['employer_value_scheduled_for_sale'], purchase, places=6)          # retain 0%: the whole lot is scheduled
+        self.assertAlmostEqual(snap['employer_value_retained'], 0.0, places=9)
         retain, _ = self.run_policy(2, retain_pct=100)
         self.assertGreater(retain['employer_owned_value'], snap['employer_owned_value'])           # retaining keeps every earlier lot as well
+
+    def test_retain_all_has_no_scheduled_sale_at_all(self):
+        """rc2 defect: the 'awaiting scheduled sale' field equalled the whole position under retain-all, because it counted every lot whose sold flag was unset (the flag is only set when a
+        scheduled sale RUNS).  With no sale scheduled the value scheduled for sale and the lots awaiting disposition are zero and the whole position is retained."""
+        snap, _ = self.run_policy(2, retain_pct=100)
+        self.assertGreater(snap['employer_owned_value'], 0)
+        self.assertEqual(snap['employer_value_scheduled_for_sale'], 0.0)
+        self.assertEqual(snap['employer_lot_value_awaiting_disposition'], 0.0)
+        self.assertAlmostEqual(snap['employer_value_retained'], snap['employer_owned_value'], places=9)
+        self.assertEqual(snap['espp_sale_proceeds_gross'], 0.0)
+
+    def test_partial_retention_separates_the_lot_from_the_part_scheduled_for_sale(self):
+        """Retain 50%: only the lot bought in the final period is awaiting its sale; half of it is scheduled for sale and half will be kept.  Earlier lots have already been sold (half) and
+        the retained halves are owned.  Expected values come from a ledger written here."""
+        snap, _ = self.run_policy(2, retain_pct=50, sell_hold_months=0, proceeds='cash')
+        price = lambda k: (1 + 0.04) ** (k / 26.0)
+        lot = lambda k: ESPP['biweekly'] * 13 / (1 - ESPP['discount_pct'] / 100.0) / price(k)          # units bought at period k
+        last = lot(52) * price(52)
+        earlier_kept = 0.5 * sum(lot(k) for k in (13, 26, 39)) * price(52)
+        self.assertAlmostEqual(snap['employer_lot_value_awaiting_disposition'], last, places=6)
+        self.assertAlmostEqual(snap['employer_value_scheduled_for_sale'], 0.5 * last, places=6)
+        self.assertAlmostEqual(snap['employer_owned_value'], earlier_kept + last, places=6)
+        self.assertAlmostEqual(snap['employer_value_retained'], earlier_kept + 0.5 * last, places=6)
+        sold = 0.5 * sum(lot(k) * price(k + 1) for k in (13, 26, 39))                            # each earlier lot sold half, in the period after its purchase
+        self.assertAlmostEqual(snap['espp_sale_proceeds_gross'], sold, places=6)
+        self.assertAlmostEqual(snap['espp_sale_cash_retained'], sold, places=6)                 # proceeds kept as cash (no costs in the fixture)
+        self.assertLess(snap['employer_value_scheduled_for_sale'], snap['employer_lot_value_awaiting_disposition'])
+
+    def test_pending_payroll_is_never_part_of_owned_or_scheduled_stock(self):
+        out, _ = E.simulate(SPECS_FLAT, AMOUNTS, SCEN_FLAT, (1,), espp=dict(ESPP, months=5), espp_policy=dict(retain_pct=50))
+        snap = out[1]
+        self.assertGreater(snap['pending_espp_payroll'], 0)
+        self.assertEqual(snap['employer_pending_purchase_cash'], snap['pending_espp_payroll'])
+        self.assertLessEqual(snap['employer_value_scheduled_for_sale'], snap['employer_owned_value'])
+        self.assertAlmostEqual(snap['employer_exposure_pct'], snap['employer_owned_value'] / snap['ending_portfolio_value'] * 100, places=9)
 
     def test_stop_espp_has_no_employer_stock_at_all(self):
         snap, trace = self.run_policy(2, retain_pct=100, stop_after_years=0)

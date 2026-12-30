@@ -341,7 +341,7 @@ def simulate(specs, amounts, scenario, horizons=HORIZONS, *, espp=None, espp_pol
         if step in horizon_steps:
             out[horizon_steps[step]] = _snapshot(horizon_steps[step], step, state, specs, values, incomes, ending_now, income_now, start_value,
                                                  start_income, start_cost, base_income_start, totals, cash_dividends, cash_sales, payroll, start_cash,
-                                                 inflation, employer, fund_weights, income_path, path)
+                                                 inflation, employer, fund_weights, income_path, path, retain_pct=policy['retain_pct'])
     for years, snapshot in out.items():
         snapshot['path'] = [p for p in path if p['years'] <= years]
     return out, dict(income_path=income_path, value_steps=value_steps, deposit_steps=deposit_steps, employer_exposure_steps=employer_steps, start_value=start_value, start_income=start_income,
@@ -387,7 +387,7 @@ def holding_detail(state, specs, values, incomes, ending, income):
 
 
 def _snapshot(years, step, state, specs, values, incomes, ending, income, start_value, start_income, start_cost, base_income_start, totals,
-              cash_dividends, cash_sales, payroll, start_cash, inflation, employer, fund_weights, income_path, path):
+              cash_dividends, cash_sales, payroll, start_cash, inflation, employer, fund_weights, income_path, path, retain_pct=100.0):
     invested = sum(values.values())
     cash = cash_dividends + cash_sales + payroll + start_cash
     base_income = sum(sum(l['units'] for l in st['units'] if l['kind'] == 'base') * st['d'] for st in state.values())
@@ -413,11 +413,19 @@ def _snapshot(years, step, state, specs, values, incomes, ending, income, start_
     for target in INCOME_TARGETS:
         hit = next((i + 1 for i, v in enumerate(income_path) if v >= target), None)
         milestones[str(int(target))] = None if hit is None else (0.0 if start_income >= target else hit / PERIODS)
-    # Employer exposure, split (rc2): shares ACTUALLY OWNED (value at the end price), of which ESPP lots bought but not yet sold under the policy (a sell-all policy still owns the lot
-    # bought in the final period until the next period's scheduled sale), versus payroll CASH awaiting the next purchase, which is not owned stock and is excluded from
-    # employer_exposure_pct.  The economic exposure adds the pending payroll because that cash is committed to the employer purchase; it is disclosed apart, never merged.
+    # Employer-stock accounting fields (rc2; every one at the END price; none changes a calculation):
+    #   employer_owned_value                      all employer shares owned (starting position, ESPP lots, reinvested distributions)
+    #   employer_lot_value_awaiting_disposition   ESPP lots bought but not yet through their scheduled sale, whole lot value; 0 unless the policy sells (retain_pct < 100)
+    #   employer_value_scheduled_for_sale         the part of those lots the policy WILL sell = lot value x (1 - retain_pct/100); 0 for a retain-all policy
+    #   employer_value_retained                   owned value NOT scheduled for sale (owned - scheduled): the long-term retained position
+    #   employer_pending_purchase_cash            payroll deducted but not yet converted to shares: cash, not owned stock, excluded from employer_exposure_pct
+    # Shares already sold and their proceeds are the existing espp_sale_proceeds_gross / espp_sale_cash_retained / espp_sale_proceeds_reinvested fields.  A lot counts as awaiting disposition
+    # only while a sale is actually scheduled: the rc2 field "unsold ESPP value" counted every lot whose sold flag was unset, which under retain-all is every lot (that flag is only set
+    # when a scheduled sale runs), so it reported the whole position as awaiting a sale that does not exist.
     employer_owned = values.get(employer, 0.0) if employer else 0.0
-    employer_unsold = sum(l['units'] for l in state[employer]['units'] if l['kind'] == 'espp' and not l.get('sold')) * state[employer]['p'] if employer in state else 0.0
+    selling = retain_pct < 100
+    employer_awaiting = (sum(l['units'] for l in state[employer]['units'] if l['kind'] == 'espp' and not l.get('sold')) * state[employer]['p']) if selling and employer in state else 0.0
+    employer_scheduled = employer_awaiting * (1 - retain_pct / 100.0)
     reconciliation = ending - (start_value + totals['regular'] + totals['espp'] + totals['benefit'] + totals['gain'] + totals['generated']
                                - totals['withdrawn'] - totals['sale_costs'])
     return dict(
@@ -446,7 +454,8 @@ def _snapshot(years, step, state, specs, values, incomes, ending, income, start_
         top3_value_pct=sum(w for _, w in ranked_values[:3]) if ranked_values else None, top3_value_holdings=[dict(ticker=t, share_pct=w) for t, w in ranked_values[:3]],
         holding_concentration_hhi=sum(w * w for w in weights.values()) if weights else None,
         employer_exposure_pct=values.get(employer, 0.0) / ending * 100 if employer and ending > 0 else None,
-        employer_owned_value=employer_owned if employer else None, employer_unsold_espp_value=employer_unsold if employer else None,
+        employer_owned_value=employer_owned if employer else None, employer_lot_value_awaiting_disposition=employer_awaiting if employer else None,
+        employer_value_scheduled_for_sale=employer_scheduled if employer else None, employer_value_retained=(employer_owned - employer_scheduled) if employer else None,
         employer_pending_purchase_cash=payroll if employer else None,
         employer_economic_exposure_pct=(employer_owned + payroll) / ending * 100 if employer and ending > 0 else None,
         income_by_ticker=incomes, income_share_pct=income_share,
