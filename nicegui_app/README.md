@@ -1,8 +1,8 @@
 # Portfolio Tracker NiceGUI Production UI
 
-The NiceGUI interface is the production UI (port 8501 by default, started by `Start Portfolio Tracker.bat` and `run_nicegui.ps1`). Version 2.3.7 is the current release and 2.3.8 is a release candidate (2.3.7 is its rollback target; the older Windows 11 validation notes are in `docs/V232_WINDOWS11_VALIDATION.md`); see the [root README](../README.md) for the user guide and the [CHANGELOG](../CHANGELOG.md) for history.
+The NiceGUI interface is the production UI (port 8501 by default, started by `Start Portfolio Tracker.bat` and `run_nicegui.ps1`). Version 2.3.8 is the current release (2.3.7 is its rollback target; the older Windows 11 validation notes are in `docs/V232_WINDOWS11_VALIDATION.md`); see the [root README](../README.md) for the user guide and the [CHANGELOG](../CHANGELOG.md) for history.
 
-## Strategy Lab in the NiceGUI app (v2.3.8, release candidate)
+## Strategy Lab in the NiceGUI app (v2.3.8)
 
 The Strategy Lab page (Analysis) gains a strategy manager (named strategies D..Z, an allocation editor showing dollars, percent of budget and annual amounts, delete confirmation), a hypothetical-securities panel (explicit one-ticker retrieval, manual entry), an issuer-evidence panel, a display-only **Strategies shown** selector, a cross-strategy stress comparison with a chart, per-strategy ESPP tables and a diagnostics section. Issuer evidence distinguishes owner attestation from independent verification (a reviewer other than the owner, a traceable reference, a review method and date, and the reviewed document's SHA-256). The editors are in `nicegui_app/strategy_manager_ui.py` and take part in the existing refresh-protection interaction guard (unsaved edits are never discarded by a background refresh). They re-read their files immediately before saving, so two sessions never overwrite each other with a stale copy. See `docs/V238_STRATEGY_LAB_AND_RESEARCH.md`.
 

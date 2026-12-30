@@ -11,7 +11,7 @@ class ApplicationMetadataTests(unittest.TestCase):
     def test_product_identity_and_release_version_are_centralized(self) -> None:
         self.assertEqual(APPLICATION_NAME, "Portfolio Tracker")
         self.assertEqual(APPLICATION_VERSION, "2.3.8")
-        self.assertEqual(APPLICATION_RELEASE_STATUS, "release-candidate")   # v2.3.8 release candidate; publishing the release flips this to "release"
+        self.assertEqual(APPLICATION_RELEASE_STATUS, "release")   # v2.3.8 release (candidates rc1-rc3 verified first)
 
     def test_both_interfaces_and_startup_logs_use_shared_metadata(self) -> None:
         nicegui_source = (ROOT / "nicegui_app" / "main.py").read_text(encoding="utf-8")
